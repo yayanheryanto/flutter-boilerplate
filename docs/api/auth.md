@@ -32,7 +32,7 @@ datasource hanya memetakan isi `response`. `reff_no` disimpan di
 ```
 
 `code` opsional: kode error yang bisa dibaca mesin (mis. `OTP_EXPIRED`,
-`OTP_INVALID`, `ACCOUNT_NOT_VERIFIED`, `OTP_DELIVERY_FAILED`) untuk membedakan
+`OTP_INVALID`, `ACCOUNT_NOT_VERIFIED`, `OTP_DELIVERY_FAILED`, `RESET_TOKEN_EXPIRED`) untuk membedakan
 sebab dengan status HTTP yang sama — aplikasi bercabang berdasarkan `code`
 (`AppFailure.code`, konstanta di `lib/features/auth/domain/auth_error_codes.dart`),
 bukan angka status atau teks `message`.
@@ -175,7 +175,8 @@ Request
 ```
 
 `purpose`: `register` \| `forgot_password` \| `change_password`
-(mock saat ini baru mendukung `register`).
+(mock saat ini baru mendukung `register`). Lupa password memakai endpoint
+sendiri, lihat [Alur lupa password](#alur-lupa-password).
 
 Respons `200`
 
@@ -269,13 +270,43 @@ login.
 ## Alur lupa password
 
 ```
-Lupa Password (nomor HP) ──► POST /auth/password/forgot ──► halaman OTP
-  ──► POST /auth/password/verify-otp ──► reset_token
-  ──► Password Baru ──► POST /auth/password/reset ──► Login
+Login ──"Lupa Password?"──▶ ForgotPasswordPage (nomor HP)
+     │
+     ▼
+POST /auth/password/forgot ──200──▶ OtpPage (purpose forgotPassword, verification_id)
+     └──404/422/5xx──▶ snackbar error
+     │
+     ▼
+POST /auth/password/verify-otp ──200──▶ reset_token ──▶ ChangePasswordPage
+     ├──422 OTP_INVALID / OTP_EXPIRED──▶ snackbar, input OTP dikosongkan
+     └──"Kirim ulang"──▶ POST /auth/otp/resend (verification_id sama, maks 3x)
+     │
+     ▼
+POST /auth/password/reset ──200──▶ snackbar sukses ──▶ /login (password baru)
+     ├──422 errors.password──▶ snackbar error
+     └──422 RESET_TOKEN_EXPIRED──▶ kembali ke ForgotPasswordPage
 ```
 
-Kirim ulang OTP memakai `POST /auth/otp/resend` dengan `verification_id` yang
-sama. `reset_token` sekali pakai dan berlaku 10 menit.
+- OTP di-request oleh halaman Lupa Password, jadi `OtpBloc` tidak me-request
+  lagi (beda dengan register).
+- `reset_token` sekali pakai dan berlaku 10 menit.
+- Halaman OTP diganti (`pushReplacement`) oleh halaman password baru, sehingga
+  tombol back tidak membuka OTP yang sudah terpakai.
+- Lupa password tidak membuat sesi login; user masuk lagi lewat halaman login.
+
+### Di aplikasi
+
+| Lapisan | File |
+|---|---|
+| Endpoint | `data/datasources/auth_endpoints.dart` — `forgotPassword`, `verifyResetOtp`, `resetPassword` |
+| Model | `data/models/password_reset_models.dart` — `ForgotPasswordRequestModel`, `ResetTokenModel`, `ResetPasswordRequestModel` (respons OTP memakai `OtpChallengeModel`) |
+| Use case | `domain/usecases/auth/forgot_password_usecase.dart` — `ForgotPasswordUseCase`, `VerifyResetOtpUseCase`, `ResetPasswordUseCase` |
+| State | `ForgotPasswordCubit` (kirim OTP), `OtpBloc` (verifikasi & kirim ulang), `ResetPasswordCubit` (simpan password) |
+| Halaman | `forgot_password_page.dart` → `otp_page.dart` → `change_password_page.dart` (menerima `resetToken` lewat `extra`) |
+| Mock | `data/mock/auth_mock_api.dart` — `_forgotPassword`, `_verifyResetOtp`, `_resetPassword` |
+
+Semua path relatif terhadap `lib/features/auth/`. Ganti password dari menu
+profil (`ChangePasswordPage` tanpa `resetToken`) belum tersambung ke API.
 
 ### `POST /auth/password/forgot`
 
