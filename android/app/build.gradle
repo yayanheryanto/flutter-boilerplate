@@ -29,7 +29,8 @@ android {
     buildFeatures {
         resValues true
     }
-    compileSdk flutter.compileSdkVersion
+    // flutter_local_notifications 23 butuh compileSdk 37 (default Flutter 3.50: 36).
+    compileSdk 37
     ndkVersion flutter.ndkVersion
 
     compileOptions {
