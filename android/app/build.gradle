@@ -24,6 +24,11 @@ if (flutterVersionName == null) {
 
 android {
     namespace "com.mf.emas"
+
+    // AGP 9 mematikan resValues secara default; dipakai flavor untuk app_name.
+    buildFeatures {
+        resValues true
+    }
     compileSdk flutter.compileSdkVersion
     ndkVersion flutter.ndkVersion
 
