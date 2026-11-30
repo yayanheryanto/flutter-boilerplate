@@ -111,6 +111,7 @@ flutter:
     - assets/images/svg/
     - assets/icons/
     - assets/animations/
+    - assets/certs/DigiCertTLSRSA4096RootG5.crt.pem
   fonts:
     - family: Inter
       fonts:
