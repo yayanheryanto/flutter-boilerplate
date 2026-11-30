@@ -11,7 +11,8 @@ enum OtpStatus {
 
   verifying,
 
-  /// OTP benar. Untuk purpose register, [OtpState.auth] berisi sesi login.
+  /// OTP benar. Purpose register → [OtpState.auth] berisi sesi login;
+  /// purpose forgotPassword → [OtpState.resetToken].
   verified,
 
   /// Verifikasi / kirim ulang gagal — pesan di [OtpState.message].
@@ -34,6 +35,9 @@ final class OtpState extends Equatable {
   final String? message;
   final AuthEntity? auth;
 
+  /// Token sekali pakai untuk `POST /auth/password/reset`.
+  final String? resetToken;
+
   const OtpState({
     required this.purpose,
     required this.destination,
@@ -44,6 +48,7 @@ final class OtpState extends Equatable {
     required this.isResending,
     required this.message,
     required this.auth,
+    this.resetToken,
   });
 
   factory OtpState.initial() => const OtpState(
@@ -78,6 +83,7 @@ final class OtpState extends Equatable {
     String? message,
     bool clearMessage = false,
     AuthEntity? auth,
+    String? resetToken,
   }) {
     return OtpState(
       purpose: purpose ?? this.purpose,
@@ -89,6 +95,7 @@ final class OtpState extends Equatable {
       isResending: isResending ?? this.isResending,
       message: clearMessage ? null : (message ?? this.message),
       auth: auth ?? this.auth,
+      resetToken: resetToken ?? this.resetToken,
     );
   }
 
@@ -103,5 +110,6 @@ final class OtpState extends Equatable {
         isResending,
         message,
         auth,
+        resetToken,
       ];
 }

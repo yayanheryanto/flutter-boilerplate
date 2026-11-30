@@ -13,6 +13,7 @@ import 'package:emas/features/auth/data/datasources/auth_remote_datasource.dart'
 import 'package:emas/features/auth/data/models/auth_model.dart';
 import 'package:emas/features/auth/data/models/login_request_model.dart';
 import 'package:emas/features/auth/data/models/otp_request_model.dart';
+import 'package:emas/features/auth/data/models/password_reset_models.dart';
 import 'package:emas/features/auth/data/models/register_request_model.dart';
 import 'package:emas/features/auth/domain/entities/auth_entity.dart';
 import 'package:emas/features/auth/domain/entities/otp_challenge.dart';
@@ -150,11 +151,42 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<AppFailure, Unit>> forgotPassword({
-    required String email,
+  Future<Either<AppFailure, OtpChallenge>> forgotPassword({required String phone}) {
+    return _guard(() async {
+      final model = await _remoteDataSource.forgotPassword(
+        ForgotPasswordRequestModel(phone: phone),
+      );
+      return model.toEntity();
+    });
+  }
+
+  @override
+  Future<Either<AppFailure, String>> verifyResetOtp({
+    required String verificationId,
+    required String code,
   }) {
     return _guard(() async {
-      await _remoteDataSource.forgotPassword({'email': email});
+      final model = await _remoteDataSource.verifyResetOtp(
+        VerifyOtpRequestModel(verificationId: verificationId, code: code),
+      );
+      return model.resetToken;
+    });
+  }
+
+  @override
+  Future<Either<AppFailure, Unit>> resetPassword({
+    required String resetToken,
+    required String password,
+    required String passwordConfirmation,
+  }) {
+    return _guard(() async {
+      await _remoteDataSource.resetPassword(
+        ResetPasswordRequestModel(
+          resetToken: resetToken,
+          password: password,
+          passwordConfirmation: passwordConfirmation,
+        ),
+      );
       return unit;
     });
   }

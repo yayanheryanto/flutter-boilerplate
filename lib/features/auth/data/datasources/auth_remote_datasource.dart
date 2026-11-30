@@ -6,6 +6,7 @@ import 'package:emas/features/auth/data/models/auth_model.dart';
 import 'package:emas/features/auth/data/models/login_request_model.dart';
 import 'package:emas/features/auth/data/models/otp_challenge_model.dart';
 import 'package:emas/features/auth/data/models/otp_request_model.dart';
+import 'package:emas/features/auth/data/models/password_reset_models.dart';
 import 'package:emas/features/auth/data/models/register_request_model.dart';
 import 'package:emas/features/auth/data/models/register_response_model.dart';
 
@@ -42,6 +43,14 @@ abstract class AuthRemoteDataSource {
   @POST(AuthEndpoints.refresh)
   Future<AuthModel> refreshToken(@Body() Map<String, dynamic> body);
 
+  /// Lupa password: kirim OTP reset ke nomor HP yang terdaftar.
   @POST(AuthEndpoints.forgotPassword)
-  Future<void> forgotPassword(@Body() Map<String, dynamic> body);
+  Future<OtpChallengeModel> forgotPassword(@Body() ForgotPasswordRequestModel body);
+
+  /// OTP reset benar → token sekali pakai untuk [resetPassword].
+  @POST(AuthEndpoints.verifyResetOtp)
+  Future<ResetTokenModel> verifyResetOtp(@Body() VerifyOtpRequestModel body);
+
+  @POST(AuthEndpoints.resetPassword)
+  Future<void> resetPassword(@Body() ResetPasswordRequestModel body);
 }

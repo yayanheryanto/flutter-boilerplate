@@ -14,12 +14,3 @@ class AuthLogoutRequested extends AuthEvent {
 class AuthCheckCacheRequested extends AuthEvent {
   const AuthCheckCacheRequested();
 }
-
-class AuthForgotPasswordRequested extends AuthEvent {
-  final String email;
-
-  const AuthForgotPasswordRequested({required this.email});
-
-  @override
-  List<Object?> get props => [email];
-}

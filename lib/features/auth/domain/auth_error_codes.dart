@@ -12,4 +12,8 @@ abstract final class AuthErrorCodes {
 
   /// Request OTP: SMS gagal dikirim (HTTP 503).
   static const String otpDeliveryFailed = 'OTP_DELIVERY_FAILED';
+
+  /// Reset password: reset token tidak valid / kedaluwarsa (HTTP 422).
+  /// User harus mengulang alur lupa password.
+  static const String resetTokenExpired = 'RESET_TOKEN_EXPIRED';
 }

@@ -53,6 +53,10 @@ import '../../features/auth/domain/usecases/auth/logout_usecase.dart' as _i726;
 import '../../features/auth/domain/usecases/auth/otp_usecase.dart' as _i880;
 import '../../features/auth/domain/usecases/auth/register_usecase.dart' as _i48;
 import '../../features/auth/presentation/bloc/auth_bloc.dart' as _i797;
+import '../../features/auth/presentation/bloc/forgot_password/forgot_password_cubit.dart'
+    as _i6101;
+import '../../features/auth/presentation/bloc/reset_password/reset_password_cubit.dart'
+    as _i6102;
 import '../../features/auth/presentation/bloc/login/login_bloc.dart' as _i208;
 import '../../features/auth/presentation/bloc/otp/otp_bloc.dart' as _i75;
 import '../../features/auth/presentation/bloc/register/register_bloc.dart'
@@ -231,6 +235,18 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i911.ForgotPasswordUseCase>(
       () => _i911.ForgotPasswordUseCase(gh<_i787.AuthRepository>()),
     );
+    gh.factory<_i911.VerifyResetOtpUseCase>(
+      () => _i911.VerifyResetOtpUseCase(gh<_i787.AuthRepository>()),
+    );
+    gh.factory<_i911.ResetPasswordUseCase>(
+      () => _i911.ResetPasswordUseCase(gh<_i787.AuthRepository>()),
+    );
+    gh.factory<_i6101.ForgotPasswordCubit>(
+      () => _i6101.ForgotPasswordCubit(gh<_i911.ForgotPasswordUseCase>()),
+    );
+    gh.factory<_i6102.ResetPasswordCubit>(
+      () => _i6102.ResetPasswordCubit(gh<_i911.ResetPasswordUseCase>()),
+    );
     gh.factory<_i25.GetCachedAuthUseCase>(
       () => _i25.GetCachedAuthUseCase(gh<_i787.AuthRepository>()),
     );
@@ -260,6 +276,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i880.RequestOtpUseCase>(),
         gh<_i880.VerifyOtpUseCase>(),
         gh<_i880.ResendOtpUseCase>(),
+        gh<_i911.VerifyResetOtpUseCase>(),
         gh<_i454.AnalyticsService>(),
         gh<_i454.CrashlyticsService>(),
       ),
@@ -309,7 +326,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i797.AuthBloc(
         gh<_i370.LogoutUseCase>(),
         gh<_i370.GetCachedAuthUseCase>(),
-        gh<_i370.ForgotPasswordUseCase>(),
         gh<_i454.AnalyticsService>(),
       ),
     );

@@ -1,6 +1,8 @@
+import 'dart:async';
+
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
-import 'package:emas/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:emas/features/auth/presentation/bloc/forgot_password/forgot_password_cubit.dart';
 import 'package:emas/features/auth/domain/entities/otp_purpose.dart';
 import 'package:emas/features/auth/presentation/models/otp_page_args.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
@@ -14,7 +16,6 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_strings.dart';
 import 'package:emas/core/responsive/responsive_context_extension.dart';
-import 'package:emas/core/utils/navigator_key.dart';
 import 'package:emas/core/utils/navigation_extension.dart';
 
 class ForgotPasswordPage extends StatelessWidget {
@@ -23,7 +24,7 @@ class ForgotPasswordPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<AuthBloc>(),
+      create: (_) => getIt<ForgotPasswordCubit>(),
       child: const _ForgotPasswordPageContent(),
     );
   }
@@ -48,9 +49,8 @@ class _ForgotPasswordPageContentState extends State<_ForgotPasswordPageContent>
 
   void _onSubmit() {
     if (!validateForm()) return;
-    context.read<AuthBloc>().add(
-      AuthForgotPasswordRequested(email: _phoneController.text.trim()),
-    );
+    FocusScope.of(context).unfocus();
+    context.read<ForgotPasswordCubit>().submit(_phoneController.text.trim());
   }
 
   @override
@@ -67,24 +67,36 @@ class _ForgotPasswordPageContentState extends State<_ForgotPasswordPageContent>
           children: [
             const AppSpacer.md(),
             Expanded(
-              child: BlocConsumer<AuthBloc, AuthState>(
+              child: BlocConsumer<ForgotPasswordCubit, ForgotPasswordState>(
                 listener: (context, state) {
-                  if (state is AuthError) {
-                    AppSnackbar.error(context, state.message);
+                  switch (state) {
+                    case ForgotPasswordFailure(:final message):
+                      AppSnackbar.error(context, message);
+                    case ForgotPasswordOtpSent(:final phone, :final challenge):
+                      // OTP sudah di-request di sini → OtpBloc tidak
+                      // me-request lagi karena verificationId terisi.
+                      unawaited(context.push(
+                        AppRoutes.otp,
+                        extra: OtpPageArgs(
+                          purpose: OtpPurpose.forgotPassword,
+                          destination: challenge.maskedDestination.isNotEmpty
+                              ? challenge.maskedDestination
+                              : phone,
+                          verificationId: challenge.verificationId,
+                          resendCooldown: challenge.resendCooldown,
+                        ).toExtra(),
+                      ));
+                    case ForgotPasswordIdle():
+                    case ForgotPasswordSubmitting():
+                      break;
                   }
                 },
-                builder: (context, state) {
-                  if (state is AuthForgotPasswordSent) {
-                    return _SuccessView(phone: _phoneController.text.trim());
-                  }
-
-                  return _FormView(
-                    phoneController: _phoneController,
-                    formKey: formKey,
-                    isLoading: state is AuthLoading,
-                    onSubmit: _onSubmit,
-                  );
-                },
+                builder: (context, state) => _FormView(
+                  phoneController: _phoneController,
+                  formKey: formKey,
+                  isLoading: state is ForgotPasswordSubmitting,
+                  onSubmit: _onSubmit,
+                ),
               ),
             ),
             const AppSpacer(40),
@@ -154,92 +166,12 @@ class _FormView extends StatelessWidget {
             const AppSpacer.xxxl(),
             AppButton(
               label: AppStrings.next,
-              onPressed: () async => context.push(
-                AppRoutes.otp,
-                extra: OtpPageArgs(
-                  purpose: OtpPurpose.forgotPassword,
-                  destination: phoneController.text,
-                ).toExtra(),
-              ),
+              onPressed: onSubmit,
               isLoading: isLoading,
               borderRadius: AppRadius.xl,
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-// ─── Success View ─────────────────────────────────────────────────────────────
-
-class _SuccessView extends StatelessWidget {
-  final String phone;
-
-  const _SuccessView({required this.phone});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: context.responsive(mobile: 24.0, tablet: 48.0),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const AppSpacer.md(),
-
-          // ── Success icon ─────────────────────────────────────────────────
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppColors.success500.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.mark_email_read_rounded,
-              size: 44,
-              color: AppColors.success500,
-            ),
-          ),
-          const AppSpacer.lg(),
-
-          // ── Success message ──────────────────────────────────────────────
-          const AppText(
-            'Kode Terkirim!',
-            variant: AppTextVariant.headlineSmall,
-            fontWeight: FontWeight.w700,
-            textAlign: TextAlign.center,
-          ),
-          const AppSpacer.sm(),
-          const AppText(
-            'Kode verifikasi telah dikirim ke',
-            color: AppColors.textSecondary,
-            textAlign: TextAlign.center,
-          ),
-          const AppSpacer.xs(),
-          AppText(
-            phone,
-            fontWeight: FontWeight.w600,
-            textAlign: TextAlign.center,
-          ),
-          const AppSpacer.md(),
-          const AppText(
-            'Periksa pesan masuk kamu. Kode akan kedaluwarsa dalam 30 menit.',
-            variant: AppTextVariant.bodySmall,
-            color: AppColors.textSecondary,
-            textAlign: TextAlign.center,
-          ),
-          const AppSpacer.xl(),
-
-          // ── Back to login ─────────────────────────────────────────────────
-          AppButton(
-            label: 'Kembali ke Login',
-            onPressed: () => AppNavigator.go(AppRoutes.login),
-          ),
-          const AppSpacer.lg(),
-        ],
       ),
     );
   }

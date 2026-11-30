@@ -266,6 +266,95 @@ login.
 
 ---
 
+## Alur lupa password
+
+```
+Lupa Password (nomor HP) ──► POST /auth/password/forgot ──► halaman OTP
+  ──► POST /auth/password/verify-otp ──► reset_token
+  ──► Password Baru ──► POST /auth/password/reset ──► Login
+```
+
+Kirim ulang OTP memakai `POST /auth/otp/resend` dengan `verification_id` yang
+sama. `reset_token` sekali pakai dan berlaku 10 menit.
+
+### `POST /auth/password/forgot`
+
+Request
+
+```json
+{ "phone": "081234567890" }
+```
+
+Respons `200` — bentuk sama dengan `/auth/otp/request`:
+
+```json
+{
+  "reff_no": "79465b44-3f8e-4b9c-b43b-1626cea61ee6",
+  "response": {
+    "verification_id": "rst_otp_1717000000000",
+    "destination": "08******7890",
+    "expires_in": 300,
+    "resend_in": 60
+  }
+}
+```
+
+| Status | Kapan |
+|---|---|
+| 422 | Format nomor HP tidak valid (`errors.phone`) |
+| 404 | Nomor HP belum terdaftar |
+| 503 | SMS gagal dikirim (`"code": "OTP_DELIVERY_FAILED"`) |
+
+### `POST /auth/password/verify-otp`
+
+Request
+
+```json
+{ "verification_id": "rst_otp_1717000000000", "code": "123456" }
+```
+
+Respons `200`
+
+```json
+{
+  "reff_no": "79465b44-3f8e-4b9c-b43b-1626cea61ee6",
+  "response": { "reset_token": "rst_1717000000000", "expires_in": 600 }
+}
+```
+
+| Status | Kapan |
+|---|---|
+| 422 | Kode salah (`OTP_INVALID`) / kedaluwarsa (`OTP_EXPIRED`) |
+| 404 | `verification_id` tidak dikenal atau bukan sesi lupa password |
+
+### `POST /auth/password/reset`
+
+Request
+
+```json
+{
+  "reset_token": "rst_1717000000000",
+  "password": "RahasiaBaru123",
+  "password_confirmation": "RahasiaBaru123"
+}
+```
+
+Respons `200`
+
+```json
+{
+  "reff_no": "79465b44-3f8e-4b9c-b43b-1626cea61ee6",
+  "response": { "message": "Password berhasil diubah" }
+}
+```
+
+| Status | Kapan |
+|---|---|
+| 422 | Validasi gagal (`errors.password`, `errors.password_confirmation`), termasuk password baru sama dengan yang lama |
+| 422 | Token tidak valid / kedaluwarsa / sudah dipakai (`"code": "RESET_TOKEN_EXPIRED"`) → aplikasi kembali ke halaman Lupa Password |
+
+---
+
 ## Skenario mock
 
 | Input | Hasil |
@@ -284,6 +373,11 @@ login.
 | OTP `000000` | 422 `OTP_EXPIRED` — kedaluwarsa |
 | OTP lain | 422 `OTP_INVALID` — kode salah |
 | Kirim ulang ke-4 | 429 — batas tercapai |
+| Lupa password `081234567890` → OTP `123456` → password baru | Berhasil → login dengan password baru |
+| Lupa password nomor belum terdaftar | 404 |
+| Lupa password `081288888888` | 503 — SMS gagal |
+| Lupa password `081299999999` | 500 — server error |
+| Password baru = `Rahasia123` (akun demo) | 422 — sama dengan password lama |
 
 Latensi mock default 800 ms (`MockRegistry.defaultDelay`).
 

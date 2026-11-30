@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/di/injection.dart';
@@ -105,6 +107,15 @@ class _OtpPageContentState extends State<_OtpPageContent> {
         // Sesi sudah disimpan repository → masuk ke aplikasi.
         context.go(AppRoutes.dashboard);
       case OtpPurpose.forgotPassword:
+        if (!mounted) return;
+        // Ganti halaman OTP: kembali dari halaman password baru tidak boleh
+        // membuka OTP yang sudah terpakai.
+        unawaited(
+          context.pushReplacement(
+            AppRoutes.changePassword,
+            extra: {'resetToken': state.resetToken},
+          ),
+        );
       case OtpPurpose.changePassword:
         await context.push(AppRoutes.changePassword);
     }

@@ -34,7 +34,13 @@ final List<RouteBase> authRoutes = [
   GoRoute(
     path: AppRoutes.changePassword,
     name: 'change-password',
-    builder: (context, state) => const ChangePasswordPage(),
+    builder: (context, state) {
+      final extra = state.extra;
+      return ChangePasswordPage(
+        // Diisi alur lupa password; kosong untuk ganti password dari profil.
+        resetToken: extra is Map ? extra['resetToken'] as String? : null,
+      );
+    },
   ),
   GoRoute(
     path: AppRoutes.inputOldPassword,

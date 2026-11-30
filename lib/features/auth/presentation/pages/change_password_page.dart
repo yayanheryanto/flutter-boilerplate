@@ -3,7 +3,7 @@ import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/responsive/responsive_context_extension.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
-import 'package:emas/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:emas/features/auth/presentation/bloc/reset_password/reset_password_cubit.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
@@ -12,28 +12,36 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+/// Form password baru.
+///
+/// - Dari lupa password: [resetToken] terisi → `POST /auth/password/reset`,
+///   lalu kembali ke login.
+/// - Dari profil (ganti password): [resetToken] kosong; endpoint belum ada.
 class ChangePasswordPage extends StatelessWidget {
-  const ChangePasswordPage({super.key});
+  final String? resetToken;
+
+  const ChangePasswordPage({super.key, this.resetToken});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      // Tanpa AuthCheckCacheRequested: listener AuthAuthenticated di bawah akan
-      // langsung melempar user yang sudah login ke dashboard.
-      create: (_) => getIt<AuthBloc>(),
-      child: const _ChangePasswordPageContent(),
+      create: (_) => getIt<ResetPasswordCubit>(),
+      child: _ChangePasswordPageContent(resetToken: resetToken),
     );
   }
 }
 
 class _ChangePasswordPageContent extends StatefulWidget {
-  const _ChangePasswordPageContent();
+  final String? resetToken;
+
+  const _ChangePasswordPageContent({required this.resetToken});
 
   @override
   State<_ChangePasswordPageContent> createState() => _ChangePasswordPageContentState();
 }
 
-class _ChangePasswordPageContentState extends State<_ChangePasswordPageContent> with AppFormMixin<_ChangePasswordPageContent> {
+class _ChangePasswordPageContentState extends State<_ChangePasswordPageContent>
+    with AppFormMixin<_ChangePasswordPageContent> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
@@ -46,10 +54,36 @@ class _ChangePasswordPageContentState extends State<_ChangePasswordPageContent> 
 
   void _onSubmit() {
     if (!validateForm()) return;
+    FocusScope.of(context).unfocus();
 
-    // TODO(api): kirim password baru ke endpoint ganti/reset password.
-    AppSnackbar.success(context, 'Password berhasil diubah');
-    context.go(AppRoutes.dashboard);
+    final resetToken = widget.resetToken;
+    if (resetToken == null) {
+      // TODO(api): kirim password baru ke endpoint ganti password (profil).
+      AppSnackbar.success(context, 'Password berhasil diubah');
+      context.go(AppRoutes.dashboard);
+      return;
+    }
+
+    context.read<ResetPasswordCubit>().submit(
+          resetToken: resetToken,
+          password: _passwordController.text,
+          passwordConfirmation: _confirmPasswordController.text,
+        );
+  }
+
+  void _onStateChanged(BuildContext context, ResetPasswordState state) {
+    switch (state) {
+      case ResetPasswordSuccess():
+        AppSnackbar.success(context, 'Password berhasil diubah, silakan masuk dengan password baru');
+        context.go(AppRoutes.login);
+      case ResetPasswordFailure(:final message, :final tokenExpired):
+        AppSnackbar.error(context, message);
+        // Token hangus → ulangi dari input nomor HP.
+        if (tokenExpired) context.go(AppRoutes.forgotPassword);
+      case ResetPasswordIdle():
+      case ResetPasswordSubmitting():
+        break;
+    }
   }
 
   @override
@@ -64,20 +98,9 @@ class _ChangePasswordPageContentState extends State<_ChangePasswordPageContent> 
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const AppSpacer.md(),
-              BlocConsumer<AuthBloc, AuthState>(
-                listener: (context, state) {
-                  if (state is AuthAuthenticated) {
-                    context.go(AppRoutes.dashboard);
-                  }
-                  if (state is AuthError) {
-                    AppSnackbar.error(context, state.message);
-                  }
-                },
+              BlocConsumer<ResetPasswordCubit, ResetPasswordState>(
+                listener: _onStateChanged,
                 builder: (context, state) {
-                  if (state is AuthLoading) {
-                    return const AuthFormSkeleton();
-                  }
-
                   return Form(
                     key: formKey,
                     child: Padding(
@@ -135,7 +158,7 @@ class _ChangePasswordPageContentState extends State<_ChangePasswordPageContent> 
                           AppButton(
                             label: 'Lanjutkan',
                             onPressed: _onSubmit,
-                            isLoading: state is AuthLoading,
+                            isLoading: state is ResetPasswordSubmitting,
                             borderRadius: 25,
                           ),
                         ],

@@ -7,6 +7,7 @@ import 'package:injectable/injectable.dart';
 import 'package:emas/core/firebase/firebase_services.dart';
 import 'package:emas/features/auth/domain/entities/auth_entity.dart';
 import 'package:emas/features/auth/domain/entities/otp_purpose.dart';
+import 'package:emas/features/auth/domain/usecases/auth/forgot_password_usecase.dart';
 import 'package:emas/features/auth/domain/usecases/auth/otp_usecase.dart';
 import 'package:emas/features/auth/presentation/models/otp_page_args.dart';
 
@@ -22,8 +23,13 @@ part 'otp_state.dart';
 /// 3. [OtpResendRequested] → `/auth/otp/resend`, atau request ulang bila
 ///    request pertama gagal.
 ///
-/// Purpose lain belum punya endpoint, jadi untuk sementara langsung dianggap
-/// terverifikasi agar alur lupa/ganti password tetap jalan seperti sebelumnya.
+/// Purpose [OtpPurpose.forgotPassword] (OTP sudah di-request halaman lupa
+/// password, jadi `verificationId` selalu ada):
+/// - [OtpCodeSubmitted] → `POST /auth/password/verify-otp` → `resetToken`
+/// - [OtpResendRequested] → `/auth/otp/resend`
+///
+/// Purpose [OtpPurpose.changePassword] belum punya endpoint, jadi untuk
+/// sementara langsung dianggap terverifikasi.
 @injectable
 class OtpBloc extends Bloc<OtpEvent, OtpState> {
   static const int maxResend = 3;
@@ -32,6 +38,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
   final RequestOtpUseCase _requestOtp;
   final VerifyOtpUseCase _verifyOtp;
   final ResendOtpUseCase _resendOtp;
+  final VerifyResetOtpUseCase _verifyResetOtp;
   final AnalyticsService _analytics;
   final CrashlyticsService _crashlytics;
 
@@ -41,6 +48,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     this._requestOtp,
     this._verifyOtp,
     this._resendOtp,
+    this._verifyResetOtp,
     this._analytics,
     this._crashlytics,
   ) : super(OtpState.initial()) {
@@ -104,8 +112,8 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     emit(state.copyWith(status: OtpStatus.verifying, clearMessage: true));
 
     final verificationId = state.verificationId;
-    if (state.purpose != OtpPurpose.register) {
-      // TODO(api): sambungkan ke endpoint OTP lupa/ganti password.
+    if (state.purpose == OtpPurpose.changePassword) {
+      // TODO(api): sambungkan ke endpoint OTP ganti password.
       emit(state.copyWith(status: OtpStatus.verified));
       return;
     }
@@ -119,9 +127,21 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
       return;
     }
 
-    final result = await _verifyOtp(
-      VerifyOtpParams(verificationId: verificationId, code: event.code),
-    );
+    final params = VerifyOtpParams(verificationId: verificationId, code: event.code);
+
+    if (state.purpose == OtpPurpose.forgotPassword) {
+      final result = await _verifyResetOtp(params);
+      result.fold(
+        (failure) => emit(state.copyWith(status: OtpStatus.failure, message: failure.message)),
+        (resetToken) {
+          _ticker?.cancel();
+          emit(state.copyWith(status: OtpStatus.verified, resetToken: resetToken));
+        },
+      );
+      return;
+    }
+
+    final result = await _verifyOtp(params);
 
     result.fold(
       (failure) {
@@ -153,8 +173,8 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     emit(state.copyWith(isResending: true, clearMessage: true));
 
     final verificationId = state.verificationId;
-    if (state.purpose != OtpPurpose.register || verificationId == null) {
-      // TODO(api): sambungkan ke endpoint kirim ulang OTP lupa/ganti password.
+    if (state.purpose == OtpPurpose.changePassword || verificationId == null) {
+      // TODO(api): sambungkan ke endpoint kirim ulang OTP ganti password.
       emit(state.copyWith(isResending: false, resendCount: state.resendCount + 1));
       _startCooldown(const Duration(seconds: 60), emit);
       return;

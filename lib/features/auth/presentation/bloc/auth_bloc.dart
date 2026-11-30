@@ -16,18 +16,15 @@ part 'auth_state.dart';
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final LogoutUseCase _logoutUseCase;
   final GetCachedAuthUseCase _getCachedAuthUseCase;
-  final ForgotPasswordUseCase _forgotPasswordUseCase;
   final AnalyticsService _analyticsService;
 
   AuthBloc(
     this._logoutUseCase,
     this._getCachedAuthUseCase,
-    this._forgotPasswordUseCase,
     this._analyticsService,
   ) : super(const AuthInitial()) {
     on<AuthLogoutRequested>(_onLogoutRequested);
     on<AuthCheckCacheRequested>(_onCheckCacheRequested);
-    on<AuthForgotPasswordRequested>(_onForgotPasswordRequested);
   }
 
   Future<void> _onLogoutRequested(
@@ -64,22 +61,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           emit(const AuthUnauthenticated());
         }
       },
-    );
-  }
-
-  Future<void> _onForgotPasswordRequested(
-    AuthForgotPasswordRequested event,
-    Emitter<AuthState> emit,
-  ) async {
-    emit(const AuthLoading());
-
-    final result = await _forgotPasswordUseCase(
-      ForgotPasswordParams(email: event.email),
-    );
-
-    result.fold(
-      (failure) => emit(AuthError(message: failure.message)),
-      (_) => emit(const AuthForgotPasswordSent()),
     );
   }
 }

@@ -12,6 +12,11 @@ import 'package:emas/features/auth/data/datasources/auth_endpoints.dart';
 /// - Kirim ulang OTP maksimal 3x per sesi → 429
 /// - Login: akun demo [demoPhone] / [demoPassword]; [unverifiedPhone] → 403
 ///   belum verifikasi; password salah 3x → 429 terkunci 1 menit
+/// - Lupa password: nomor belum terdaftar → 404; [serverErrorPhone] → 500;
+///   [otpErrorPhone] → 503; OTP sama dengan aturan di atas; password baru
+///   sama dengan yang lama → 422; reset token hanya sekali pakai dan berlaku
+///   10 menit → 422 `RESET_TOKEN_EXPIRED`. Setelah reset, login memakai
+///   password baru.
 ///
 /// State disimpan di memori, hilang saat aplikasi di-restart.
 class AuthMockApi {
@@ -34,6 +39,7 @@ class AuthMockApi {
   static const _maxResend = 3;
   static const _otpTtl = 300;
   static const _resendCooldown = 60;
+  static const _resetTokenTtl = Duration(minutes: 10);
 
   /// Akun terdaftar (demo + hasil register), key = nomor HP.
   final Map<String, _MockUser> _users = {
@@ -62,6 +68,9 @@ class AuthMockApi {
   /// Sesi OTP aktif, key = verification_id.
   final Map<String, _OtpSession> _sessions = {};
 
+  /// Reset token aktif, key = token, value = nomor HP & kedaluwarsa.
+  final Map<String, _ResetToken> _resetTokens = {};
+
   List<MockRoute> get routes => [
         MockRoute.post(AuthEndpoints.login, _login),
         MockRoute.post(AuthEndpoints.register, _register),
@@ -69,6 +78,9 @@ class AuthMockApi {
         MockRoute.post(AuthEndpoints.verifyOtp, _verifyOtp),
         MockRoute.post(AuthEndpoints.resendOtp, _resendOtp),
         MockRoute.post(AuthEndpoints.logout, _logout),
+        MockRoute.post(AuthEndpoints.forgotPassword, _forgotPassword),
+        MockRoute.post(AuthEndpoints.verifyResetOtp, _verifyResetOtp),
+        MockRoute.post(AuthEndpoints.resetPassword, _resetPassword),
       ];
 
   // ── POST /auth/login ───────────────────────────────────────────────────────
@@ -206,7 +218,7 @@ class AuthMockApi {
     }
 
     final id = 'otp_${DateTime.now().millisecondsSinceEpoch}';
-    _sessions[id] = _OtpSession(phone: phone);
+    _sessions[id] = _OtpSession(phone: phone, purpose: purpose);
     return MockResponse.ok(_challengeJson(id, phone));
   }
 
@@ -218,9 +230,22 @@ class AuthMockApi {
     final session = _sessions[id];
     final user = session == null ? null : _users[session.phone];
 
-    if (session == null || user == null) {
+    // Sesi lupa password diverifikasi lewat /auth/password/verify-otp.
+    if (session == null || user == null || session.purpose != 'register') {
       return MockResponse.error(404, 'Sesi verifikasi tidak ditemukan, silakan minta OTP lagi');
     }
+    final codeError = _checkOtpCode(code);
+    if (codeError != null) return codeError;
+
+    _sessions.remove(id);
+    user.isVerified = true;
+
+    return MockResponse.ok(_sessionJson(user));
+  }
+
+  /// Aturan kode OTP yang sama untuk verifikasi register & lupa password.
+  /// `null` → kode benar.
+  MockResponse? _checkOtpCode(String code) {
     if (code == expiredOtp) {
       return MockResponse.error(
         422,
@@ -241,11 +266,7 @@ class AuthMockApi {
         },
       );
     }
-
-    _sessions.remove(id);
-    user.isVerified = true;
-
-    return MockResponse.ok(_sessionJson(user));
+    return null;
   }
 
   /// Respons sesi login — dipakai `/auth/login` dan `/auth/otp/verify`.
@@ -285,6 +306,102 @@ class AuthMockApi {
   // lokal tetap dihapus aplikasi apa pun respons server.
   MockResponse _logout(MockRequest req) => const MockResponse.ok({'message': 'Berhasil keluar'});
 
+  // ── POST /auth/password/forgot ─────────────────────────────────────────────
+
+  MockResponse _forgotPassword(MockRequest req) {
+    final phone = (req.body['phone'] as String? ?? '').trim();
+
+    if (!RegExp(r'^08\d{7,13}$').hasMatch(phone)) {
+      return MockResponse.error(
+        422,
+        'Nomor handphone tidak valid',
+        errors: {
+          'phone': ['Nomor handphone tidak valid'],
+        },
+      );
+    }
+    if (phone == serverErrorPhone) {
+      return MockResponse.error(500, 'Terjadi kesalahan pada server');
+    }
+    if (phone == otpErrorPhone) {
+      return MockResponse.error(
+        503,
+        'Layanan SMS sedang gangguan, coba kirim ulang',
+        code: 'OTP_DELIVERY_FAILED',
+      );
+    }
+    if (!_users.containsKey(phone)) {
+      return MockResponse.error(404, 'Nomor handphone belum terdaftar');
+    }
+
+    final id = 'rst_otp_${DateTime.now().millisecondsSinceEpoch}';
+    _sessions[id] = _OtpSession(phone: phone, purpose: 'forgot_password');
+    return MockResponse.ok(_challengeJson(id, phone));
+  }
+
+  // ── POST /auth/password/verify-otp ─────────────────────────────────────────
+
+  MockResponse _verifyResetOtp(MockRequest req) {
+    final id = req.body['verification_id'] as String? ?? '';
+    final code = req.body['code'] as String? ?? '';
+    final session = _sessions[id];
+
+    if (session == null || session.purpose != 'forgot_password') {
+      return MockResponse.error(404, 'Sesi verifikasi tidak ditemukan, silakan minta OTP lagi');
+    }
+    final codeError = _checkOtpCode(code);
+    if (codeError != null) return codeError;
+
+    _sessions.remove(id);
+    final token = 'rst_${DateTime.now().millisecondsSinceEpoch}';
+    _resetTokens[token] = _ResetToken(
+      phone: session.phone,
+      expiresAt: DateTime.now().add(_resetTokenTtl),
+    );
+    return MockResponse.ok({
+      'reset_token': token,
+      'expires_in': _resetTokenTtl.inSeconds,
+    });
+  }
+
+  // ── POST /auth/password/reset ──────────────────────────────────────────────
+
+  MockResponse _resetPassword(MockRequest req) {
+    final token = req.body['reset_token'] as String? ?? '';
+    final password = req.body['password'] as String? ?? '';
+    final confirmation = req.body['password_confirmation'] as String? ?? '';
+
+    final reset = _resetTokens[token];
+    final user = reset == null ? null : _users[reset.phone];
+    if (reset == null || user == null || DateTime.now().isAfter(reset.expiresAt)) {
+      _resetTokens.remove(token);
+      return MockResponse.error(
+        422,
+        'Sesi reset password sudah berakhir, silakan ulangi dari awal',
+        code: 'RESET_TOKEN_EXPIRED',
+      );
+    }
+
+    final errors = <String, List<String>>{
+      if (password.length < 8)
+        'password': ['Password minimal 8 karakter']
+      else if (password == user.password)
+        'password': ['Password baru tidak boleh sama dengan password lama'],
+      if (confirmation != password) 'password_confirmation': ['Konfirmasi password tidak sama'],
+    };
+    if (errors.isNotEmpty) {
+      return MockResponse.error(422, errors.values.first.first, errors: errors);
+    }
+
+    _resetTokens.remove(token);
+    user.password = password;
+    // Reset password membuka kunci login yang sedang berlaku.
+    _failedLogins.remove(user.phone);
+    _lockedUntil.remove(user.phone);
+
+    return const MockResponse.ok({'message': 'Password berhasil diubah'});
+  }
+
   Map<String, dynamic> _challengeJson(String id, String phone) => {
         'verification_id': id,
         'destination': _mask(phone),
@@ -303,7 +420,7 @@ class _MockUser {
   final String name;
   final String phone;
   final String email;
-  final String password;
+  String password;
   final DateTime createdAt;
   bool isVerified = false;
 
@@ -331,7 +448,17 @@ class _MockUser {
 
 class _OtpSession {
   final String phone;
+
+  /// `register` | `forgot_password` — verify endpoint harus cocok.
+  final String purpose;
   int resendCount = 0;
 
-  _OtpSession({required this.phone});
+  _OtpSession({required this.phone, required this.purpose});
+}
+
+class _ResetToken {
+  final String phone;
+  final DateTime expiresAt;
+
+  _ResetToken({required this.phone, required this.expiresAt});
 }

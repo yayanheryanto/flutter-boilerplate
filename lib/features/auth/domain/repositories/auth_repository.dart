@@ -50,5 +50,24 @@ abstract class AuthRepository {
 
   Future<Either<AppFailure, AuthEntity?>> getCachedAuth();
 
-  Future<Either<AppFailure, Unit>> forgotPassword({required String email});
+  // ── Lupa password ──────────────────────────────────────────────────────────
+  // Alur: [forgotPassword] → [resendOtp] (opsional) → [verifyResetOtp] →
+  // [resetPassword].
+
+  /// Mengirim OTP reset ke [phone]. Gagal 404 bila nomor belum terdaftar.
+  Future<Either<AppFailure, OtpChallenge>> forgotPassword({required String phone});
+
+  /// Memverifikasi OTP reset. Benar → `reset_token` sekali pakai.
+  Future<Either<AppFailure, String>> verifyResetOtp({
+    required String verificationId,
+    required String code,
+  });
+
+  /// Menyimpan password baru. Gagal dengan
+  /// `code == AuthErrorCodes.resetTokenExpired` bila token tidak berlaku lagi.
+  Future<Either<AppFailure, Unit>> resetPassword({
+    required String resetToken,
+    required String password,
+    required String passwordConfirmation,
+  });
 }
