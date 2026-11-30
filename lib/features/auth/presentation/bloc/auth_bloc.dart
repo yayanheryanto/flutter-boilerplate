@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:emas/features/auth/domain/entities/auth_entity.dart';
 import 'package:emas/features/auth/domain/usecases/auth/auth_usecase.dart';
 import 'package:equatable/equatable.dart';
@@ -16,14 +18,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final GetCachedAuthUseCase _getCachedAuthUseCase;
   final ForgotPasswordUseCase _forgotPasswordUseCase;
   final AnalyticsService _analyticsService;
-  final CrashlyticsService _crashlyticsService;
 
   AuthBloc(
     this._logoutUseCase,
     this._getCachedAuthUseCase,
     this._forgotPasswordUseCase,
     this._analyticsService,
-    this._crashlyticsService,
   ) : super(const AuthInitial()) {
     on<AuthLogoutRequested>(_onLogoutRequested);
     on<AuthCheckCacheRequested>(_onCheckCacheRequested);
@@ -41,7 +41,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     result.fold(
       (failure) => emit(AuthError(message: failure.message)),
       (_) {
-        _analyticsService.setUserId(null);
+        unawaited(_analyticsService.setUserId(null));
         emit(const AuthUnauthenticated());
       },
     );

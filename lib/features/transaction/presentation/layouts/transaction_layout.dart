@@ -384,7 +384,7 @@ class _PendingPaymentSection extends StatelessWidget {
   }
 }
 
-/// "Bayar dalam **HH:MM:SS** dengan <method>" — the countdown digits tick
+/// "Bayar dalam **HH:MM:SS** dengan `<method>`" — the countdown digits tick
 /// down every second until [dueDate].
 class _CountdownLabel extends StatefulWidget {
   final DateTime dueDate;

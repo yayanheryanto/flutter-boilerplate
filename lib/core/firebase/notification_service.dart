@@ -147,16 +147,16 @@ Future<void> _showLocalNotificationFromBackground(RemoteMessage message) async {
     android: AndroidInitializationSettings('@mipmap/ic_launcher'),
     iOS: DarwinInitializationSettings(),
   );
-  await plugin.initialize(initSettings);
+  await plugin.initialize(settings: initSettings);
 
   final payload = AppNotificationPayload.fromMessage(message);
   final channel = NotificationChannels.fromType(payload.type);
 
   await plugin.show(
-    message.hashCode,
-    payload.title ?? 'Notifikasi Baru',
-    payload.body,
-    NotificationDetails(
+    id: message.hashCode,
+    title: payload.title ?? 'Notifikasi Baru',
+    body: payload.body,
+    notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         channel.id,
         channel.name,
@@ -250,7 +250,7 @@ class AppNotificationService implements NotificationService {
     );
 
     await _localPlugin.initialize(
-      const InitializationSettings(android: androidSettings, iOS: iosSettings),
+      settings: const InitializationSettings(android: androidSettings, iOS: iosSettings),
       onDidReceiveNotificationResponse: _onLocalNotificationTapped,
       onDidReceiveBackgroundNotificationResponse: _onBackgroundLocalNotificationTapped,
     );
@@ -324,7 +324,7 @@ class AppNotificationService implements NotificationService {
       _tapController.add(payload);
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _navigateFromPayload(payload);
+        unawaited(_navigateFromPayload(payload));
       });
     }
   }
@@ -336,10 +336,10 @@ class AppNotificationService implements NotificationService {
     final channel = NotificationChannels.fromType(payload.type);
 
     await _localPlugin.show(
-      message.hashCode,
-      payload.title ?? 'Notifikasi Baru',
-      payload.body,
-      NotificationDetails(
+      id: message.hashCode,
+      title: payload.title ?? 'Notifikasi Baru',
+      body: payload.body,
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           channel.id,
           channel.name,

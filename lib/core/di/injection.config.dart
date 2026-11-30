@@ -311,7 +311,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i370.GetCachedAuthUseCase>(),
         gh<_i370.ForgotPasswordUseCase>(),
         gh<_i454.AnalyticsService>(),
-        gh<_i454.CrashlyticsService>(),
       ),
     );
     gh.factory<_i470.LiveAuctionBloc>(

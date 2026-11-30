@@ -3,18 +3,18 @@ import 'package:fpdart/fpdart.dart';
 import 'package:emas/core/errors/app_failure.dart';
 
 /// Base use case with parameters
-abstract class UseCase<Type, Params> {
-  Future<Either<AppFailure, Type>> call(Params params);
+abstract class UseCase<T, Params> {
+  Future<Either<AppFailure, T>> call(Params params);
 }
 
 /// Base use case without parameters
-abstract class UseCaseNoParams<Type> {
-  Future<Either<AppFailure, Type>> call();
+abstract class UseCaseNoParams<T> {
+  Future<Either<AppFailure, T>> call();
 }
 
 /// Base stream use case with parameters
-abstract class StreamUseCase<Type, Params> {
-  Stream<Either<AppFailure, Type>> call(Params params);
+abstract class StreamUseCase<T, Params> {
+  Stream<Either<AppFailure, T>> call(Params params);
 }
 
 /// No params placeholder

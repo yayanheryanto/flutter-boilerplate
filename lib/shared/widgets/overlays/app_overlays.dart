@@ -486,7 +486,9 @@ class AppStepperOverlay {
                   if (!isLast) {
                     // Re-use the same context passed in — it stays valid
                     // as long as the page is mounted.
-                    Future.microtask(() => _showStep(context, steps, index + 1));
+                    unawaited(Future.microtask(() {
+                      if (context.mounted) _showStep(context, steps, index + 1);
+                    }));
                   }
                 },
                 style: ElevatedButton.styleFrom(
