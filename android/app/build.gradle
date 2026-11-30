@@ -49,9 +49,10 @@ android {
         applicationId "com.mf.emas"
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
-        // Android 10 (API 29) ke atas: versi di bawahnya tidak lagi menerima
-        // patch keamanan dari Google (temuan MobSF). Default Flutter: 24.
-        minSdkVersion 29
+        // Sementara tetap 24 (Android 7). Temuan MobSF menyarankan 29
+        // (Android 10) karena versi di bawahnya tidak lagi menerima patch
+        // keamanan — naikkan setelah data pengguna Android 7–9 dicek.
+        minSdkVersion 24
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
