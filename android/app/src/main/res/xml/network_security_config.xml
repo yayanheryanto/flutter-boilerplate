@@ -8,7 +8,9 @@
   Sertifikat di res/raw/ harus sama dengan yang ada di assets/certs/.
 -->
 <network-security-config>
-    <base-config>
+    <!-- HTTP polos (cleartext) diblokir untuk semua domain: data login, token,
+         dan data KYC wajib lewat HTTPS. -->
+    <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <!-- Root CA bawaan Android tetap dipercaya. -->
             <certificates src="system" />
@@ -17,6 +19,15 @@
             <certificates src="@raw/digicert_tls_rsa4096_root_g5" />
         </trust-anchors>
     </base-config>
+
+    <!-- Pengecualian untuk server lokal saat development (backend di laptop):
+         10.0.2.2 = localhost laptop dari emulator Android. Tidak menjangkau
+         domain lain, jadi aman tetap ada di build release. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
 
     <!-- Hanya build debug: percayai sertifikat yang dipasang user agar traffic
          bisa diperiksa dengan proxy (Charles, Proxyman, mitmproxy). -->
