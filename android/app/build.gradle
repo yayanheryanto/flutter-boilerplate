@@ -21,8 +21,30 @@ if (flutterVersionName == null) {
     flutterVersionName = '1.0'
 }
 
+// Kunci rilis dibaca dari android/key.properties (tidak di-commit, lihat
+// android/key.properties.example). File .jks juga tidak di-commit.
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+def hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystorePropertiesFile.withReader('UTF-8') { reader ->
+        keystoreProperties.load(reader)
+    }
+}
+
 android {
     namespace "com.mf.emas"
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+            }
+        }
+    }
 
     // AGP 9 mematikan resValues secara default; dipakai flavor untuk app_name.
     buildFeatures {
@@ -103,9 +125,15 @@ android {
         release {
             // Eksplisit: APK release tidak boleh bisa di-attach debugger.
             debuggable false
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig signingConfigs.debug
+            // Tanpa android/key.properties (mis. laptop developer lain) build
+            // release tetap jalan dengan debug key, tapi APK-nya TIDAK boleh
+            // diunggah ke Play Store.
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn("android/key.properties tidak ditemukan: build release memakai DEBUG key.")
+                signingConfig signingConfigs.debug
+            }
         }
     }
 }

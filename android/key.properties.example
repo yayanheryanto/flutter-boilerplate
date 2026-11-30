@@ -1,0 +1,8 @@
+# Salin menjadi android/key.properties lalu isi nilainya.
+# JANGAN commit key.properties maupun file .jks (sudah di android/.gitignore).
+#
+# storeFile relatif terhadap folder android/app/.
+storePassword=ISI_PASSWORD_KEYSTORE
+keyPassword=ISI_PASSWORD_KEY
+keyAlias=emas
+storeFile=emas-key.jks

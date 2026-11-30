@@ -167,7 +167,20 @@ flutter build apk --release --flavor stag --target lib/main.stag.dart
 
 # Production
 flutter build apk --release --flavor prod --target lib/main.dart
+
+# Play Store (App Bundle)
+flutter build appbundle --release --flavor prod --target lib/main.dart
 ```
+
+**Signing release.** Keystore tidak ada di repo. Sekali per laptop:
+
+1. Taruh keystore di `android/app/emas-key.jks` (minta ke tim; jangan di-commit).
+2. Salin `android/key.properties.example` → `android/key.properties`, isi
+   password & alias.
+
+Tanpa `key.properties`, build release tetap jalan tetapi ditandatangani
+**debug key** (muncul peringatan di log Gradle) — APK seperti itu tidak boleh
+diunggah ke Play Store.
 
 ### 6. Run from VS Code / Cursor
 Launch configs tersedia di `.vscode/launch.json`:
