@@ -208,7 +208,9 @@ class _AuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<OtpChallengeModel> forgotPassword(ForgotPasswordRequestModel body) async {
+  Future<OtpChallengeModel> forgotPassword(
+    ForgotPasswordRequestModel body,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
