@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/shared/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -163,8 +163,8 @@ class AppImage extends StatelessWidget {
       fit: fit,
       httpHeaders: httpHeaders,
       maxWidthDiskCache: maxWidthDiskCache,
-      placeholder: (_, __) => loadingWidget ?? _buildShimmer(context),
-      errorWidget: (_, __, ___) => errorWidget ?? _buildError(context),
+      placeholder: (_, _) => loadingWidget ?? _buildShimmer(context),
+      errorWidget: (_, _, _) => errorWidget ?? _buildError(context),
     );
   }
 
@@ -197,7 +197,7 @@ class AppImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
-      errorBuilder: (_, __, ___) => errorWidget ?? _buildError(context),
+      errorBuilder: (_, _, _) => errorWidget ?? _buildError(context),
       frameBuilder: (_, child, frame, wasSynced) {
         if (wasSynced || frame != null) return child;
         return loadingWidget ?? _buildShimmer(context);

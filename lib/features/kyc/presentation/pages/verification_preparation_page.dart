@@ -11,7 +11,7 @@ import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/display/app_image.dart';
 import 'package:emas/shared/widgets/display/app_spacer.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sizer/sizer.dart';
 import 'package:emas/core/utils/navigation_extension.dart';

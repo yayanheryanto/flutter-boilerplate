@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:sizer/sizer.dart';
@@ -84,7 +84,6 @@ class _PromoDetailContent extends StatelessWidget {
                   const AppSpacer.xs(),
                   AppText(
                     promo.subtitle,
-                    variant: AppTextVariant.bodyMedium,
                     color: AppColors.neutral600,
                   ),
                 ],
@@ -101,7 +100,6 @@ class _PromoDetailContent extends StatelessWidget {
                 const AppSpacer.sm(),
                 AppText(
                   promo.description,
-                  variant: AppTextVariant.bodyMedium,
                   color: AppColors.neutral700,
                 ),
               ],

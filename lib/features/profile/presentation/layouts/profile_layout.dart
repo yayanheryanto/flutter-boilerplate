@@ -6,7 +6,7 @@ import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 class _ProfileMenuItem {
@@ -120,7 +120,7 @@ class ProfileLayout extends StatelessWidget {
         ),
         // +1 untuk tombol Keluar di paling bawah.
         itemCount: sections.length + 1,
-        separatorBuilder: (_, __) => const AppSpacer.xs(),
+        separatorBuilder: (_, _) => const AppSpacer.xs(),
         itemBuilder: (context, i) {
           if (i == sections.length) {
             return const Padding(

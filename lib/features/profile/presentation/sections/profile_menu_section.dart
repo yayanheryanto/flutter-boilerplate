@@ -2,7 +2,7 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/shared/widgets/display/app_display.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Organism: seluruh grup menu profil (Akun, Preferensi, Lainnya).
 class ProfileMenuSection extends StatelessWidget {

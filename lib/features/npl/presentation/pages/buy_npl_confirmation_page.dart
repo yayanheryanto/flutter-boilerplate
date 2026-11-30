@@ -11,7 +11,7 @@ import 'package:emas/shared/widgets/bottomsheets/app_bottom_sheet.dart';
 import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/display/app_divider.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -350,7 +350,7 @@ class _BankLogo extends StatelessWidget {
       child: Image.asset(
         logoAsset,
         fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) {
+        errorBuilder: (_, _, _) {
           return Container(
             width: size,
             height: size,

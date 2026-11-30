@@ -42,8 +42,8 @@ class MockResponse {
           statusCode,
           data: <String, dynamic>{
             'message': message,
-            if (code != null) 'code': code,
-            if (errors != null) 'errors': errors,
+            'code': ?code,
+            'errors': ?errors,
           },
           delay: delay,
         );

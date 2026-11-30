@@ -7,7 +7,7 @@ import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
 import 'package:emas/core/utils/short_formatters.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:emas/features/auction/presentation/extensions/auction_category_style.dart';
 
 class CategoryAuctionListItem extends StatefulWidget {

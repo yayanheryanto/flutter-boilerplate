@@ -1,5 +1,5 @@
 import 'package:emas/shared/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 class AppLoading extends StatelessWidget {

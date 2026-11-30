@@ -17,7 +17,7 @@ import 'package:emas/shared/widgets/snackbar/app_snackbar.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:emas/features/kyc/presentation/widgets/verification_stepper.dart';
 import 'package:emas/core/di/injection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:emas/core/utils/navigation_extension.dart';
 

@@ -2,7 +2,7 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ─── Base Dialog Shell ────────────────────────────────────────────────────────
 
@@ -59,12 +59,12 @@ class AppDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (header != null) header!,
+            ?header,
             if (body != null)
               Flexible(
                 child: SingleChildScrollView(child: body!),
               ),
-            if (footer != null) footer!,
+            ?footer,
             if (showCloseButton && header == null && body == null)
               Align(
                 alignment: Alignment.topRight,

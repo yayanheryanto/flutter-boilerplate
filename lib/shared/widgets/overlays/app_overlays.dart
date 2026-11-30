@@ -4,7 +4,7 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:emas/core/utils/navigator_key.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ─── 1. AppBanner ─────────────────────────────────────────────────────────────
 
@@ -148,7 +148,7 @@ class AppProgressOverlay {
     _entry = OverlayEntry(
       builder: (_) => ValueListenableBuilder(
         valueListenable: _notifier,
-        builder: (ctx, value, __) => _ProgressOverlayWidget(
+        builder: (ctx, value, _) => _ProgressOverlayWidget(
           progress: value.progress,
           message: value.message,
         ),

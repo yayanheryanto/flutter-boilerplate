@@ -2,7 +2,7 @@ import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/features/kyc/domain/entities/account_type.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum VerificationStepState { completed, active, inactive }
 

@@ -5,7 +5,7 @@ import 'package:emas/features/dashboard/presentation/dummy/home_dummy_data.dart'
 import 'package:emas/features/auction/presentation/widgets/bid_card.dart';
 import 'package:emas/features/dashboard/presentation/widgets/home/metric_card.dart';
 import 'package:emas/features/dashboard/presentation/widgets/home/section_header.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ActivitySection extends StatelessWidget {
   const ActivitySection({super.key});

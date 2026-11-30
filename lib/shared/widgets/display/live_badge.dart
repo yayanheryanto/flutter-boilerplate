@@ -1,6 +1,6 @@
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/display/app_display.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LiveBadge extends StatefulWidget {
   const LiveBadge({super.key});

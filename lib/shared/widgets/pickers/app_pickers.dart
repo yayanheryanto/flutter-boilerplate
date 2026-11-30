@@ -4,7 +4,7 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:emas/shared/widgets/bottomsheets/app_bottom_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 // ─── AppColorPicker ───────────────────────────────────────────────────────────
@@ -131,7 +131,7 @@ class _AppColorPickerState extends State<AppColorPicker> {
                 ),
                 const SizedBox(width: 8),
                 AppText(
-                  '#${_selected!.value.toRadixString(16).substring(2).toUpperCase()}',
+                  '#${_selected!.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
                   variant: AppTextVariant.labelMedium,
                   fontWeight: FontWeight.w600,
                 ),
@@ -243,7 +243,7 @@ class _HexColorDialogState extends State<_HexColorDialog> {
   void initState() {
     super.initState();
     if (widget.initial != null) {
-      _ctrl.text = widget.initial!.value.toRadixString(16).substring(2).toUpperCase();
+      _ctrl.text = widget.initial!.toARGB32().toRadixString(16).substring(2).toUpperCase();
       _preview = widget.initial;
     }
   }

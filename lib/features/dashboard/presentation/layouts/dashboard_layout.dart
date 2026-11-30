@@ -9,7 +9,7 @@ import 'package:emas/features/dashboard/presentation/sections/home/category_sect
 import 'package:emas/features/promo/presentation/widgets/promo_carousel.dart';
 import 'package:emas/features/dashboard/presentation/sections/home/dashboard_header.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:emas/features/dashboard/presentation/dummy/home_dummy_data.dart';

@@ -2,7 +2,7 @@ import 'package:emas/core/constants/images.dart';
 import 'package:emas/shared/widgets/notification/notification_widgets.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/shared/widgets/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({super.key});

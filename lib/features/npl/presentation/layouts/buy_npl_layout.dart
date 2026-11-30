@@ -10,7 +10,7 @@ import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:emas/features/npl/presentation/dummy/npl_dummy_data.dart';
 
@@ -75,7 +75,7 @@ class _BuyNPLLayoutState extends State<BuyNPLLayout> {
                 : ListView.separated(
                     padding: const EdgeInsets.all(AppSpacings.md),
                     itemCount: _filteredItems.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: AppSpacings.md),
+                    separatorBuilder: (_, _) => const SizedBox(height: AppSpacings.md),
                     itemBuilder: (context, i) => _NPLCard(item: _filteredItems[i]),
                   ),
           ),

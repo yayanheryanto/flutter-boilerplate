@@ -1,7 +1,7 @@
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AuctionScheduleData {
   final String itemName;

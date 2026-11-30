@@ -1,5 +1,5 @@
 import 'package:emas/features/dashboard/presentation/sections/home/auction_schedule_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
 

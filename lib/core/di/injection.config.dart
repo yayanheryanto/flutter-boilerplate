@@ -1,4 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
 
 // **************************************************************************
 // InjectableConfigGenerator
@@ -8,6 +9,7 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:connectivity_plus/connectivity_plus.dart' as _i895;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:image_picker/image_picker.dart' as _i183;
@@ -49,9 +51,9 @@ import '../../features/auth/domain/usecases/auth/get_cached_usecase.dart'
 import '../../features/auth/domain/usecases/auth/login_usecase.dart' as _i985;
 import '../../features/auth/domain/usecases/auth/logout_usecase.dart' as _i726;
 import '../../features/auth/domain/usecases/auth/otp_usecase.dart' as _i880;
-import '../../features/auth/domain/usecases/auth/register_usecase.dart' as _i47;
+import '../../features/auth/domain/usecases/auth/register_usecase.dart' as _i48;
 import '../../features/auth/presentation/bloc/auth_bloc.dart' as _i797;
-import '../../features/auth/presentation/bloc/login/login_bloc.dart' as _i4002;
+import '../../features/auth/presentation/bloc/login/login_bloc.dart' as _i208;
 import '../../features/auth/presentation/bloc/otp/otp_bloc.dart' as _i75;
 import '../../features/auth/presentation/bloc/register/register_bloc.dart'
     as _i210;
@@ -72,24 +74,24 @@ import '../../features/npl/presentation/bloc/buy_npl_confirmation/buy_npl_confir
 import '../../features/npl/presentation/bloc/buy_npl_detail/buy_npl_detail_bloc.dart'
     as _i520;
 import '../../features/profile/presentation/bloc/logout/logout_cubit.dart'
-    as _i4001;
+    as _i837;
 import '../../features/promo/data/datasources/promo_remote_datasource.dart'
-    as _i5001;
+    as _i560;
 import '../../features/promo/data/repositories/promo_repository_impl.dart'
-    as _i5002;
-import '../../features/promo/di/promo_module.dart' as _i5003;
+    as _i1008;
+import '../../features/promo/di/promo_module.dart' as _i840;
 import '../../features/promo/domain/repositories/promo_repository.dart'
-    as _i5004;
-import '../../features/promo/domain/usecases/promo_usecases.dart' as _i5005;
+    as _i536;
+import '../../features/promo/domain/usecases/promo_usecases.dart' as _i999;
 import '../../features/promo/presentation/bloc/promo_detail/promo_detail_bloc.dart'
-    as _i5006;
+    as _i728;
 import '../../features/promo/presentation/bloc/promo_list/promo_list_bloc.dart'
-    as _i5007;
+    as _i172;
 import '../bloc/notification_bloc.dart' as _i1015;
 import '../firebase/firebase_services.dart' as _i454;
 import '../firebase/notification_service.dart' as _i650;
 import '../network/dio_client.dart' as _i667;
-import '../network/interceptors/api_envelope_interceptor.dart' as _i4003;
+import '../network/interceptors/api_envelope_interceptor.dart' as _i1053;
 import '../network/interceptors/auth_interceptor.dart' as _i745;
 import '../network/interceptors/logging_interceptor.dart' as _i344;
 import '../network/interceptors/mock_interceptor.dart' as _i392;
@@ -97,7 +99,7 @@ import '../network/interceptors/retry_interceptor.dart' as _i914;
 import '../network/mock/mock_api.dart' as _i1005;
 import '../services/camera_service.dart' as _i860;
 import '../services/connectivity_service.dart' as _i47;
-import '../services/device_id_service.dart' as _i6001;
+import '../services/device_id_service.dart' as _i148;
 import '../services/file_picker_service.dart' as _i108;
 import '../services/permission_service.dart' as _i165;
 import '../services/socket/app_socket_service.dart' as _i145;
@@ -106,16 +108,12 @@ import '../services/token_service.dart' as _i227;
 import 'app_module.dart' as _i460;
 
 extension GetItInjectableX on _i174.GetIt {
-// initializes the registration of main-scope dependencies inside of GetIt
+  // initializes the registration of main-scope dependencies inside of GetIt
   _i174.GetIt init({
     String? environment,
     _i526.EnvironmentFilter? environmentFilter,
   }) {
-    final gh = _i526.GetItHelper(
-      this,
-      environment,
-      environmentFilter,
-    );
+    final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final mockModule = _$MockModule();
     final appModule = _$AppModule();
     final authModule = _$AuthModule();
@@ -124,148 +122,207 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i847.JoinAuctionBloc>(() => _i847.JoinAuctionBloc());
     gh.factory<_i72.DashboardBloc>(() => _i72.DashboardBloc());
     gh.factory<_i544.BuyNplConfirmationBloc>(
-        () => _i544.BuyNplConfirmationBloc());
+      () => _i544.BuyNplConfirmationBloc(),
+    );
     gh.factory<_i520.BuyNplDetailBloc>(() => _i520.BuyNplDetailBloc());
+    gh.singleton<_i1005.MockRegistry>(() => mockModule.mockRegistry);
+    gh.singleton<_i1053.ApiEnvelopeInterceptor>(
+      () => _i1053.ApiEnvelopeInterceptor(),
+    );
     gh.singleton<_i344.LoggingInterceptor>(() => _i344.LoggingInterceptor());
     gh.singleton<_i914.RetryInterceptor>(() => _i914.RetryInterceptor());
-    gh.singleton<_i4003.ApiEnvelopeInterceptor>(
-        () => _i4003.ApiEnvelopeInterceptor());
-    gh.singleton<_i1005.MockRegistry>(() => mockModule.mockRegistry);
     gh.lazySingleton<_i183.ImagePicker>(() => appModule.imagePicker);
     gh.lazySingleton<_i895.Connectivity>(() => appModule.connectivity);
     gh.lazySingleton<_i454.CrashlyticsService>(
-        () => _i454.FirebaseCrashlyticsService());
+      () => _i454.FirebaseCrashlyticsService(),
+    );
     gh.lazySingleton<_i108.FilePickerService>(
-        () => _i108.FilePickerServiceImpl());
+      () => _i108.FilePickerServiceImpl(),
+    );
     gh.lazySingleton<_i165.PermissionService>(
-        () => _i165.PermissionServiceImpl());
+      () => _i165.PermissionServiceImpl(),
+    );
+    gh.lazySingleton<_i148.DeviceIdService>(() => _i148.HiveDeviceIdService());
     gh.lazySingleton<_i992.AuthLocalDataSource>(
-        () => _i992.HiveAuthLocalDataSource());
+      () => _i992.HiveAuthLocalDataSource(),
+    );
     gh.factory<_i595.AuctionDataSource>(() => _i595.AuctionDummyDataSource());
     gh.lazySingleton<_i454.AnalyticsService>(
-        () => _i454.FirebaseAnalyticsService());
-    gh.singleton<_i392.MockInterceptor>(
-        () => _i392.MockInterceptor(gh<_i1005.MockRegistry>()));
+      () => _i454.FirebaseAnalyticsService(),
+    );
     gh.lazySingleton<_i145.AppSocketService>(() => _i436.DummySocketService());
     gh.lazySingleton<_i454.RemoteConfigService>(
-        () => _i454.FirebaseRemoteConfigService());
+      () => _i454.FirebaseRemoteConfigService(),
+    );
     gh.lazySingleton<_i227.TokenService>(() => _i227.HiveTokenService());
-    gh.lazySingleton<_i6001.DeviceIdService>(
-        () => _i6001.HiveDeviceIdService());
     gh.lazySingleton<_i650.NotificationService>(
-        () => _i650.AppNotificationService());
-    gh.factory<_i302.LiveAuctionSocketDataSource>(() =>
-        _i302.LiveAuctionSocketDataSourceImpl(gh<_i145.AppSocketService>()));
-    gh.lazySingleton<_i860.CameraService>(
-        () => _i860.CameraServiceImpl(gh<_i183.ImagePicker>()));
-    gh.factory<_i57.LiveAuctionRepository>(() =>
-        _i439.LiveAuctionRepositoryImpl(
-            gh<_i302.LiveAuctionSocketDataSource>()));
+      () => _i650.AppNotificationService(),
+    );
+    gh.singleton<_i392.MockInterceptor>(
+      () => _i392.MockInterceptor(gh<_i1005.MockRegistry>()),
+    );
     gh.singleton<_i745.AuthInterceptor>(
-        () => _i745.AuthInterceptor(gh<_i227.TokenService>()));
-    gh.lazySingleton<_i47.ConnectivityService>(
-        () => _i47.ConnectivityServiceImpl(gh<_i895.Connectivity>()));
-    gh.lazySingleton<_i256.AuctionRepository>(
-        () => _i350.AuctionRepositoryImpl(gh<_i595.AuctionDataSource>()));
+      () => _i745.AuthInterceptor(gh<_i227.TokenService>()),
+    );
+    gh.factory<_i302.LiveAuctionSocketDataSource>(
+      () => _i302.LiveAuctionSocketDataSourceImpl(gh<_i145.AppSocketService>()),
+    );
     gh.factory<_i1015.NotificationBloc>(
-        () => _i1015.NotificationBloc(gh<_i650.NotificationService>()));
-    gh.factory<_i687.GetAuctionsByCategoryUseCase>(() =>
-        _i687.GetAuctionsByCategoryUseCase(gh<_i256.AuctionRepository>()));
+      () => _i1015.NotificationBloc(gh<_i650.NotificationService>()),
+    );
+    gh.lazySingleton<_i256.AuctionRepository>(
+      () => _i350.AuctionRepositoryImpl(gh<_i595.AuctionDataSource>()),
+    );
+    gh.singleton<_i667.DioClient>(
+      () => _i667.DioClient(
+        gh<_i745.AuthInterceptor>(),
+        gh<_i344.LoggingInterceptor>(),
+        gh<_i914.RetryInterceptor>(),
+        gh<_i392.MockInterceptor>(),
+        gh<_i1053.ApiEnvelopeInterceptor>(),
+      ),
+    );
     gh.factory<_i297.GetAuctionListUseCase>(
-        () => _i297.GetAuctionListUseCase(gh<_i256.AuctionRepository>()));
-    gh.factory<_i891.WatchLiveAuctionEventsUseCase>(() =>
-        _i891.WatchLiveAuctionEventsUseCase(gh<_i57.LiveAuctionRepository>()));
-    gh.factory<_i891.WatchLiveAuctionConnectionUseCase>(() =>
-        _i891.WatchLiveAuctionConnectionUseCase(
-            gh<_i57.LiveAuctionRepository>()));
-    gh.factory<_i891.JoinLiveAuctionUseCase>(
-        () => _i891.JoinLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()));
-    gh.factory<_i891.PlaceLiveBidUseCase>(
-        () => _i891.PlaceLiveBidUseCase(gh<_i57.LiveAuctionRepository>()));
-    gh.factory<_i891.LeaveLiveAuctionUseCase>(
-        () => _i891.LeaveLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()));
-    gh.factory<_i470.LiveAuctionBloc>(() => _i470.LiveAuctionBloc(
-          gh<_i891.WatchLiveAuctionEventsUseCase>(),
-          gh<_i891.WatchLiveAuctionConnectionUseCase>(),
-          gh<_i891.JoinLiveAuctionUseCase>(),
-          gh<_i891.PlaceLiveBidUseCase>(),
-          gh<_i891.LeaveLiveAuctionUseCase>(),
-        ));
-    gh.factory<_i423.CategoryBloc>(
-        () => _i423.CategoryBloc(gh<_i687.GetAuctionsByCategoryUseCase>()));
-    gh.singleton<_i667.DioClient>(() => _i667.DioClient(
-          gh<_i745.AuthInterceptor>(),
-          gh<_i344.LoggingInterceptor>(),
-          gh<_i914.RetryInterceptor>(),
-          gh<_i392.MockInterceptor>(),
-          gh<_i4003.ApiEnvelopeInterceptor>(),
-        ));
-    gh.factory<_i189.AuctionListBloc>(
-        () => _i189.AuctionListBloc(gh<_i297.GetAuctionListUseCase>()));
-    gh.lazySingleton<_i5001.PromoRemoteDataSource>(
-        () => promoModule.promoRemoteDataSource(gh<_i667.DioClient>()));
-    gh.lazySingleton<_i5004.PromoRepository>(
-        () => _i5002.PromoRepositoryImpl(gh<_i5001.PromoRemoteDataSource>()));
-    gh.factory<_i5005.GetPromosUseCase>(
-        () => _i5005.GetPromosUseCase(gh<_i5004.PromoRepository>()));
-    gh.factory<_i5005.GetPromoDetailUseCase>(
-        () => _i5005.GetPromoDetailUseCase(gh<_i5004.PromoRepository>()));
-    gh.factory<_i5007.PromoListBloc>(
-        () => _i5007.PromoListBloc(gh<_i5005.GetPromosUseCase>()));
-    gh.factory<_i5006.PromoDetailBloc>(
-        () => _i5006.PromoDetailBloc(gh<_i5005.GetPromoDetailUseCase>()));
+      () => _i297.GetAuctionListUseCase(gh<_i256.AuctionRepository>()),
+    );
+    gh.factory<_i687.GetAuctionsByCategoryUseCase>(
+      () => _i687.GetAuctionsByCategoryUseCase(gh<_i256.AuctionRepository>()),
+    );
+    gh.lazySingleton<_i860.CameraService>(
+      () => _i860.CameraServiceImpl(gh<_i183.ImagePicker>()),
+    );
     gh.lazySingleton<_i161.AuthRemoteDataSource>(
-        () => authModule.authRemoteDataSource(gh<_i667.DioClient>()));
-    gh.lazySingleton<_i787.AuthRepository>(() => _i153.AuthRepositoryImpl(
-          gh<_i161.AuthRemoteDataSource>(),
-          gh<_i992.AuthLocalDataSource>(),
-          gh<_i227.TokenService>(),
-          gh<_i6001.DeviceIdService>(),
-        ));
+      () => authModule.authRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i560.PromoRemoteDataSource>(
+      () => promoModule.promoRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i47.ConnectivityService>(
+      () => _i47.ConnectivityServiceImpl(gh<_i895.Connectivity>()),
+    );
+    gh.lazySingleton<_i536.PromoRepository>(
+      () => _i1008.PromoRepositoryImpl(gh<_i560.PromoRemoteDataSource>()),
+    );
+    gh.lazySingleton<_i787.AuthRepository>(
+      () => _i153.AuthRepositoryImpl(
+        gh<_i161.AuthRemoteDataSource>(),
+        gh<_i992.AuthLocalDataSource>(),
+        gh<_i227.TokenService>(),
+        gh<_i148.DeviceIdService>(),
+      ),
+    );
+    gh.factory<_i423.CategoryBloc>(
+      () => _i423.CategoryBloc(gh<_i687.GetAuctionsByCategoryUseCase>()),
+    );
+    gh.factory<_i189.AuctionListBloc>(
+      () => _i189.AuctionListBloc(gh<_i297.GetAuctionListUseCase>()),
+    );
+    gh.factory<_i57.LiveAuctionRepository>(
+      () => _i439.LiveAuctionRepositoryImpl(
+        gh<_i302.LiveAuctionSocketDataSource>(),
+      ),
+    );
+    gh.factory<_i999.GetPromosUseCase>(
+      () => _i999.GetPromosUseCase(gh<_i536.PromoRepository>()),
+    );
+    gh.factory<_i999.GetPromoDetailUseCase>(
+      () => _i999.GetPromoDetailUseCase(gh<_i536.PromoRepository>()),
+    );
     gh.factory<_i911.ForgotPasswordUseCase>(
-        () => _i911.ForgotPasswordUseCase(gh<_i787.AuthRepository>()));
+      () => _i911.ForgotPasswordUseCase(gh<_i787.AuthRepository>()),
+    );
     gh.factory<_i25.GetCachedAuthUseCase>(
-        () => _i25.GetCachedAuthUseCase(gh<_i787.AuthRepository>()));
-    gh.singleton<_i180.AppRouter>(
-        () => _i180.AppRouter(gh<_i25.GetCachedAuthUseCase>()));
+      () => _i25.GetCachedAuthUseCase(gh<_i787.AuthRepository>()),
+    );
     gh.factory<_i985.LoginUseCase>(
-        () => _i985.LoginUseCase(gh<_i787.AuthRepository>()));
+      () => _i985.LoginUseCase(gh<_i787.AuthRepository>()),
+    );
     gh.factory<_i726.LogoutUseCase>(
-        () => _i726.LogoutUseCase(gh<_i787.AuthRepository>()));
-    gh.factory<_i47.RegisterUseCase>(
-        () => _i47.RegisterUseCase(gh<_i787.AuthRepository>()));
+      () => _i726.LogoutUseCase(gh<_i787.AuthRepository>()),
+    );
     gh.factory<_i880.RequestOtpUseCase>(
-        () => _i880.RequestOtpUseCase(gh<_i787.AuthRepository>()));
+      () => _i880.RequestOtpUseCase(gh<_i787.AuthRepository>()),
+    );
     gh.factory<_i880.VerifyOtpUseCase>(
-        () => _i880.VerifyOtpUseCase(gh<_i787.AuthRepository>()));
+      () => _i880.VerifyOtpUseCase(gh<_i787.AuthRepository>()),
+    );
     gh.factory<_i880.ResendOtpUseCase>(
-        () => _i880.ResendOtpUseCase(gh<_i787.AuthRepository>()));
-    gh.factory<_i75.OtpBloc>(() => _i75.OtpBloc(
-          gh<_i880.RequestOtpUseCase>(),
-          gh<_i880.VerifyOtpUseCase>(),
-          gh<_i880.ResendOtpUseCase>(),
-          gh<_i454.AnalyticsService>(),
-          gh<_i454.CrashlyticsService>(),
-        ));
-    gh.factory<_i4002.LoginBloc>(() => _i4002.LoginBloc(
-          gh<_i985.LoginUseCase>(),
-          gh<_i454.AnalyticsService>(),
-          gh<_i454.CrashlyticsService>(),
-        ));
-    gh.factory<_i797.AuthBloc>(() => _i797.AuthBloc(
-          gh<_i370.LogoutUseCase>(),
-          gh<_i370.GetCachedAuthUseCase>(),
-          gh<_i370.ForgotPasswordUseCase>(),
-          gh<_i454.AnalyticsService>(),
-          gh<_i454.CrashlyticsService>(),
-        ));
+      () => _i880.ResendOtpUseCase(gh<_i787.AuthRepository>()),
+    );
+    gh.factory<_i48.RegisterUseCase>(
+      () => _i48.RegisterUseCase(gh<_i787.AuthRepository>()),
+    );
+    gh.factory<_i728.PromoDetailBloc>(
+      () => _i728.PromoDetailBloc(gh<_i999.GetPromoDetailUseCase>()),
+    );
+    gh.factory<_i75.OtpBloc>(
+      () => _i75.OtpBloc(
+        gh<_i880.RequestOtpUseCase>(),
+        gh<_i880.VerifyOtpUseCase>(),
+        gh<_i880.ResendOtpUseCase>(),
+        gh<_i454.AnalyticsService>(),
+        gh<_i454.CrashlyticsService>(),
+      ),
+    );
+    gh.factory<_i208.LoginBloc>(
+      () => _i208.LoginBloc(
+        gh<_i985.LoginUseCase>(),
+        gh<_i454.AnalyticsService>(),
+        gh<_i454.CrashlyticsService>(),
+      ),
+    );
+    gh.singleton<_i180.AppRouter>(
+      () => _i180.AppRouter(gh<_i25.GetCachedAuthUseCase>()),
+    );
+    gh.factory<_i172.PromoListBloc>(
+      () => _i172.PromoListBloc(gh<_i999.GetPromosUseCase>()),
+    );
+    gh.factory<_i891.WatchLiveAuctionEventsUseCase>(
+      () =>
+          _i891.WatchLiveAuctionEventsUseCase(gh<_i57.LiveAuctionRepository>()),
+    );
+    gh.factory<_i891.WatchLiveAuctionConnectionUseCase>(
+      () => _i891.WatchLiveAuctionConnectionUseCase(
+        gh<_i57.LiveAuctionRepository>(),
+      ),
+    );
+    gh.factory<_i891.JoinLiveAuctionUseCase>(
+      () => _i891.JoinLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()),
+    );
+    gh.factory<_i891.PlaceLiveBidUseCase>(
+      () => _i891.PlaceLiveBidUseCase(gh<_i57.LiveAuctionRepository>()),
+    );
+    gh.factory<_i891.LeaveLiveAuctionUseCase>(
+      () => _i891.LeaveLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()),
+    );
     gh.factory<_i210.RegisterBloc>(
-        () => _i210.RegisterBloc(gh<_i47.RegisterUseCase>()));
-    gh.factory<_i4001.LogoutCubit>(() => _i4001.LogoutCubit(
-          gh<_i726.LogoutUseCase>(),
-          gh<_i454.AnalyticsService>(),
-          gh<_i454.CrashlyticsService>(),
-        ));
+      () => _i210.RegisterBloc(gh<_i48.RegisterUseCase>()),
+    );
+    gh.factory<_i837.LogoutCubit>(
+      () => _i837.LogoutCubit(
+        gh<_i726.LogoutUseCase>(),
+        gh<_i454.AnalyticsService>(),
+        gh<_i454.CrashlyticsService>(),
+      ),
+    );
+    gh.factory<_i797.AuthBloc>(
+      () => _i797.AuthBloc(
+        gh<_i370.LogoutUseCase>(),
+        gh<_i370.GetCachedAuthUseCase>(),
+        gh<_i370.ForgotPasswordUseCase>(),
+        gh<_i454.AnalyticsService>(),
+        gh<_i454.CrashlyticsService>(),
+      ),
+    );
+    gh.factory<_i470.LiveAuctionBloc>(
+      () => _i470.LiveAuctionBloc(
+        gh<_i891.WatchLiveAuctionEventsUseCase>(),
+        gh<_i891.WatchLiveAuctionConnectionUseCase>(),
+        gh<_i891.JoinLiveAuctionUseCase>(),
+        gh<_i891.PlaceLiveBidUseCase>(),
+        gh<_i891.LeaveLiveAuctionUseCase>(),
+      ),
+    );
     return this;
   }
 }
@@ -276,4 +333,4 @@ class _$AppModule extends _i460.AppModule {}
 
 class _$AuthModule extends _i433.AuthModule {}
 
-class _$PromoModule extends _i5003.PromoModule {}
+class _$PromoModule extends _i840.PromoModule {}

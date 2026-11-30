@@ -5,7 +5,7 @@ import 'package:emas/shared/widgets/display/app_display.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
 import 'package:emas/core/utils/short_formatters.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BidCard extends StatelessWidget {
   final AuctionItem item;

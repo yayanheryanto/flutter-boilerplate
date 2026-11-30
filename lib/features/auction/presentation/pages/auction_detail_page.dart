@@ -8,7 +8,7 @@ import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/auction/presentation/bloc/auction_detail/auction_detail_bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 // ─── Page ─────────────────────────────────────────────────────────────────────

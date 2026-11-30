@@ -4,7 +4,7 @@ import 'package:emas/features/auction/domain/entities/auction_item.dart';
 import 'package:emas/features/auction/presentation/widgets/auction_card.dart';
 import 'package:emas/shared/widgets/display/live_badge.dart';
 import 'package:emas/features/dashboard/presentation/widgets/home/section_header.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EndingSoonSection extends StatelessWidget {
   final List<AuctionItem> items;
