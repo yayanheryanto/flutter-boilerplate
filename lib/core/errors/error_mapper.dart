@@ -3,6 +3,13 @@ import 'package:dio/dio.dart';
 import 'package:emas/core/errors/app_exception.dart';
 import 'package:emas/core/errors/app_failure.dart';
 
+/// Satu-satunya tempat yang menerjemahkan error teknis menjadi [AppFailure].
+///
+/// Body error yang dibaca:
+/// ```json
+/// { "message": "...", "code": "OTP_EXPIRED", "errors": { "field": ["..."] } }
+/// ```
+/// Bila `message` kosong, dipakai pesan bawaan per status (bahasa Indonesia).
 class ErrorMapper {
   ErrorMapper._();
 
@@ -17,39 +24,70 @@ class ErrorMapper {
         return const NetworkFailure();
 
       case DioExceptionType.badResponse:
-        final statusCode = e.response?.statusCode;
-        final message = _extractMessage(e.response?.data);
-
-        switch (statusCode) {
-          case 400:
-            return ServerFailure(message: message, statusCode: statusCode);
-          case 401:
-            return UnauthorizedFailure(message: message);
-          case 404:
-            return NotFoundFailure(message: message);
-          case 422:
-            final errors = _extractValidationErrors(e.response?.data);
-            return ValidationFailure(
-              message: message,
-              statusCode: statusCode,
-              errors: errors,
-            );
-          case 500:
-          case 502:
-          case 503:
-            return ServerFailure(
-              message: 'Server error. Please try again later.',
-              statusCode: statusCode,
-            );
-          default:
-            return ServerFailure(message: message, statusCode: statusCode);
-        }
+        return _mapResponse(e.response);
 
       case DioExceptionType.cancel:
-        return const UnknownFailure(message: 'Request was cancelled');
+        return const UnknownFailure(message: 'Permintaan dibatalkan.');
 
       default:
         return const UnknownFailure();
+    }
+  }
+
+  static AppFailure _mapResponse(Response<dynamic>? response) {
+    final statusCode = response?.statusCode;
+    final data = response?.data;
+    final message = _extractMessage(data);
+    final code = _extractCode(data);
+    final errors = _extractValidationErrors(data);
+
+    switch (statusCode) {
+      case 400:
+        // Sebagian backend memakai 400 untuk validasi → tetap tampil per field.
+        if (errors != null) {
+          return message == null
+              ? ValidationFailure(statusCode: 400, code: code, errors: errors)
+              : ValidationFailure(message: message, statusCode: 400, code: code, errors: errors);
+        }
+        return ServerFailure(message: message ?? 'Permintaan tidak valid.', statusCode: 400, code: code);
+
+      case 401:
+        return message == null
+            ? UnauthorizedFailure(code: code)
+            : UnauthorizedFailure(message: message, code: code);
+
+      case 403:
+        return message == null ? ForbiddenFailure(code: code) : ForbiddenFailure(message: message, code: code);
+
+      case 404:
+        return message == null ? NotFoundFailure(code: code) : NotFoundFailure(message: message, code: code);
+
+      case 409:
+        return message == null ? ConflictFailure(code: code) : ConflictFailure(message: message, code: code);
+
+      case 422:
+        return message == null
+            ? ValidationFailure(code: code, errors: errors)
+            : ValidationFailure(message: message, code: code, errors: errors);
+
+      case 429:
+        return message == null
+            ? TooManyRequestsFailure(code: code)
+            : TooManyRequestsFailure(message: message, code: code);
+
+      default:
+        if (statusCode != null && statusCode >= 500) {
+          // Pesan 5xx dari server bisa berisi detail teknis → pakai pesan umum,
+          // kecuali backend sengaja mengirim error ber-`code` untuk user.
+          return code != null && message != null
+              ? ServerFailure(message: message, statusCode: statusCode, code: code)
+              : ServerFailure(statusCode: statusCode, code: code);
+        }
+        return ServerFailure(
+          message: message ?? 'Terjadi kesalahan. Coba lagi.',
+          statusCode: statusCode,
+          code: code,
+        );
     }
   }
 
@@ -70,14 +108,17 @@ class ErrorMapper {
     return UnknownFailure(message: e.message);
   }
 
-  static String _extractMessage(dynamic data) {
-    if (data == null) return 'An error occurred';
-    if (data is Map<String, dynamic>) {
-      return data['message']?.toString() ??
-          data['error']?.toString() ??
-          'An error occurred';
-    }
-    return 'An error occurred';
+  /// `message` (atau `error`) dari body; `null` bila tidak ada/kosong.
+  static String? _extractMessage(dynamic data) {
+    if (data is! Map<String, dynamic>) return null;
+    final value = (data['message'] ?? data['error'])?.toString().trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  static String? _extractCode(dynamic data) {
+    if (data is! Map<String, dynamic>) return null;
+    final value = data['code']?.toString().trim();
+    return value == null || value.isEmpty ? null : value;
   }
 
   static Map<String, List<String>>? _extractValidationErrors(dynamic data) {

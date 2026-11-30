@@ -198,7 +198,11 @@ class AuthMockApi {
       return MockResponse.error(409, 'Nomor handphone sudah terverifikasi, silakan masuk');
     }
     if (phone == otpErrorPhone) {
-      return MockResponse.error(503, 'Layanan SMS sedang gangguan, coba kirim ulang');
+      return MockResponse.error(
+        503,
+        'Layanan SMS sedang gangguan, coba kirim ulang',
+        code: 'OTP_DELIVERY_FAILED',
+      );
     }
 
     final id = 'otp_${DateTime.now().millisecondsSinceEpoch}';

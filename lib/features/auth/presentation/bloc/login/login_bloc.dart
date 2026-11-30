@@ -6,6 +6,7 @@ import 'package:injectable/injectable.dart';
 
 import 'package:emas/core/errors/app_failure.dart';
 import 'package:emas/core/firebase/firebase_services.dart';
+import 'package:emas/features/auth/domain/auth_error_codes.dart';
 import 'package:emas/features/auth/domain/entities/auth_entity.dart';
 import 'package:emas/features/auth/domain/usecases/auth/login_usecase.dart';
 import 'package:emas/features/auth/domain/usecases/auth/register_usecase.dart';
@@ -42,8 +43,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
     result.fold(
       (failure) {
-        unawaited(_crashlytics.log('Login failed: ${failure.statusCode} ${failure.message}'));
-        if (failure.statusCode == 403) {
+        unawaited(_crashlytics.log('Login failed: ${failure.statusCode} ${failure.code} ${failure.message}'));
+        // Bercabang berdasarkan `code`, bukan angka status: 403 bisa juga
+        // berarti akun diblokir, yang tidak boleh diarahkan ke OTP.
+        if (failure.code == AuthErrorCodes.accountNotVerified) {
           // Akun ada tapi nomor HP belum diverifikasi → arahkan ke OTP.
           emit(LoginNeedsVerification(phone: normalizePhone(event.phone), message: failure.message));
         } else {

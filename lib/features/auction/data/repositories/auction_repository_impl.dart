@@ -5,6 +5,7 @@ import 'package:emas/features/auction/data/datasources/auction_datasource.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/features/auction/domain/repositories/auction_repository.dart';
+import 'package:emas/core/utils/app_logger.dart';
 
 @LazySingleton(as: AuctionRepository)
 class AuctionRepositoryImpl implements AuctionRepository {
@@ -16,8 +17,9 @@ class AuctionRepositoryImpl implements AuctionRepository {
   Future<Either<AppFailure, List<AuctionListItem>>> getAuctionList() async {
     try {
       return Right(await _dataSource.getAuctionList());
-    } catch (e) {
-      return Left(UnknownFailure(message: e.toString()));
+    } catch (e, st) {
+      AppLogger.e('Unexpected error', tag: 'AuctionRepository', error: e, stackTrace: st);
+      return const Left(UnknownFailure());
     }
   }
 
@@ -27,8 +29,9 @@ class AuctionRepositoryImpl implements AuctionRepository {
   ) async {
     try {
       return Right(await _dataSource.getAuctionsByCategory(category));
-    } catch (e) {
-      return Left(UnknownFailure(message: e.toString()));
+    } catch (e, st) {
+      AppLogger.e('Unexpected error', tag: 'AuctionRepository', error: e, stackTrace: st);
+      return const Left(UnknownFailure());
     }
   }
 }

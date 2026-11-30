@@ -32,9 +32,24 @@ datasource hanya memetakan isi `response`. `reff_no` disimpan di
 ```
 
 `code` opsional: kode error yang bisa dibaca mesin (mis. `OTP_EXPIRED`,
-`OTP_INVALID`, `ACCOUNT_NOT_VERIFIED`) untuk membedakan sebab dengan status
-HTTP yang sama — aplikasi sebaiknya bercabang berdasarkan `code`, bukan teks
-`message`.
+`OTP_INVALID`, `ACCOUNT_NOT_VERIFIED`, `OTP_DELIVERY_FAILED`) untuk membedakan
+sebab dengan status HTTP yang sama — aplikasi bercabang berdasarkan `code`
+(`AppFailure.code`, konstanta di `lib/features/auth/domain/auth_error_codes.dart`),
+bukan angka status atau teks `message`.
+
+### Penanganan di aplikasi (`lib/core/errors/error_mapper.dart`)
+
+| Status | `AppFailure` | Pesan yang tampil |
+|---|---|---|
+| 400 tanpa `errors` | `ServerFailure` | `message`, atau "Permintaan tidak valid." |
+| 400 / 422 dengan `errors` | `ValidationFailure` | `message` + pesan per field di bawah input |
+| 401 | `UnauthorizedFailure` | `message`, atau "Sesi Anda telah berakhir…" |
+| 403 | `ForbiddenFailure` | `message`, atau "Anda tidak memiliki akses…" |
+| 404 | `NotFoundFailure` | `message`, atau "Data tidak ditemukan." |
+| 409 | `ConflictFailure` | `message`, atau "Data sudah ada…" |
+| 429 | `TooManyRequestsFailure` | `message`, atau "Terlalu banyak permintaan…" |
+| 5xx | `ServerFailure` | "Terjadi gangguan pada server…" — `message` server hanya dipakai bila body juga membawa `code` |
+| Timeout / tanpa koneksi | `TimeoutFailure` / `NetworkFailure` | Pesan bawaan bahasa Indonesia |
 
 `errors` opsional dan hanya untuk `422`. Key-nya = nama field request; pesan
 pertama tampil langsung di bawah field terkait pada form.
@@ -180,7 +195,7 @@ Respons `200`
 |---|---|
 | 404 | Nomor belum terdaftar |
 | 409 | Nomor sudah terverifikasi |
-| 503 | Gagal mengirim SMS |
+| 503 | Gagal mengirim SMS (`"code": "OTP_DELIVERY_FAILED"`) |
 
 ### `POST /auth/otp/verify`
 

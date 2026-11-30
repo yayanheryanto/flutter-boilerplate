@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 import 'package:emas/core/errors/app_exception.dart';
 import 'package:emas/core/errors/app_failure.dart';
 import 'package:emas/core/errors/error_mapper.dart';
+import 'package:emas/core/utils/app_logger.dart';
 import 'package:emas/features/promo/data/datasources/promo_remote_datasource.dart';
 import 'package:emas/features/promo/domain/entities/promo.dart';
 import 'package:emas/features/promo/domain/repositories/promo_repository.dart';
@@ -38,8 +39,10 @@ class PromoRepositoryImpl implements PromoRepository {
       return Left(ErrorMapper.mapDioException(e));
     } on AppException catch (e) {
       return Left(ErrorMapper.mapException(e));
-    } catch (e) {
-      return Left(UnknownFailure(message: e.toString()));
+    } catch (e, st) {
+      // Detail teknis hanya ke log; user melihat pesan umum.
+      AppLogger.e('Unexpected error', tag: 'PromoRepository', error: e, stackTrace: st);
+      return const Left(UnknownFailure());
     }
   }
 }
