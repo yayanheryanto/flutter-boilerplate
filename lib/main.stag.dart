@@ -8,6 +8,7 @@ import 'package:emas/app/app.dart';
 import 'package:emas/core/config/app_config.dart';
 import 'package:emas/core/config/env.dart';
 import 'package:emas/core/di/injection.dart';
+import 'package:emas/core/network/security/trusted_certificates.dart';
 import 'package:emas/core/firebase/firebase_options_staging.dart';
 import 'package:emas/core/firebase/notification_service.dart';
 import 'package:emas/core/utils/app_bloc_observer.dart';
@@ -33,6 +34,9 @@ Future<void> main() async {
       options: StagingFirebaseOptions.currentPlatform,
     );
   }
+
+  // Root CA tambahan (DigiCert G5) sebelum HttpClient/Dio pertama dibuat.
+  await TrustedCertificates.install();
 
   // Configure dependency injection
   await configureDependencies(env.name);

@@ -400,6 +400,19 @@ Kontrak & skenario uji: [`docs/api/auth.md`](docs/api/auth.md), [`docs/api/promo
 
 ---
 
+## 🔒 Sertifikat Root CA Tambahan
+
+Root CA yang belum ada di trust store perangkat lama disimpan di
+`assets/certs/` dan dipasang oleh `TrustedCertificates.install()`
+(`lib/core/network/security/trusted_certificates.dart`) di setiap `main*.dart`.
+Berlaku untuk semua `HttpClient` `dart:io`: Dio, refresh token, dan gambar
+jaringan. Root bawaan sistem tetap dipercaya — ini **bukan** certificate pinning.
+
+Menambah sertifikat: taruh file `.pem` di `assets/certs/`, daftarkan di
+`pubspec.yaml` (`flutter > assets`) dan di `TrustedCertificates.assets`.
+
+Saat ini: **DigiCert TLS RSA4096 Root G5** (berlaku sampai 2046).
+
 ## 🔥 Firebase Remote Config Keys
 
 | Key | Type | Default |
