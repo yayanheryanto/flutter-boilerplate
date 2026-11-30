@@ -35,7 +35,7 @@ class MetricCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.lg),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -48,7 +48,7 @@ class MetricCard extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
+                color: color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Center(
@@ -64,7 +64,7 @@ class MetricCard extends StatelessWidget {
             AppText(
               label,
               variant: AppTextVariant.labelSmall,
-              color: scheme.onSurface.withOpacity(0.45),
+              color: scheme.onSurface.withValues(alpha: 0.45),
               height: 1.3,
             ),
           ],

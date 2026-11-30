@@ -5,8 +5,9 @@ import 'package:emas/features/auth/domain/entities/auth_entity.dart';
 part 'auth_model.freezed.dart';
 part 'auth_model.g.dart';
 
+// `abstract` wajib sejak freezed 3.
 @freezed
-class AuthModel with _$AuthModel {
+abstract class AuthModel with _$AuthModel {
   const factory AuthModel({
     @JsonKey(name: 'user_id') required String userId,
     required String email,

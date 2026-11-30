@@ -21,7 +21,10 @@ class AppDropdown<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<T>(
-      value: value,
+      // `value` deprecated sejak Flutter 3.35 → `initialValue`. Key ikut
+      // [value] agar perubahan value dari luar tetap diterapkan.
+      key: ValueKey<T?>(value),
+      initialValue: value,
       items: items,
       onChanged: onChanged,
       decoration: InputDecoration(
@@ -81,16 +84,22 @@ class AppRadio<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (label != null) {
-      return RadioListTile<T>(
-        value: value,
-        groupValue: groupValue,
-        onChanged: onChanged,
-        title: Text(label!),
-        contentPadding: EdgeInsets.zero,
-      );
-    }
-    return Radio<T>(value: value, groupValue: groupValue, onChanged: onChanged);
+    // Sejak Flutter 3.35 `groupValue`/`onChanged` pindah ke [RadioGroup].
+    final enabled = onChanged != null;
+    final Widget radio = label != null
+        ? RadioListTile<T>(
+            value: value,
+            enabled: enabled,
+            title: Text(label!),
+            contentPadding: EdgeInsets.zero,
+          )
+        : Radio<T>(value: value, enabled: enabled);
+
+    return RadioGroup<T>(
+      groupValue: groupValue,
+      onChanged: onChanged ?? (_) {},
+      child: radio,
+    );
   }
 }
 

@@ -125,7 +125,7 @@ class _ValidityBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacings.sm, vertical: AppSpacings.xs),
       decoration: BoxDecoration(
-        color: AppColors.primary500.withOpacity(0.08),
+        color: AppColors.primary500.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(

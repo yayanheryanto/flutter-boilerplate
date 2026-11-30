@@ -356,7 +356,7 @@ class _ResendButton extends StatelessWidget {
       return AppText(
         'Batas pengiriman ulang telah tercapai',
         variant: AppTextVariant.bodySmall,
-        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
       );
     }
 
@@ -378,7 +378,7 @@ class _ResendButton extends StatelessWidget {
               text: ' dalam $secondsLeft detik',
               style: TextStyle(
                 fontSize: 14,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                 fontWeight: FontWeight.normal,
               ),
             ),

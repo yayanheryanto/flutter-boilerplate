@@ -77,7 +77,7 @@ class _AppColorPickerState extends State<AppColorPicker> {
           AppText(
             widget.label,
             variant: AppTextVariant.labelLarge,
-            color: scheme.onSurface.withOpacity(0.7),
+            color: scheme.onSurface.withValues(alpha: 0.7),
           ),
           const SizedBox(height: AppSpacings.sm),
           Wrap(
@@ -125,7 +125,7 @@ class _AppColorPickerState extends State<AppColorPicker> {
                     color: _selected,
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                      color: scheme.outline.withOpacity(0.4),
+                      color: scheme.outline.withValues(alpha: 0.4),
                     ),
                   ),
                 ),
@@ -170,11 +170,11 @@ class _ColorSwatch extends StatelessWidget {
             color: isSelected
                 ? Theme.of(context).colorScheme.primary
                 : color == Colors.white
-                    ? Theme.of(context).colorScheme.outline.withOpacity(0.4)
+                    ? Theme.of(context).colorScheme.outline.withValues(alpha: 0.4)
                     : Colors.transparent,
             width: isSelected ? 3 : 1,
           ),
-          boxShadow: isSelected ? [BoxShadow(color: color.withOpacity(0.5), blurRadius: 8, spreadRadius: 1)] : null,
+          boxShadow: isSelected ? [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 8, spreadRadius: 1)] : null,
         ),
         child: isSelected
             ? Icon(
@@ -204,7 +204,7 @@ class _CustomColorButton extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: Theme.of(context).colorScheme.outline.withOpacity(0.5),
+            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
             width: 1.5,
           ),
         ),
@@ -427,7 +427,7 @@ class _AppImagePickerFieldState extends State<AppImagePickerField> {
           AppText(
             widget.label,
             variant: AppTextVariant.labelLarge,
-            color: scheme.onSurface.withOpacity(0.7),
+            color: scheme.onSurface.withValues(alpha: 0.7),
           ),
           const SizedBox(height: AppSpacings.sm),
           GestureDetector(
@@ -463,14 +463,14 @@ class _AppImagePickerFieldState extends State<AppImagePickerField> {
                                     Icon(
                                       Icons.add_photo_alternate_outlined,
                                       size: 28,
-                                      color: scheme.onSurface.withOpacity(0.4),
+                                      color: scheme.onSurface.withValues(alpha: 0.4),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       'Add photo',
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: scheme.onSurface.withOpacity(0.4),
+                                        color: scheme.onSurface.withValues(alpha: 0.4),
                                       ),
                                     ),
                                   ],

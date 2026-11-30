@@ -4,7 +4,7 @@ Enterprise-grade Flutter boilerplate with Clean Architecture, BLoC state managem
 
 ## 📋 Specs
 
-- **Flutter**: 3.22.0
+- **Flutter**: 3.50.1 (Dart 3.14, dipin lewat `.fvmrc`)
 - **Package**: `com.mf.emas` (Dart package: `emas`)
 - **Architecture**: Clean Architecture (Domain / Data / Presentation)
 - **State Management**: flutter_bloc

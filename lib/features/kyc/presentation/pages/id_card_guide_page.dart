@@ -182,7 +182,7 @@ class _TipItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final normal = Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.75),
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
           height: 1.5,
         );
     final bold = normal?.copyWith(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface);

@@ -33,20 +33,20 @@ class EmptyStateWidget extends StatelessWidget {
             Icon(
               icon ?? Icons.inbox_outlined,
               size: 64,
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
             ),
             const SizedBox(height: 16),
             AppText(
               title,
               variant: AppTextVariant.titleMedium,
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
               textAlign: TextAlign.center,
             ),
             if (subtitle != null) ...[
               const SizedBox(height: 8),
               AppText(
                 subtitle!,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -228,7 +228,7 @@ class InfoCard extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: (iconColor ?? Theme.of(context).colorScheme.primary)
-                    .withOpacity(0.12),
+                    .withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
@@ -249,7 +249,7 @@ class InfoCard extends StatelessWidget {
                   AppText(
                     subtitle!,
                     variant: AppTextVariant.bodySmall,
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
                 ],
               ],
@@ -290,7 +290,7 @@ class PaginationFooter extends StatelessWidget {
         child: AppText(
           'No more items',
           variant: AppTextVariant.bodySmall,
-          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
           textAlign: TextAlign.center,
         ),
       );

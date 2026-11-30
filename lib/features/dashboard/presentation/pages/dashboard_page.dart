@@ -63,7 +63,7 @@ class _DashboardViewState extends State<_DashboardView> {
         // baru keluar aplikasi bila sudah di Beranda.
         return PopScope(
           canPop: state.navigationIndex == 0,
-          onPopInvoked: (didPop) {
+          onPopInvokedWithResult: (didPop, _) {
             if (!didPop) {
               context.read<DashboardBloc>().add(const DashboardTabChanged(0));
             }
@@ -277,7 +277,7 @@ class _CenterFAB extends StatelessWidget {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary500.withOpacity(0.4),
+              color: AppColors.primary500.withValues(alpha: 0.4),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),

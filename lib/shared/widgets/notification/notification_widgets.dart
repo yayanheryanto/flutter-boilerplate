@@ -203,7 +203,7 @@ class _BadgeCount extends StatelessWidget {
         color: badgeColor,
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
-          BoxShadow(color: badgeColor.withOpacity(0.4), blurRadius: 4, spreadRadius: 1),
+          BoxShadow(color: badgeColor.withValues(alpha: 0.4), blurRadius: 4, spreadRadius: 1),
         ],
       ),
       child: Text(

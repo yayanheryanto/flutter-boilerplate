@@ -271,7 +271,7 @@ class _CategoryChip extends StatelessWidget {
         width: 88,
         padding: const EdgeInsets.symmetric(vertical: AppSpacings.sm),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary500.withOpacity(0.08) : AppColors.white,
+          color: isSelected ? AppColors.primary500.withValues(alpha: 0.08) : AppColors.white,
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
             color: isSelected ? AppColors.primary500 : AppColors.neutral200,

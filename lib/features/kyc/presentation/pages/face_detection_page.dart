@@ -1310,7 +1310,7 @@ class _FaceDetectionPageState extends State<FaceDetectionPage>
     // dihentikan dulu; tanpa ini kamera di-dispose saat masih streaming.
     return PopScope(
       canPop: false,
-      onPopInvoked: (didPop) {
+      onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _handleBack();
       },
       child: _buildPage(context),
@@ -1532,7 +1532,7 @@ class _CircleOverlayPainter
       dimPath,
       Paint()
         ..color =
-        Colors.black.withOpacity(
+        Colors.black.withValues(alpha: 
           0.35,
         ),
     );

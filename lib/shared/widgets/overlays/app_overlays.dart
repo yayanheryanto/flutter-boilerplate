@@ -347,7 +347,7 @@ class AppPopover {
                       boxShadow: const [
                         BoxShadow(color: Colors.black26, blurRadius: 16, offset: Offset(0, 6)),
                       ],
-                      border: Border.all(color: scheme.outline.withOpacity(0.2)),
+                      border: Border.all(color: scheme.outline.withValues(alpha: 0.2)),
                     ),
                     padding: const EdgeInsets.all(AppSpacings.md),
                     child: content,
@@ -460,7 +460,7 @@ class AppStepperOverlay {
               AppText(
                 '${index + 1}/${steps.length}',
                 variant: AppTextVariant.labelSmall,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
               ),
             ],
           ),

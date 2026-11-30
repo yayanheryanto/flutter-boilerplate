@@ -173,7 +173,7 @@ class AppTheme {
       bodySmall: TextStyle(
         fontSize: TypographyTokens.bodySmall,
         fontWeight: TypographyTokens.regular,
-        color: colorScheme.onSurface.withOpacity(0.7),
+        color: colorScheme.onSurface.withValues(alpha: 0.7),
       ),
 
       // ── Label ────────────────────────────────────────────────────────────────
@@ -295,20 +295,20 @@ class AppTheme {
         borderSide: BorderSide(color: colorScheme.error, width: 2),
       ),
       labelStyle: TextStyle(
-        color: colorScheme.onSurface.withOpacity(0.6),
+        color: colorScheme.onSurface.withValues(alpha: 0.6),
         fontSize: TypographyTokens.bodyMedium,
         fontFamily: TypographyTokens.fontFamily,
       ),
       hintStyle: TextStyle(
-        color: colorScheme.onSurface.withOpacity(0.4),
+        color: colorScheme.onSurface.withValues(alpha: 0.4),
         fontSize: TypographyTokens.bodyMedium,
         fontFamily: TypographyTokens.fontFamily,
       ),
     );
   }
 
-  static CardTheme _buildCardTheme() {
-    return CardTheme(
+  static CardThemeData _buildCardTheme() {
+    return CardThemeData(
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.lg),

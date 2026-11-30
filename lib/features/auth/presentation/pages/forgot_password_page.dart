@@ -194,7 +194,7 @@ class _SuccessView extends StatelessWidget {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: AppColors.success500.withOpacity(0.1),
+              color: AppColors.success500.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(

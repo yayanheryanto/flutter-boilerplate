@@ -59,7 +59,7 @@ class _AppBottomSheetShell extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: scheme.onSurface.withOpacity(0.2),
+                  color: scheme.onSurface.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -92,7 +92,7 @@ class _AppBottomSheetShell extends StatelessWidget {
                             AppText(
                               subtitle!,
                               variant: AppTextVariant.bodySmall,
-                              color: scheme.onSurface.withOpacity(0.6),
+                              color: scheme.onSurface.withValues(alpha: 0.6),
                             ),
                           ],
                         ],
@@ -376,7 +376,7 @@ class AppConfirmBottomSheet {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.12),
+                  color: iconColor.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(iconData, color: iconColor, size: 28),
@@ -392,7 +392,7 @@ class AppConfirmBottomSheet {
                 const SizedBox(height: AppSpacings.sm),
                 AppText(
                   message,
-                  color: scheme.onSurface.withOpacity(0.65),
+                  color: scheme.onSurface.withValues(alpha: 0.65),
                   textAlign: TextAlign.center,
                 ),
               ],

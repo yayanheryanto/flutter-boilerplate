@@ -72,7 +72,7 @@ class _Avatar extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFF6B00).withOpacity(0.35),
+                color: const Color(0xFFFF6B00).withValues(alpha: 0.35),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -98,7 +98,7 @@ class _Avatar extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.12),
+                  color: Colors.black.withValues(alpha: 0.12),
                   blurRadius: 4,
                 ),
               ],

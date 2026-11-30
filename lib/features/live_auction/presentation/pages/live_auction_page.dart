@@ -189,7 +189,7 @@ class _ConnectionStatusChip extends StatelessWidget {
 
     return AppBadge(
       label: label,
-      backgroundColor: color.withOpacity(0.12),
+      backgroundColor: color.withValues(alpha: 0.12),
       textColor: color,
     );
   }
@@ -211,7 +211,7 @@ class _EndingSoonBanner extends StatelessWidget {
         vertical: AppSpacings.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.warning500.withOpacity(0.12),
+        color: AppColors.warning500.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(

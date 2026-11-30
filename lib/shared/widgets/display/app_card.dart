@@ -30,7 +30,7 @@ class AppCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: borderRadius ?? BorderRadius.circular(AppRadius.lg),
         side: BorderSide(
-          color: borderColor ?? Theme.of(context).colorScheme.outline.withOpacity(0.5),
+          color: borderColor ?? Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
         ),
       ),
       clipBehavior: Clip.antiAlias,

@@ -281,7 +281,7 @@ class _GradeItem extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xFFFFF9E6),
             borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: AppColors.primary500.withOpacity(0.6)),
+            border: Border.all(color: AppColors.primary500.withValues(alpha: 0.6)),
           ),
           child: Center(
             child: AppText(

@@ -426,7 +426,7 @@ class _UploadPlaceholder extends StatelessWidget {
           AppText(
             acceptFormat,
             variant: AppTextVariant.bodySmall,
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.55),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
             textAlign: TextAlign.center,
             height: 1.5,
           ),
@@ -452,7 +452,7 @@ class _FilePreview extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFF80CBC8).withOpacity(0.3),
+              color: const Color(0xFF80CBC8).withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(

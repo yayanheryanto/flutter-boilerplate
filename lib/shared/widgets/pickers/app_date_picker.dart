@@ -277,7 +277,7 @@ class _MonthYearPickerState extends State<_MonthYearPicker> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: scheme.onSurface.withOpacity(0.2),
+                color: scheme.onSurface.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -375,7 +375,7 @@ class _MonthYearPickerState extends State<_MonthYearPicker> {
                         borderRadius: BorderRadius.circular(AppRadius.md),
                         border: isSelected
                             ? null
-                            : Border.all(color: scheme.outline.withOpacity(0.3)),
+                            : Border.all(color: scheme.outline.withValues(alpha: 0.3)),
                       ),
                       alignment: Alignment.center,
                       child: Text(
@@ -386,7 +386,7 @@ class _MonthYearPickerState extends State<_MonthYearPicker> {
                           color: isSelected
                               ? scheme.onPrimary
                               : isDisabled
-                                  ? scheme.onSurface.withOpacity(0.3)
+                                  ? scheme.onSurface.withValues(alpha: 0.3)
                                   : scheme.onSurface,
                         ),
                       ),

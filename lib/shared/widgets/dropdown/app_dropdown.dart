@@ -138,7 +138,7 @@ class _AppDropdownFieldState<T> extends State<AppDropdownField<T>> {
                   RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     side: BorderSide(
-                      color: scheme.outline.withOpacity(0.2),
+                      color: scheme.outline.withValues(alpha: 0.2),
                     ),
                   ),
                 ),

@@ -157,7 +157,7 @@ class AppConfirmDialog extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.12),
+                  color: iconColor.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(iconData, color: iconColor, size: 28),
@@ -177,7 +177,7 @@ class AppConfirmDialog extends StatelessWidget {
                 const SizedBox(height: AppSpacings.sm),
                 AppText(
                   message!,
-                  color: scheme.onSurface.withOpacity(0.65),
+                  color: scheme.onSurface.withValues(alpha: 0.65),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -391,7 +391,7 @@ class _AppInputDialogState extends State<AppInputDialog> {
                   AppText(
                     widget.subtitle!,
                     variant: AppTextVariant.bodySmall,
-                    color: scheme.onSurface.withOpacity(0.6),
+                    color: scheme.onSurface.withValues(alpha: 0.6),
                   ),
                 ],
                 const SizedBox(height: AppSpacings.md),

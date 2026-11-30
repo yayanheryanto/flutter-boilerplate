@@ -484,7 +484,7 @@ class _PhotoOption extends StatelessWidget {
           const AppSpacer.md(),
           AppText(
             label,
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.75),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
             textAlign: TextAlign.center,
           ),
         ],

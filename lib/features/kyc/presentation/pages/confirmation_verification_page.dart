@@ -115,7 +115,7 @@ class _ConfirmationVerificationPageState extends State<ConfirmationVerificationP
                         child: RichText(
                           text: TextSpan(
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             children: [
                               const TextSpan(text: 'Saya menyetujui '),
@@ -208,7 +208,7 @@ class _ReviewItem extends StatelessWidget {
               // Chevron
               Icon(
                 Icons.chevron_right_rounded,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
               ),
             ],
           ),

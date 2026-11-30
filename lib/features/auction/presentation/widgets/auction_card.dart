@@ -61,7 +61,7 @@ class _AuctionCardState extends State<AuctionCard> {
           borderRadius: BorderRadius.circular(AppRadius.xl),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withValues(alpha: 0.06),
               blurRadius: 12,
               offset: const Offset(0, 3),
             ),
@@ -112,7 +112,7 @@ class _CardImage extends StatelessWidget {
       ),
       child: Container(
         height: 100,
-        color: tint.withOpacity(0.08),
+        color: tint.withValues(alpha: 0.08),
         child: Stack(
           children: [
             Center(
@@ -154,10 +154,10 @@ class _WishlistButton extends StatelessWidget {
       width: 28,
       height: 28,
       decoration: BoxDecoration(
-        color: surfaceColor.withOpacity(0.9),
+        color: surfaceColor.withValues(alpha: 0.9),
         shape: BoxShape.circle,
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 4),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 4),
         ],
       ),
       child: Center(
@@ -239,7 +239,7 @@ class _CardInfo extends StatelessWidget {
           AppText(
             'Tawaran tertinggi',
             variant: AppTextVariant.labelSmall,
-            color: scheme.onSurface.withOpacity(0.4),
+            color: scheme.onSurface.withValues(alpha: 0.4),
           ),
           AppText(
             formatRupiah(item.bid),

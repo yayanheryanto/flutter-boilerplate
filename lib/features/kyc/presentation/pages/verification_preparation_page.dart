@@ -163,7 +163,7 @@ class _AccountTypeCard extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: selected
-              ? AppColors.primary500.withOpacity(
+              ? AppColors.primary500.withValues(alpha: 
                   0.06,
                 )
               : AppColors.white,
@@ -271,7 +271,7 @@ class _PreparationItem extends StatelessWidget {
               AppText(
                 description,
                 variant: AppTextVariant.bodySmall,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.55),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
                 height: 1.4,
               ),
             ],

@@ -286,7 +286,7 @@ class _ToastWidgetState extends State<_ToastWidget> with SingleTickerProviderSta
                       borderRadius: BorderRadius.circular(AppRadius.full),
                       boxShadow: [
                         BoxShadow(
-                          color: bgColor.withOpacity(0.35),
+                          color: bgColor.withValues(alpha: 0.35),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),

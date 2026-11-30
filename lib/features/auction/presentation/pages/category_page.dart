@@ -77,7 +77,7 @@ class _CategoryPageState extends State<CategoryPage> {
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.sm, AppSpacings.md, 0),
-                      child: AppText('${items.length} item tersedia', variant: AppTextVariant.labelMedium, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4)),
+                      child: AppText('${items.length} item tersedia', variant: AppTextVariant.labelMedium, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4)),
                     ),
                   ),
                   if (state.status == CategoryStatus.loading)
@@ -147,7 +147,7 @@ class _CategorySliverAppBar extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [color, color.withOpacity(0.82)],
+              colors: [color, color.withValues(alpha: 0.82)],
             ),
           ),
           padding: EdgeInsets.only(
@@ -162,7 +162,7 @@ class _CategorySliverAppBar extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Center(
@@ -180,7 +180,7 @@ class _CategorySliverAppBar extends StatelessWidget {
                   AppText(
                     'Kategori',
                     variant: AppTextVariant.labelSmall,
-                    color: Colors.white.withOpacity(0.65),
+                    color: Colors.white.withValues(alpha: 0.65),
                   ),
                   AppText(
                     category.label,
@@ -252,12 +252,12 @@ class _SortPillRow extends StatelessWidget {
                 color: active ? color : Colors.white,
                 borderRadius: BorderRadius.circular(AppRadius.full),
                 border: Border.all(
-                  color: active ? color : color.withOpacity(0.18),
+                  color: active ? color : color.withValues(alpha: 0.18),
                 ),
                 boxShadow: active
                     ? [
                   BoxShadow(
-                    color: color.withOpacity(0.25),
+                    color: color.withValues(alpha: 0.25),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -368,7 +368,7 @@ class _EmptyState extends StatelessWidget {
                 ? 'Item lelang untuk kategori ini\nakan segera tersedia.'
                 : 'Coba kata kunci yang berbeda.',
             variant: AppTextVariant.bodySmall,
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.45),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
             textAlign: TextAlign.center,
           ),
         ],

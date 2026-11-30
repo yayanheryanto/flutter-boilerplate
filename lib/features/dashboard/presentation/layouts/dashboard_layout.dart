@@ -78,7 +78,7 @@ class DashboardLayout extends StatelessWidget {
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: AppColors.primary500.withOpacity(0.10),
+                      color: AppColors.primary500.withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: const Icon(
@@ -175,7 +175,7 @@ class _VerificationBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.md),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 2),
             spreadRadius: 0.3,

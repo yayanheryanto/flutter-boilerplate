@@ -199,7 +199,7 @@ class _BracketPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.85)
+      ..color = Colors.white.withValues(alpha: 0.85)
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.square
       ..style = PaintingStyle.stroke;
@@ -289,7 +289,7 @@ class _BeforeCapture extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: isCapturing ? Colors.grey.shade600 : Colors.white.withOpacity(0.85),
+              color: isCapturing ? Colors.grey.shade600 : Colors.white.withValues(alpha: 0.85),
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white, width: 3),
             ),

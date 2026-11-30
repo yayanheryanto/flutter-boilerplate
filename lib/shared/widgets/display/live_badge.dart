@@ -35,7 +35,7 @@ class _LiveBadgeState extends State<LiveBadge> with SingleTickerProviderStateMix
       opacity: _opacity,
       child: AppBadge(
         label: '● LIVE',
-        backgroundColor: AppColors.error500.withOpacity(0.12),
+        backgroundColor: AppColors.error500.withValues(alpha: 0.12),
         textColor: AppColors.error500,
       ),
     );

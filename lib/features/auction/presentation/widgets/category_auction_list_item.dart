@@ -56,7 +56,7 @@ class _CategoryAuctionListItemState extends State<CategoryAuctionListItem> {
           borderRadius: BorderRadius.circular(AppRadius.lg),
           boxShadow: [
             BoxShadow(
-              color: _tint.withOpacity(0.08),
+              color: _tint.withValues(alpha: 0.08),
               blurRadius: 14,
               offset: const Offset(0, 4),
             ),
@@ -77,7 +77,7 @@ class _CategoryAuctionListItemState extends State<CategoryAuctionListItem> {
                   fit: StackFit.expand,
                   children: [
                     ColoredBox(
-                      color: _tint.withOpacity(0.07),
+                      color: _tint.withValues(alpha: 0.07),
                       child: Center(
                         child: Text(
                           widget.item.image,
@@ -134,7 +134,7 @@ class _CategoryAuctionListItemState extends State<CategoryAuctionListItem> {
                               size: 18,
                               color: _wishlisted
                                   ? AppColors.error500
-                                  : scheme.onSurface.withOpacity(0.28),
+                                  : scheme.onSurface.withValues(alpha: 0.28),
                             ),
                           ),
                         ),
@@ -147,7 +147,7 @@ class _CategoryAuctionListItemState extends State<CategoryAuctionListItem> {
                     AppText(
                       'Tawaran tertinggi',
                       variant: AppTextVariant.labelSmall,
-                      color: scheme.onSurface.withOpacity(0.4),
+                      color: scheme.onSurface.withValues(alpha: 0.4),
                     ),
                     AppText(
                       formatRupiah(widget.item.bid),
