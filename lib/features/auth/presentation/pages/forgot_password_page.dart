@@ -50,7 +50,7 @@ class _ForgotPasswordPageContentState extends State<_ForgotPasswordPageContent>
   void _onSubmit() {
     if (!validateForm()) return;
     FocusScope.of(context).unfocus();
-    context.read<ForgotPasswordCubit>().submit(_phoneController.text.trim());
+    unawaited(context.read<ForgotPasswordCubit>().submit(_phoneController.text.trim()));
   }
 
   @override

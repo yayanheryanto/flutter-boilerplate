@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/di/injection.dart';
@@ -64,11 +66,13 @@ class _ChangePasswordPageContentState extends State<_ChangePasswordPageContent>
       return;
     }
 
-    context.read<ResetPasswordCubit>().submit(
-          resetToken: resetToken,
-          password: _passwordController.text,
-          passwordConfirmation: _confirmPasswordController.text,
-        );
+    unawaited(
+      context.read<ResetPasswordCubit>().submit(
+        resetToken: resetToken,
+        password: _passwordController.text,
+        passwordConfirmation: _confirmPasswordController.text,
+      ),
+    );
   }
 
   void _onStateChanged(BuildContext context, ResetPasswordState state) {
