@@ -411,6 +411,12 @@ jaringan. Root bawaan sistem tetap dipercaya — ini **bukan** certificate pinni
 Menambah sertifikat: taruh file `.pem` di `assets/certs/`, daftarkan di
 `pubspec.yaml` (`flutter > assets`) dan di `TrustedCertificates.assets`.
 
+Koneksi **native Android** (WebView, SDK native) tidak membaca pengaturan
+Dart di atas, jadi sertifikat yang sama juga didaftarkan di
+`android/app/src/main/res/xml/network_security_config.xml` (file di
+`res/raw/`, nama huruf kecil + garis bawah). Build debug juga mempercayai
+sertifikat user agar traffic bisa diperiksa lewat proxy (Charles/Proxyman).
+
 Saat ini: **DigiCert TLS RSA4096 Root G5** (berlaku sampai 2046).
 
 ## 🔥 Firebase Remote Config Keys

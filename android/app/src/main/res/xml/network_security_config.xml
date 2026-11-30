@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Root CA yang dipercaya koneksi HTTPS native Android (WebView, OkHttp,
+  HttpURLConnection, SDK native). Koneksi dari Dart (Dio, gambar jaringan)
+  diatur terpisah oleh TrustedCertificates di
+  lib/core/network/security/trusted_certificates.dart.
+
+  Sertifikat di res/raw/ harus sama dengan yang ada di assets/certs/.
+-->
+<network-security-config>
+    <base-config>
+        <trust-anchors>
+            <!-- Root CA bawaan Android tetap dipercaya. -->
+            <certificates src="system" />
+            <!-- DigiCert TLS RSA4096 Root G5 (berlaku sampai 2046): belum ada
+                 di trust store Android versi lama. -->
+            <certificates src="@raw/digicert_tls_rsa4096_root_g5" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Hanya build debug: percayai sertifikat yang dipasang user agar traffic
+         bisa diperiksa dengan proxy (Charles, Proxyman, mitmproxy). -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>
