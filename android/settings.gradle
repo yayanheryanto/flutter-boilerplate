@@ -21,6 +21,7 @@ plugins {
     id "dev.flutter.flutter-plugin-loader" version "1.0.0"
     // Minimum Flutter 3.50: AGP 9.1.1, Gradle 9.3.1, KGP 2.4.10 (template: 9.3.1 / 9.5.0 / 2.4.20)
     id "com.android.application" version "9.3.1" apply false
+    // Tidak di-apply; hanya menentukan versi Kotlin untuk built-in Kotlin AGP 9.
     id "org.jetbrains.kotlin.android" version "2.4.20" apply false
 }
 
