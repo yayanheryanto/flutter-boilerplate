@@ -481,7 +481,8 @@ class _KtpPhotoCard extends StatelessWidget {
                       height: 18.h,
                       width: 58.w,
                       child: Image.asset(
-                        Images.sampleCorrectIdCard,
+                        Images.placeholderIdCard,
+                        fit: BoxFit.contain,
                       ),
                     ),
                   ),

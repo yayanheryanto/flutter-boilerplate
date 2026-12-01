@@ -69,6 +69,10 @@ class $AssetsImagesPngGen {
   AssetGenImage get icVerify =>
       const AssetGenImage('assets/images/png/ic_verify.png');
 
+  /// File path: assets/images/png/placeholder_idcard.png
+  AssetGenImage get placeholderIdcard =>
+      const AssetGenImage('assets/images/png/placeholder_idcard.png');
+
   /// File path: assets/images/png/sample_correct_idcard.png
   AssetGenImage get sampleCorrectIdcard =>
       const AssetGenImage('assets/images/png/sample_correct_idcard.png');
@@ -86,6 +90,7 @@ class $AssetsImagesPngGen {
     icEmasText,
     icMotorcycle,
     icVerify,
+    placeholderIdcard,
     sampleCorrectIdcard,
     sampleIncorrectIdcard,
   ];

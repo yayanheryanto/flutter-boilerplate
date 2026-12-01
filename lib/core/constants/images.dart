@@ -7,6 +7,7 @@ class Images{
   static String motorcycleIcon = Assets.images.png.icMotorcycle.path;
   static String electronicIcon = Assets.images.png.icElectronic.path;
   static String sampleCorrectIdCard = Assets.images.png.sampleCorrectIdcard.path;
+  static String placeholderIdCard = Assets.images.png.placeholderIdcard.path;
   static String sampleIncorrectIdCard = Assets.images.png.sampleIncorrectIdcard.path;
   static String accountProcessed = Assets.images.png.accountProccessed.path;
 

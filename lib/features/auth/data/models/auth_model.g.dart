@@ -21,6 +21,10 @@ _AuthModel _$AuthModelFromJson(Map<String, dynamic> json) => $checkedCreate(
         'token_expiry',
         (v) => v == null ? null : DateTime.parse(v as String),
       ),
+      isAccountVerified: $checkedConvert(
+        'is_account_verified',
+        (v) => v as bool? ?? false,
+      ),
     );
     return val;
   },
@@ -31,6 +35,7 @@ _AuthModel _$AuthModelFromJson(Map<String, dynamic> json) => $checkedCreate(
     'accessToken': 'access_token',
     'refreshToken': 'refresh_token',
     'tokenExpiry': 'token_expiry',
+    'isAccountVerified': 'is_account_verified',
   },
 );
 
@@ -43,4 +48,5 @@ Map<String, dynamic> _$AuthModelToJson(_AuthModel instance) =>
       'access_token': instance.accessToken,
       'refresh_token': instance.refreshToken,
       'token_expiry': instance.tokenExpiry?.toIso8601String(),
+      'is_account_verified': instance.isAccountVerified,
     };

@@ -11,6 +11,9 @@ import 'package:emas/features/dashboard/presentation/sections/home/dashboard_hea
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:emas/features/dashboard/presentation/bloc/dashboard/dashboard_bloc.dart';
 
 import 'package:emas/features/dashboard/presentation/dummy/home_dummy_data.dart';
 
@@ -49,10 +52,8 @@ class DashboardLayout extends StatelessWidget {
                   // Banner → verification
                   AppSpacer.lg(),
 
-                  _VerificationBanner(),
-
-                  // Verification → category
-                  AppSpacer.md(),
+                  // Hanya bila is_account_verified == false.
+                  _VerificationBannerSlot(),
 
                   CategorySection(),
 
@@ -158,6 +159,24 @@ class DashboardLayout extends StatelessWidget {
 // ===========================================================================
 // VERIFICATION BANNER
 // ===========================================================================
+
+/// Kartu verifikasi + jarak di bawahnya; kosong bila akun sudah terverifikasi.
+class _VerificationBannerSlot extends StatelessWidget {
+  const _VerificationBannerSlot();
+
+  @override
+  Widget build(BuildContext context) {
+    final show = context.select<DashboardBloc, bool>((bloc) => bloc.state.showVerificationBanner);
+    if (!show) return const SizedBox.shrink();
+    return const Column(
+      children: [
+        _VerificationBanner(),
+        // Verification → category
+        AppSpacer.md(),
+      ],
+    );
+  }
+}
 
 class _VerificationBanner extends StatelessWidget {
   const _VerificationBanner();

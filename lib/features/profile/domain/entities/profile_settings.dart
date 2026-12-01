@@ -1,8 +1,29 @@
+/// Data halaman Pengaturan Profil (`GET /profile`).
+///
+/// [profile], [address], dan [bank] `null` bila akun belum verifikasi (KYC).
+class UserProfile {
+  final AccountInfo account;
+  final bool isAccountVerified;
+  final ProfileInfo? profile;
+  final AddressInfo? address;
+  final BankInfo? bank;
+
+  const UserProfile({
+    required this.account,
+    required this.isAccountVerified,
+    this.profile,
+    this.address,
+    this.bank,
+  });
+}
+
 class AccountInfo {
+  final String name;
   final String email;
   final String phoneNumber;
 
   const AccountInfo({
+    required this.name,
     required this.email,
     required this.phoneNumber,
   });
@@ -10,6 +31,9 @@ class AccountInfo {
 
 class ProfileInfo {
   final String registeredAs;
+
+  /// URL foto KTP; `null` = tampilkan placeholder.
+  final String? ktpPhotoUrl;
   final String nik;
   final String fullName;
   final String gender;
@@ -20,6 +44,7 @@ class ProfileInfo {
 
   const ProfileInfo({
     required this.registeredAs,
+    this.ktpPhotoUrl,
     required this.nik,
     required this.fullName,
     required this.gender,

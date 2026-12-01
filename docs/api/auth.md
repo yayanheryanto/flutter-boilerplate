@@ -97,10 +97,16 @@ Respons `200` — sesi login (sama dengan respons `/auth/otp/verify`):
     "photo_url": null,
     "access_token": "…",
     "refresh_token": "…",
-    "token_expiry": "2026-11-27T14:00:00.000"
+    "token_expiry": "2026-11-27T14:00:00.000",
+    "is_account_verified": false
   }
 }
 ```
+
+`is_account_verified` = akun sudah lolos verifikasi akun (KYC). Disimpan
+bersama sesi; bila `false` dashboard menampilkan kartu **Verifikasi Akun
+Sekarang!**, bila `true` kartu disembunyikan. Field tidak ada → dianggap
+`false`. Respons OTP verify (register) memakai format sesi yang sama.
 
 | Status | `code` | Kapan | Tampil di aplikasi |
 |---|---|---|---|
@@ -395,7 +401,8 @@ Respons `200`
 
 | Input | Hasil |
 |---|---|
-| Login `081234567890` / `Rahasia123` | Berhasil → dashboard (akun demo aktif) |
+| Login `081234567890` / `Rahasia123` | Berhasil → dashboard (akun demo aktif, `is_account_verified` false → kartu verifikasi tampil) |
+| Login `081222222222` / `Rahasia123` | Berhasil → dashboard tanpa kartu verifikasi (`is_account_verified` true); profil lengkap |
 | Login `081211111111` / `Rahasia123` | 403 → halaman OTP (akun demo belum verifikasi) |
 | Login password salah | 401 `INVALID_CREDENTIALS` — popup "Nomor ponsel atau Kata sandi yang dimasukkan salah" |
 | Login nomor belum terdaftar, mis. `081277777777` | 404 `PHONE_NOT_REGISTERED` — popup |

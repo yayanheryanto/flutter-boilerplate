@@ -10,7 +10,9 @@ import 'package:emas/features/auth/data/datasources/auth_endpoints.dart';
 /// - OTP `123456` → benar; OTP lain → 422 `OTP_INVALID`;
 ///   OTP `000000` → 422 `OTP_EXPIRED`
 /// - Kirim ulang OTP maksimal 3x per sesi → 429
-/// - Login: akun demo [demoPhone] / [demoPassword]; [unverifiedPhone] → 403
+/// - Login: akun demo [demoPhone] / [demoPassword] (`is_account_verified`
+///   false → kartu verifikasi tampil di dashboard); [verifiedPhone] /
+///   [demoPassword] (`is_account_verified` true); [unverifiedPhone] → 403
 ///   `ACCOUNT_NOT_VERIFIED`; [suspendedPhone] → 403 `ACCOUNT_SUSPENDED`;
 ///   nomor belum terdaftar → 404 `PHONE_NOT_REGISTERED`; password salah →
 ///   401 `INVALID_CREDENTIALS`, 3x → 429 terkunci 1 menit
@@ -32,6 +34,10 @@ class AuthMockApi {
   /// Akun demo yang sudah aktif — bisa langsung login.
   static const demoPhone = '081234567890';
   static const demoPassword = 'Rahasia123';
+
+  /// Akun demo yang sudah verifikasi akun (KYC) — kartu verifikasi di
+  /// dashboard disembunyikan, profil lengkap.
+  static const verifiedPhone = '081222222222';
 
   /// Akun demo yang belum verifikasi OTP — login → 403.
   static const unverifiedPhone = '081211111111';
@@ -56,6 +62,16 @@ class AuthMockApi {
       password: demoPassword,
       createdAt: DateTime(2026),
     )..isVerified = true,
+    verifiedPhone: _MockUser(
+      id: 'usr_verified',
+      name: 'John Doe',
+      phone: verifiedPhone,
+      email: 'test@gmail.com',
+      password: demoPassword,
+      createdAt: DateTime(2026),
+    )
+      ..isVerified = true
+      ..isAccountVerified = true,
     unverifiedPhone: _MockUser(
       id: 'usr_unverified',
       name: 'Belum Verifikasi',
@@ -313,9 +329,11 @@ class AuthMockApi {
       'email': user.email,
       'display_name': user.name,
       'photo_url': null,
-      'access_token': 'mock-access-${now.millisecondsSinceEpoch}',
-      'refresh_token': 'mock-refresh-${now.millisecondsSinceEpoch}',
+      // user_id ikut di token agar mock lain (mis. profil) tahu siapa yang login.
+      'access_token': 'mock-access-${user.id}-${now.millisecondsSinceEpoch}',
+      'refresh_token': 'mock-refresh-${user.id}-${now.millisecondsSinceEpoch}',
       'token_expiry': now.add(const Duration(days: 1)).toIso8601String(),
+      'is_account_verified': user.isAccountVerified,
     };
   }
 
@@ -460,6 +478,9 @@ class _MockUser {
   final DateTime createdAt;
   bool isVerified = false;
   bool isSuspended = false;
+
+  /// Sudah lolos verifikasi akun (KYC).
+  bool isAccountVerified = false;
 
   /// Device terakhir yang dipakai login (hanya disimpan di mock).
   String? lastDeviceId;

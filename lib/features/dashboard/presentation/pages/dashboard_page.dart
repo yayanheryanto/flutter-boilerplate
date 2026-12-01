@@ -23,7 +23,9 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<DashboardBloc>(create: (_) => getIt<DashboardBloc>()),
+        BlocProvider<DashboardBloc>(
+          create: (_) => getIt<DashboardBloc>()..add(const DashboardAccountStatusRequested()),
+        ),
         // Di level halaman (bukan di carousel) agar pull-to-refresh tab
         // Beranda juga bisa memuat ulang promo.
         BlocProvider<PromoListBloc>(

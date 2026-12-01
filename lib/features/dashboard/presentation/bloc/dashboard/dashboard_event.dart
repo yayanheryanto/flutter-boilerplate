@@ -16,3 +16,8 @@ class DashboardTabChanged extends DashboardEvent {
 class DashboardRefreshRequested extends DashboardEvent {
   const DashboardRefreshRequested();
 }
+
+/// Baca status verifikasi akun dari sesi login (untuk kartu verifikasi).
+class DashboardAccountStatusRequested extends DashboardEvent {
+  const DashboardAccountStatusRequested();
+}

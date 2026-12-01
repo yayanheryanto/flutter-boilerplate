@@ -67,6 +67,17 @@ import '../../features/kyc/data/datasources/kyc_remote_datasource.dart'
     as _i619;
 import '../../features/kyc/data/repositories/kyc_repository_impl.dart' as _i832;
 import '../../features/kyc/di/kyc_module.dart' as _i671;
+import '../../features/profile/di/profile_module.dart' as _i9701;
+import '../../features/profile/data/datasources/profile_remote_datasource.dart'
+    as _i9702;
+import '../../features/profile/domain/repositories/profile_repository.dart'
+    as _i9703;
+import '../../features/profile/data/repositories/profile_repository_impl.dart'
+    as _i9704;
+import '../../features/profile/domain/usecases/get_profile_usecase.dart'
+    as _i9705;
+import '../../features/profile/presentation/bloc/profile/profile_cubit.dart'
+    as _i9706;
 import '../../features/kyc/domain/repositories/kyc_repository.dart' as _i1017;
 import '../../features/kyc/domain/usecases/get_banks_usecase.dart' as _i369;
 import '../../features/kyc/domain/usecases/inquire_bank_account_usecase.dart'
@@ -141,10 +152,13 @@ extension GetItInjectableX on _i174.GetIt {
     final appModule = _$AppModule();
     final authModule = _$AuthModule();
     final kycModule = _$KycModule();
+    final profileModule = _$ProfileModule();
     final promoModule = _$PromoModule();
     gh.factory<_i875.AuctionDetailBloc>(() => _i875.AuctionDetailBloc());
     gh.factory<_i847.JoinAuctionBloc>(() => _i847.JoinAuctionBloc());
-    gh.factory<_i72.DashboardBloc>(() => _i72.DashboardBloc());
+    gh.factory<_i72.DashboardBloc>(
+      () => _i72.DashboardBloc(gh<_i26.GetCachedAuthUseCase>()),
+    );
     gh.factory<_i544.BuyNplConfirmationBloc>(
       () => _i544.BuyNplConfirmationBloc(),
     );
@@ -221,6 +235,18 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i619.KycRemoteDataSource>(
       () => kycModule.kycRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i9702.ProfileRemoteDataSource>(
+      () => profileModule.profileRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i9703.ProfileRepository>(
+      () => _i9704.ProfileRepositoryImpl(gh<_i9702.ProfileRemoteDataSource>()),
+    );
+    gh.factory<_i9705.GetProfileUseCase>(
+      () => _i9705.GetProfileUseCase(gh<_i9703.ProfileRepository>()),
+    );
+    gh.factory<_i9706.ProfileCubit>(
+      () => _i9706.ProfileCubit(gh<_i9705.GetProfileUseCase>()),
     );
     gh.lazySingleton<_i560.PromoRemoteDataSource>(
       () => promoModule.promoRemoteDataSource(gh<_i667.DioClient>()),
@@ -400,5 +426,7 @@ class _$AppModule extends _i460.AppModule {}
 class _$AuthModule extends _i433.AuthModule {}
 
 class _$KycModule extends _i671.KycModule {}
+
+class _$ProfileModule extends _i9701.ProfileModule {}
 
 class _$PromoModule extends _i840.PromoModule {}
