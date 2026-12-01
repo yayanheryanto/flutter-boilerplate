@@ -285,20 +285,20 @@ class AuthMockApi {
     if (code == expiredOtp) {
       return MockResponse.error(
         422,
-        'Kode OTP sudah kedaluwarsa, silakan kirim ulang',
+        'Kode OTP anda sudah kadaluarsa. Silahkan kirim ulang kode OTP',
         code: 'OTP_EXPIRED',
         errors: {
-          'code': ['Kode OTP sudah kedaluwarsa'],
+          'code': ['Kode OTP anda sudah kadaluarsa'],
         },
       );
     }
     if (code != validOtp) {
       return MockResponse.error(
         422,
-        'Kode OTP salah',
+        'Kode OTP anda belum sesuai. Silahkan kirim ulang kode OTP',
         code: 'OTP_INVALID',
         errors: {
-          'code': ['Kode OTP salah'],
+          'code': ['Kode OTP anda belum sesuai'],
         },
       );
     }
@@ -367,7 +367,7 @@ class AuthMockApi {
       );
     }
     if (!_users.containsKey(phone)) {
-      return MockResponse.error(404, 'Nomor handphone belum terdaftar');
+      return MockResponse.error(404, 'Nomor ponsel tidak terdaftar!', code: 'PHONE_NOT_REGISTERED');
     }
 
     final id = 'rst_otp_${DateTime.now().millisecondsSinceEpoch}';

@@ -81,9 +81,12 @@ class _ChangePasswordPageContentState extends State<_ChangePasswordPageContent>
         AppSnackbar.success(context, 'Password berhasil diubah, silakan masuk dengan password baru');
         context.go(AppRoutes.login);
       case ResetPasswordFailure(:final message, :final tokenExpired):
-        AppSnackbar.error(context, message);
-        // Token hangus → ulangi dari input nomor HP.
-        if (tokenExpired) context.go(AppRoutes.forgotPassword);
+        unawaited(
+          AppErrorDialog.show(context, message: message).then((_) {
+            // Token hangus → ulangi dari input nomor HP.
+            if (tokenExpired && context.mounted) context.go(AppRoutes.forgotPassword);
+          }),
+        );
       case ResetPasswordIdle():
       case ResetPasswordSubmitting():
         break;

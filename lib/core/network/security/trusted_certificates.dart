@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -6,12 +7,19 @@ import 'package:emas/core/utils/app_logger.dart';
 
 /// Root CA tambahan yang dipercaya aplikasi, di luar bawaan sistem.
 ///
-/// DigiCert TLS RSA4096 Root G5 belum ada di trust store perangkat lama
-/// (mis. Android versi lama), sehingga koneksi HTTPS ke server yang
-/// rantainya berujung di root ini gagal dengan `HandshakeException`.
+/// Root CA baru (mis. DigiCert TLS RSA4096 Root G5, ISRG Root X2, GlobalSign
+/// R46, Sectigo R46) belum ada di trust store Android 13 ke bawah, sehingga
+/// koneksi HTTPS ke server yang rantainya berujung di root itu gagal dengan
+/// `HandshakeException`. `additional_roots.pem` berisi semua root TLS
+/// Mozilla yang tidak ada di trust store Android 13.
 abstract final class TrustedCertificates {
+  static final RegExp _pemBlock = RegExp(
+    r'-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----',
+  );
+
   static const List<String> assets = [
     'assets/certs/DigiCertTLSRSA4096RootG5.crt.pem',
+    'assets/certs/additional_roots.pem',
   ];
 
   /// Pasang root CA tambahan untuk semua `HttpClient` `dart:io` di aplikasi:
@@ -24,12 +32,15 @@ abstract final class TrustedCertificates {
     final context = SecurityContext(withTrustedRoots: true);
 
     for (final asset in assets) {
-      try {
-        final data = await rootBundle.load(asset);
-        context.setTrustedCertificatesBytes(data.buffer.asUint8List());
-      } on TlsException catch (e) {
-        // Sertifikat sudah ada di trust store sistem → aman diabaikan.
-        AppLogger.w('Sertifikat $asset dilewati: ${e.message}', tag: 'TrustedCertificates');
+      final pem = await rootBundle.loadString(asset);
+      // Dipasang satu per satu: bila satu sertifikat ditolak (mis. sudah ada
+      // di trust store sistem), sertifikat lain dalam file tetap terpasang.
+      for (final cert in _pemBlock.allMatches(pem)) {
+        try {
+          context.setTrustedCertificatesBytes(utf8.encode(cert.group(0)!));
+        } on TlsException catch (e) {
+          AppLogger.w('Sertifikat di $asset dilewati: ${e.message}', tag: 'TrustedCertificates');
+        }
       }
     }
 

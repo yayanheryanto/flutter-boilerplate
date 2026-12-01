@@ -430,7 +430,20 @@ Dart di atas, jadi sertifikat yang sama juga didaftarkan di
 `res/raw/`, nama huruf kecil + garis bawah). Build debug juga mempercayai
 sertifikat user agar traffic bisa diperiksa lewat proxy (Charles/Proxyman).
 
-Saat ini: **DigiCert TLS RSA4096 Root G5** (berlaku sampai 2046).
+Saat ini:
+
+- `DigiCertTLSRSA4096RootG5.crt.pem` — **DigiCert TLS RSA4096 Root G5** (s.d. 2046)
+- `additional_roots.pem` — 47 root TLS lain yang ada di Mozilla CA store tetapi
+  **tidak ada di trust store Android 13**, mis. DigiCert TLS ECC P384 Root G5,
+  ISRG Root X2 (Let's Encrypt ECDSA), GlobalSign Root R46/E46, Sectigo Public
+  Server Authentication Root R46/E46, Certum, HARICA, SSL.com 2022, Telekom
+  Security, D-TRUST 2020/2023. Daftar lengkap ada di komentar file tersebut.
+  Salinannya tanpa komentar ada di `android/app/src/main/res/raw/additional_roots.pem`.
+
+Cara memperbarui `additional_roots.pem`: ambil `cacert.pem` dari package
+Python `certifi` terbaru, hitung `openssl x509 -subject_hash_old` tiap
+sertifikat, lalu ambil yang hash-nya tidak ada di folder `files/`
+[AOSP ca-certificates android13](https://android.googlesource.com/platform/system/ca-certificates/+/refs/heads/android13-dev/files/).
 
 ## 🔥 Firebase Remote Config Keys
 

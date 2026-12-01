@@ -133,8 +133,8 @@ class _OtpPageContentState extends State<_OtpPageContent> {
               case OtpStatus.verified:
                 await _onVerified(state);
               case OtpStatus.failure:
-                AppSnackbar.error(context, state.message ?? 'Terjadi kesalahan');
                 _clearCode();
+                await AppErrorDialog.show(context, message: state.message ?? 'Terjadi kesalahan');
               case OtpStatus.codeSent:
               case OtpStatus.codeResent:
                 AppSnackbar.success(context, state.message ?? 'Kode OTP telah dikirim');

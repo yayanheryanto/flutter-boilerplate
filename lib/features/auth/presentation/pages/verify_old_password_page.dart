@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:emas/core/constants/app_elevations.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
@@ -77,7 +79,7 @@ class _VerifyOldPasswordPageContentState extends State<_VerifyOldPasswordPageCon
                     context.go(AppRoutes.dashboard);
                   }
                   if (state is AuthError) {
-                    AppSnackbar.error(context, state.message);
+                    unawaited(AppErrorDialog.show(context, message: state.message));
                   }
                 },
                 builder: (context, state) {

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import 'package:emas/features/auth/domain/auth_error_codes.dart';
 import 'package:emas/features/auth/domain/entities/otp_challenge.dart';
 import 'package:emas/features/auth/domain/usecases/auth/forgot_password_usecase.dart';
 
@@ -25,7 +26,13 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
     if (isClosed) return;
 
     result.fold(
-      (failure) => emit(ForgotPasswordFailure(failure.message)),
+      (failure) => emit(
+        ForgotPasswordFailure(
+          failure.code == AuthErrorCodes.phoneNotRegistered
+              ? 'Nomor ponsel tidak terdaftar!'
+              : failure.message,
+        ),
+      ),
       (challenge) => emit(ForgotPasswordOtpSent(phone: phone, challenge: challenge)),
     );
   }

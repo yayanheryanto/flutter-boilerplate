@@ -4,6 +4,8 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import 'package:emas/features/auth/domain/auth_error_codes.dart';
+import 'package:emas/core/errors/app_failure.dart';
 import 'package:emas/core/firebase/firebase_services.dart';
 import 'package:emas/features/auth/domain/entities/auth_entity.dart';
 import 'package:emas/features/auth/domain/entities/otp_purpose.dart';
@@ -88,7 +90,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
 
     result.fold(
       // Countdown tetap 0 → tombol kirim ulang aktif untuk mencoba lagi.
-      (failure) => emit(state.copyWith(status: OtpStatus.failure, message: failure.message)),
+      (failure) => emit(state.copyWith(status: OtpStatus.failure, message: _messageOf(failure))),
       (challenge) {
         emit(
           state.copyWith(
@@ -132,7 +134,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     if (state.purpose == OtpPurpose.forgotPassword) {
       final result = await _verifyResetOtp(params);
       result.fold(
-        (failure) => emit(state.copyWith(status: OtpStatus.failure, message: failure.message)),
+        (failure) => emit(state.copyWith(status: OtpStatus.failure, message: _messageOf(failure))),
         (resetToken) {
           _ticker?.cancel();
           emit(state.copyWith(status: OtpStatus.verified, resetToken: resetToken));
@@ -146,7 +148,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     result.fold(
       (failure) {
         unawaited(_crashlytics.log('OTP verify failed: ${failure.message}'));
-        emit(state.copyWith(status: OtpStatus.failure, message: failure.message));
+        emit(state.copyWith(status: OtpStatus.failure, message: _messageOf(failure)));
       },
       (auth) {
         unawaited(_analytics.logSignUp(method: 'phone'));
@@ -184,7 +186,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
 
     result.fold(
       (failure) => emit(
-        state.copyWith(isResending: false, status: OtpStatus.failure, message: failure.message),
+        state.copyWith(isResending: false, status: OtpStatus.failure, message: _messageOf(failure)),
       ),
       (challenge) {
         emit(
@@ -222,6 +224,13 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
       add(const _OtpCooldownTicked());
     });
   }
+
+  /// Teks baku untuk OTP salah / kedaluwarsa; error lain memakai pesan backend.
+  String _messageOf(AppFailure failure) => switch (failure.code) {
+        AuthErrorCodes.otpExpired => 'Kode OTP anda sudah kadaluarsa. Silahkan kirim ulang kode OTP',
+        AuthErrorCodes.otpInvalid => 'Kode OTP anda belum sesuai. Silahkan kirim ulang kode OTP',
+        _ => failure.message,
+      };
 
   @override
   Future<void> close() {

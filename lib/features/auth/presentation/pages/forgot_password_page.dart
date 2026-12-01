@@ -71,7 +71,7 @@ class _ForgotPasswordPageContentState extends State<_ForgotPasswordPageContent>
                 listener: (context, state) {
                   switch (state) {
                     case ForgotPasswordFailure(:final message):
-                      AppSnackbar.error(context, message);
+                      unawaited(AppErrorDialog.show(context, message: message));
                     case ForgotPasswordOtpSent(:final phone, :final challenge):
                       // OTP sudah di-request di sini → OtpBloc tidak
                       // me-request lagi karena verificationId terisi.

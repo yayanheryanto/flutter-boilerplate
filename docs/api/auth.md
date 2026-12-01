@@ -64,7 +64,7 @@ LoginPage dibuka ── sesi tersimpan & belum kedaluwarsa? ──▶ /dashboard
      ▼
 POST /auth/login ──200──▶ token disimpan ──▶ /dashboard
      ├──────────403──▶ nomor belum diverifikasi ──▶ OtpPage (request OTP register)
-     └──401/422/429──▶ pesan error (field / snackbar)
+     └──401/403/404/422/429──▶ pesan error (field / popup)
 ```
 
 ### `POST /auth/login`
@@ -104,15 +104,15 @@ Respons `200` — sesi login (sama dengan respons `/auth/otp/verify`):
 
 | Status | `code` | Kapan | Tampil di aplikasi |
 |---|---|---|---|
-| 401 | `INVALID_CREDENTIALS` | Nomor terdaftar, password salah | Popup "Gagal Masuk": *Nomor ponsel atau Kata sandi yang dimasukkan salah* |
-| 404 | `PHONE_NOT_REGISTERED` | Nomor HP belum terdaftar | Popup "Nomor Belum Terdaftar": *Nomor ponsel yang dimasukan belum terdaftar* + tombol **Daftar** |
-| 403 | `ACCOUNT_SUSPENDED` | Akun dibekukan (dicek setelah password benar) | Popup "Akun Dibekukan": *Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat* |
+| 401 | `INVALID_CREDENTIALS` | Nomor terdaftar, password salah | Popup: *Nomor ponsel atau Kata sandi yang dimasukkan salah* |
+| 404 | `PHONE_NOT_REGISTERED` | Nomor HP belum terdaftar | Popup: *Nomor ponsel yang dimasukan belum terdaftar* |
+| 403 | `ACCOUNT_SUSPENDED` | Akun dibekukan (dicek setelah password benar) | Popup: *Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat* |
 | 403 | `ACCOUNT_NOT_VERIFIED` | Nomor belum diverifikasi | Halaman OTP terbuka |
 | 422 | — | Format input tidak valid (`errors.phone` / `errors.password` / `errors.device_id`) | Pesan di bawah field |
-| 429 | — | Password salah 3x (terkunci sementara) | Popup "Gagal Masuk" dengan `message` server |
-| 500 | — | Server error | Popup "Gagal Masuk" |
+| 429 | — | Password salah 3x (terkunci sementara) | Popup dengan `message` server |
+| 500 | — | Server error | Popup |
 
-Teks tiga kondisi pertama dibakukan di aplikasi (`LoginBloc._messageOf`) berdasarkan
+Semua popup error memakai judul **Kesalahan** dan ikon alert (`AppErrorDialog`). Teks tiga kondisi pertama dibakukan di aplikasi (`LoginBloc._messageOf`) berdasarkan
 `code`, jadi tetap sama walaupun `message` dari backend berbeda.
 
 ---
@@ -230,8 +230,8 @@ Respons `200` — sesi login (sama dengan respons login):
 
 | Status | Kapan |
 |---|---|
-| 422 | Kode salah (`"code": "OTP_INVALID"`, `errors.code`) |
-| 422 | Kode kedaluwarsa (`"code": "OTP_EXPIRED"`, `errors.code`) |
+| 422 | Kode salah (`"code": "OTP_INVALID"`, `errors.code`) → popup *Kode OTP anda belum sesuai. Silahkan kirim ulang kode OTP* |
+| 422 | Kode kedaluwarsa (`"code": "OTP_EXPIRED"`, `errors.code`) → popup *Kode OTP anda sudah kadaluarsa. Silahkan kirim ulang kode OTP* |
 | 404 | `verification_id` tidak dikenal |
 
 ### `POST /auth/otp/resend`
@@ -279,16 +279,16 @@ Login ──"Lupa Password?"──▶ ForgotPasswordPage (nomor HP)
      │
      ▼
 POST /auth/password/forgot ──200──▶ OtpPage (purpose forgotPassword, verification_id)
-     └──404/422/5xx──▶ snackbar error
+     └──404/422/5xx──▶ popup error
      │
      ▼
 POST /auth/password/verify-otp ──200──▶ reset_token ──▶ ChangePasswordPage
-     ├──422 OTP_INVALID / OTP_EXPIRED──▶ snackbar, input OTP dikosongkan
+     ├──422 OTP_INVALID / OTP_EXPIRED──▶ popup, input OTP dikosongkan
      └──"Kirim ulang"──▶ POST /auth/otp/resend (verification_id sama, maks 3x)
      │
      ▼
 POST /auth/password/reset ──200──▶ snackbar sukses ──▶ /login (password baru)
-     ├──422 errors.password──▶ snackbar error
+     ├──422 errors.password──▶ popup error
      └──422 RESET_TOKEN_EXPIRED──▶ kembali ke ForgotPasswordPage
 ```
 
@@ -338,7 +338,7 @@ Respons `200` — bentuk sama dengan `/auth/otp/request`:
 | Status | Kapan |
 |---|---|
 | 422 | Format nomor HP tidak valid (`errors.phone`) |
-| 404 | Nomor HP belum terdaftar |
+| 404 | Nomor HP belum terdaftar (`"code": "PHONE_NOT_REGISTERED"`) → popup *Nomor ponsel tidak terdaftar!* |
 | 503 | SMS gagal dikirim (`"code": "OTP_DELIVERY_FAILED"`) |
 
 ### `POST /auth/password/verify-otp`
@@ -398,7 +398,7 @@ Respons `200`
 | Login `081234567890` / `Rahasia123` | Berhasil → dashboard (akun demo aktif) |
 | Login `081211111111` / `Rahasia123` | 403 → halaman OTP (akun demo belum verifikasi) |
 | Login password salah | 401 `INVALID_CREDENTIALS` — popup "Nomor ponsel atau Kata sandi yang dimasukkan salah" |
-| Login nomor belum terdaftar, mis. `081277777777` | 404 `PHONE_NOT_REGISTERED` — popup + tombol Daftar |
+| Login nomor belum terdaftar, mis. `081277777777` | 404 `PHONE_NOT_REGISTERED` — popup |
 | Login `081233333333` / `Rahasia123` | 403 `ACCOUNT_SUSPENDED` — popup akun dibekukan |
 | Login password salah 3x | 429 — terkunci 1 menit |
 | Login HP `081299999999` | 500 — server error |
@@ -408,11 +408,11 @@ Respons `200`
 | HP `081299999999` | 500 — server error saat register |
 | HP `081288888888` | Register berhasil, request OTP gagal 503 → tekan "Kirim ulang" |
 | OTP `123456` | Berhasil, login, masuk dashboard |
-| OTP `000000` | 422 `OTP_EXPIRED` — kedaluwarsa |
-| OTP lain | 422 `OTP_INVALID` — kode salah |
+| OTP `000000` | 422 `OTP_EXPIRED` — popup kadaluarsa |
+| OTP lain | 422 `OTP_INVALID` — popup belum sesuai |
 | Kirim ulang ke-4 | 429 — batas tercapai |
 | Lupa password `081234567890` → OTP `123456` → password baru | Berhasil → login dengan password baru |
-| Lupa password nomor belum terdaftar | 404 |
+| Lupa password nomor belum terdaftar | 404 — popup "Nomor ponsel tidak terdaftar!" |
 | Lupa password `081288888888` | 503 — SMS gagal |
 | Lupa password `081299999999` | 500 — server error |
 | Password baru = `Rahasia123` (akun demo) | 422 — sama dengan password lama |

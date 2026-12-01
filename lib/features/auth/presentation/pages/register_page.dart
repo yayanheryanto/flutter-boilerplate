@@ -115,8 +115,9 @@ class _RegisterPageContentState extends State<_RegisterPageContent> with AppForm
                   switch (state) {
                     case final RegisterSuccess success:
                       await _onRegistered(success);
-                    case RegisterFailure(:final message):
-                      AppSnackbar.error(context, message);
+                    case RegisterFailure(:final message, :final fieldErrors):
+                      // Error per field sudah tampil di bawah field terkait.
+                      if (fieldErrors.isEmpty) await AppErrorDialog.show(context, message: message);
                     case RegisterInitial() || RegisterInProgress():
                       break;
                   }

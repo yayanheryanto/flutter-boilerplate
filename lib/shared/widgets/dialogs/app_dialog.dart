@@ -82,7 +82,9 @@ class AppDialog extends StatelessWidget {
 
 // ─── Confirmation Dialog ──────────────────────────────────────────────────────
 
-enum AppDialogType { info, success, warning, danger }
+/// [error] = ikon alert merah, untuk pesan kesalahan ([AppErrorDialog]).
+/// [danger] = aksi destruktif (mis. hapus).
+enum AppDialogType { info, success, warning, danger, error }
 
 class AppConfirmDialog extends StatelessWidget {
   final String title;
@@ -227,6 +229,8 @@ class AppConfirmDialog extends StatelessWidget {
         return (Icons.warning_amber_rounded, Colors.orange.shade600, Colors.orange.shade600);
       case AppDialogType.danger:
         return (Icons.delete_outline_rounded, scheme.error, scheme.error);
+      case AppDialogType.error:
+        return (Icons.error_outline_rounded, scheme.error, scheme.error);
       case AppDialogType.info:
         return (Icons.info_outline_rounded, scheme.primary, scheme.primary);
     }
@@ -277,6 +281,28 @@ class AppAlertDialog extends StatelessWidget {
       type: type,
       barrierDismissible: true,
       showCancel: false,
+    );
+  }
+}
+
+// ─── Error Dialog ─────────────────────────────────────────────────────────────
+
+/// Popup kesalahan standar aplikasi: judul "Kesalahan", ikon alert, satu
+/// tombol tutup. Pakai ini untuk semua pesan error ke user.
+abstract final class AppErrorDialog {
+  static const String title = 'Kesalahan';
+
+  static Future<void> show(
+    BuildContext context, {
+    required String message,
+    String buttonLabel = 'OK',
+  }) {
+    return AppAlertDialog.show(
+      context,
+      title: title,
+      message: message,
+      buttonLabel: buttonLabel,
+      type: AppDialogType.error,
     );
   }
 }
