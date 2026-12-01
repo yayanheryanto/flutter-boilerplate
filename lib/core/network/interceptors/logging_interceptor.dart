@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
-import 'package:emas/core/config/app_config.dart';
 import 'package:emas/core/utils/app_logger.dart';
 
 @singleton
@@ -20,40 +19,30 @@ class LoggingInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    if (AppConfig.isLoggingEnabled) {
-      AppLogger.d(
-        '→ ${options.method} ${options.uri}\n'
-        'Headers: ${options.headers}\n'
-        'Data: ${_shorten(options.data)}',
-        tag: 'HTTP',
-      );
-    }
+    AppLogger.network(
+      'REQUEST ${options.method} ${options.uri}\n'
+      'Headers: ${options.headers}\n'
+      'Body: ${_shorten(options.data)}',
+    );
     handler.next(options);
   }
 
   @override
   void onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {
-    if (AppConfig.isLoggingEnabled) {
-      AppLogger.d(
-        '← ${response.statusCode} ${response.requestOptions.uri}\n'
-        'Data: ${_shorten(response.data)}',
-        tag: 'HTTP',
-      );
-    }
+    AppLogger.network(
+      'RESPONSE ${response.statusCode} ${response.requestOptions.method} ${response.requestOptions.uri}\n'
+      'Body: ${_shorten(response.data)}',
+    );
     handler.next(response);
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (AppConfig.isLoggingEnabled) {
-      AppLogger.e(
-        '✗ ${err.response?.statusCode} ${err.requestOptions.uri}\n'
-        'Error: ${err.message}\n'
-        'Response: ${err.response?.data}',
-        tag: 'HTTP',
-        error: err,
-      );
-    }
+    AppLogger.network(
+      'RESPONSE ${err.response?.statusCode ?? err.type.name} ${err.requestOptions.method} ${err.requestOptions.uri}\n'
+      'Body: ${_shorten(err.response?.data) ?? err.message}',
+      isError: true,
+    );
     handler.next(err);
   }
 }
