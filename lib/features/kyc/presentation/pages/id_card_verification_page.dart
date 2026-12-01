@@ -220,8 +220,8 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
   // ── Submit ────────────────────────────────────────────────────────────────────
 
   Future<void> _onSubmit() async {
-    // Validasi form sementara belum diaktifkan (tombol langsung lanjut);
-    // aktifkan dengan: if (!validateForm()) return;
+    // Semua field wajib diisi; error tampil di bawah field yang kosong.
+    if (!validateForm()) return;
 
     _draft.identity = KycIdentityForm(
       nik: _nikController.text.trim(),
