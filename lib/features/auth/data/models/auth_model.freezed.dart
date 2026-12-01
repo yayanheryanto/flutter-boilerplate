@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthModel {
 
-@JsonKey(name: 'user_id') String get userId; String get email;@JsonKey(name: 'display_name') String? get displayName;@JsonKey(name: 'photo_url') String? get photoUrl;@JsonKey(name: 'access_token') String get accessToken;@JsonKey(name: 'refresh_token') String? get refreshToken;@JsonKey(name: 'token_expiry') DateTime? get tokenExpiry;@JsonKey(name: 'is_account_verified') bool get isAccountVerified;
+@JsonKey(name: 'user_id') String get userId; String get email;@JsonKey(name: 'display_name') String? get displayName;@JsonKey(name: 'photo_url') String? get photoUrl;@JsonKey(name: 'access_token') String get accessToken;@JsonKey(name: 'refresh_token') String? get refreshToken;@JsonKey(name: 'token_expiry') DateTime? get tokenExpiry;/// `false` = belum verifikasi akun (KYC) → dashboard menampilkan kartu
+/// "Verifikasi Akun Sekarang!".
+@JsonKey(name: 'is_account_verified') bool get isAccountVerified;
 /// Create a copy of AuthModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -232,6 +234,8 @@ class _AuthModel implements AuthModel {
 @override@JsonKey(name: 'access_token') final  String accessToken;
 @override@JsonKey(name: 'refresh_token') final  String? refreshToken;
 @override@JsonKey(name: 'token_expiry') final  DateTime? tokenExpiry;
+/// `false` = belum verifikasi akun (KYC) → dashboard menampilkan kartu
+/// "Verifikasi Akun Sekarang!".
 @override@JsonKey(name: 'is_account_verified') final  bool isAccountVerified;
 
 /// Create a copy of AuthModel

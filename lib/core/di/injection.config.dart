@@ -67,17 +67,6 @@ import '../../features/kyc/data/datasources/kyc_remote_datasource.dart'
     as _i619;
 import '../../features/kyc/data/repositories/kyc_repository_impl.dart' as _i832;
 import '../../features/kyc/di/kyc_module.dart' as _i671;
-import '../../features/profile/di/profile_module.dart' as _i9701;
-import '../../features/profile/data/datasources/profile_remote_datasource.dart'
-    as _i9702;
-import '../../features/profile/domain/repositories/profile_repository.dart'
-    as _i9703;
-import '../../features/profile/data/repositories/profile_repository_impl.dart'
-    as _i9704;
-import '../../features/profile/domain/usecases/get_profile_usecase.dart'
-    as _i9705;
-import '../../features/profile/presentation/bloc/profile/profile_cubit.dart'
-    as _i9706;
 import '../../features/kyc/domain/repositories/kyc_repository.dart' as _i1017;
 import '../../features/kyc/domain/usecases/get_banks_usecase.dart' as _i369;
 import '../../features/kyc/domain/usecases/inquire_bank_account_usecase.dart'
@@ -107,8 +96,19 @@ import '../../features/npl/presentation/bloc/buy_npl_confirmation/buy_npl_confir
     as _i544;
 import '../../features/npl/presentation/bloc/buy_npl_detail/buy_npl_detail_bloc.dart'
     as _i520;
+import '../../features/profile/data/datasources/profile_remote_datasource.dart'
+    as _i327;
+import '../../features/profile/data/repositories/profile_repository_impl.dart'
+    as _i334;
+import '../../features/profile/di/profile_module.dart' as _i1051;
+import '../../features/profile/domain/repositories/profile_repository.dart'
+    as _i894;
+import '../../features/profile/domain/usecases/get_profile_usecase.dart'
+    as _i965;
 import '../../features/profile/presentation/bloc/logout/logout_cubit.dart'
     as _i837;
+import '../../features/profile/presentation/bloc/profile/profile_cubit.dart'
+    as _i206;
 import '../../features/promo/data/datasources/promo_remote_datasource.dart'
     as _i560;
 import '../../features/promo/data/repositories/promo_repository_impl.dart'
@@ -156,9 +156,6 @@ extension GetItInjectableX on _i174.GetIt {
     final promoModule = _$PromoModule();
     gh.factory<_i875.AuctionDetailBloc>(() => _i875.AuctionDetailBloc());
     gh.factory<_i847.JoinAuctionBloc>(() => _i847.JoinAuctionBloc());
-    gh.factory<_i72.DashboardBloc>(
-      () => _i72.DashboardBloc(gh<_i26.GetCachedAuthUseCase>()),
-    );
     gh.factory<_i544.BuyNplConfirmationBloc>(
       () => _i544.BuyNplConfirmationBloc(),
     );
@@ -236,20 +233,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i619.KycRemoteDataSource>(
       () => kycModule.kycRemoteDataSource(gh<_i667.DioClient>()),
     );
-    gh.lazySingleton<_i9702.ProfileRemoteDataSource>(
+    gh.lazySingleton<_i327.ProfileRemoteDataSource>(
       () => profileModule.profileRemoteDataSource(gh<_i667.DioClient>()),
-    );
-    gh.lazySingleton<_i9703.ProfileRepository>(
-      () => _i9704.ProfileRepositoryImpl(gh<_i9702.ProfileRemoteDataSource>()),
-    );
-    gh.factory<_i9705.GetProfileUseCase>(
-      () => _i9705.GetProfileUseCase(gh<_i9703.ProfileRepository>()),
-    );
-    gh.factory<_i9706.ProfileCubit>(
-      () => _i9706.ProfileCubit(gh<_i9705.GetProfileUseCase>()),
     );
     gh.lazySingleton<_i560.PromoRemoteDataSource>(
       () => promoModule.promoRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i894.ProfileRepository>(
+      () => _i334.ProfileRepositoryImpl(gh<_i327.ProfileRemoteDataSource>()),
     );
     gh.lazySingleton<_i47.ConnectivityService>(
       () => _i47.ConnectivityServiceImpl(gh<_i895.Connectivity>()),
@@ -303,6 +294,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i821.BankListCubit>(
       () => _i821.BankListCubit(gh<_i369.GetBanksUseCase>()),
     );
+    gh.factory<_i965.GetProfileUseCase>(
+      () => _i965.GetProfileUseCase(gh<_i894.ProfileRepository>()),
+    );
     gh.factory<_i911.ForgotPasswordUseCase>(
       () => _i911.ForgotPasswordUseCase(gh<_i787.AuthRepository>()),
     );
@@ -353,6 +347,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i244.KtpOcrCubit>(
       () => _i244.KtpOcrCubit(gh<_i503.ScanKtpUseCase>()),
     );
+    gh.factory<_i72.DashboardBloc>(
+      () => _i72.DashboardBloc(gh<_i26.GetCachedAuthUseCase>()),
+    );
     gh.factory<_i56.ResetPasswordCubit>(
       () => _i56.ResetPasswordCubit(gh<_i911.ResetPasswordUseCase>()),
     );
@@ -388,6 +385,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i951.ForgotPasswordCubit>(
       () => _i951.ForgotPasswordCubit(gh<_i911.ForgotPasswordUseCase>()),
+    );
+    gh.factory<_i206.ProfileCubit>(
+      () => _i206.ProfileCubit(gh<_i965.GetProfileUseCase>()),
     );
     gh.factory<_i75.OtpBloc>(
       () => _i75.OtpBloc(
@@ -427,6 +427,6 @@ class _$AuthModule extends _i433.AuthModule {}
 
 class _$KycModule extends _i671.KycModule {}
 
-class _$ProfileModule extends _i9701.ProfileModule {}
+class _$ProfileModule extends _i1051.ProfileModule {}
 
 class _$PromoModule extends _i840.PromoModule {}
