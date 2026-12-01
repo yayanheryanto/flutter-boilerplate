@@ -16,12 +16,22 @@ class KycMockApi {
   static const int minImageBytes = 20 * 1024;
 
   static const Map<String, dynamic> sampleKtp = {
-    'nik': '3174012345670001',
-    'name': 'TESTING',
-    'gender': 'LAKI-LAKI',
-    'birth_place': 'JAKARTA',
-    'birth_date': '1990-01-01',
-    'occupation': 'KARYAWAN SWASTA',
+    'reff_no': '23112101101700576203991',
+    'name': 'John Doe',
+    'id': '1207816770006',
+    'pob': 'PT Mega Finance',
+    'dob': '15-03-1995',
+    'gender': 'PEREMPUAN',
+    'address': 'PT Mega Finance',
+    'rt': '002',
+    'rw': '007',
+    'village': 'UTARA',
+    'district': 'YORAN BARU',
+    'religion': 'ISLAM',
+    'marital_status': 'BELUM KAWIN',
+    'work': 'PELAJAR/MAHASISWA',
+    'city': 'JAKARTA SELATAN',
+    'province': 'DKI Jakarta',
     'nationality': 'WNI',
   };
 

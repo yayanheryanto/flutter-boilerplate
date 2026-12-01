@@ -22,9 +22,14 @@ class MockResponse {
   /// Latensi khusus untuk route ini. `null` = pakai default registry.
   final Duration? delay;
 
-  const MockResponse(this.statusCode, {this.data, this.delay});
+  /// Field tambahan di level atas amplop sukses, mis.
+  /// `{ "status_code": "00", "status_desc": "Successful" }`.
+  final Map<String, dynamic>? envelopeExtra;
 
-  const MockResponse.ok(Object? data, {Duration? delay}) : this(200, data: data, delay: delay);
+  const MockResponse(this.statusCode, {this.data, this.delay, this.envelopeExtra});
+
+  const MockResponse.ok(Object? data, {Duration? delay, Map<String, dynamic>? envelopeExtra})
+      : this(200, data: data, delay: delay, envelopeExtra: envelopeExtra);
 
   const MockResponse.created(Object? data, {Duration? delay}) : this(201, data: data, delay: delay);
 
@@ -52,7 +57,9 @@ class MockResponse {
 
   /// Body akhir yang dikirim ke aplikasi, sesuai format backend.
   Object? envelope(String reffNo) {
-    if (isSuccess) return <String, dynamic>{'reff_no': reffNo, 'response': data};
+    if (isSuccess) {
+      return <String, dynamic>{...?envelopeExtra, 'reff_no': reffNo, 'response': data};
+    }
     final body = data;
     if (body is Map<String, dynamic>) return <String, dynamic>{'reff_no': reffNo, ...body};
     return body;

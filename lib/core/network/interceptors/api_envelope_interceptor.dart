@@ -19,6 +19,11 @@ class ApiEnvelopeInterceptor extends Interceptor {
   static const String reffNoKey = 'reff_no';
   static const String dataKey = 'response';
 
+  /// Sebagian endpoint (mis. OCR KTP) juga mengirim `status_code` &
+  /// `status_desc` di level atas. Ikut disimpan di `Response.extra`.
+  static const String statusCodeKey = 'status_code';
+  static const String statusDescKey = 'status_desc';
+
   @override
   void onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {
     final body = response.data;
@@ -27,6 +32,9 @@ class ApiEnvelopeInterceptor extends Interceptor {
       if (reffNo != null) {
         response.extra[reffNoKey] = reffNo;
         AppLogger.d('${response.requestOptions.path} reff_no=$reffNo', tag: 'HTTP');
+      }
+      for (final key in const [statusCodeKey, statusDescKey]) {
+        if (body[key] != null) response.extra[key] = body[key];
       }
       response.data = body[dataKey];
     }

@@ -34,30 +34,46 @@ Respons `200`
 
 ```json
 {
-  "reff_no": "79465b44-3f8e-4b9c-b43b-1626cea61ee6",
+  "reff_no": "23112121151310651700576113269",
   "response": {
-    "nik": "3174012345670001",
-    "name": "TESTING",
-    "gender": "LAKI-LAKI",
-    "birth_place": "JAKARTA",
-    "birth_date": "1990-01-01",
-    "occupation": "KARYAWAN SWASTA",
+    "reff_no": "23112101101700576203991",
+    "name": "John Doe",
+    "id": "1207816770006",
+    "pob": "PT Mega Finance",
+    "dob": "15-03-1995",
+    "gender": "PEREMPUAN",
+    "address": "PT Mega Finance",
+    "rt": "002",
+    "rw": "007",
+    "village": "UTARA",
+    "district": "YORAN BARU",
+    "religion": "ISLAM",
+    "marital_status": "BELUM KAWIN",
+    "work": "PELAJAR/MAHASISWA",
+    "city": "JAKARTA SELATAN",
+    "province": "DKI Jakarta",
     "nationality": "WNI"
   }
 }
 ```
 
-| Field | Tipe | Keterangan |
-|---|---|---|
-| `nik` | string, wajib | 16 digit. Ditampilkan terkunci (tidak bisa diedit) |
-| `name` | string \| null | Nama sesuai KTP |
-| `gender` | `LAKI-LAKI` \| `PEREMPUAN` \| null | |
-| `birth_place` | string \| null | |
-| `birth_date` | string `YYYY-MM-DD` \| null | |
-| `occupation` | string \| null | |
-| `nationality` | `WNI` \| `WNA` \| null | |
+`reff_no` di luar = ID pelacakan request (envelope); `reff_no` di dalam
+`response` = nomor referensi hasil OCR.
 
-Field selain `nik` boleh `null` bila tidak terbaca; user mengisinya manual.
+| Field | Tipe | Di aplikasi |
+|---|---|---|
+| `reff_no` | string \| null | Disimpan (`KtpData.reffNo`) untuk proses berikutnya |
+| `id` | string, wajib | **NIK** — ditampilkan terkunci (tidak bisa diedit) |
+| `name` | string \| null | Nama Lengkap Sesuai KTP |
+| `pob` | string \| null | Tempat Lahir |
+| `dob` | string `DD-MM-YYYY` \| null | Tanggal Lahir |
+| `gender` | `LAKI-LAKI` \| `PEREMPUAN` \| null | Jenis Kelamin |
+| `work` | string \| null | Pekerjaan |
+| `nationality` | `WNI` \| `WNA` \| null | Kewarganegaraan |
+| `address`, `rt`, `rw`, `village` (kelurahan), `district` (kecamatan), `city`, `province` | string \| null | Disimpan di `KtpData`, belum ditampilkan (untuk halaman Informasi Alamat) |
+| `religion`, `marital_status` | string \| null | Disimpan di `KtpData`, belum ditampilkan |
+
+Field selain `id` boleh `null` bila tidak terbaca; user mengisinya manual.
 
 Error
 
@@ -70,7 +86,7 @@ Error
 
 | Input | Hasil |
 |---|---|
-| Foto KTP dari kamera / galeri (≥ 20 KB) | 200 setelah ±1,5 detik — data contoh di atas |
+| Foto KTP dari kamera / galeri (≥ 20 KB) | 200 setelah ±1,5 detik — data contoh di atas (John Doe, NIK `1207816770006`) |
 | Gambar sangat kecil (< 20 KB, mis. screenshot kecil) | 422 `KTP_NOT_READABLE` — popup "Foto KTP tidak terbaca…" |
 
 Mock selalu mengembalikan data yang sama, apa pun isi fotonya.
