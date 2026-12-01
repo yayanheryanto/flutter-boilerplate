@@ -4,6 +4,7 @@ import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/kyc/domain/entities/bank.dart';
+import 'package:emas/features/kyc/domain/entities/bank_account_inquiry.dart';
 import 'package:emas/features/kyc/presentation/bloc/bank_inquiry/bank_inquiry_cubit.dart';
 import 'package:emas/features/kyc/presentation/kyc_navigation.dart';
 import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
@@ -43,6 +44,12 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
 
   Bank? _bank;
 
+  /// Hasil "Cek Rekening" terakhir; null = belum dicek / data berubah.
+  BankAccountInquiry? _inquiry;
+
+  /// Atas Nama baru diwajibkan saat Lanjut, bukan saat Cek Rekening.
+  bool _requireHolder = false;
+
   @override
   void initState() {
     super.initState();
@@ -52,6 +59,7 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
       _bank = Bank.byCode(saved.bankCode);
       _accountNoController.text = saved.accountNumber;
       _accountNameController.text = saved.accountHolder;
+      _inquiry = saved.inquiry;
     }
   }
 
@@ -65,10 +73,13 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
 
   /// Bank / nomor rekening berubah → nama pemilik lama tidak berlaku lagi.
   void _resetHolder() {
+    _inquiry = null;
     if (_accountNameController.text.isNotEmpty) _accountNameController.clear();
   }
 
-  Future<void> _onSubmit() async {
+  /// Tombol "Cek Rekening" di suffix Nomor Rekening.
+  Future<void> _onCheckAccount() async {
+    _requireHolder = false;
     if (!validateForm()) return;
     final nik = _draft.nik;
     if (nik == null) {
@@ -83,21 +94,36 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
     );
   }
 
+  Future<void> _onSubmit() async {
+    _requireHolder = true;
+    if (!validateForm()) return;
+    final inquiry = _inquiry;
+    if (inquiry == null) {
+      // Cadangan bila error di field Atas Nama (nonaktif) tidak tampil.
+      await AppErrorDialog.show(context, message: 'Silakan cek rekening terlebih dahulu.');
+      return;
+    }
+
+    _draft.bank = KycBankForm(
+      bankCode: _bank!.code,
+      bankName: _bank!.name,
+      accountNumber: _accountNoController.text.trim(),
+      inquiry: inquiry,
+    );
+    if (KycEditMode.isActive(context)) {
+      context.pop();
+    } else {
+      await context.push(AppRoutes.confirmationVerification);
+    }
+  }
+
   Future<void> _onInquiryState(BuildContext context, BankInquiryState state) async {
     switch (state) {
       case BankInquirySuccess(:final inquiry):
-        _accountNameController.text = inquiry.accountHolder;
-        _draft.bank = KycBankForm(
-          bankCode: _bank!.code,
-          bankName: _bank!.name,
-          accountNumber: _accountNoController.text.trim(),
-          inquiry: inquiry,
-        );
-        if (KycEditMode.isActive(context)) {
-          context.pop();
-        } else {
-          await context.push(AppRoutes.confirmationVerification);
-        }
+        setState(() {
+          _inquiry = inquiry;
+          _accountNameController.text = inquiry.accountHolder;
+        });
       case BankInquiryFailure(:final message):
         await AppErrorDialog.show(context, message: message);
       case BankInquiryIdle():
@@ -181,6 +207,17 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
                         inputFormatters: AppInputFormatters.digitsOnly(),
                         textInputAction: TextInputAction.done,
                         onChanged: (_) => setState(_resetHolder),
+                        suffix: Padding(
+                          padding: const EdgeInsets.only(right: AppSpacings.xs),
+                          child: TextButton(
+                            onPressed: _onCheckAccount,
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.secondary500,
+                              textStyle: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            child: const Text('Cek Rekening'),
+                          ),
+                        ),
                         validator: AppValidators.compose([
                           AppValidators.required(message: 'Nomor rekening wajib diisi'),
                           AppValidators.minLength(6, message: 'Nomor rekening minimal 6 digit'),
@@ -191,8 +228,10 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
                       AppTextField(
                         controller: _accountNameController,
                         label: 'Atas Nama',
-                        hint: 'Terisi otomatis setelah rekening dicek',
+                        hint: 'Terisi otomatis setelah cek rekening',
                         enabled: false,
+                        validator: (_) =>
+                            _requireHolder && _inquiry == null ? 'Silakan cek rekening terlebih dahulu' : null,
                       ),
 
                       const AppSpacer.lg(),

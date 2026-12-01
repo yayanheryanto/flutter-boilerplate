@@ -105,8 +105,8 @@ Mock selalu mengembalikan data yang sama, apa pun isi fotonya.
 
 ## `POST /kyc/bank/inquiry`
 
-Cek rekening di halaman **Informasi Data Bank** saat tombol Lanjut ditekan
-(loading layar penuh). NIK diambil dari langkah Verifikasi KTP.
+Dipanggil dari tombol **Cek Rekening** di suffix field Nomor Rekening
+(loading layar penuh). Lanjut hanya bisa setelah rekening berhasil dicek. NIK diambil dari langkah Verifikasi KTP.
 
 Request:
 
@@ -139,12 +139,12 @@ Respons sukses:
 ```
 
 - HTTP 200 → rekening valid; `customername` mengisi field **Atas Nama**
-  (read-only), lalu lanjut ke Review. `rc`/`rcdesc` hanya data dari
+  (read-only). `rc`/`rcdesc` hanya data dari
   penyedia, tidak dipakai untuk menentukan berhasil/gagal.
 - HTTP error → popup Kesalahan berisi `message` dari server, mis. 404
   `BANK_ACCOUNT_NOT_FOUND` (rekening tidak ditemukan).
-- Mengganti bank atau nomor rekening mengosongkan Atas Nama; rekening dicek
-  ulang saat Lanjut.
+- Mengganti bank atau nomor rekening mengosongkan Atas Nama; rekening harus
+  dicek ulang. Lanjut tanpa cek → "Silakan cek rekening terlebih dahulu".
 
 Daftar bank (`Bank.all`, kode BI): 014 BCA, 008 Mandiri, 002 BRI, 009 BNI,
 451 BSI, 022 CIMB Niaga, 013 Permata, 011 Danamon, 200 BTN.
@@ -158,15 +158,9 @@ Daftar bank (`Bank.all`, kode BI): 014 BCA, 008 Mandiri, 002 BRI, 009 BNI,
 
 ## Review Informasi Data
 
-Halaman terakhir menampilkan isian dari `KycDraftStore` per kategori form:
-
-| Kategori | Isi |
-|---|---|
-| Data KTP | Foto KTP, NIK, Nama Lengkap, Jenis Kelamin, Tempat/Tanggal Lahir, Pekerjaan, Kewarganegaraan |
-| Informasi Alamat | Alamat, RT/RW, Provinsi, Kota/Kabupaten, Kecamatan, Kelurahan/Desa |
-| Informasi Data Bank | Bank, Nomor Rekening, Atas Nama |
-
-Tombol **Ubah** di tiap kategori membuka halaman form dengan `?edit=1`
-(`KycEditMode`): isian terakhir dipulihkan (foto KTP & hasil OCR tidak perlu
-diulang), dan tombol Lanjut menyimpan lalu kembali ke Review. "Verifikasi Akun"
-mengosongkan draft lalu ke halaman Akun Diproses (endpoint submit belum ada).
+Halaman terakhir berisi tiga item: **Verifikasi KTP**, **Informasi Pribadi**
+(halaman Informasi Alamat), dan **Informasi Data Bank**. Item dibuka dengan
+`?edit=1` (`KycEditMode`): isian terakhir dari `KycDraftStore` sudah terisi
+(foto KTP & hasil OCR tidak perlu diulang), dan tombol Lanjut menyimpan lalu
+kembali ke Review. "Verifikasi Akun" mengosongkan draft lalu ke halaman Akun
+Diproses (endpoint submit belum ada).
