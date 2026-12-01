@@ -7,7 +7,11 @@ import 'package:flutter/services.dart';
 /// Label 12 SemiBold abu, jarak 4 ke field; isi 14 Medium; latar sama dengan
 /// halaman; border 1px `#D4D4D4`, radius 8; error = border merah + teks merah
 /// 14 Medium di bawah field.
-abstract final class _AppFieldStyle {
+abstract final class AppFieldStyle {
+  /// Latar field nonaktif / terkunci (mis. NIK hasil OCR) — dibedakan dari
+  /// field aktif yang transparan (mengikuti latar halaman, Figma `#F8F9FB`).
+  static const Color disabledFill = AppColors.neutral100;
+
   static const double radius = 8;
   static const double labelGap = 4;
 
@@ -44,17 +48,18 @@ abstract final class _AppFieldStyle {
   static InputDecoration decoration({
     String? hint,
     String? helperText,
+    bool enabled = true,
     Widget? prefixIcon,
     Widget? suffixIcon,
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: _AppFieldStyle.hint,
+      hintStyle: AppFieldStyle.hint,
       errorStyle: error,
       errorMaxLines: 3,
       helperText: helperText,
       filled: true,
-      fillColor: AppColors.inputBackground,
+      fillColor: enabled ? Colors.transparent : disabledFill,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       prefixIcon: prefixIcon,
@@ -151,16 +156,17 @@ class AppTextField extends StatelessWidget {
       forceErrorText: errorText,
       focusNode: focusNode,
       autofocus: autofocus,
-      style: _AppFieldStyle.text,
-      decoration: _AppFieldStyle.decoration(
+      style: AppFieldStyle.text,
+      decoration: AppFieldStyle.decoration(
         hint: hint,
         helperText: helperText,
+        enabled: enabled,
         prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, color: AppColors.textHint),
         suffixIcon: suffix,
       ),
     );
 
-    return _AppFieldStyle.withLabel(label, field);
+    return AppFieldStyle.withLabel(label, field);
   }
 }
 
@@ -207,8 +213,8 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       onChanged: widget.onChanged,
       validator: widget.validator,
       forceErrorText: widget.errorText,
-      style: _AppFieldStyle.text,
-      decoration: _AppFieldStyle.decoration(
+      style: AppFieldStyle.text,
+      decoration: AppFieldStyle.decoration(
         hint: widget.hint,
         prefixIcon: widget.prefixIcon,
         suffixIcon: IconButton(
@@ -222,7 +228,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       ),
     );
 
-    return _AppFieldStyle.withLabel(widget.label, field);
+    return AppFieldStyle.withLabel(widget.label, field);
   }
 }
 
