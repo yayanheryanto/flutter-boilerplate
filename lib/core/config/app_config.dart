@@ -20,21 +20,21 @@ class AppConfig {
 
     switch (env) {
       case Environment.dev:
-        _baseUrl = 'https://api-dev.example.com/v1';
+        _baseUrl = 'https://api-dev.example.com';
         _appName = '[DEV] Boilerplate';
         _isFirebaseEnabled = false;
         _isLoggingEnabled = true;
         _logLevel = LogLevel.verbose;
         _useMock = true;
       case Environment.stag:
-        _baseUrl = 'https://api-staging.example.com/v1';
+        _baseUrl = 'https://api-staging.example.com';
         _appName = '[STG] Boilerplate';
         _isFirebaseEnabled = true;
         _isLoggingEnabled = true;
         _logLevel = LogLevel.debug;
         _useMock = true; // TODO: false begitu backend staging tersedia
       case Environment.prod:
-        _baseUrl = 'https://api.example.com/v1';
+        _baseUrl = 'https://api.example.com';
         _appName = 'Boilerplate';
         _isFirebaseEnabled = true;
         _isLoggingEnabled = false;
