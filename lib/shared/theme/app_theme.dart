@@ -10,9 +10,10 @@ class AppTheme {
   static ThemeData get lightTheme {
     const colorScheme = ColorScheme.light(
       primary: AppColors.primary500,
+      onPrimary: AppColors.onPrimary,
       primaryContainer: AppColors.primary100,
       onPrimaryContainer: AppColors.primary900,
-      secondary: AppColors.neutral600,
+      secondary: AppColors.secondary500,
       onSecondary: AppColors.white,
       onSurface: AppColors.neutral900,
       error: AppColors.error500,
@@ -217,7 +218,7 @@ class AppTheme {
     return ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: colorScheme.primary,
-        foregroundColor: AppColors.textPrimary,
+        foregroundColor: colorScheme.onPrimary,
         minimumSize: const Size(double.infinity, 48),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),

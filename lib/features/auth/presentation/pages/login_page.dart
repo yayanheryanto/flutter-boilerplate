@@ -108,7 +108,7 @@ class _LoginPageContentState extends State<_LoginPageContent> with AppFormMixin<
             children: [
               // ── Form ────────────────────────────────────────────────
               AppScaffoldWrapper(
-                backgroundColor: AppColors.white,
+                backgroundColor: AppColors.background,
                 appBar: const AppPageBar(showBackButton: false),
                 body: SafeArea(
                   top: false,
@@ -121,7 +121,7 @@ class _LoginPageContentState extends State<_LoginPageContent> with AppFormMixin<
                           key: formKey,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacings.lg,
+                              horizontal: 20,
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,13 +130,13 @@ class _LoginPageContentState extends State<_LoginPageContent> with AppFormMixin<
                                 const AppText(
                                   AppStrings.loginTitle,
                                   variant: AppTextVariant.headlineLarge,
-                                  color: AppColors.primary500,
+                                  color: AppColors.secondary500,
                                   fontWeight: FontWeight.w800,
                                 ),
-                                const AppSpacer.md(),
+                                const AppSpacer(12),
                                 const AppText(
                                   AppStrings.loginDescription,
-                                  variant: AppTextVariant.titleMedium,
+                                  variant: AppTextVariant.titleSmall,
                                 ),
                                 const AppSpacer.lg(),
                                 AppTextField(
@@ -175,8 +175,9 @@ class _LoginPageContentState extends State<_LoginPageContent> with AppFormMixin<
                                   alignment: Alignment.centerLeft,
                                   child: AppLinkText(
                                     AppStrings.forgotPassword,
-                                    variant: AppTextVariant.titleMedium,
-                                    color: AppColors.primary500,
+                                    variant: AppTextVariant.titleSmall,
+                                    color: AppColors.secondary500,
+                                    fontWeight: FontWeight.w700,
                                     onTap: () async => context.push(AppRoutes.forgotPassword),
                                   ),
                                 ),
@@ -197,7 +198,8 @@ class _LoginPageContentState extends State<_LoginPageContent> with AppFormMixin<
                                     AppLinkText(
                                       AppStrings.register,
                                       variant: AppTextVariant.titleMedium,
-                                      color: AppColors.primary500,
+                                      color: AppColors.secondary500,
+                                      fontWeight: FontWeight.w700,
                                       onTap: () async => context.push(AppRoutes.register),
                                     ),
                                   ],

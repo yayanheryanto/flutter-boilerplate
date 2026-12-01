@@ -96,7 +96,7 @@ class _ChangePasswordPageContentState extends State<_ChangePasswordPageContent>
   @override
   Widget build(BuildContext context) {
     return AppScaffoldWrapper(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.background,
       appBar: const AppPageBar(),
       body: SafeArea(
         top: false,
@@ -113,7 +113,7 @@ class _ChangePasswordPageContentState extends State<_ChangePasswordPageContent>
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: context.responsive(
-                          mobile: AppSpacings.lg,
+                          mobile: 20.0,
                           tablet: AppSpacings.xxl,
                         ),
                       ),
@@ -124,13 +124,13 @@ class _ChangePasswordPageContentState extends State<_ChangePasswordPageContent>
                           const AppText(
                             'Ubah Password',
                             variant: AppTextVariant.headlineLarge,
-                            color: AppColors.primary500,
+                            color: AppColors.secondary500,
                             fontWeight: FontWeight.w800,
                           ),
-                          const AppSpacer.md(),
+                          const AppSpacer(12),
                           const AppText(
                             'Masukan Password Baru',
-                            variant: AppTextVariant.titleMedium,
+                            variant: AppTextVariant.titleSmall,
                           ),
                           const AppSpacer.lg(),
                           AppPasswordField(

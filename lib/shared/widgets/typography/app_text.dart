@@ -128,6 +128,7 @@ class AppLinkText extends StatelessWidget {
   final VoidCallback onTap;
   final AppTextVariant variant;
   final Color? color;
+  final FontWeight fontWeight;
 
   const AppLinkText(
     this.text, {
@@ -135,6 +136,7 @@ class AppLinkText extends StatelessWidget {
     required this.onTap,
     this.variant = AppTextVariant.bodyMedium,
     this.color,
+    this.fontWeight = FontWeight.w600,
   });
 
   @override
@@ -145,7 +147,7 @@ class AppLinkText extends StatelessWidget {
         text,
         variant: variant,
         color: color ?? Theme.of(context).colorScheme.primary,
-        fontWeight: FontWeight.w600,
+        fontWeight: fontWeight,
       ),
     );
   }

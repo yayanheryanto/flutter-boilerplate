@@ -61,7 +61,7 @@ class _VerifyOldPasswordPageContentState extends State<_VerifyOldPasswordPageCon
   @override
   Widget build(BuildContext context) {
     return AppScaffoldWrapper(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.background,
       appBar: const AppPageBar(
         title: 'Ubah Password',
         elevation: AppElevations.xs,
@@ -92,7 +92,7 @@ class _VerifyOldPasswordPageContentState extends State<_VerifyOldPasswordPageCon
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: context.responsive(
-                          mobile: AppSpacings.lg,
+                          mobile: 20.0,
                           tablet: AppSpacings.xxl,
                         ),
                       ),
@@ -103,7 +103,7 @@ class _VerifyOldPasswordPageContentState extends State<_VerifyOldPasswordPageCon
                           const AppSpacer.md(),
                           const AppText(
                             'Masukan Password Lama',
-                            variant: AppTextVariant.titleMedium,
+                            variant: AppTextVariant.titleSmall,
                           ),
                           const AppSpacer.lg(),
                           AppPasswordField(

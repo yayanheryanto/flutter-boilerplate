@@ -120,7 +120,7 @@ class _OtpPageContentState extends State<_OtpPageContent> {
   @override
   Widget build(BuildContext context) {
     return AppScaffoldWrapper(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.background,
       appBar: AppPageBar(
         onBack: () => context.popOrGo(AppRoutes.login),
       ),
@@ -149,7 +149,7 @@ class _OtpPageContentState extends State<_OtpPageContent> {
             return SingleChildScrollView(
               padding: EdgeInsets.symmetric(
                 horizontal: context.responsive(
-                  mobile: AppSpacings.lg,
+                  mobile: 20.0,
                   tablet: AppSpacings.xxl,
                 ),
               ),
@@ -160,10 +160,10 @@ class _OtpPageContentState extends State<_OtpPageContent> {
                   const AppText(
                     'Masukan Kode OTP',
                     variant: AppTextVariant.headlineLarge,
-                    color: AppColors.primary500,
+                    color: AppColors.secondary500,
                     fontWeight: FontWeight.w800,
                   ),
-                  const AppSpacer.md(),
+                  const AppSpacer(12),
                   AppText(
                     'Kami akan kirim kode Verifikasi ke ${_displayDestination(state.destination)}',
                     variant: AppTextVariant.titleSmall,
@@ -181,13 +181,13 @@ class _OtpPageContentState extends State<_OtpPageContent> {
                     const AppSpacer.lg(),
                     const Center(child: CircularProgressIndicator()),
                   ],
-                  const AppSpacer.xl(),
+                  const AppSpacer.xxl(),
                   Center(
                     child: Column(
                       children: [
                         const AppText(
                           'Belum menerima kode OTP?',
-                          variant: AppTextVariant.titleMedium,
+                          variant: AppTextVariant.titleSmall,
                         ),
                         const AppSpacer.md(),
                         _ResendButton(
@@ -230,20 +230,25 @@ class _OtpBoxRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Figma: 6 kotak 48×60 berjarak 8, di tengah.
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: List.generate(
-        _kOtpLength,
-            (i) => _OtpBox(
-          controller: controllers[i],
-          focusNode: focusNodes[i],
-          onChanged: (v) => onChanged(i, v),
-          previousFocusNode: i > 0 ? focusNodes[i - 1] : null,
-        ),
-      ),
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < _kOtpLength; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          _OtpBox(
+            controller: controllers[i],
+            focusNode: focusNodes[i],
+            onChanged: (v) => onChanged(i, v),
+            previousFocusNode: i > 0 ? focusNodes[i - 1] : null,
+          ),
+        ],
+      ],
     );
   }
 }
+
+const Color _kOtpBoxColor = Color(0xFFE5E7EB);
 
 // ─── Individual OTP Box Component ─────────────────────────────────────────────
 
@@ -270,8 +275,8 @@ class _OtpBoxState extends State<_OtpBox> {
     final filled = widget.controller.text.isNotEmpty;
 
     return SizedBox(
-      width: 44,
-      height: 52,
+      width: 48,
+      height: 60,
       child: CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
           const SingleActivator(LogicalKeyboardKey.backspace): () {
@@ -289,7 +294,9 @@ class _OtpBoxState extends State<_OtpBox> {
           focusNode: widget.focusNode,
           keyboardType: TextInputType.number,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          style: const TextStyle(
+            color: AppColors.textDark,
+            fontSize: 22,
             fontWeight: FontWeight.w600,
           ),
           inputFormatters: [
@@ -310,21 +317,18 @@ class _OtpBoxState extends State<_OtpBox> {
           decoration: InputDecoration(
             counterText: '',
             contentPadding: EdgeInsets.zero,
+            // Figma: abu #E5E7EB, radius 8, tanpa border. Kotak terisi
+            // diberi border kuning tipis; kotak aktif border kuning tebal.
             filled: true,
-            fillColor: filled
-                ? AppColors.primary50
-                : Theme.of(context).colorScheme.surfaceContainerHighest,
+            fillColor: _kOtpBoxColor,
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(
-                color: filled
-                    ? AppColors.primary500
-                    : Theme.of(context).colorScheme.outline,
-                width: filled ? 1.5 : 1,
-              ),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: filled
+                  ? const BorderSide(color: AppColors.primary500)
+                  : BorderSide.none,
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
               borderSide: const BorderSide(
                 color: AppColors.primary500,
                 width: 2,
@@ -369,27 +373,20 @@ class _ResendButton extends StatelessWidget {
 
     return GestureDetector(
       onTap: canResend ? onResend : null,
-      child: AppRichText(
-        children: [
-          TextSpan(
-            text: 'Kirim ulang ($resendCount/$maxResend)',
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.primary500,
-              fontWeight: FontWeight.w600,
-              decoration: canResend ? TextDecoration.underline : null,
-            ),
-          ),
-          if (secondsLeft > 0)
-            TextSpan(
-              text: ' dalam $secondsLeft detik',
-              style: TextStyle(
-                fontSize: 14,
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
-                fontWeight: FontWeight.normal,
-              ),
-            ),
-        ],
+      // Figma: satu baris tebal warna link, tanpa garis bawah; hitungan
+      // (n/maks) baru tampil setelah pernah kirim ulang.
+      child: AppText(
+        [
+          'Kirim ulang',
+          if (resendCount > 0) '($resendCount/$maxResend)',
+          if (secondsLeft > 0) 'dalam $secondsLeft detik',
+        ].join(' '),
+        variant: AppTextVariant.titleSmall,
+        color: canResend || secondsLeft > 0
+            ? AppColors.secondary500
+            : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+        fontWeight: FontWeight.w700,
+        textAlign: TextAlign.center,
       ),
     );
   }

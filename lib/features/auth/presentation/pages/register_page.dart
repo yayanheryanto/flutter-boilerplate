@@ -98,7 +98,7 @@ class _RegisterPageContentState extends State<_RegisterPageContent> with AppForm
   @override
   Widget build(BuildContext context) {
     return AppScaffoldWrapper(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.background,
       appBar: AppPageBar(
         onBack: () => context.popOrGo(AppRoutes.login),
       ),
@@ -131,7 +131,7 @@ class _RegisterPageContentState extends State<_RegisterPageContent> with AppForm
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: context.responsive(
-                          mobile: AppSpacings.lg,
+                          mobile: 20.0,
                           tablet: AppSpacings.xxl,
                         ),
                       ),
@@ -142,10 +142,10 @@ class _RegisterPageContentState extends State<_RegisterPageContent> with AppForm
                           const AppText(
                             'Daftar Sekarang',
                             variant: AppTextVariant.headlineLarge,
-                            color: AppColors.primary500,
+                            color: AppColors.secondary500,
                             fontWeight: FontWeight.w800,
                           ),
-                          const AppSpacer.md(),
+                          const AppSpacer(12),
                           const AppText(
                             'Dengan punya akun, kamu bisa akses semua layanan di EMAS',
                             variant: AppTextVariant.titleSmall,
@@ -271,7 +271,8 @@ class _RegisterPageContentState extends State<_RegisterPageContent> with AppForm
                               AppLinkText(
                                 'Masuk',
                                 variant: AppTextVariant.titleMedium,
-                                color: AppColors.primary500,
+                                color: AppColors.secondary500,
+                                fontWeight: FontWeight.w700,
                                 onTap: () => AppNavigator.go(AppRoutes.login),
                               ),
                             ],
@@ -301,8 +302,8 @@ class _TermsCheckbox extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     const linkStyle = TextStyle(
-      color: Color(0xFF2196F3),
-      fontWeight: FontWeight.w600,
+      color: AppColors.secondary500,
+      fontWeight: FontWeight.w700,
     );
     const bodyStyle = TextStyle(
       fontSize: 14,
@@ -323,7 +324,7 @@ class _TermsCheckbox extends StatelessWidget {
             activeColor: primary,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.xs),
+              borderRadius: BorderRadius.circular(AppRadius.xxs),
             ),
           ),
         ),

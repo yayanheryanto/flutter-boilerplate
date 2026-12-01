@@ -2,10 +2,93 @@ import 'package:emas/shared/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+/// Gaya bersama [AppTextField] & [AppPasswordField] (Figma: komponen `form`).
+///
+/// Label 12 SemiBold abu, jarak 4 ke field; isi 14 Medium; latar sama dengan
+/// halaman; border 1px `#D4D4D4`, radius 8; error = border merah + teks merah
+/// 14 Medium di bawah field.
+abstract final class _AppFieldStyle {
+  static const double radius = 8;
+  static const double labelGap = 4;
+
+  static const TextStyle text = TextStyle(
+    color: AppColors.textDark,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+  );
+
+  static const TextStyle hint = TextStyle(
+    color: AppColors.textHint,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+  );
+
+  static const TextStyle label = TextStyle(
+    color: AppColors.textLabel,
+    fontSize: 12,
+    height: 18 / 12,
+    fontWeight: FontWeight.w600,
+  );
+
+  static const TextStyle error = TextStyle(
+    color: AppColors.error500,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+  );
+
+  static OutlineInputBorder _border(Color color, [double width = 1]) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(radius),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
+  static InputDecoration decoration({
+    String? hint,
+    String? helperText,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: _AppFieldStyle.hint,
+      errorStyle: error,
+      errorMaxLines: 3,
+      helperText: helperText,
+      filled: true,
+      fillColor: AppColors.inputBackground,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      prefixIcon: prefixIcon,
+      suffixIcon: suffixIcon,
+      border: _border(AppColors.border),
+      enabledBorder: _border(AppColors.border),
+      disabledBorder: _border(AppColors.neutral200),
+      focusedBorder: _border(AppColors.borderFocused, 1.5),
+      errorBorder: _border(AppColors.error500),
+      focusedErrorBorder: _border(AppColors.error500, 1.5),
+    );
+  }
+
+  static Widget withLabel(String? text, Widget field) {
+    if (text == null) return field;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(text, style: label),
+        const SizedBox(height: labelGap),
+        field,
+      ],
+    );
+  }
+}
+
 class AppTextField extends StatelessWidget {
   final TextEditingController? controller;
   final String? label;
   final String? hint;
+
+  /// Error dari luar (mis. validasi server 422). Tampil bersama/menimpa
+  /// hasil [validator].
   final String? errorText;
   final String? helperText;
   final IconData? prefixIcon;
@@ -63,66 +146,21 @@ class AppTextField extends StatelessWidget {
       onFieldSubmitted: onSubmitted,
       onTap: onTap,
       validator: validator,
+      // `decoration.errorText` ditimpa error validator oleh TextFormField,
+      // jadi error dari luar dipasang lewat `forceErrorText` (Flutter 3.24+).
+      forceErrorText: errorText,
       focusNode: focusNode,
       autofocus: autofocus,
-      style: const TextStyle(
-        color: AppColors.textPrimary,
-        fontSize: 16,
-        fontWeight: FontWeight.w400,
-      ),
-      decoration: InputDecoration(
-        hintText: hint,
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: AppColors.border,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: AppColors.borderFocused,
-            width: 1.5,
-          ),
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: AppColors.border,
-          ),
-        ),
-        hintStyle: const TextStyle(
-          color: AppColors.textHint,
-          fontSize: 16,
-          fontWeight: FontWeight.w400,
-        ),
+      style: _AppFieldStyle.text,
+      decoration: _AppFieldStyle.decoration(
+        hint: hint,
+        helperText: helperText,
+        prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, color: AppColors.textHint),
         suffixIcon: suffix,
       ),
     );
 
-    if (label == null) return field;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          label!,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textLabel,
-                fontWeight: FontWeight.w500,
-              ),
-        ),
-        const SizedBox(height: 6),
-        field,
-      ],
-    );
+    return _AppFieldStyle.withLabel(label, field);
   }
 }
 
@@ -130,6 +168,8 @@ class AppPasswordField extends StatefulWidget {
   final TextEditingController? controller;
   final String? label;
   final String? hint;
+
+  /// Error dari luar (mis. validasi server 422).
   final String? errorText;
   final void Function(String)? onChanged;
   final String? Function(String?)? validator;
@@ -166,69 +206,23 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       textInputAction: widget.textInputAction,
       onChanged: widget.onChanged,
       validator: widget.validator,
-      decoration: InputDecoration(
-        hintText: widget.hint,
-        filled: true,
-        fillColor: Colors.white,
+      forceErrorText: widget.errorText,
+      style: _AppFieldStyle.text,
+      decoration: _AppFieldStyle.decoration(
+        hint: widget.hint,
+        prefixIcon: widget.prefixIcon,
         suffixIcon: IconButton(
+          // Figma: ikon mata terbuka saat password tersembunyi (tap = lihat).
           icon: Icon(
-            _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-            color: AppColors.textHint,
+            _obscureText ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            color: AppColors.textDark,
           ),
-          onPressed: () {
-            setState(() {
-              _obscureText = !_obscureText;
-            });
-          },
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: AppColors.border,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: AppColors.borderFocused,
-            width: 1.5,
-          ),
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: AppColors.border,
-          ),
-        ),
-        hintStyle: const TextStyle(
-          color: AppColors.textHint,
-          fontSize: 16,
-          fontWeight: FontWeight.w400,
+          onPressed: () => setState(() => _obscureText = !_obscureText),
         ),
       ),
     );
 
-    if (widget.label == null) return field;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          widget.label!,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textLabel,
-                fontWeight: FontWeight.w500,
-              ),
-        ),
-        const SizedBox(height: 6),
-        field,
-      ],
-    );
+    return _AppFieldStyle.withLabel(widget.label, field);
   }
 }
 

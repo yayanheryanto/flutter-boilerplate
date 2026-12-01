@@ -4,18 +4,23 @@ class AppColors {
   AppColors._();
 
   // Primary
-  static const Color primary50 = Color(0xFFFFF8E8);
-  static const Color primary100 = Color(0xFFFFEDC2);
-  static const Color primary200 = Color(0xFFFFE199);
-  static const Color primary300 = Color(0xFFFED470);
-  static const Color primary400 = Color(0xFFFCC14A);
+  // Kuning brand (Figma: variable `color/yellow`, palet homepage).
+  static const Color primary50 = Color(0xFFFFF3CE);
+  static const Color primary100 = Color(0xFFFFEAAD);
+  static const Color primary200 = Color(0xFFFFE084);
+  static const Color primary300 = Color(0xFFFFD65A);
+  static const Color primary400 = Color(0xFFFFCB31);
+  static const Color primary500 = Color(0xFFFFC108);
+  static const Color primary600 = Color(0xFFD5A107);
+  static const Color primary700 = Color(0xFFAA8105);
+  static const Color primary800 = Color(0xFF806104);
+  static const Color primary900 = Color(0xFF554003);
 
-  // static const Color primary500 = Color(0xFFF99D1C);
-  static const Color primary500 = Color(0xfffdba00);
-  static const Color primary600 = Color(0xFFF08F12);
-  static const Color primary700 = Color(0xFFE07F0D);
-  static const Color primary800 = Color(0xFFCC700A);
-  static const Color primary900 = Color(0xFFAA5A07);
+  /// Teks/ikon di atas [primary500] (kontras; putih tidak terbaca di kuning).
+  static const Color onPrimary = Color(0xFF262626);
+
+  // Biru sekunder (Figma: judul halaman, panah back, link).
+  static const Color secondary500 = Color(0xFF0077CC);
 
   // Neutral
   static const Color neutral50 = Color(0xFFF8FAFC);
@@ -35,11 +40,17 @@ class AppColors {
   static const Color textHint = Color(0xFF9E9E9E);
   static const Color textLabel = Color(0xFF737373);
 
-  static const Color border = Color(0xFFD9D9D9);
+  static const Color border = Color(0xFFD4D4D4);
   static const Color borderFocused = primary500;
   static const Color bgCard = Color(0xFFFFEBE0);
 
-  static const Color inputBackground = Color(0xFFFFFFFF);
+  static const Color inputBackground = Color(0xFFF8F9FB);
+
+  /// Latar halaman (Figma `color/white`).
+  static const Color background = Color(0xFFF8F9FB);
+
+  /// Teks isi field & teks gelap (Figma `color/neutral-800`).
+  static const Color textDark = Color(0xFF262626);
 
   // Success
   static const Color success50 = Color(0xFFF0FDF4);

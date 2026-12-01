@@ -56,7 +56,7 @@ class _ForgotPasswordPageContentState extends State<_ForgotPasswordPageContent>
   @override
   Widget build(BuildContext context) {
     return AppScaffoldWrapper(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.background,
       appBar: AppPageBar(
         onBack: () => context.popOrGo(AppRoutes.login),
       ),
@@ -128,7 +128,7 @@ class _FormView extends StatelessWidget {
       key: formKey,
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: context.responsive(mobile: 24.0, tablet: 48.0),
+          horizontal: context.responsive(mobile: 20.0, tablet: 48.0),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,10 +137,10 @@ class _FormView extends StatelessWidget {
             const AppText(
               AppStrings.forgotPassword,
               variant: AppTextVariant.headlineLarge,
-              color: AppColors.primary500,
+              color: AppColors.secondary500,
               fontWeight: FontWeight.w800,
             ),
-            const AppSpacer.md(),
+            const AppSpacer(12),
             const AppText(
               AppStrings.forgotPasswordDescription,
               variant: AppTextVariant.titleSmall,

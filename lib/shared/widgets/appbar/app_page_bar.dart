@@ -64,7 +64,8 @@ class AppPageBar extends StatelessWidget implements PreferredSizeWidget {
               icon: const Icon(
                 Icons.chevron_left_rounded,
                 size: 28,
-                color: AppColors.primary500,
+                // Figma: panah back biru (warna sekunder).
+                color: AppColors.secondary500,
               ),
               onPressed: onBack ?? context.popOrGo,
             )
