@@ -1,0 +1,5 @@
+/// Path endpoint verifikasi akun (KYC). Saat backend siap cukup ubah di sini.
+abstract final class KycEndpoints {
+  /// OCR foto e-KTP (base64) → data KTP untuk mengisi form verifikasi.
+  static const String ktpOcr = '/kyc/ktp/ocr';
+}

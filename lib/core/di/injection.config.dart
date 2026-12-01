@@ -84,6 +84,12 @@ import '../../features/promo/data/datasources/promo_remote_datasource.dart'
 import '../../features/promo/data/repositories/promo_repository_impl.dart'
     as _i1008;
 import '../../features/promo/di/promo_module.dart' as _i840;
+import '../../features/kyc/di/kyc_module.dart' as _i7101;
+import '../../features/kyc/data/datasources/kyc_remote_datasource.dart' as _i7102;
+import '../../features/kyc/domain/repositories/kyc_repository.dart' as _i7103;
+import '../../features/kyc/data/repositories/kyc_repository_impl.dart' as _i7104;
+import '../../features/kyc/domain/usecases/scan_ktp_usecase.dart' as _i7105;
+import '../../features/kyc/presentation/bloc/ktp_ocr/ktp_ocr_cubit.dart' as _i7106;
 import '../../features/promo/domain/repositories/promo_repository.dart'
     as _i536;
 import '../../features/promo/domain/usecases/promo_usecases.dart' as _i999;
@@ -122,6 +128,7 @@ extension GetItInjectableX on _i174.GetIt {
     final appModule = _$AppModule();
     final authModule = _$AuthModule();
     final promoModule = _$PromoModule();
+    final kycModule = _$KycModule();
     gh.factory<_i875.AuctionDetailBloc>(() => _i875.AuctionDetailBloc());
     gh.factory<_i847.JoinAuctionBloc>(() => _i847.JoinAuctionBloc());
     gh.factory<_i72.DashboardBloc>(() => _i72.DashboardBloc());
@@ -203,6 +210,18 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i47.ConnectivityService>(
       () => _i47.ConnectivityServiceImpl(gh<_i895.Connectivity>()),
+    );
+    gh.lazySingleton<_i7102.KycRemoteDataSource>(
+      () => kycModule.kycRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i7103.KycRepository>(
+      () => _i7104.KycRepositoryImpl(gh<_i7102.KycRemoteDataSource>()),
+    );
+    gh.factory<_i7105.ScanKtpUseCase>(
+      () => _i7105.ScanKtpUseCase(gh<_i7103.KycRepository>()),
+    );
+    gh.factory<_i7106.KtpOcrCubit>(
+      () => _i7106.KtpOcrCubit(gh<_i7105.ScanKtpUseCase>()),
     );
     gh.lazySingleton<_i536.PromoRepository>(
       () => _i1008.PromoRepositoryImpl(gh<_i560.PromoRemoteDataSource>()),
@@ -349,3 +368,5 @@ class _$AppModule extends _i460.AppModule {}
 class _$AuthModule extends _i433.AuthModule {}
 
 class _$PromoModule extends _i840.PromoModule {}
+
+class _$KycModule extends _i7101.KycModule {}

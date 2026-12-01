@@ -6,6 +6,9 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/services/camera_service.dart';
 import 'package:emas/features/kyc/domain/entities/account_type.dart';
+import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
+import 'package:emas/features/kyc/presentation/bloc/ktp_ocr/ktp_ocr_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
 import 'package:emas/core/constants/images.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
@@ -50,6 +53,9 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
   String? _kewarganegaraan;
   bool _isLoadingPhoto = false;
 
+  /// OCR KTP. Form terkunci sampai OCR berhasil; NIK selalu terkunci.
+  late final KtpOcrCubit _ocrCubit = getIt<KtpOcrCubit>();
+
   final _dateFormat = DateFormat('d MMMM yyyy', 'id_ID');
 
   static const _jenisKelaminOptions = ['Laki-laki', 'Perempuan'];
@@ -62,6 +68,7 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
     _tempatLahirController.dispose();
     _dobController.dispose();
     _pekerjaanController.dispose();
+    _ocrCubit.close();
     super.dispose();
   }
 
@@ -97,12 +104,51 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
       final file =
           fromCamera ? await service.takePhoto(imageQuality: 85, maxWidth: 1600) : await service.pickFromGallery(imageQuality: 85, maxWidth: 1600);
 
-      if (file != null && mounted) setState(() => _ktpPhoto = file);
+      if (file != null && mounted) {
+        setState(() => _ktpPhoto = file);
+        // Foto dikirim (base64) ke OCR; hasilnya mengisi form.
+        await _ocrCubit.scan(file.path);
+      }
     } catch (_) {
       if (mounted) AppSnackbar.error(context, 'Gagal membuka ${fromCamera ? 'kamera' : 'galeri'}. Pastikan izin sudah diberikan.');
     } finally {
       if (mounted) setState(() => _isLoadingPhoto = false);
     }
+  }
+
+  // ── OCR ───────────────────────────────────────────────────────────────────────
+
+  Future<void> _onOcrState(BuildContext context, KtpOcrState state) async {
+    switch (state) {
+      case KtpOcrSuccess(:final data):
+        _fillFromKtp(data);
+      case KtpOcrFailure(:final message):
+        // Kembalikan foto ke yang terakhir berhasil dibaca (atau kosong),
+        // agar foto & NIK yang tampil selalu sesuai.
+        final last = state.lastSuccess;
+        setState(() => _ktpPhoto = last == null ? null : File(last.imagePath));
+        await AppErrorDialog.show(context, message: message);
+      case KtpOcrInitial():
+      case KtpOcrScanning():
+        break;
+    }
+  }
+
+  void _fillFromKtp(KtpData data) {
+    setState(() {
+      _nikController.text = data.nik;
+      _namaController.text = data.name ?? '';
+      _tempatLahirController.text = data.birthPlace ?? '';
+      _pekerjaanController.text = data.occupation ?? '';
+      _jenisKelamin = switch (data.gender) {
+        KtpGender.male => _jenisKelaminOptions[0],
+        KtpGender.female => _jenisKelaminOptions[1],
+        null => null,
+      };
+      _kewarganegaraan = _kewarganegaraanOptions.contains(data.nationality) ? data.nationality : null;
+      _selectedDob = data.birthDate;
+      _dobController.text = data.birthDate == null ? '' : _dateFormat.format(data.birthDate!);
+    });
   }
 
   // ── Date picker ───────────────────────────────────────────────────────────────
@@ -149,6 +195,18 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
 
   @override
   Widget build(BuildContext context) {
+    return BlocConsumer<KtpOcrCubit, KtpOcrState>(
+      bloc: _ocrCubit,
+      listener: _onOcrState,
+      builder: _buildPage,
+    );
+  }
+
+  Widget _buildPage(BuildContext context, KtpOcrState ocrState) {
+    final isScanning = ocrState is KtpOcrScanning;
+    // Field (selain foto) baru aktif setelah foto KTP berhasil dibaca.
+    final formEnabled = !isScanning && ocrState.lastSuccess != null;
+
     return AppScaffoldWrapper(
       backgroundColor: AppColors.white,
       appBar: AppPageBar(
@@ -180,7 +238,8 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                       // Card with photo
                       _KtpPhotoCard(
                         photo: _ktpPhoto,
-                        isLoading: _isLoadingPhoto,
+                        isLoading: _isLoadingPhoto || isScanning,
+                        loadingLabel: isScanning ? 'Membaca KTP...' : 'Memproses...',
                         onTap: _showPhotoPicker,
                         accountType: widget.accountType,
                       ),
@@ -190,7 +249,9 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                       AppTextField(
                         controller: _nikController,
                         label: 'NIK KTP',
-                        hint: 'Masukkan NIK KTP Anda',
+                        hint: 'Terisi otomatis dari foto KTP',
+                        // NIK dari OCR tidak boleh diubah user.
+                        enabled: false,
                         keyboardType: TextInputType.number,
                         textInputAction: TextInputAction.next,
                         inputFormatters: AppInputFormatters.digitsOnly(),
@@ -206,6 +267,7 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                         controller: _namaController,
                         label: 'Nama Lengkap Sesuai KTP',
                         hint: 'Masukkan nama lengkap Anda',
+                        enabled: formEnabled,
                         keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         inputFormatters: AppInputFormatters.lettersOnly(),
@@ -222,6 +284,7 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                         hint: 'Pilih jenis kelamin',
                         value: _jenisKelamin,
                         items: _jenisKelaminOptions,
+                        enabled: formEnabled,
                         onChanged: (v) => setState(() => _jenisKelamin = v),
                         validator: (v) => v == null ? 'Jenis kelamin wajib dipilih' : null,
                       ),
@@ -232,6 +295,7 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                         controller: _tempatLahirController,
                         label: 'Tempat Lahir',
                         hint: 'Masukkan tempat lahir Anda',
+                        enabled: formEnabled,
                         keyboardType: TextInputType.text,
                         textInputAction: TextInputAction.next,
                         validator: AppValidators.required(message: 'Tempat lahir wajib diisi'),
@@ -244,7 +308,8 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                         label: 'Tanggal Lahir',
                         hint: 'Pilih tanggal lahir',
                         readOnly: true,
-                        onTap: _pickDob,
+                        enabled: formEnabled,
+                        onTap: formEnabled ? _pickDob : null,
                         suffix: const Icon(Icons.calendar_today_outlined, size: 18),
                         validator: (_) => _selectedDob == null ? 'Tanggal lahir wajib diisi' : null,
                       ),
@@ -255,6 +320,7 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                         controller: _pekerjaanController,
                         label: 'Pekerjaan',
                         hint: 'Masukkan pekerjaan Anda',
+                        enabled: formEnabled,
                         keyboardType: TextInputType.text,
                         textInputAction: TextInputAction.done,
                         validator: AppValidators.required(message: 'Pekerjaan wajib diisi'),
@@ -267,16 +333,19 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                         hint: 'Pilih kewarganegaraan',
                         value: _kewarganegaraan,
                         items: _kewarganegaraanOptions,
+                        enabled: formEnabled,
                         onChanged: (v) => setState(() => _kewarganegaraan = v),
                         validator: (v) => v == null ? 'Kewarganegaraan wajib dipilih' : null,
                       ),
                       const AppSpacer.xl(),
                       AppButton(
                         label: 'Lanjut',
-                        onPressed: () async {
-                          await context.push(AppRoutes.faceGuide);
-                          // _onSubmit
-                        },
+                        onPressed: formEnabled
+                            ? () async {
+                                await context.push(AppRoutes.faceGuide);
+                                // _onSubmit
+                              }
+                            : null,
                         borderRadius: 25,
                       ),
                       const AppSpacer.md(),
@@ -297,12 +366,14 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
 class _KtpPhotoCard extends StatelessWidget {
   final File? photo;
   final bool isLoading;
+  final String loadingLabel;
   final VoidCallback onTap;
   final AccountType accountType;
 
   const _KtpPhotoCard({
     required this.photo,
     required this.isLoading,
+    required this.loadingLabel,
     required this.onTap,
     required this.accountType,
   });
@@ -370,7 +441,7 @@ class _KtpPhotoCard extends StatelessWidget {
           // Foto Ulang button
           AppButton(
             label: isLoading
-                ? 'Memproses...'
+                ? loadingLabel
                 : photo == null
                     ? 'Ambil Foto'
                     : 'Foto Ulang',

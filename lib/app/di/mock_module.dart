@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import 'package:emas/core/network/mock/mock_api.dart';
 import 'package:emas/features/auth/data/mock/auth_mock_api.dart';
+import 'package:emas/features/kyc/data/mock/kyc_mock_api.dart';
 import 'package:emas/features/promo/data/mock/promo_mock_api.dart';
 
 /// Mendaftarkan seluruh backend palsu per fitur ke `MockInterceptor`.
@@ -16,5 +17,6 @@ abstract class MockModule {
   MockRegistry get mockRegistry => MockRegistry([
         ...AuthMockApi().routes,
         ...PromoMockApi().routes,
+        ...KycMockApi().routes,
       ]);
 }
