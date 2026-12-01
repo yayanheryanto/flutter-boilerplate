@@ -10,8 +10,9 @@ import 'package:emas/core/utils/app_logger.dart';
 /// Root CA baru (mis. DigiCert TLS RSA4096 Root G5, ISRG Root X2, GlobalSign
 /// R46, Sectigo R46) belum ada di trust store Android 13 ke bawah, sehingga
 /// koneksi HTTPS ke server yang rantainya berujung di root itu gagal dengan
-/// `HandshakeException`. `additional_roots.pem` berisi semua root TLS
-/// Mozilla yang tidak ada di trust store Android 13.
+/// `HandshakeException`. `additional_roots.pem` berisi root TLS Mozilla
+/// yang tidak ada di Android 13, ditambah yang belum ada di Android 7.0
+/// (minSdk), mis. ISRG Root X1, Amazon Root CA, GTS Root R1.
 abstract final class TrustedCertificates {
   static final RegExp _pemBlock = RegExp(
     r'-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----',

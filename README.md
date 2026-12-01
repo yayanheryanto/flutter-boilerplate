@@ -433,17 +433,25 @@ sertifikat user agar traffic bisa diperiksa lewat proxy (Charles/Proxyman).
 Saat ini:
 
 - `DigiCertTLSRSA4096RootG5.crt.pem` — **DigiCert TLS RSA4096 Root G5** (s.d. 2046)
-- `additional_roots.pem` — 47 root TLS lain yang ada di Mozilla CA store tetapi
-  **tidak ada di trust store Android 13**, mis. DigiCert TLS ECC P384 Root G5,
-  ISRG Root X2 (Let's Encrypt ECDSA), GlobalSign Root R46/E46, Sectigo Public
-  Server Authentication Root R46/E46, Certum, HARICA, SSL.com 2022, Telekom
-  Security, D-TRUST 2020/2023. Daftar lengkap ada di komentar file tersebut.
-  Salinannya tanpa komentar ada di `android/app/src/main/res/raw/additional_roots.pem`.
+- `additional_roots.pem` — 75 root TLS lain dari Mozilla CA store yang belum
+  ada di sebagian perangkat yang didukung (Android 7.0–13):
+  - **47 tidak ada di Android 13** (dan versi sebelumnya), mis. DigiCert TLS ECC
+    P384 Root G5, ISRG Root X2, GlobalSign Root R46/E46, Sectigo Public Server
+    Authentication Root R46/E46, Certum, HARICA 2021, SSL.com 2022, D-TRUST.
+  - **28 baru ditambahkan antara Android 7.1–13** (belum ada di Android 7.0),
+    mis. ISRG Root X1 (Let's Encrypt), Amazon Root CA 1–4, GTS Root R1/R3/R4
+    (Google), Microsoft RSA/ECC Root 2017, GlobalSign Root R6, SSL.com 2016.
+
+  Daftar lengkap ada di komentar file tersebut. Salinannya tanpa komentar ada di
+  `android/app/src/main/res/raw/additional_roots.pem`.
 
 Cara memperbarui `additional_roots.pem`: ambil `cacert.pem` dari package
 Python `certifi` terbaru, hitung `openssl x509 -subject_hash_old` tiap
-sertifikat, lalu ambil yang hash-nya tidak ada di folder `files/`
-[AOSP ca-certificates android13](https://android.googlesource.com/platform/system/ca-certificates/+/refs/heads/android13-dev/files/).
+sertifikat, lalu bandingkan dengan nama file di folder `files/` AOSP
+ca-certificates untuk
+[Android 13](https://android.googlesource.com/platform/system/ca-certificates/+/refs/heads/android13-dev/files/)
+dan [Android 7.0](https://android.googlesource.com/platform/system/ca-certificates/+/android-cts-7.0_r17/files/):
+bagian 1 = tidak ada di Android 13, bagian 2 = ada di Android 13 tapi tidak di 7.0.
 
 ## 🔥 Firebase Remote Config Keys
 

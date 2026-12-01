@@ -15,7 +15,7 @@
             <!-- DigiCert TLS RSA4096 Root G5 (berlaku sampai 2046): belum ada
                  di trust store Android versi lama. -->
             <certificates src="@raw/digicert_tls_rsa4096_root_g5" />
-            <!-- Root TLS Mozilla lain yang belum ada di Android 13 ke bawah
+            <!-- Root TLS Mozilla lain yang belum ada di Android 7.0–13
                  (sama dengan assets/certs/additional_roots.pem, tanpa
                  komentar). -->
             <certificates src="@raw/additional_roots" />
