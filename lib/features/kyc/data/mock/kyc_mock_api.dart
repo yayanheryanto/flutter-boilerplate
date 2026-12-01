@@ -175,6 +175,8 @@ class KycMockApi {
         404,
         'Rekening tidak ditemukan. Periksa kembali bank dan nomor rekening.',
         code: KycErrorCodes.bankAccountNotFound,
+        // Jeda sama dengan cek rekening sukses agar loading terlihat.
+        delay: const Duration(milliseconds: 1200),
       );
     }
     return const MockResponse.ok(sampleBankInquiry, delay: Duration(milliseconds: 1200));
