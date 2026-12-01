@@ -43,10 +43,9 @@ class BankInquiryRequestModel {
 ///   "signature": "c3ee41ff6f6ed75189d2f850ac67647e355db15f"
 /// }
 /// ```
-/// `rc == "00"` = rekening valid; selain itu gagal dengan alasan `rcdesc`.
+/// Respons 200 = rekening valid. `rc`/`rcdesc` hanya data dari penyedia,
+/// bukan penentu status.
 class BankInquiryModel {
-  static const String successCode = '00';
-
   final String? trxId;
   final String? trxDate;
   final String? partnerId;
@@ -56,14 +55,14 @@ class BankInquiryModel {
   final String? customerName;
   final String? totalAmount;
   final String? additionalDataNew;
-  final String rc;
+  final String? rc;
   final String? rcDesc;
   final String? trackingRef;
   final String? terminalId;
   final String? signature;
 
   const BankInquiryModel({
-    required this.rc,
+    this.rc,
     this.trxId,
     this.trxDate,
     this.partnerId,
@@ -79,8 +78,6 @@ class BankInquiryModel {
     this.signature,
   });
 
-  bool get isSuccess => rc == successCode;
-
   factory BankInquiryModel.fromJson(Map<String, dynamic> json) => BankInquiryModel(
         trxId: json['trxid'] as String?,
         trxDate: json['trxdate'] as String?,
@@ -91,7 +88,7 @@ class BankInquiryModel {
         customerName: json['customername'] as String?,
         totalAmount: json['totalamount'] as String?,
         additionalDataNew: json['additionaldata_new'] as String?,
-        rc: json['rc'] as String? ?? '',
+        rc: json['rc'] as String?,
         rcDesc: json['rcdesc'] as String?,
         trackingRef: json['trackingref'] as String?,
         terminalId: json['terminalid'] as String?,

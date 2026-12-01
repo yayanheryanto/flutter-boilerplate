@@ -13,8 +13,8 @@ abstract class KycRepository {
 
   /// Cek rekening [bankAccount] di bank [bankCode] atas NIK [nik].
   ///
-  /// Gagal dengan `code == KycErrorCodes.bankInquiryFailed` bila bank
-  /// menolak (`rc` bukan `"00"`), pesan dari `rcdesc`.
+  /// Berhasil bila HTTP 200; error HTTP (mis. 404 rekening tidak ditemukan)
+  /// menjadi [AppFailure] dengan pesan dari server.
   Future<Either<AppFailure, BankAccountInquiry>> inquireBankAccount({
     required String nik,
     required String bankCode,

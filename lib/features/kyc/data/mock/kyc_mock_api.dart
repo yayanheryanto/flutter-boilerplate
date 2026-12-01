@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:emas/core/network/mock/mock_api.dart';
 import 'package:emas/features/kyc/data/datasources/kyc_endpoints.dart';
+import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 
 /// Backend palsu verifikasi akun (KYC). Dipakai selama `AppConfig.useMock`.
 ///
@@ -117,9 +118,10 @@ class KycMockApi {
       return MockResponse.error(500, 'Terjadi kesalahan pada server');
     }
     if (account == notFoundAccount) {
-      return const MockResponse.ok(
-        {...sampleBankInquiry, 'customername': '', 'rc': '14', 'rcdesc': 'Rekening tidak ditemukan'},
-        delay: Duration(milliseconds: 1200),
+      return MockResponse.error(
+        404,
+        'Rekening tidak ditemukan. Periksa kembali bank dan nomor rekening.',
+        code: KycErrorCodes.bankAccountNotFound,
       );
     }
     return const MockResponse.ok(sampleBankInquiry, delay: Duration(milliseconds: 1200));

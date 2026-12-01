@@ -138,10 +138,11 @@ Respons sukses:
 }
 ```
 
-- `rc == "00"` → rekening valid; `customername` mengisi field **Atas Nama**
-  (read-only), lalu lanjut ke Review.
-- `rc` selain `"00"` → popup Kesalahan berisi `rcdesc`
-  (`KycErrorCodes.bankInquiryFailed`).
+- HTTP 200 → rekening valid; `customername` mengisi field **Atas Nama**
+  (read-only), lalu lanjut ke Review. `rc`/`rcdesc` hanya data dari
+  penyedia, tidak dipakai untuk menentukan berhasil/gagal.
+- HTTP error → popup Kesalahan berisi `message` dari server, mis. 404
+  `BANK_ACCOUNT_NOT_FOUND` (rekening tidak ditemukan).
 - Mengganti bank atau nomor rekening mengosongkan Atas Nama; rekening dicek
   ulang saat Lanjut.
 
@@ -150,8 +151,8 @@ Daftar bank (`Bank.all`, kode BI): 014 BCA, 008 Mandiri, 002 BRI, 009 BNI,
 
 | Input (`bank_account`) | Hasil mock |
 |---|---|
-| Nomor 6–20 digit lainnya | 200, `rc "00"`, Atas Nama **Jane Doe** (±1,2 detik) |
-| `0000000000` | 200, `rc "14"` — popup "Rekening tidak ditemukan" |
+| Nomor 6–20 digit lainnya | 200, Atas Nama **Jane Doe** (±1,2 detik) |
+| `0000000000` | 404 `BANK_ACCOUNT_NOT_FOUND` — popup "Rekening tidak ditemukan…" |
 | `9999999999` | 500 — popup error server |
 | NIK bukan 16 digit / kode bank bukan 3 digit / rekening < 6 digit | 422 |
 

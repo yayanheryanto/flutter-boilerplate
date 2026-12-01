@@ -14,7 +14,6 @@ import 'package:emas/features/kyc/data/datasources/kyc_remote_datasource.dart';
 import 'package:emas/features/kyc/data/models/bank_inquiry_model.dart';
 import 'package:emas/features/kyc/data/models/ktp_ocr_model.dart';
 import 'package:emas/features/kyc/domain/entities/bank_account_inquiry.dart';
-import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 import 'package:emas/features/kyc/domain/repositories/kyc_repository.dart';
 
@@ -42,24 +41,13 @@ class KycRepositoryImpl implements KycRepository {
     required String bankCode,
     required String bankAccount,
   }) async {
+    // Sukses/gagal mengikuti HTTP status (error ditangani _guard).
     final result = await _guard(
       () => _remote.inquireBankAccount(
         BankInquiryRequestModel(nik: nik, bankCode: bankCode, bankAccount: bankAccount),
       ),
     );
-    // HTTP 200 belum tentu berhasil: penentu hasil cek rekening adalah `rc`.
-    return result.flatMap(
-      (model) => model.isSuccess
-          ? Right(model.toEntity())
-          : Left(
-              ValidationFailure(
-                message: (model.rcDesc?.isNotEmpty ?? false)
-                    ? model.rcDesc!
-                    : 'Rekening tidak dapat diverifikasi. Periksa kembali bank dan nomor rekening.',
-                code: KycErrorCodes.bankInquiryFailed,
-              ),
-            ),
-    );
+    return result.map((model) => model.toEntity());
   }
 
   Future<Either<AppFailure, T>> _guard<T>(Future<T> Function() action) async {
