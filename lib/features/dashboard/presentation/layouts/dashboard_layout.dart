@@ -225,9 +225,9 @@ class _VerificationBanner extends StatelessWidget {
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () async {
-              await context.push(
-                AppRoutes.verificationPreparation,
-              );
+              // Langsung ke panduan foto KTP (akun personal); halaman pilih
+              // jenis akun lelang sudah dihapus.
+              await context.push(AppRoutes.idCardGuide);
             },
             child: Container(
               padding: const EdgeInsets.symmetric(

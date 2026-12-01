@@ -13,18 +13,13 @@ import 'package:emas/features/kyc/presentation/pages/face_verification_page.dart
 import 'package:emas/features/kyc/presentation/pages/id_card_guide_page.dart';
 import 'package:emas/features/kyc/presentation/pages/id_card_verification_page.dart';
 import 'package:emas/features/kyc/presentation/pages/tax_id_verification_page.dart';
-import 'package:emas/features/kyc/presentation/pages/verification_preparation_page.dart';
 
+/// Tanpa `extra` → akun personal (alur verifikasi dimulai dari panduan KTP).
 AccountType _accountTypeOf(GoRouterState state) =>
     state.extra as AccountType? ?? AccountType.personal;
 
 /// Route alur verifikasi akun (KYC). Digabungkan oleh `AppRouter`.
 final List<RouteBase> kycRoutes = [
-  GoRoute(
-    path: AppRoutes.verificationPreparation,
-    name: 'verification-preparation',
-    builder: (context, state) => const VerificationPreparationPage(),
-  ),
   GoRoute(
     path: AppRoutes.idCardGuide,
     name: 'id-card-guide',

@@ -7,7 +7,6 @@ class AppRoutes {
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
   static const String otp = '/otp';
-  static const String verificationPreparation = '/verification-preparation';
   static const String idCardGuide = '/id-card-guide';
   static const String faceGuide = '/face-guide';
   static const String idCardVerification = '/id-card-verification';
