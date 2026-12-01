@@ -47,7 +47,7 @@ import '../../features/auth/domain/usecases/auth/auth_usecase.dart' as _i370;
 import '../../features/auth/domain/usecases/auth/forgot_password_usecase.dart'
     as _i911;
 import '../../features/auth/domain/usecases/auth/get_cached_usecase.dart'
-    as _i25;
+    as _i26;
 import '../../features/auth/domain/usecases/auth/login_usecase.dart' as _i985;
 import '../../features/auth/domain/usecases/auth/logout_usecase.dart' as _i726;
 import '../../features/auth/domain/usecases/auth/otp_usecase.dart' as _i880;
@@ -68,20 +68,20 @@ import '../../features/kyc/data/datasources/kyc_remote_datasource.dart'
 import '../../features/kyc/data/repositories/kyc_repository_impl.dart' as _i832;
 import '../../features/kyc/di/kyc_module.dart' as _i671;
 import '../../features/kyc/domain/repositories/kyc_repository.dart' as _i1017;
+import '../../features/kyc/domain/usecases/get_banks_usecase.dart' as _i369;
 import '../../features/kyc/domain/usecases/inquire_bank_account_usecase.dart'
     as _i838;
 import '../../features/kyc/domain/usecases/scan_ktp_usecase.dart' as _i503;
+import '../../features/kyc/domain/usecases/submit_kyc_usecase.dart' as _i25;
 import '../../features/kyc/presentation/bloc/bank_inquiry/bank_inquiry_cubit.dart'
     as _i117;
+import '../../features/kyc/presentation/bloc/bank_list/bank_list_cubit.dart'
+    as _i821;
 import '../../features/kyc/presentation/bloc/ktp_ocr/ktp_ocr_cubit.dart'
     as _i244;
-import '../../features/kyc/presentation/state/kyc_draft_store.dart' as _i962;
-import '../../features/kyc/domain/usecases/get_banks_usecase.dart' as _i9601;
-import '../../features/kyc/domain/usecases/submit_kyc_usecase.dart' as _i9602;
-import '../../features/kyc/presentation/bloc/bank_list/bank_list_cubit.dart'
-    as _i9603;
 import '../../features/kyc/presentation/bloc/kyc_submit/kyc_submit_cubit.dart'
-    as _i9604;
+    as _i919;
+import '../../features/kyc/presentation/state/kyc_draft_store.dart' as _i962;
 import '../../features/live_auction/data/datasources/live_auction_socket_datasource.dart'
     as _i302;
 import '../../features/live_auction/data/repositories/live_auction_repository_impl.dart'
@@ -253,17 +253,29 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i302.LiveAuctionSocketDataSource>(),
       ),
     );
+    gh.factory<_i369.GetBanksUseCase>(
+      () => _i369.GetBanksUseCase(gh<_i1017.KycRepository>()),
+    );
     gh.factory<_i838.InquireBankAccountUseCase>(
       () => _i838.InquireBankAccountUseCase(gh<_i1017.KycRepository>()),
     );
     gh.factory<_i503.ScanKtpUseCase>(
       () => _i503.ScanKtpUseCase(gh<_i1017.KycRepository>()),
     );
+    gh.factory<_i25.SubmitKycUseCase>(
+      () => _i25.SubmitKycUseCase(gh<_i1017.KycRepository>()),
+    );
     gh.factory<_i999.GetPromosUseCase>(
       () => _i999.GetPromosUseCase(gh<_i536.PromoRepository>()),
     );
     gh.factory<_i999.GetPromoDetailUseCase>(
       () => _i999.GetPromoDetailUseCase(gh<_i536.PromoRepository>()),
+    );
+    gh.factory<_i919.KycSubmitCubit>(
+      () => _i919.KycSubmitCubit(gh<_i25.SubmitKycUseCase>()),
+    );
+    gh.factory<_i821.BankListCubit>(
+      () => _i821.BankListCubit(gh<_i369.GetBanksUseCase>()),
     );
     gh.factory<_i911.ForgotPasswordUseCase>(
       () => _i911.ForgotPasswordUseCase(gh<_i787.AuthRepository>()),
@@ -274,8 +286,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i911.ResetPasswordUseCase>(
       () => _i911.ResetPasswordUseCase(gh<_i787.AuthRepository>()),
     );
-    gh.factory<_i25.GetCachedAuthUseCase>(
-      () => _i25.GetCachedAuthUseCase(gh<_i787.AuthRepository>()),
+    gh.factory<_i26.GetCachedAuthUseCase>(
+      () => _i26.GetCachedAuthUseCase(gh<_i787.AuthRepository>()),
     );
     gh.factory<_i985.LoginUseCase>(
       () => _i985.LoginUseCase(gh<_i787.AuthRepository>()),
@@ -321,20 +333,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i117.BankInquiryCubit>(
       () => _i117.BankInquiryCubit(gh<_i838.InquireBankAccountUseCase>()),
     );
-    gh.factory<_i9601.GetBanksUseCase>(
-      () => _i9601.GetBanksUseCase(gh<_i1017.KycRepository>()),
-    );
-    gh.factory<_i9602.SubmitKycUseCase>(
-      () => _i9602.SubmitKycUseCase(gh<_i1017.KycRepository>()),
-    );
-    gh.factory<_i9603.BankListCubit>(
-      () => _i9603.BankListCubit(gh<_i9601.GetBanksUseCase>()),
-    );
-    gh.factory<_i9604.KycSubmitCubit>(
-      () => _i9604.KycSubmitCubit(gh<_i9602.SubmitKycUseCase>()),
-    );
     gh.singleton<_i180.AppRouter>(
-      () => _i180.AppRouter(gh<_i25.GetCachedAuthUseCase>()),
+      () => _i180.AppRouter(gh<_i26.GetCachedAuthUseCase>()),
     );
     gh.factory<_i172.PromoListBloc>(
       () => _i172.PromoListBloc(gh<_i999.GetPromosUseCase>()),
