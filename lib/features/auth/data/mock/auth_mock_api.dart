@@ -4,7 +4,8 @@ import 'package:emas/features/auth/data/datasources/auth_endpoints.dart';
 /// Backend palsu untuk endpoint auth. Dipakai selama `AppConfig.useMock`.
 ///
 /// Skenario uji (lihat juga `docs/api/auth.md`):
-/// - Email `terdaftar@emas.id` atau HP `081200000000` → 422 sudah terdaftar
+/// - Register: nomor HP yang sudah terdaftar ([takenPhone] atau akun mana pun,
+///   mis. [demoPhone]) → 422 `errors.phone`. Email tidak dicek duplikat.
 /// - HP `081299999999` → 500 (simulasi server error)
 /// - HP `081288888888` → daftar berhasil, tapi request OTP gagal 503
 /// - OTP `123456` → benar; OTP lain → 422 `OTP_INVALID`;
@@ -24,7 +25,6 @@ import 'package:emas/features/auth/data/datasources/auth_endpoints.dart';
 class AuthMockApi {
   static const validOtp = '123456';
   static const expiredOtp = '000000';
-  static const takenEmail = 'terdaftar@emas.id';
   static const takenPhone = '081200000000';
   static const serverErrorPhone = '081299999999';
   static const otpErrorPhone = '081288888888';
@@ -183,7 +183,7 @@ class AuthMockApi {
     final confirmation = body['password_confirmation'] as String? ?? '';
     final termsAccepted = body['terms_accepted'] == true;
 
-    final emailTaken = email == takenEmail || _users.values.any((u) => u.email == email);
+    // Duplikat hanya dicek dari nomor HP (identitas akun); email boleh sama.
     final phoneTaken = phone == takenPhone || _users.containsKey(phone);
 
     final errors = <String, List<String>>{
@@ -192,10 +192,7 @@ class AuthMockApi {
         'phone': ['Nomor handphone tidak valid']
       else if (phoneTaken)
         'phone': ['Nomor handphone sudah terdaftar'],
-      if (!email.contains('@'))
-        'email': ['Format email tidak valid']
-      else if (emailTaken)
-        'email': ['Email sudah terdaftar'],
+      if (!email.contains('@')) 'email': ['Format email tidak valid'],
       if (password.length < 8) 'password': ['Password minimal 8 karakter'],
       if (confirmation != password) 'password_confirmation': ['Konfirmasi password tidak sama'],
       if (!termsAccepted) 'terms_accepted': ['Syarat & Ketentuan wajib disetujui'],
