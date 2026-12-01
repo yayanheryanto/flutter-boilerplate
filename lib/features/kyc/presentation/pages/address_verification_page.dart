@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:emas/core/constants/app_elevations.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
+import 'package:emas/features/kyc/presentation/kyc_navigation.dart';
 import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
@@ -42,8 +41,7 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
   final _districtController = TextEditingController();
   final _villageController = TextEditingController();
 
-  File? _ktpPhoto;
-  DateTime? _selectedDob;
+  final _draft = getIt<KycDraftStore>();
   String? _province;
   String? _city;
   String? _district;
@@ -58,8 +56,14 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
   @override
   void initState() {
     super.initState();
-    final ktp = getIt<KycDraftStore>().ktp;
-    if (ktp != null) _fillFromKtp(ktp);
+    // Isian terakhir (dibuka lagi dari Review) atau, bila belum ada, dari OCR KTP.
+    final saved = _draft.address;
+    final ktp = _draft.ktp;
+    if (saved != null) {
+      _fillFromSaved(saved);
+    } else if (ktp != null) {
+      _fillFromKtp(ktp);
+    }
   }
 
   /// Isi alamat dari hasil OCR KTP. Semua field tetap bisa diedit.
@@ -71,6 +75,16 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
     _city = _optionFor(_cityOptions, ktp.city);
     _district = _optionFor(_districtOptions, ktp.district);
     _village = _optionFor(_villageOptions, ktp.village);
+  }
+
+  void _fillFromSaved(KycAddressForm saved) {
+    _addressController.text = saved.address;
+    _rtController.text = saved.rt;
+    _rwController.text = saved.rw;
+    _province = _optionFor(_provinceOptions, saved.province);
+    _city = _optionFor(_cityOptions, saved.city);
+    _district = _optionFor(_districtOptions, saved.district);
+    _village = _optionFor(_villageOptions, saved.village);
   }
 
   /// Pilihan yang cocok dengan [value] (tanpa beda huruf besar/kecil). Bila
@@ -97,21 +111,25 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
     super.dispose();
   }
 
-  // Validasi submit; sementara tombol langsung lanjut (lihat `// _onSubmit`
-  // di onPressed). Aktifkan lagi saat event verifikasi sudah dibuat.
-  // ignore: unused_element
-  void _onSubmit() {
-    if (!validateForm()) return;
-    if (_ktpPhoto == null) {
-      AppSnackbar.error(context, 'Foto KTP wajib dilampirkan');
-      return;
+  Future<void> _onSubmit() async {
+    // Validasi form sementara belum diaktifkan (tombol langsung lanjut);
+    // aktifkan dengan: if (!validateForm()) return;
+
+    _draft.address = KycAddressForm(
+      address: _addressController.text.trim(),
+      rt: _rtController.text.trim(),
+      rw: _rwController.text.trim(),
+      province: _province,
+      city: _city,
+      district: _district,
+      village: _village,
+    );
+
+    if (KycEditMode.isActive(context)) {
+      context.pop();
+    } else {
+      await context.push(AppRoutes.bankVerification);
     }
-    if (_selectedDob == null) {
-      AppSnackbar.error(context, 'Tanggal lahir wajib diisi');
-      return;
-    }
-    // TODO: dispatch KTP verification event
-    context.go(AppRoutes.dashboard);
   }
 
   @override
@@ -242,10 +260,7 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
 
                       AppButton(
                         label: 'Lanjut',
-                        onPressed: () async {
-                          await context.push(AppRoutes.bankVerification);
-                          // _onSubmit
-                        },
+                        onPressed: _onSubmit,
                         borderRadius: 25,
                       ),
                       const AppSpacer.md(),

@@ -8,6 +8,7 @@ import 'package:emas/core/services/camera_service.dart';
 import 'package:emas/features/kyc/domain/entities/account_type.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 import 'package:emas/features/kyc/presentation/bloc/ktp_ocr/ktp_ocr_cubit.dart';
+import 'package:emas/features/kyc/presentation/kyc_navigation.dart';
 import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
@@ -57,6 +58,40 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
 
   /// OCR KTP. Form terkunci sampai OCR berhasil; NIK selalu terkunci.
   late final KtpOcrCubit _ocrCubit = getIt<KtpOcrCubit>();
+  final _draft = getIt<KycDraftStore>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Dibuka lagi (mis. "Ubah" dari Review): pulihkan foto, hasil OCR, dan
+    // isian terakhir tanpa OCR ulang.
+    final ktp = _draft.ktp;
+    final photoPath = _draft.ktpPhotoPath;
+    if (ktp != null && photoPath != null) {
+      _ocrCubit.restore(ktp, imagePath: photoPath);
+      _ktpPhoto = File(photoPath);
+      _fillFromKtp(ktp, notify: false);
+      final identity = _draft.identity;
+      if (identity != null) _fillFromIdentity(identity);
+    }
+  }
+
+  void _fillFromIdentity(KycIdentityForm identity) {
+    _nikController.text = identity.nik;
+    _namaController.text = identity.name;
+    _tempatLahirController.text = identity.birthPlace;
+    _pekerjaanController.text = identity.occupation;
+    _jenisKelamin = _genderLabel(identity.gender);
+    _kewarganegaraan = identity.nationality;
+    _selectedDob = identity.birthDate;
+    _dobController.text = identity.birthDate == null ? '' : _dateFormat.format(identity.birthDate!);
+  }
+
+  String? _genderLabel(KtpGender? gender) => switch (gender) {
+        KtpGender.male => _jenisKelaminOptions[0],
+        KtpGender.female => _jenisKelaminOptions[1],
+        null => null,
+      };
 
   final _dateFormat = DateFormat('d MMMM yyyy', 'id_ID');
 
@@ -122,9 +157,11 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
 
   Future<void> _onOcrState(BuildContext context, KtpOcrState state) async {
     switch (state) {
-      case KtpOcrSuccess(:final data):
-        // Dipakai halaman Informasi Alamat untuk mengisi alamat otomatis.
-        getIt<KycDraftStore>().ktp = data;
+      case KtpOcrSuccess(:final data, :final imagePath):
+        // Dipakai halaman Informasi Alamat & Review.
+        _draft
+          ..ktp = data
+          ..ktpPhotoPath = imagePath;
         _fillFromKtp(data);
       case KtpOcrFailure(:final message):
         // Kembalikan foto ke yang terakhir berhasil dibaca (atau kosong),
@@ -138,21 +175,23 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
     }
   }
 
-  void _fillFromKtp(KtpData data) {
-    setState(() {
+  void _fillFromKtp(KtpData data, {bool notify = true}) {
+    void apply() {
       _nikController.text = data.nik;
       _namaController.text = data.name ?? '';
       _tempatLahirController.text = data.birthPlace ?? '';
       _pekerjaanController.text = data.occupation ?? '';
-      _jenisKelamin = switch (data.gender) {
-        KtpGender.male => _jenisKelaminOptions[0],
-        KtpGender.female => _jenisKelaminOptions[1],
-        null => null,
-      };
+      _jenisKelamin = _genderLabel(data.gender);
       _kewarganegaraan = _kewarganegaraanOptions.contains(data.nationality) ? data.nationality : null;
       _selectedDob = data.birthDate;
       _dobController.text = data.birthDate == null ? '' : _dateFormat.format(data.birthDate!);
-    });
+    }
+
+    if (notify) {
+      setState(apply);
+    } else {
+      apply();
+    }
   }
 
   // ── Date picker ───────────────────────────────────────────────────────────────
@@ -180,21 +219,29 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
 
   // ── Submit ────────────────────────────────────────────────────────────────────
 
-  // Validasi submit; sementara tombol langsung lanjut (lihat `// _onSubmit`
-  // di onPressed). Aktifkan lagi saat event verifikasi sudah dibuat.
-  // ignore: unused_element
-  void _onSubmit() {
-    if (!validateForm()) return;
-    if (_ktpPhoto == null) {
-      AppSnackbar.error(context, 'Foto KTP wajib dilampirkan');
-      return;
+  Future<void> _onSubmit() async {
+    // Validasi form sementara belum diaktifkan (tombol langsung lanjut);
+    // aktifkan dengan: if (!validateForm()) return;
+
+    _draft.identity = KycIdentityForm(
+      nik: _nikController.text.trim(),
+      name: _namaController.text.trim(),
+      gender: switch (_jenisKelamin) {
+        'Laki-laki' => KtpGender.male,
+        'Perempuan' => KtpGender.female,
+        _ => null,
+      },
+      birthPlace: _tempatLahirController.text.trim(),
+      birthDate: _selectedDob,
+      occupation: _pekerjaanController.text.trim(),
+      nationality: _kewarganegaraan,
+    );
+
+    if (KycEditMode.isActive(context)) {
+      context.pop();
+    } else {
+      await context.push(AppRoutes.addressVerification);
     }
-    if (_selectedDob == null) {
-      AppSnackbar.error(context, 'Tanggal lahir wajib diisi');
-      return;
-    }
-    // TODO: dispatch KTP verification event
-    context.go(AppRoutes.dashboard);
   }
 
   @override
@@ -346,12 +393,7 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                       const AppSpacer.xl(),
                       AppButton(
                         label: 'Lanjut',
-                        onPressed: formEnabled
-                            ? () async {
-                                await context.push(AppRoutes.addressVerification);
-                                // _onSubmit
-                              }
-                            : null,
+                        onPressed: formEnabled ? _onSubmit : null,
                         borderRadius: 25,
                       ),
                       const AppSpacer.md(),

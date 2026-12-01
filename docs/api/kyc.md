@@ -102,3 +102,70 @@ Error
 | Gambar sangat kecil (< 20 KB, mis. screenshot kecil) | 422 `KTP_NOT_READABLE` — popup "Foto KTP tidak terbaca…" |
 
 Mock selalu mengembalikan data yang sama, apa pun isi fotonya.
+
+## `POST /kyc/bank/inquiry`
+
+Cek rekening di halaman **Informasi Data Bank** saat tombol Lanjut ditekan
+(loading layar penuh). NIK diambil dari langkah Verifikasi KTP.
+
+Request:
+
+```json
+{ "nik": "1234567890123458", "bank_code": "014", "bank_account": "8760673566" }
+```
+
+Respons sukses:
+
+```json
+{
+  "reff_no": "23112121151310651700576113269",
+  "response": {
+    "trxid": "BJC340060020230619221731",
+    "trxdate": "2023-06-19 22:30:56",
+    "partnerid": "MF",
+    "productid": "002",
+    "customerid": "34040764",
+    "extendinfo": "{...}",
+    "customername": "Jane Doe",
+    "totalamount": "",
+    "additionaldata_new": "",
+    "rc": "00",
+    "rcdesc": "Sukses",
+    "trackingref": "MF20230608130746",
+    "terminalid": "IDS1",
+    "signature": "c3ee41ff6f6ed75189d2f850ac67647e355db15f"
+  }
+}
+```
+
+- `rc == "00"` → rekening valid; `customername` mengisi field **Atas Nama**
+  (read-only), lalu lanjut ke Review.
+- `rc` selain `"00"` → popup Kesalahan berisi `rcdesc`
+  (`KycErrorCodes.bankInquiryFailed`).
+- Mengganti bank atau nomor rekening mengosongkan Atas Nama; rekening dicek
+  ulang saat Lanjut.
+
+Daftar bank (`Bank.all`, kode BI): 014 BCA, 008 Mandiri, 002 BRI, 009 BNI,
+451 BSI, 022 CIMB Niaga, 013 Permata, 011 Danamon, 200 BTN.
+
+| Input (`bank_account`) | Hasil mock |
+|---|---|
+| Nomor 6–20 digit lainnya | 200, `rc "00"`, Atas Nama **Jane Doe** (±1,2 detik) |
+| `0000000000` | 200, `rc "14"` — popup "Rekening tidak ditemukan" |
+| `9999999999` | 500 — popup error server |
+| NIK bukan 16 digit / kode bank bukan 3 digit / rekening < 6 digit | 422 |
+
+## Review Informasi Data
+
+Halaman terakhir menampilkan isian dari `KycDraftStore` per kategori form:
+
+| Kategori | Isi |
+|---|---|
+| Data KTP | Foto KTP, NIK, Nama Lengkap, Jenis Kelamin, Tempat/Tanggal Lahir, Pekerjaan, Kewarganegaraan |
+| Informasi Alamat | Alamat, RT/RW, Provinsi, Kota/Kabupaten, Kecamatan, Kelurahan/Desa |
+| Informasi Data Bank | Bank, Nomor Rekening, Atas Nama |
+
+Tombol **Ubah** di tiap kategori membuka halaman form dengan `?edit=1`
+(`KycEditMode`): isian terakhir dipulihkan (foto KTP & hasil OCR tidak perlu
+diulang), dan tombol Lanjut menyimpan lalu kembali ke Review. "Verifikasi Akun"
+mengosongkan draft lalu ke halaman Akun Diproses (endpoint submit belum ada).

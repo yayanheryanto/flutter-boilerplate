@@ -17,6 +17,12 @@ class KtpOcrCubit extends Cubit<KtpOcrState> {
 
   KtpOcrCubit(this._scanKtp) : super(const KtpOcrInitial());
 
+  /// Pulihkan hasil OCR sebelumnya (mis. saat mengubah data dari halaman
+  /// Review) tanpa memanggil OCR lagi.
+  void restore(KtpData data, {required String imagePath}) {
+    emit(KtpOcrSuccess(data, imagePath: imagePath));
+  }
+
   Future<void> scan(String imagePath) async {
     if (state is KtpOcrScanning) return;
     final previous = state;

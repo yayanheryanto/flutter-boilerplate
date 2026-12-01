@@ -2,4 +2,7 @@
 abstract final class KycEndpoints {
   /// OCR foto e-KTP (base64) → data KTP untuk mengisi form verifikasi.
   static const String ktpOcr = '/kyc/ktp/ocr';
+
+  /// Cek rekening bank (inquiry) → nama pemilik rekening.
+  static const String bankInquiry = '/kyc/bank/inquiry';
 }
