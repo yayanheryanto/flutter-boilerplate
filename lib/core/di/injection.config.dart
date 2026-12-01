@@ -63,6 +63,19 @@ import '../../features/auth/presentation/bloc/reset_password/reset_password_cubi
     as _i56;
 import '../../features/dashboard/presentation/bloc/dashboard/dashboard_bloc.dart'
     as _i72;
+import '../../features/kyc/data/datasources/kyc_remote_datasource.dart'
+    as _i619;
+import '../../features/kyc/data/repositories/kyc_repository_impl.dart' as _i832;
+import '../../features/kyc/di/kyc_module.dart' as _i671;
+import '../../features/kyc/domain/repositories/kyc_repository.dart' as _i1017;
+import '../../features/kyc/domain/usecases/inquire_bank_account_usecase.dart'
+    as _i838;
+import '../../features/kyc/domain/usecases/scan_ktp_usecase.dart' as _i503;
+import '../../features/kyc/presentation/bloc/bank_inquiry/bank_inquiry_cubit.dart'
+    as _i117;
+import '../../features/kyc/presentation/bloc/ktp_ocr/ktp_ocr_cubit.dart'
+    as _i244;
+import '../../features/kyc/presentation/state/kyc_draft_store.dart' as _i962;
 import '../../features/live_auction/data/datasources/live_auction_socket_datasource.dart'
     as _i302;
 import '../../features/live_auction/data/repositories/live_auction_repository_impl.dart'
@@ -84,15 +97,6 @@ import '../../features/promo/data/datasources/promo_remote_datasource.dart'
 import '../../features/promo/data/repositories/promo_repository_impl.dart'
     as _i1008;
 import '../../features/promo/di/promo_module.dart' as _i840;
-import '../../features/kyc/di/kyc_module.dart' as _i7101;
-import '../../features/kyc/data/datasources/kyc_remote_datasource.dart' as _i7102;
-import '../../features/kyc/domain/repositories/kyc_repository.dart' as _i7103;
-import '../../features/kyc/data/repositories/kyc_repository_impl.dart' as _i7104;
-import '../../features/kyc/domain/usecases/scan_ktp_usecase.dart' as _i7105;
-import '../../features/kyc/presentation/bloc/ktp_ocr/ktp_ocr_cubit.dart' as _i7106;
-import '../../features/kyc/presentation/state/kyc_draft_store.dart' as _i7107;
-import '../../features/kyc/domain/usecases/inquire_bank_account_usecase.dart' as _i7108;
-import '../../features/kyc/presentation/bloc/bank_inquiry/bank_inquiry_cubit.dart' as _i7109;
 import '../../features/promo/domain/repositories/promo_repository.dart'
     as _i536;
 import '../../features/promo/domain/usecases/promo_usecases.dart' as _i999;
@@ -130,8 +134,8 @@ extension GetItInjectableX on _i174.GetIt {
     final mockModule = _$MockModule();
     final appModule = _$AppModule();
     final authModule = _$AuthModule();
-    final promoModule = _$PromoModule();
     final kycModule = _$KycModule();
+    final promoModule = _$PromoModule();
     gh.factory<_i875.AuctionDetailBloc>(() => _i875.AuctionDetailBloc());
     gh.factory<_i847.JoinAuctionBloc>(() => _i847.JoinAuctionBloc());
     gh.factory<_i72.DashboardBloc>(() => _i72.DashboardBloc());
@@ -147,6 +151,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.singleton<_i914.RetryInterceptor>(() => _i914.RetryInterceptor());
     gh.lazySingleton<_i183.ImagePicker>(() => appModule.imagePicker);
     gh.lazySingleton<_i895.Connectivity>(() => appModule.connectivity);
+    gh.lazySingleton<_i962.KycDraftStore>(() => _i962.KycDraftStore());
     gh.lazySingleton<_i454.CrashlyticsService>(
       () => _i454.FirebaseCrashlyticsService(),
     );
@@ -208,30 +213,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i161.AuthRemoteDataSource>(
       () => authModule.authRemoteDataSource(gh<_i667.DioClient>()),
     );
+    gh.lazySingleton<_i619.KycRemoteDataSource>(
+      () => kycModule.kycRemoteDataSource(gh<_i667.DioClient>()),
+    );
     gh.lazySingleton<_i560.PromoRemoteDataSource>(
       () => promoModule.promoRemoteDataSource(gh<_i667.DioClient>()),
     );
     gh.lazySingleton<_i47.ConnectivityService>(
       () => _i47.ConnectivityServiceImpl(gh<_i895.Connectivity>()),
     );
-    gh.lazySingleton<_i7102.KycRemoteDataSource>(
-      () => kycModule.kycRemoteDataSource(gh<_i667.DioClient>()),
-    );
-    gh.lazySingleton<_i7103.KycRepository>(
-      () => _i7104.KycRepositoryImpl(gh<_i7102.KycRemoteDataSource>()),
-    );
-    gh.factory<_i7105.ScanKtpUseCase>(
-      () => _i7105.ScanKtpUseCase(gh<_i7103.KycRepository>()),
-    );
-    gh.lazySingleton<_i7107.KycDraftStore>(() => _i7107.KycDraftStore());
-    gh.factory<_i7106.KtpOcrCubit>(
-      () => _i7106.KtpOcrCubit(gh<_i7105.ScanKtpUseCase>()),
-    );
-    gh.factory<_i7108.InquireBankAccountUseCase>(
-      () => _i7108.InquireBankAccountUseCase(gh<_i7103.KycRepository>()),
-    );
-    gh.factory<_i7109.BankInquiryCubit>(
-      () => _i7109.BankInquiryCubit(gh<_i7108.InquireBankAccountUseCase>()),
+    gh.lazySingleton<_i1017.KycRepository>(
+      () => _i832.KycRepositoryImpl(gh<_i619.KycRemoteDataSource>()),
     );
     gh.lazySingleton<_i536.PromoRepository>(
       () => _i1008.PromoRepositoryImpl(gh<_i560.PromoRemoteDataSource>()),
@@ -254,6 +246,12 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i439.LiveAuctionRepositoryImpl(
         gh<_i302.LiveAuctionSocketDataSource>(),
       ),
+    );
+    gh.factory<_i838.InquireBankAccountUseCase>(
+      () => _i838.InquireBankAccountUseCase(gh<_i1017.KycRepository>()),
+    );
+    gh.factory<_i503.ScanKtpUseCase>(
+      () => _i503.ScanKtpUseCase(gh<_i1017.KycRepository>()),
     );
     gh.factory<_i999.GetPromosUseCase>(
       () => _i999.GetPromosUseCase(gh<_i536.PromoRepository>()),
@@ -308,8 +306,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i454.AnalyticsService>(),
       ),
     );
+    gh.factory<_i244.KtpOcrCubit>(
+      () => _i244.KtpOcrCubit(gh<_i503.ScanKtpUseCase>()),
+    );
     gh.factory<_i56.ResetPasswordCubit>(
       () => _i56.ResetPasswordCubit(gh<_i911.ResetPasswordUseCase>()),
+    );
+    gh.factory<_i117.BankInquiryCubit>(
+      () => _i117.BankInquiryCubit(gh<_i838.InquireBankAccountUseCase>()),
     );
     gh.singleton<_i180.AppRouter>(
       () => _i180.AppRouter(gh<_i25.GetCachedAuthUseCase>()),
@@ -377,6 +381,6 @@ class _$AppModule extends _i460.AppModule {}
 
 class _$AuthModule extends _i433.AuthModule {}
 
-class _$PromoModule extends _i840.PromoModule {}
+class _$KycModule extends _i671.KycModule {}
 
-class _$KycModule extends _i7101.KycModule {}
+class _$PromoModule extends _i840.PromoModule {}

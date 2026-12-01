@@ -49,7 +49,9 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
   }
 
   @override
-  Future<BankInquiryModel> inquireBankAccount(BankInquiryRequestModel body) async {
+  Future<BankInquiryModel> inquireBankAccount(
+    BankInquiryRequestModel body,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
