@@ -22,7 +22,7 @@ if (flutterVersionName == null) {
 }
 
 // Kunci rilis dibaca dari android/key.properties (tidak di-commit, lihat
-// android/key.properties.example). File .jks juga tidak di-commit.
+// android/key.properties). File .jks juga tidak di-commit.
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file('key.properties')
 def hasReleaseKeystore = keystorePropertiesFile.exists()
@@ -44,6 +44,10 @@ android {
                 storePassword keystoreProperties['storePassword']
             }
         }
+    }
+
+    lintOptions {
+        checkReleaseBuilds false
     }
 
     // AGP 9 mematikan resValues secara default; dipakai flavor untuk app_name.

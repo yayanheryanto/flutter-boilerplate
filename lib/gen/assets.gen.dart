@@ -14,6 +14,17 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart' as _svg;
 import 'package:vector_graphics/vector_graphics.dart' as _vg;
 
+class $AssetsCertsGen {
+  const $AssetsCertsGen();
+
+  /// File path: assets/certs/DigiCertTLSRSA4096RootG5.crt.pem
+  String get digiCertTLSRSA4096RootG5Crt =>
+      'assets/certs/DigiCertTLSRSA4096RootG5.crt.pem';
+
+  /// List of all assets
+  List<String> get values => [digiCertTLSRSA4096RootG5Crt];
+}
+
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
@@ -125,6 +136,7 @@ class $AssetsImagesSvgGen {
 }
 
 abstract final class Assets {
+  static const $AssetsCertsGen certs = $AssetsCertsGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
 }
 
