@@ -27,7 +27,7 @@ datasource hanya memetakan isi `response`. `reff_no` disimpan di
 {
   "reff_no": "79465b44-3f8e-4b9c-b43b-1626cea61ee6",
   "message": "Data pendaftaran tidak valid",
-  "errors": { "phone": ["Nomor handphone sudah terdaftar"] }
+  "errors": { "email": ["Email sudah terdaftar"] }
 }
 ```
 
@@ -168,7 +168,7 @@ Respons `200`
 
 | Status | Kapan |
 |---|---|
-| 422 | Validasi gagal / nomor HP sudah terdaftar (`errors.phone`; email tidak dicek duplikat) / konfirmasi password beda / S&K belum disetujui (`errors` per field) |
+| 422 | Validasi gagal / email atau HP sudah terdaftar / konfirmasi password beda / S&K belum disetujui (`errors` per field) |
 | 500 | Server error |
 
 ### `POST /auth/otp/request`
@@ -403,8 +403,8 @@ Respons `200`
 | Login password salah 3x | 429 — terkunci 1 menit |
 | Login HP `081299999999` | 500 — server error |
 | Login dengan akun hasil register | Berhasil setelah OTP diverifikasi; sebelum itu 403 |
-| HP `081200000000` atau nomor akun yang sudah ada (mis. `081234567890`) | 422 — "Nomor handphone sudah terdaftar" di bawah field nomor HP |
-| Email yang sudah dipakai akun lain | Tetap boleh — email tidak dicek duplikat |
+| Email `terdaftar@emas.id` | 422 — email sudah terdaftar |
+| HP `081200000000` | 422 — nomor sudah terdaftar |
 | HP `081299999999` | 500 — server error saat register |
 | HP `081288888888` | Register berhasil, request OTP gagal 503 → tekan "Kirim ulang" |
 | OTP `123456` | Berhasil, login, masuk dashboard |

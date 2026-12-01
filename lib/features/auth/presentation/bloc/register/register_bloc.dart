@@ -66,7 +66,7 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
     emit(current.withoutFieldError(event.field));
   }
 
-  /// `{ "phone": ["Nomor handphone sudah terdaftar"] }` → `{ "phone": "Nomor handphone sudah terdaftar" }`.
+  /// `{ "email": ["Email sudah terdaftar"] }` → `{ "email": "Email sudah terdaftar" }`.
   Map<String, String> _fieldErrorsOf(AppFailure failure) {
     if (failure is! ValidationFailure) return const {};
     final errors = failure.errors ?? const <String, List<String>>{};

@@ -82,7 +82,7 @@ class ConflictFailure extends AppFailure {
 }
 
 /// 422 (atau 400 yang membawa `errors`) — input tidak valid.
-/// [errors] berisi pesan per field: `{ "phone": ["Nomor handphone sudah terdaftar"] }`.
+/// [errors] berisi pesan per field: `{ "email": ["Email sudah terdaftar"] }`.
 class ValidationFailure extends AppFailure {
   final Map<String, List<String>>? errors;
 
