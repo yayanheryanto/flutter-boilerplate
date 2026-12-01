@@ -20,6 +20,11 @@ class AppLogger {
         methodCount: 0,
         errorMethodCount: 0,
         dateTimeFormat: DateTimeFormat.onlyTime,
+        lineLength: 100,
+        // Tanpa kode warna ANSI (tampil sebagai karakter aneh di sebagian
+        // console) dan tanpa emoji level; penanda ada di pesan.
+        colors: false,
+        printEmojis: false,
       ),
       filter: AppConfig.isLoggingEnabled ? ProductionFilter() : null,
       level: Level.debug,
