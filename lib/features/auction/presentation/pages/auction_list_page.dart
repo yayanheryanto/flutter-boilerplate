@@ -8,6 +8,7 @@ import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/features/auction/presentation/bloc/auction_list/auction_list_bloc.dart';
 import 'package:emas/gen/assets.gen.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
+import 'package:emas/shared/widgets/navigation/app_navigation.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/bottomsheets/app_bottom_sheet.dart';
 import 'package:emas/shared/widgets/buttons/app_button.dart';
@@ -195,7 +196,7 @@ class _SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: AppSpacings.none,
       title: Row(
         children: [
-          IconButton(icon: const Icon(Icons.chevron_left_rounded, size: 28, color: AppColors.primary500), onPressed: onBack),
+          AppBackButton(onPressed: onBack),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(right: AppSpacings.md),

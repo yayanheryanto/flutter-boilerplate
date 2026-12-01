@@ -200,6 +200,8 @@ class AppTheme {
     return AppBarTheme(
       backgroundColor: colorScheme.surface,
       foregroundColor: colorScheme.onSurface,
+      // Tombol back otomatis AppBar ikut biru seperti AppBackButton.
+      iconTheme: IconThemeData(color: colorScheme.secondary),
       elevation: 0,
       scrolledUnderElevation: 1,
       centerTitle: false,

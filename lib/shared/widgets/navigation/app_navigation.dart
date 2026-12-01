@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:emas/core/utils/navigation_extension.dart';
+import 'package:emas/shared/theme/app_colors.dart';
+
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
   final Widget? titleWidget;
@@ -43,17 +46,28 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       Size.fromHeight(kToolbarHeight + (bottom?.preferredSize.height ?? 0));
 }
 
+/// Tombol back standar aplikasi (Figma: caret kiri biru `color-blue-600`).
+///
+/// Dipakai [AppPageBar] dan app bar custom agar semua panah back seragam.
+/// Default aksinya `popOrGo`: kembali bila bisa, selain itu ke dashboard.
 class AppBackButton extends StatelessWidget {
   final VoidCallback? onPressed;
-  final Color? color;
 
-  const AppBackButton({super.key, this.onPressed, this.color});
+  /// Ganti hanya bila latar tidak kontras dengan biru (mis. di atas foto).
+  final Color color;
+
+  const AppBackButton({
+    super.key,
+    this.onPressed,
+    this.color = AppColors.secondary500,
+  });
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      icon: Icon(Icons.arrow_back_ios_new_rounded, color: color),
-      onPressed: onPressed ?? () async => Navigator.of(context).maybePop(),
+      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      icon: Icon(Icons.chevron_left_rounded, size: 28, color: color),
+      onPressed: onPressed ?? context.popOrGo,
     );
   }
 }

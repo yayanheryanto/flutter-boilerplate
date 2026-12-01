@@ -1,5 +1,4 @@
 import 'package:emas/core/constants/app_spacings.dart';
-import 'package:emas/core/utils/navigation_extension.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,17 +58,7 @@ class AppPageBar extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       surfaceTintColor: Colors.transparent,
       backgroundColor: backgroundColor,
-      leading: hasBack
-          ? IconButton(
-              icon: const Icon(
-                Icons.chevron_left_rounded,
-                size: 28,
-                // Figma: panah back biru (warna sekunder).
-                color: AppColors.secondary500,
-              ),
-              onPressed: onBack ?? context.popOrGo,
-            )
-          : null,
+      leading: hasBack ? AppBackButton(onPressed: onBack) : null,
       title: _buildTitle(context),
       actions: actions,
     );
