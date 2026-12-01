@@ -8,6 +8,7 @@ import 'package:emas/core/services/camera_service.dart';
 import 'package:emas/features/kyc/domain/entities/account_type.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 import 'package:emas/features/kyc/presentation/bloc/ktp_ocr/ktp_ocr_cubit.dart';
+import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
 import 'package:emas/core/constants/images.dart';
@@ -121,6 +122,8 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
   Future<void> _onOcrState(BuildContext context, KtpOcrState state) async {
     switch (state) {
       case KtpOcrSuccess(:final data):
+        // Dipakai halaman Informasi Alamat untuk mengisi alamat otomatis.
+        getIt<KycDraftStore>().ktp = data;
         _fillFromKtp(data);
       case KtpOcrFailure(:final message):
         // Kembalikan foto ke yang terakhir berhasil dibaca (atau kosong),
@@ -342,7 +345,7 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                         label: 'Lanjut',
                         onPressed: formEnabled
                             ? () async {
-                                await context.push(AppRoutes.faceGuide);
+                                await context.push(AppRoutes.addressVerification);
                                 // _onSubmit
                               }
                             : null,

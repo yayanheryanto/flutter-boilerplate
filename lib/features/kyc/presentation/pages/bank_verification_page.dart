@@ -60,7 +60,7 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
             child: Column(
               children: [
                 const AppSpacer.md(),
-                const VerificationStepper(currentStep: 3),
+                const VerificationStepper(currentStep: 2),
                 Container(
                   margin: const EdgeInsets.symmetric(
                     horizontal: AppSpacings.md,

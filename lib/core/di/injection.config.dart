@@ -90,6 +90,7 @@ import '../../features/kyc/domain/repositories/kyc_repository.dart' as _i7103;
 import '../../features/kyc/data/repositories/kyc_repository_impl.dart' as _i7104;
 import '../../features/kyc/domain/usecases/scan_ktp_usecase.dart' as _i7105;
 import '../../features/kyc/presentation/bloc/ktp_ocr/ktp_ocr_cubit.dart' as _i7106;
+import '../../features/kyc/presentation/state/kyc_draft_store.dart' as _i7107;
 import '../../features/promo/domain/repositories/promo_repository.dart'
     as _i536;
 import '../../features/promo/domain/usecases/promo_usecases.dart' as _i999;
@@ -220,6 +221,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i7105.ScanKtpUseCase>(
       () => _i7105.ScanKtpUseCase(gh<_i7103.KycRepository>()),
     );
+    gh.lazySingleton<_i7107.KycDraftStore>(() => _i7107.KycDraftStore());
     gh.factory<_i7106.KtpOcrCubit>(
       () => _i7106.KtpOcrCubit(gh<_i7105.ScanKtpUseCase>()),
     );

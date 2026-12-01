@@ -43,7 +43,7 @@ class _ConfirmationVerificationPageState extends State<ConfirmationVerificationP
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const AppSpacer.md(),
-            const VerificationStepper(currentStep: 4),
+            const VerificationStepper(currentStep: 3),
 
             Expanded(
               child: SingleChildScrollView(

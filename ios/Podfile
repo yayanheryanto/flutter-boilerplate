@@ -1,5 +1,5 @@
-# iOS 15.5: minimum google_mlkit_face_detection (google_mlkit_commons);
-# Firebase iOS SDK terbaru juga membutuhkan iOS 15+.
+# iOS 15.5: Firebase iOS SDK terbaru membutuhkan iOS 15+ (sebelumnya juga
+# google_mlkit_face_detection, kini dihapus bersama verifikasi wajah).
 platform :ios, '15.5'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.

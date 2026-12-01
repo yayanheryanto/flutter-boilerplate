@@ -18,7 +18,7 @@ class KycMockApi {
   static const Map<String, dynamic> sampleKtp = {
     'reff_no': '23112101101700576203991',
     'name': 'John Doe',
-    'id': '1207816770006',
+    'id': '3174015503950001',
     'pob': 'PT Mega Finance',
     'dob': '15-03-1995',
     'gender': 'PEREMPUAN',

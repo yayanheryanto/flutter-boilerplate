@@ -7,9 +7,6 @@ import 'package:emas/features/kyc/presentation/pages/address_verification_page.d
 import 'package:emas/features/kyc/presentation/pages/bank_verification_page.dart';
 import 'package:emas/features/kyc/presentation/pages/camera_pick_page.dart';
 import 'package:emas/features/kyc/presentation/pages/confirmation_verification_page.dart';
-import 'package:emas/features/kyc/presentation/pages/face_detection_page.dart';
-import 'package:emas/features/kyc/presentation/pages/face_verification_guide_page.dart';
-import 'package:emas/features/kyc/presentation/pages/face_verification_page.dart';
 import 'package:emas/features/kyc/presentation/pages/id_card_guide_page.dart';
 import 'package:emas/features/kyc/presentation/pages/id_card_verification_page.dart';
 import 'package:emas/features/kyc/presentation/pages/tax_id_verification_page.dart';
@@ -36,16 +33,6 @@ final List<RouteBase> kycRoutes = [
     builder: (context, state) => TaxIdVerificationPage(accountType: _accountTypeOf(state)),
   ),
   GoRoute(
-    path: AppRoutes.faceGuide,
-    name: 'face-guide',
-    builder: (context, state) => FaceVerificationGuidePage(accountType: _accountTypeOf(state)),
-  ),
-  GoRoute(
-    path: AppRoutes.faceVerification,
-    name: 'face-verification',
-    builder: (context, state) => FaceVerificationPage(accountType: _accountTypeOf(state)),
-  ),
-  GoRoute(
     path: AppRoutes.confirmationVerification,
     name: 'confirmation-verification',
     builder: (context, state) => const ConfirmationVerificationPage(),
@@ -54,11 +41,6 @@ final List<RouteBase> kycRoutes = [
     path: AppRoutes.cameraPick,
     name: 'camera-pick',
     builder: (context, state) => const CameraPickPage(),
-  ),
-  GoRoute(
-    path: AppRoutes.facePick,
-    name: 'face-pick',
-    builder: (context, state) => const FaceDetectionPage(),
   ),
   GoRoute(
     path: AppRoutes.addressVerification,

@@ -25,7 +25,6 @@ class _VerificationStepperState extends State<VerificationStepper> {
 
   List<String> get steps => [
         'Verifikasi ${widget.accountType == AccountType.personal ? 'KTP' : 'NPWP'}',
-        'Verifikasi Wajah',
         'Informasi Alamat',
         'Informasi Data Bank',
         'Review Informasi Data',

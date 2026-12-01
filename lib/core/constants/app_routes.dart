@@ -8,12 +8,9 @@ class AppRoutes {
   static const String forgotPassword = '/forgot-password';
   static const String otp = '/otp';
   static const String idCardGuide = '/id-card-guide';
-  static const String faceGuide = '/face-guide';
   static const String idCardVerification = '/id-card-verification';
   static const String taxIdVerification = '/tax-id-verification';
-  static const String faceVerification = '/face-verification';
   static const String cameraPick = '/camera-pick';
-  static const String facePick = '/face-pick';
   static const String addressVerification = '/address-verification';
   static const String bankVerification = '/bank-verification';
   static const String accountProcessed = '/account-processed';

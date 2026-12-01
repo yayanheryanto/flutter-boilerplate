@@ -4,6 +4,9 @@ import 'package:emas/core/constants/app_elevations.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
+import 'package:emas/core/di/injection.dart';
+import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
+import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
@@ -46,10 +49,41 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
   String? _district;
   String? _village;
 
-  static const _provinceOptions = ['DKI Jakarta', 'Jawa Barat'];
-  static const _cityOptions = ['Jakarta', 'Bandung'];
-  static const _districtOptions = ['Kebon Jeruk', 'Dipatiukur'];
-  static const _villageOptions = ['Kedoya', 'Sekeloa'];
+  // TODO(api): ganti dengan daftar wilayah dari backend.
+  final _provinceOptions = ['DKI Jakarta', 'Jawa Barat'];
+  final _cityOptions = ['Jakarta', 'Bandung'];
+  final _districtOptions = ['Kebon Jeruk', 'Dipatiukur'];
+  final _villageOptions = ['Kedoya', 'Sekeloa'];
+
+  @override
+  void initState() {
+    super.initState();
+    final ktp = getIt<KycDraftStore>().ktp;
+    if (ktp != null) _fillFromKtp(ktp);
+  }
+
+  /// Isi alamat dari hasil OCR KTP. Semua field tetap bisa diedit.
+  void _fillFromKtp(KtpData ktp) {
+    _addressController.text = ktp.address ?? '';
+    _rtController.text = ktp.rt ?? '';
+    _rwController.text = ktp.rw ?? '';
+    _province = _optionFor(_provinceOptions, ktp.province);
+    _city = _optionFor(_cityOptions, ktp.city);
+    _district = _optionFor(_districtOptions, ktp.district);
+    _village = _optionFor(_villageOptions, ktp.village);
+  }
+
+  /// Pilihan yang cocok dengan [value] (tanpa beda huruf besar/kecil). Bila
+  /// belum ada di daftar, [value] ditambahkan agar hasil OCR tetap terpilih.
+  String? _optionFor(List<String> options, String? value) {
+    final v = value?.trim();
+    if (v == null || v.isEmpty) return null;
+    for (final option in options) {
+      if (option.toLowerCase() == v.toLowerCase()) return option;
+    }
+    options.add(v);
+    return v;
+  }
 
   @override
   void dispose() {
@@ -97,7 +131,7 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
             child: Column(
               children: [
                 const AppSpacer.md(),
-                const VerificationStepper(currentStep: 2),
+                const VerificationStepper(currentStep: 1),
                 Container(
                   margin: const EdgeInsets.symmetric(
                     horizontal: AppSpacings.md,
