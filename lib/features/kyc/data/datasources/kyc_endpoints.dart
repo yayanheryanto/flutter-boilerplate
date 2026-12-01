@@ -5,4 +5,10 @@ abstract final class KycEndpoints {
 
   /// Cek rekening bank (inquiry) → nama pemilik rekening.
   static const String bankInquiry = '/kyc/bank/inquiry';
+
+  /// Daftar bank untuk pilihan di halaman Informasi Data Bank.
+  static const String banks = '/kyc/banks';
+
+  /// Kirim semua data verifikasi akun (langkah Review).
+  static const String submit = '/kyc/submit';
 }

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:injectable/injectable.dart';
 
+import 'package:emas/features/kyc/domain/entities/bank.dart';
 import 'package:emas/features/kyc/domain/entities/bank_account_inquiry.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 
@@ -84,21 +85,22 @@ class KycAddressForm extends Equatable {
 
 /// Isian halaman Informasi Data Bank + hasil cek rekening.
 class KycBankForm extends Equatable {
-  final String bankCode;
-  final String bankName;
+  final Bank bank;
   final String accountNumber;
   final BankAccountInquiry inquiry;
 
   const KycBankForm({
-    required this.bankCode,
-    required this.bankName,
+    required this.bank,
     required this.accountNumber,
     required this.inquiry,
   });
+
+  String get bankCode => bank.code;
+  String get bankName => bank.name;
 
   /// Nama pemilik rekening dari bank.
   String get accountHolder => inquiry.accountHolder;
 
   @override
-  List<Object?> get props => [bankCode, bankName, accountNumber, inquiry];
+  List<Object?> get props => [bank, accountNumber, inquiry];
 }

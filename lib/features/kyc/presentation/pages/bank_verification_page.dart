@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:emas/core/constants/app_elevations.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
@@ -6,6 +8,7 @@ import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/kyc/domain/entities/bank.dart';
 import 'package:emas/features/kyc/domain/entities/bank_account_inquiry.dart';
 import 'package:emas/features/kyc/presentation/bloc/bank_inquiry/bank_inquiry_cubit.dart';
+import 'package:emas/features/kyc/presentation/bloc/bank_list/bank_list_cubit.dart';
 import 'package:emas/features/kyc/presentation/kyc_navigation.dart';
 import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
 import 'package:emas/shared/widgets/loading/app_loading.dart';
@@ -41,6 +44,7 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
   final _accountNoController = TextEditingController();
   final _draft = getIt<KycDraftStore>();
   late final BankInquiryCubit _inquiryCubit = getIt<BankInquiryCubit>();
+  final BankListCubit _bankListCubit = getIt<BankListCubit>();
 
   Bank? _bank;
 
@@ -53,10 +57,11 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
   @override
   void initState() {
     super.initState();
+    unawaited(_bankListCubit.load());
     // Dibuka lagi dari Review: tampilkan rekening yang sudah dicek.
     final saved = _draft.bank;
     if (saved != null) {
-      _bank = Bank.byCode(saved.bankCode);
+      _bank = saved.bank;
       _accountNoController.text = saved.accountNumber;
       _accountNameController.text = saved.accountHolder;
       _inquiry = saved.inquiry;
@@ -68,6 +73,7 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
     _accountNameController.dispose();
     _accountNoController.dispose();
     _inquiryCubit.close();
+    _bankListCubit.close();
     super.dispose();
   }
 
@@ -105,8 +111,7 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
     }
 
     _draft.bank = KycBankForm(
-      bankCode: _bank!.code,
-      bankName: _bank!.name,
+      bank: _bank!,
       accountNumber: _accountNoController.text.trim(),
       inquiry: inquiry,
     );
@@ -144,6 +149,40 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
           if (state is BankInquiryChecking) const AppLoading(),
         ],
       ),
+    );
+  }
+
+  Widget _buildBankDropdown(BankListState listState) {
+    final banks = listState.banks;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppDropdownField<Bank>(
+          label: 'Bank',
+          hint: switch (listState) {
+            BankListLoading() => 'Memuat daftar bank…',
+            BankListFailure() => 'Daftar bank gagal dimuat',
+            BankListLoaded() => 'Pilih nama bank',
+          },
+          enabled: listState is BankListLoaded,
+          // Nilai harus ada di daftar; bank tersimpan cocok lewat kode bank.
+          value: banks.contains(_bank) ? _bank : null,
+          items: banks,
+          itemLabel: (bank) => bank.label,
+          onChanged: (v) => setState(() {
+            _bank = v;
+            _resetHolder();
+          }),
+          validator: (v) => v == null ? 'Bank wajib dipilih' : null,
+        ),
+        if (listState is BankListFailure)
+          TextButton.icon(
+            onPressed: () => unawaited(_bankListCubit.load(forceRefresh: true)),
+            icon: const Icon(Icons.refresh_rounded, size: 18),
+            label: const Text('Muat ulang'),
+            style: TextButton.styleFrom(foregroundColor: AppColors.secondary500),
+          ),
+      ],
     );
   }
 
@@ -186,17 +225,9 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
                       ),
                       const AppSpacer.md(),
 
-                      AppDropdownField<Bank>(
-                        label: 'Bank',
-                        hint: 'Pilih nama bank',
-                        value: _bank,
-                        items: Bank.all,
-                        itemLabel: (bank) => bank.name,
-                        onChanged: (v) => setState(() {
-                          _bank = v;
-                          _resetHolder();
-                        }),
-                        validator: (v) => v == null ? 'Bank wajib dipilih' : null,
+                      BlocBuilder<BankListCubit, BankListState>(
+                        bloc: _bankListCubit,
+                        builder: (context, listState) => _buildBankDropdown(listState),
                       ),
                       const AppSpacer.md(),
                       AppTextField(

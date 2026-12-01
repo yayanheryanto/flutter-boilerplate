@@ -76,6 +76,12 @@ import '../../features/kyc/presentation/bloc/bank_inquiry/bank_inquiry_cubit.dar
 import '../../features/kyc/presentation/bloc/ktp_ocr/ktp_ocr_cubit.dart'
     as _i244;
 import '../../features/kyc/presentation/state/kyc_draft_store.dart' as _i962;
+import '../../features/kyc/domain/usecases/get_banks_usecase.dart' as _i9601;
+import '../../features/kyc/domain/usecases/submit_kyc_usecase.dart' as _i9602;
+import '../../features/kyc/presentation/bloc/bank_list/bank_list_cubit.dart'
+    as _i9603;
+import '../../features/kyc/presentation/bloc/kyc_submit/kyc_submit_cubit.dart'
+    as _i9604;
 import '../../features/live_auction/data/datasources/live_auction_socket_datasource.dart'
     as _i302;
 import '../../features/live_auction/data/repositories/live_auction_repository_impl.dart'
@@ -314,6 +320,18 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i117.BankInquiryCubit>(
       () => _i117.BankInquiryCubit(gh<_i838.InquireBankAccountUseCase>()),
+    );
+    gh.factory<_i9601.GetBanksUseCase>(
+      () => _i9601.GetBanksUseCase(gh<_i1017.KycRepository>()),
+    );
+    gh.factory<_i9602.SubmitKycUseCase>(
+      () => _i9602.SubmitKycUseCase(gh<_i1017.KycRepository>()),
+    );
+    gh.factory<_i9603.BankListCubit>(
+      () => _i9603.BankListCubit(gh<_i9601.GetBanksUseCase>()),
+    );
+    gh.factory<_i9604.KycSubmitCubit>(
+      () => _i9604.KycSubmitCubit(gh<_i9602.SubmitKycUseCase>()),
     );
     gh.singleton<_i180.AppRouter>(
       () => _i180.AppRouter(gh<_i25.GetCachedAuthUseCase>()),

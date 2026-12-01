@@ -3,16 +3,21 @@ import 'dart:async';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/di/injection.dart';
+import 'package:emas/features/kyc/domain/entities/kyc_submission.dart';
+import 'package:emas/features/kyc/presentation/bloc/kyc_submit/kyc_submit_cubit.dart';
 import 'package:emas/features/kyc/presentation/kyc_navigation.dart';
 import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/buttons/app_button.dart';
+import 'package:emas/shared/widgets/dialogs/app_dialog.dart';
+import 'package:emas/shared/widgets/loading/app_loading.dart';
 import 'package:emas/shared/widgets/display/app_spacer.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:emas/features/kyc/presentation/widgets/verification_stepper.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:emas/core/utils/navigation_extension.dart';
@@ -26,12 +31,73 @@ class ConfirmationVerificationPage extends StatefulWidget {
 
 class _ConfirmationVerificationPageState extends State<ConfirmationVerificationPage> {
   bool _agreedToTerms = false;
+  final _draft = getIt<KycDraftStore>();
+  final KycSubmitCubit _submitCubit = getIt<KycSubmitCubit>();
 
-  void _onVerify() {
+  @override
+  void dispose() {
+    _submitCubit.close();
+    super.dispose();
+  }
+
+  /// Gabungkan isian semua form; `null` bila ada langkah yang belum lengkap.
+  KycSubmission? _buildSubmission() {
+    final identity = _draft.identity;
+    final address = _draft.address;
+    final bank = _draft.bank;
+    final photoPath = _draft.ktpPhotoPath;
+    if (identity == null || address == null || bank == null || photoPath == null) return null;
+
+    return KycSubmission(
+      ktpPhotoPath: photoPath,
+      ocrReffNo: _draft.ktp?.reffNo,
+      nik: identity.nik,
+      name: identity.name,
+      gender: identity.gender,
+      birthPlace: identity.birthPlace,
+      birthDate: identity.birthDate,
+      occupation: identity.occupation,
+      nationality: identity.nationality,
+      address: address.address,
+      rt: address.rt,
+      rw: address.rw,
+      province: address.province,
+      city: address.city,
+      district: address.district,
+      village: address.village,
+      bankCode: bank.bankCode,
+      bankName: bank.bankName,
+      bankAccount: bank.accountNumber,
+      bankAccountName: bank.accountHolder,
+      bankInquiryTrxId: bank.inquiry.transactionId,
+    );
+  }
+
+  Future<void> _onVerify() async {
     if (!_agreedToTerms) return;
-    // TODO: kirim data verifikasi (KycDraftStore) ke API saat endpoint tersedia.
-    getIt<KycDraftStore>().clear();
-    context.go(AppRoutes.accountProcessed);
+    final submission = _buildSubmission();
+    if (submission == null) {
+      await AppErrorDialog.show(
+        context,
+        message: 'Data verifikasi belum lengkap. Silakan lengkapi Verifikasi KTP, Informasi Pribadi, '
+            'dan Informasi Data Bank.',
+      );
+      return;
+    }
+    await _submitCubit.submit(submission);
+  }
+
+  Future<void> _onSubmitState(BuildContext context, KycSubmitState state) async {
+    switch (state) {
+      case KycSubmitSuccess():
+        _draft.clear();
+        context.go(AppRoutes.accountProcessed);
+      case KycSubmitFailure(:final message):
+        await AppErrorDialog.show(context, message: message);
+      case KycSubmitIdle():
+      case KycSubmitInProgress():
+        break;
+    }
   }
 
   /// Buka form dalam mode ubah: data terakhir sudah terisi, dan tombol
@@ -40,6 +106,19 @@ class _ConfirmationVerificationPageState extends State<ConfirmationVerificationP
 
   @override
   Widget build(BuildContext context) {
+    return BlocConsumer<KycSubmitCubit, KycSubmitState>(
+      bloc: _submitCubit,
+      listener: _onSubmitState,
+      builder: (context, state) => Stack(
+        children: [
+          _buildPage(context),
+          if (state is KycSubmitInProgress) const AppLoading(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     return AppScaffoldWrapper(
       backgroundColor: AppColors.white,
       appBar: AppPageBar(

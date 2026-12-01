@@ -1,7 +1,9 @@
 import 'package:fpdart/fpdart.dart';
 
 import 'package:emas/core/errors/app_failure.dart';
+import 'package:emas/features/kyc/domain/entities/bank.dart';
 import 'package:emas/features/kyc/domain/entities/bank_account_inquiry.dart';
+import 'package:emas/features/kyc/domain/entities/kyc_submission.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 
 abstract class KycRepository {
@@ -20,4 +22,12 @@ abstract class KycRepository {
     required String bankCode,
     required String bankAccount,
   });
+
+  /// Daftar bank untuk cek rekening. Disimpan di memori setelah berhasil
+  /// dimuat; [forceRefresh] memuat ulang dari server.
+  Future<Either<AppFailure, List<Bank>>> getBanks({bool forceRefresh = false});
+
+  /// Kirim semua data verifikasi. Foto KTP di [KycSubmission.ktpPhotoPath]
+  /// dikirim sebagai base64.
+  Future<Either<AppFailure, KycSubmissionResult>> submit(KycSubmission submission);
 }

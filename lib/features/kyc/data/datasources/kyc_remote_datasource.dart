@@ -3,6 +3,8 @@ import 'package:retrofit/retrofit.dart';
 
 import 'package:emas/features/kyc/data/datasources/kyc_endpoints.dart';
 import 'package:emas/features/kyc/data/models/bank_inquiry_model.dart';
+import 'package:emas/features/kyc/data/models/bank_model.dart';
+import 'package:emas/features/kyc/data/models/kyc_submit_model.dart';
 import 'package:emas/features/kyc/data/models/ktp_ocr_model.dart';
 
 part 'kyc_remote_datasource.g.dart';
@@ -18,4 +20,10 @@ abstract class KycRemoteDataSource {
 
   @POST(KycEndpoints.bankInquiry)
   Future<BankInquiryModel> inquireBankAccount(@Body() BankInquiryRequestModel body);
+
+  @GET(KycEndpoints.banks)
+  Future<List<BankModel>> getBanks();
+
+  @POST(KycEndpoints.submit)
+  Future<KycSubmitModel> submit(@Body() KycSubmitRequestModel body);
 }

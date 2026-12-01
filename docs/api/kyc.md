@@ -146,8 +146,7 @@ Respons sukses:
 - Mengganti bank atau nomor rekening mengosongkan Atas Nama; rekening harus
   dicek ulang. Lanjut tanpa cek → "Silakan cek rekening terlebih dahulu".
 
-Daftar bank (`Bank.all`, kode BI): 014 BCA, 008 Mandiri, 002 BRI, 009 BNI,
-451 BSI, 022 CIMB Niaga, 013 Permata, 011 Danamon, 200 BTN.
+Pilihan bank diambil dari `GET /kyc/banks` (di bawah).
 
 | Input (`bank_account`) | Hasil mock |
 |---|---|
@@ -156,11 +155,92 @@ Daftar bank (`Bank.all`, kode BI): 014 BCA, 008 Mandiri, 002 BRI, 009 BNI,
 | `9999999999` | 500 — popup error server |
 | NIK bukan 16 digit / kode bank bukan 3 digit / rekening < 6 digit | 422 |
 
+## `GET /kyc/banks`
+
+Dimuat saat halaman Informasi Data Bank dibuka. Hasil disimpan di memori
+(`KycRepositoryImpl`), jadi tidak dimuat ulang saat halaman dibuka lagi.
+Selama memuat, dropdown nonaktif ("Memuat daftar bank…"); bila gagal muncul
+tombol **Muat ulang**.
+
+```json
+{
+  "reff_no": "23112121044510651700575485295",
+  "response": [
+    { "bank_code": "037", "bank_code_name": "037 - BANK ARTHA GRAHA", "bank_name_only": "BANK ARTHA GRAHA" },
+    { "bank_code": "014", "bank_code_name": "014 - BANK MEGA", "bank_name_only": "BANK MEGA" }
+  ]
+}
+```
+
+- Dropdown menampilkan `bank_code_name` (ada nama bank yang sama dengan kode
+  berbeda, mis. BANK MEGA 014 & 426). `bank_code` dikirim ke cek rekening &
+  submit, `bank_name_only` dikirim sebagai `bank_name` saat submit.
+- Spasi di akhir nilai dari backend di-trim.
+- Mock: 37 bank sesuai contoh (`kyc_mock_banks.dart`).
+
+## `POST /kyc/submit`
+
+Dikirim dari tombol **Verifikasi Akun** di halaman Review (loading layar
+penuh). Nama & format field data KTP mengikuti respons OCR.
+
+```json
+{
+  "ocr_reff_no": "23112101101700576203991",
+  "ktp_image_base64": "/9j/4AAQ...",
+  "id": "3174015503950001",
+  "name": "John Doe",
+  "gender": "LAKI-LAKI",
+  "pob": "Jakarta",
+  "dob": "15-03-1995",
+  "work": "Karyawan Swasta",
+  "nationality": "WNI",
+  "address": "Jl. Contoh No. 1",
+  "neighborhood_unit": "002",
+  "community_unit": "007",
+  "province": "DKI Jakarta",
+  "city": "Jakarta Selatan",
+  "district": "Setiabudi",
+  "village": "Karet",
+  "bank_code": "009",
+  "bank_name": "BANK BNI",
+  "bank_account": "8760673566",
+  "bank_account_name": "Jane Doe",
+  "bank_inquiry_trxid": "BJC340060020230619221731"
+}
+```
+
+| Field | Sumber |
+|---|---|
+| `ocr_reff_no` | `reff_no` respons OCR KTP |
+| `ktp_image_base64` | Foto KTP terakhir (base64, di-encode di isolate) |
+| `id` … `nationality` | Halaman Verifikasi KTP (`gender` LAKI-LAKI/PEREMPUAN, `dob` DD-MM-YYYY) |
+| `address` … `village` | Halaman Informasi Alamat (`neighborhood_unit` = RT, `community_unit` = RW) |
+| `bank_*` | Halaman Informasi Data Bank (`bank_inquiry_trxid` = `trxid` cek rekening) |
+
+Respons sukses:
+
+```json
+{
+  "reff_no": "…",
+  "response": {
+    "submission_id": "KYC-20261201-000123",
+    "status": "WAITING_VERIFICATION",
+    "message": "Data verifikasi berhasil dikirim dan sedang diproses."
+  }
+}
+```
+
+- 200 → draft dikosongkan, lalu ke halaman Akun Diproses.
+- Error → popup Kesalahan berisi `message` dari server.
+- Mock: field wajib kosong / NIK bukan 16 digit / `dob` bukan DD-MM-YYYY /
+  rekening tidak valid → 422; selain itu 200 setelah ±2 detik.
+
+> Format request & respons submit masih usulan (belum ada kontrak backend).
+
 ## Review Informasi Data
 
 Halaman terakhir berisi tiga item: **Verifikasi KTP**, **Informasi Pribadi**
 (halaman Informasi Alamat), dan **Informasi Data Bank**. Item dibuka dengan
 `?edit=1` (`KycEditMode`): isian terakhir dari `KycDraftStore` sudah terisi
 (foto KTP & hasil OCR tidak perlu diulang), dan tombol Lanjut menyimpan lalu
-kembali ke Review. "Verifikasi Akun" mengosongkan draft lalu ke halaman Akun
-Diproses (endpoint submit belum ada).
+kembali ke Review. "Verifikasi Akun" mengirim semua data ke `POST /kyc/submit`.

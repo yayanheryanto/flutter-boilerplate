@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:emas/core/network/mock/mock_api.dart';
 import 'package:emas/features/kyc/data/datasources/kyc_endpoints.dart';
+import 'package:emas/features/kyc/data/mock/kyc_mock_banks.dart';
 import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 
 /// Backend palsu verifikasi akun (KYC). Dipakai selama `AppConfig.useMock`.
@@ -15,9 +16,16 @@ import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 ///
 /// `POST /kyc/bank/inquiry` — body `{ "nik", "bank_code", "bank_account" }`:
 /// - format tidak valid → 422 `errors.*`
-/// - rekening [notFoundAccount] → 200 `rc: "14"` "Rekening tidak ditemukan"
+/// - rekening [notFoundAccount] → 404 `BANK_ACCOUNT_NOT_FOUND`
 /// - rekening [serverErrorAccount] → 500
-/// - selain itu → 200 `rc: "00"`, `customername` "Jane Doe" ([sampleBankInquiry])
+/// - selain itu → 200, `customername` "Jane Doe" ([sampleBankInquiry])
+///
+/// `GET /kyc/banks` → 200 daftar bank ([kycMockBanks], 37 bank).
+///
+/// `POST /kyc/submit` — semua data verifikasi (lihat `KycSubmitRequestModel`):
+/// - field wajib kosong / format salah → 422 `errors.*`
+/// - selain itu → 200 `{ submission_id, status: "WAITING_VERIFICATION", message }`
+///   setelah jeda 2 detik
 class KycMockApi {
   static const notFoundAccount = '0000000000';
   static const serverErrorAccount = '9999999999';
@@ -68,7 +76,52 @@ class KycMockApi {
   List<MockRoute> get routes => [
         MockRoute.post(KycEndpoints.ktpOcr, _scanKtp),
         MockRoute.post(KycEndpoints.bankInquiry, _inquireBank),
+        MockRoute.get(KycEndpoints.banks, (_) => const MockResponse.ok(kycMockBanks)),
+        MockRoute.post(KycEndpoints.submit, _submit),
       ];
+
+  /// Field wajib pada body submit beserta pesan error-nya.
+  static const Map<String, String> _requiredSubmitFields = {
+    'ktp_image_base64': 'Foto KTP wajib dikirim',
+    'name': 'Nama wajib diisi',
+    'gender': 'Jenis kelamin wajib diisi',
+    'pob': 'Tempat lahir wajib diisi',
+    'dob': 'Tanggal lahir wajib diisi',
+    'work': 'Pekerjaan wajib diisi',
+    'nationality': 'Kewarganegaraan wajib diisi',
+    'address': 'Alamat wajib diisi',
+    'bank_name': 'Bank wajib diisi',
+    'bank_account_name': 'Nama pemilik rekening wajib diisi',
+  };
+
+  MockResponse _submit(MockRequest req) {
+    String field(String key) => (req.body[key]?.toString() ?? '').trim();
+
+    final errors = <String, List<String>>{
+      if (!RegExp(r'^\d{16}$').hasMatch(field('id'))) 'id': ['NIK harus 16 digit'],
+      for (final entry in _requiredSubmitFields.entries)
+        if (field(entry.key).isEmpty) entry.key: [entry.value],
+      if (!RegExp(r'^\d{2}-\d{2}-\d{4}$').hasMatch(field('dob')) && field('dob').isNotEmpty)
+        'dob': ['Format tanggal lahir harus DD-MM-YYYY'],
+      if (!RegExp(r'^\d{3}$').hasMatch(field('bank_code'))) 'bank_code': ['Kode bank tidak valid'],
+      if (!RegExp(r'^\d{6,20}$').hasMatch(field('bank_account')))
+        'bank_account': ['Nomor rekening tidak valid'],
+    };
+    if (errors.isNotEmpty) {
+      return MockResponse.error(422, errors.values.first.first, errors: errors);
+    }
+
+    final now = DateTime.now();
+    final date = '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+    return MockResponse.ok(
+      {
+        'submission_id': 'KYC-$date-${(now.millisecondsSinceEpoch % 1000000).toString().padLeft(6, '0')}',
+        'status': 'WAITING_VERIFICATION',
+        'message': 'Data verifikasi berhasil dikirim dan sedang diproses.',
+      },
+      delay: const Duration(seconds: 2),
+    );
+  }
 
   MockResponse _scanKtp(MockRequest req) {
     final raw = (req.body['image_base64'] as String? ?? '').trim();

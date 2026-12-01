@@ -1,35 +1,25 @@
 import 'package:equatable/equatable.dart';
 
-/// Bank tujuan cek rekening; [code] = kode bank 3 digit (`bank_code`).
+/// Bank tujuan cek rekening, dari `GET KycEndpoints.banks`.
+///
+/// Sama bila [code] sama, agar bank tersimpan di draft tetap cocok dengan
+/// item daftar yang baru dimuat.
 class Bank extends Equatable {
+  /// Kode bank 3 digit (`bank_code`).
   final String code;
+
+  /// Nama bank saja (`bank_name_only`), mis. "BANK BNI".
   final String name;
 
-  const Bank(this.code, this.name);
+  /// Teks untuk ditampilkan (`bank_code_name`), mis. "009 - BANK BNI". Dipakai
+  /// di dropdown karena beberapa bank bernama sama (mis. BANK MEGA 014 & 426).
+  final String label;
 
-  // TODO(api): ganti dengan daftar bank dari backend bila tersedia.
-  static const List<Bank> all = [
-    Bank('014', 'BCA'),
-    Bank('008', 'Bank Mandiri'),
-    Bank('002', 'BRI'),
-    Bank('009', 'BNI'),
-    Bank('451', 'BSI'),
-    Bank('022', 'CIMB Niaga'),
-    Bank('013', 'Permata'),
-    Bank('011', 'Danamon'),
-    Bank('200', 'BTN'),
-  ];
-
-  static Bank? byCode(String? code) {
-    for (final bank in all) {
-      if (bank.code == code) return bank;
-    }
-    return null;
-  }
+  const Bank({required this.code, required this.name, required this.label});
 
   @override
-  String toString() => name;
+  String toString() => label;
 
   @override
-  List<Object?> get props => [code, name];
+  List<Object?> get props => [code];
 }

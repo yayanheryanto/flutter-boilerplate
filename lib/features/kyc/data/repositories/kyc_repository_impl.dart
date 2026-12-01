@@ -12,8 +12,11 @@ import 'package:emas/core/errors/error_mapper.dart';
 import 'package:emas/core/utils/app_logger.dart';
 import 'package:emas/features/kyc/data/datasources/kyc_remote_datasource.dart';
 import 'package:emas/features/kyc/data/models/bank_inquiry_model.dart';
+import 'package:emas/features/kyc/data/models/kyc_submit_model.dart';
 import 'package:emas/features/kyc/data/models/ktp_ocr_model.dart';
+import 'package:emas/features/kyc/domain/entities/bank.dart';
 import 'package:emas/features/kyc/domain/entities/bank_account_inquiry.dart';
+import 'package:emas/features/kyc/domain/entities/kyc_submission.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 import 'package:emas/features/kyc/domain/repositories/kyc_repository.dart';
 
@@ -23,13 +26,17 @@ class KycRepositoryImpl implements KycRepository {
 
   KycRepositoryImpl(this._remote);
 
+  /// Daftar bank jarang berubah; cukup dimuat sekali per sesi aplikasi.
+  List<Bank>? _banks;
+
+  /// Baca & encode foto di isolate lain agar UI tidak tersendat untuk foto besar.
+  static Future<String> _encodeFile(String path) =>
+      Isolate.run(() async => base64Encode(await File(path).readAsBytes()));
+
   @override
   Future<Either<AppFailure, KtpData>> scanKtp(String imagePath) {
     return _guard(() async {
-      // Baca & encode di isolate lain agar UI tidak tersendat untuk foto besar.
-      final imageBase64 = await Isolate.run(
-        () async => base64Encode(await File(imagePath).readAsBytes()),
-      );
+      final imageBase64 = await _encodeFile(imagePath);
       final model = await _remote.scanKtp(KtpOcrRequestModel(imageBase64: imageBase64));
       return model.toEntity();
     });
@@ -48,6 +55,32 @@ class KycRepositoryImpl implements KycRepository {
       ),
     );
     return result.map((model) => model.toEntity());
+  }
+
+  @override
+  Future<Either<AppFailure, List<Bank>>> getBanks({bool forceRefresh = false}) async {
+    final cached = _banks;
+    if (cached != null && !forceRefresh) return Right(cached);
+
+    final result = await _guard(() async {
+      final models = await _remote.getBanks();
+      return List<Bank>.unmodifiable(
+        models.map((m) => m.toEntity()).where((b) => b.code.isNotEmpty),
+      );
+    });
+    result.fold((_) {}, (banks) => _banks = banks);
+    return result;
+  }
+
+  @override
+  Future<Either<AppFailure, KycSubmissionResult>> submit(KycSubmission submission) {
+    return _guard(() async {
+      final ktpImageBase64 = await _encodeFile(submission.ktpPhotoPath);
+      final model = await _remote.submit(
+        KycSubmitRequestModel.fromEntity(submission, ktpImageBase64: ktpImageBase64),
+      );
+      return model.toEntity();
+    });
   }
 
   Future<Either<AppFailure, T>> _guard<T>(Future<T> Function() action) async {
