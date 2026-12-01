@@ -42,6 +42,10 @@ class $AssetsImagesPngGen {
   AssetGenImage get accountProccessed =>
       const AssetGenImage('assets/images/png/account_proccessed.png');
 
+  /// File path: assets/images/png/ic_alert.png
+  AssetGenImage get icAlert =>
+      const AssetGenImage('assets/images/png/ic_alert.png');
+
   /// File path: assets/images/png/ic_car.png
   AssetGenImage get icCar =>
       const AssetGenImage('assets/images/png/ic_car.png');
@@ -73,6 +77,7 @@ class $AssetsImagesPngGen {
   /// List of all assets
   List<AssetGenImage> get values => [
     accountProccessed,
+    icAlert,
     icCar,
     icElectronic,
     icEmasText,

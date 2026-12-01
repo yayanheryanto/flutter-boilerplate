@@ -1,5 +1,6 @@
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_spacings.dart';
+import 'package:emas/gen/assets.gen.dart';
 import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,7 +83,8 @@ class AppDialog extends StatelessWidget {
 
 // ─── Confirmation Dialog ──────────────────────────────────────────────────────
 
-/// [error] = ikon alert merah, untuk pesan kesalahan ([AppErrorDialog]).
+/// [error] = ikon alert kuning (`assets/images/png/ic_alert.png`), untuk pesan
+/// kesalahan ([AppErrorDialog]).
 /// [danger] = aksi destruktif (mis. hapus).
 enum AppDialogType { info, success, warning, danger, error }
 
@@ -155,15 +157,18 @@ class AppConfirmDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               // Icon
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
+              if (type == AppDialogType.error)
+                Assets.images.png.icAlert.image(width: 56, height: 56)
+              else
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: iconColor.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(iconData, color: iconColor, size: 28),
                 ),
-                child: Icon(iconData, color: iconColor, size: 28),
-              ),
               const SizedBox(height: AppSpacings.md),
 
               // Title
