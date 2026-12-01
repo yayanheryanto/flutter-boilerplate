@@ -21,8 +21,11 @@ class $AssetsCertsGen {
   String get digiCertTLSRSA4096RootG5Crt =>
       'assets/certs/DigiCertTLSRSA4096RootG5.crt.pem';
 
+  /// File path: assets/certs/additional_roots.pem
+  String get additionalRoots => 'assets/certs/additional_roots.pem';
+
   /// List of all assets
-  List<String> get values => [digiCertTLSRSA4096RootG5Crt];
+  List<String> get values => [digiCertTLSRSA4096RootG5Crt, additionalRoots];
 }
 
 class $AssetsImagesGen {
