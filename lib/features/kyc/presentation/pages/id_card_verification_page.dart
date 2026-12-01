@@ -16,6 +16,7 @@ import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
+import 'package:emas/shared/widgets/loading/app_loading.dart';
 import 'package:emas/shared/widgets/pickers/wheel_date_picker.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:material_ui/material_ui.dart';
@@ -210,7 +211,9 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
     // Field (selain foto) baru aktif setelah foto KTP berhasil dibaca.
     final formEnabled = !isScanning && ocrState.lastSuccess != null;
 
-    return AppScaffoldWrapper(
+    return Stack(
+      children: [
+        AppScaffoldWrapper(
       backgroundColor: AppColors.white,
       appBar: AppPageBar(
         title: 'Verifikasi Akun',
@@ -241,8 +244,8 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                       // Card with photo
                       _KtpPhotoCard(
                         photo: _ktpPhoto,
-                        isLoading: _isLoadingPhoto || isScanning,
-                        loadingLabel: isScanning ? 'Membaca KTP...' : 'Memproses...',
+                        // Saat OCR, loading layar penuh yang tampil.
+                        isLoading: _isLoadingPhoto && !isScanning,
                         onTap: _showPhotoPicker,
                         accountType: widget.accountType,
                       ),
@@ -360,6 +363,10 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
           ),
         ),
       ),
+    ),
+        // Loading layar penuh saat OCR, sama seperti saat login.
+        if (isScanning) const AppLoading(),
+      ],
     );
   }
 }
@@ -369,14 +376,12 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
 class _KtpPhotoCard extends StatelessWidget {
   final File? photo;
   final bool isLoading;
-  final String loadingLabel;
   final VoidCallback onTap;
   final AccountType accountType;
 
   const _KtpPhotoCard({
     required this.photo,
     required this.isLoading,
-    required this.loadingLabel,
     required this.onTap,
     required this.accountType,
   });
@@ -444,7 +449,7 @@ class _KtpPhotoCard extends StatelessWidget {
           // Foto Ulang button
           AppButton(
             label: isLoading
-                ? loadingLabel
+                ? 'Memproses...'
                 : photo == null
                     ? 'Ambil Foto'
                     : 'Foto Ulang',
