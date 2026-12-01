@@ -25,8 +25,8 @@ class KtpOcrRequestModel {
 ///   "dob": "15-03-1995",
 ///   "gender": "PEREMPUAN",
 ///   "address": "PT Mega Finance",
-///   "rt": "002",
-///   "rw": "007",
+///   "neighborhood_unit": "002",
+///   "community_unit": "007",
 ///   "village": "UTARA",
 ///   "district": "YORAN BARU",
 ///   "religion": "ISLAM",
@@ -37,7 +37,8 @@ class KtpOcrRequestModel {
 ///   "nationality": "WNI"
 /// }
 /// ```
-/// `id` = NIK. `dob` berformat `DD-MM-YYYY`. Field selain `id` boleh `null`
+/// `id` = NIK, `neighborhood_unit` = RT, `community_unit` = RW.
+/// `dob` berformat `DD-MM-YYYY`. Field selain `id` boleh `null`
 /// bila tidak terbaca; user mengisinya manual.
 class KtpOcrModel {
   /// Nomor referensi hasil OCR (beda dengan `reff_no` envelope).
@@ -48,7 +49,11 @@ class KtpOcrModel {
   final String? dob;
   final String? gender;
   final String? address;
+
+  /// `neighborhood_unit` — RT.
   final String? rt;
+
+  /// `community_unit` — RW.
   final String? rw;
   final String? village;
   final String? district;
@@ -87,8 +92,8 @@ class KtpOcrModel {
         dob: json['dob'] as String?,
         gender: json['gender'] as String?,
         address: json['address'] as String?,
-        rt: json['rt'] as String?,
-        rw: json['rw'] as String?,
+        rt: json['neighborhood_unit'] as String?,
+        rw: json['community_unit'] as String?,
         village: json['village'] as String?,
         district: json['district'] as String?,
         religion: json['religion'] as String?,
@@ -107,8 +112,8 @@ class KtpOcrModel {
         'dob': dob,
         'gender': gender,
         'address': address,
-        'rt': rt,
-        'rw': rw,
+        'neighborhood_unit': rt,
+        'community_unit': rw,
         'village': village,
         'district': district,
         'religion': religion,

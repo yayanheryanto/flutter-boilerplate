@@ -55,8 +55,8 @@ Respons `200`
     "dob": "15-03-1995",
     "gender": "PEREMPUAN",
     "address": "PT Mega Finance",
-    "rt": "002",
-    "rw": "007",
+    "neighborhood_unit": "002",
+    "community_unit": "007",
     "village": "UTARA",
     "district": "YORAN BARU",
     "religion": "ISLAM",
@@ -82,7 +82,7 @@ Respons `200`
 | `gender` | `LAKI-LAKI` \| `PEREMPUAN` \| null | Jenis Kelamin |
 | `work` | string \| null | Pekerjaan |
 | `nationality` | `WNI` \| `WNA` \| null | Kewarganegaraan |
-| `address`, `rt`, `rw`, `province`, `city`, `district` (kecamatan), `village` (kelurahan) | string \| null | Mengisi halaman **Informasi Alamat** |
+| `address`, `neighborhood_unit` (RT), `community_unit` (RW), `province`, `city`, `district` (kecamatan), `village` (kelurahan) | string \| null | Mengisi halaman **Informasi Alamat** |
 | `religion`, `marital_status` | string \| null | Disimpan di `KtpData`, belum ditampilkan |
 
 Field selain `id` boleh `null` bila tidak terbaca; user mengisinya manual.
