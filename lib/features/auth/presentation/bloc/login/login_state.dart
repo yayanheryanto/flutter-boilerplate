@@ -40,14 +40,17 @@ final class LoginNeedsVerification extends LoginState {
 final class LoginFailure extends LoginState {
   final String message;
 
+  /// Kode error dari backend (`AuthErrorCodes`), untuk memilih judul popup.
+  final String? code;
+
   @override
   final Map<String, String> fieldErrors;
 
-  const LoginFailure({required this.message, this.fieldErrors = const {}});
+  const LoginFailure({required this.message, this.code, this.fieldErrors = const {}});
 
   LoginFailure withoutFieldError(String field) =>
-      LoginFailure(message: message, fieldErrors: Map.of(fieldErrors)..remove(field));
+      LoginFailure(message: message, code: code, fieldErrors: Map.of(fieldErrors)..remove(field));
 
   @override
-  List<Object?> get props => [message, fieldErrors];
+  List<Object?> get props => [message, code, fieldErrors];
 }

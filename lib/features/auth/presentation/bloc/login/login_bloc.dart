@@ -50,7 +50,13 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
           // Akun ada tapi nomor HP belum diverifikasi → arahkan ke OTP.
           emit(LoginNeedsVerification(phone: normalizePhone(event.phone), message: failure.message));
         } else {
-          emit(LoginFailure(message: failure.message, fieldErrors: _fieldErrorsOf(failure)));
+          emit(
+            LoginFailure(
+              message: _messageOf(failure),
+              code: failure.code,
+              fieldErrors: _fieldErrorsOf(failure),
+            ),
+          );
         }
       },
       (auth) {
@@ -67,6 +73,16 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     if (current is! LoginFailure || !current.fieldErrors.containsKey(event.field)) return;
     emit(current.withoutFieldError(event.field));
   }
+
+  /// Teks baku untuk kondisi login yang sudah ditentukan; kode lain memakai
+  /// pesan dari backend.
+  String _messageOf(AppFailure failure) => switch (failure.code) {
+        AuthErrorCodes.accountSuspended =>
+          'Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat',
+        AuthErrorCodes.invalidCredentials => 'Nomor ponsel atau Kata sandi yang dimasukkan salah',
+        AuthErrorCodes.phoneNotRegistered => 'Nomor ponsel yang dimasukan belum terdaftar',
+        _ => failure.message,
+      };
 
   Map<String, String> _fieldErrorsOf(AppFailure failure) {
     if (failure is! ValidationFailure) return const {};

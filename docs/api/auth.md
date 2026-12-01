@@ -32,7 +32,7 @@ datasource hanya memetakan isi `response`. `reff_no` disimpan di
 ```
 
 `code` opsional: kode error yang bisa dibaca mesin (mis. `OTP_EXPIRED`,
-`OTP_INVALID`, `ACCOUNT_NOT_VERIFIED`, `OTP_DELIVERY_FAILED`, `RESET_TOKEN_EXPIRED`) untuk membedakan
+`OTP_INVALID`, `ACCOUNT_NOT_VERIFIED`, `ACCOUNT_SUSPENDED`, `INVALID_CREDENTIALS`, `PHONE_NOT_REGISTERED`, `OTP_DELIVERY_FAILED`, `RESET_TOKEN_EXPIRED`) untuk membedakan
 sebab dengan status HTTP yang sama — aplikasi bercabang berdasarkan `code`
 (`AppFailure.code`, konstanta di `lib/features/auth/domain/auth_error_codes.dart`),
 bukan angka status atau teks `message`.
@@ -102,13 +102,18 @@ Respons `200` — sesi login (sama dengan respons `/auth/otp/verify`):
 }
 ```
 
-| Status | Kapan |
-|---|---|
-| 401 | Nomor HP atau password salah |
-| 403 | Nomor belum diverifikasi — body berisi `"code": "ACCOUNT_NOT_VERIFIED"`; aplikasi membuka halaman OTP |
-| 422 | Format input tidak valid (`errors.phone` / `errors.password` / `errors.device_id`) |
-| 429 | Terlalu banyak percobaan gagal (terkunci sementara) |
-| 500 | Server error |
+| Status | `code` | Kapan | Tampil di aplikasi |
+|---|---|---|---|
+| 401 | `INVALID_CREDENTIALS` | Nomor terdaftar, password salah | Popup "Gagal Masuk": *Nomor ponsel atau Kata sandi yang dimasukkan salah* |
+| 404 | `PHONE_NOT_REGISTERED` | Nomor HP belum terdaftar | Popup "Nomor Belum Terdaftar": *Nomor ponsel yang dimasukan belum terdaftar* + tombol **Daftar** |
+| 403 | `ACCOUNT_SUSPENDED` | Akun dibekukan (dicek setelah password benar) | Popup "Akun Dibekukan": *Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat* |
+| 403 | `ACCOUNT_NOT_VERIFIED` | Nomor belum diverifikasi | Halaman OTP terbuka |
+| 422 | — | Format input tidak valid (`errors.phone` / `errors.password` / `errors.device_id`) | Pesan di bawah field |
+| 429 | — | Password salah 3x (terkunci sementara) | Popup "Gagal Masuk" dengan `message` server |
+| 500 | — | Server error | Popup "Gagal Masuk" |
+
+Teks tiga kondisi pertama dibakukan di aplikasi (`LoginBloc._messageOf`) berdasarkan
+`code`, jadi tetap sama walaupun `message` dari backend berbeda.
 
 ---
 
@@ -392,7 +397,9 @@ Respons `200`
 |---|---|
 | Login `081234567890` / `Rahasia123` | Berhasil → dashboard (akun demo aktif) |
 | Login `081211111111` / `Rahasia123` | 403 → halaman OTP (akun demo belum verifikasi) |
-| Login password salah | 401 + sisa percobaan |
+| Login password salah | 401 `INVALID_CREDENTIALS` — popup "Nomor ponsel atau Kata sandi yang dimasukkan salah" |
+| Login nomor belum terdaftar, mis. `081277777777` | 404 `PHONE_NOT_REGISTERED` — popup + tombol Daftar |
+| Login `081233333333` / `Rahasia123` | 403 `ACCOUNT_SUSPENDED` — popup akun dibekukan |
 | Login password salah 3x | 429 — terkunci 1 menit |
 | Login HP `081299999999` | 500 — server error |
 | Login dengan akun hasil register | Berhasil setelah OTP diverifikasi; sebelum itu 403 |

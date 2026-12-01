@@ -11,7 +11,9 @@ import 'package:emas/features/auth/data/datasources/auth_endpoints.dart';
 ///   OTP `000000` → 422 `OTP_EXPIRED`
 /// - Kirim ulang OTP maksimal 3x per sesi → 429
 /// - Login: akun demo [demoPhone] / [demoPassword]; [unverifiedPhone] → 403
-///   belum verifikasi; password salah 3x → 429 terkunci 1 menit
+///   `ACCOUNT_NOT_VERIFIED`; [suspendedPhone] → 403 `ACCOUNT_SUSPENDED`;
+///   nomor belum terdaftar → 404 `PHONE_NOT_REGISTERED`; password salah →
+///   401 `INVALID_CREDENTIALS`, 3x → 429 terkunci 1 menit
 /// - Lupa password: nomor belum terdaftar → 404; [serverErrorPhone] → 500;
 ///   [otpErrorPhone] → 503; OTP sama dengan aturan di atas; password baru
 ///   sama dengan yang lama → 422; reset token hanya sekali pakai dan berlaku
@@ -33,6 +35,9 @@ class AuthMockApi {
 
   /// Akun demo yang belum verifikasi OTP — login → 403.
   static const unverifiedPhone = '081211111111';
+
+  /// Akun demo yang dibekukan — login dengan [demoPassword] → 403.
+  static const suspendedPhone = '081233333333';
 
   static const _maxLoginAttempts = 3;
   static const _lockDuration = Duration(minutes: 1);
@@ -59,6 +64,16 @@ class AuthMockApi {
       password: demoPassword,
       createdAt: DateTime(2026),
     ),
+    suspendedPhone: _MockUser(
+      id: 'usr_suspended',
+      name: 'Akun Dibekukan',
+      phone: suspendedPhone,
+      email: 'beku@emas.id',
+      password: demoPassword,
+      createdAt: DateTime(2026),
+    )
+      ..isVerified = true
+      ..isSuspended = true,
   };
 
   /// Percobaan login gagal berturut-turut per nomor HP.
@@ -109,7 +124,14 @@ class AuthMockApi {
     }
 
     final user = _users[phone];
-    if (user == null || user.password != password) {
+    if (user == null) {
+      return MockResponse.error(
+        404,
+        'Nomor ponsel yang dimasukan belum terdaftar',
+        code: 'PHONE_NOT_REGISTERED',
+      );
+    }
+    if (user.password != password) {
       final attempts = (_failedLogins[phone] ?? 0) + 1;
       if (attempts >= _maxLoginAttempts) {
         _failedLogins.remove(phone);
@@ -117,12 +139,26 @@ class AuthMockApi {
         return MockResponse.error(429, 'Terlalu banyak percobaan. Akun dikunci selama 1 menit');
       }
       _failedLogins[phone] = attempts;
-      final left = _maxLoginAttempts - attempts;
-      return MockResponse.error(401, 'Nomor handphone atau password salah ($left percobaan tersisa)');
+      return MockResponse.error(
+        401,
+        'Nomor ponsel atau Kata sandi yang dimasukkan salah',
+        code: 'INVALID_CREDENTIALS',
+      );
     }
 
     _failedLogins.remove(phone);
     _lockedUntil.remove(phone);
+
+    // Dicek setelah password benar agar status akun tidak bocor ke orang
+    // yang tidak tahu passwordnya.
+    if (user.isSuspended) {
+      return MockResponse.error(
+        403,
+        'Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat',
+        code: 'ACCOUNT_SUSPENDED',
+      );
+    }
+
     user.lastDeviceId = deviceId;
 
     if (!user.isVerified) {
@@ -423,6 +459,7 @@ class _MockUser {
   String password;
   final DateTime createdAt;
   bool isVerified = false;
+  bool isSuspended = false;
 
   /// Device terakhir yang dipakai login (hanya disimpan di mock).
   String? lastDeviceId;

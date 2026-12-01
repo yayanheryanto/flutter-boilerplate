@@ -4,6 +4,7 @@ import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_strings.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
+import 'package:emas/features/auth/domain/auth_error_codes.dart';
 import 'package:emas/features/auth/domain/entities/otp_purpose.dart';
 import 'package:emas/features/auth/presentation/bloc/login/login_bloc.dart';
 import 'package:emas/features/auth/presentation/models/otp_page_args.dart';
@@ -64,6 +65,41 @@ class _LoginPageContentState extends State<_LoginPageContent> with AppFormMixin<
     context.read<LoginBloc>().add(LoginFieldEdited(field));
   }
 
+  /// Error login tampil sebagai popup. Error validasi per field (422) cukup
+  /// tampil di bawah field terkait.
+  Future<void> _showFailureDialog(LoginFailure failure) async {
+    if (failure.fieldErrors.isNotEmpty) return;
+
+    switch (failure.code) {
+      case AuthErrorCodes.phoneNotRegistered:
+        final register = await AppConfirmDialog.show(
+          context,
+          title: 'Nomor Belum Terdaftar',
+          message: failure.message,
+          confirmLabel: 'Daftar',
+          cancelLabel: 'Tutup',
+          type: AppDialogType.warning,
+        );
+        if (register == true && mounted) await context.push(AppRoutes.register);
+      case AuthErrorCodes.accountSuspended:
+        await AppAlertDialog.show(
+          context,
+          title: 'Akun Dibekukan',
+          message: failure.message,
+          buttonLabel: 'Mengerti',
+          type: AppDialogType.danger,
+        );
+      default:
+        await AppAlertDialog.show(
+          context,
+          title: 'Gagal Masuk',
+          message: failure.message,
+          buttonLabel: 'Coba Lagi',
+          type: AppDialogType.danger,
+        );
+    }
+  }
+
   Future<void> _onNeedsVerification(LoginNeedsVerification state) async {
     AppSnackbar.warning(context, state.message);
     // OtpBloc me-request OTP (purpose register) begitu halaman dibuka.
@@ -87,8 +123,8 @@ class _LoginPageContentState extends State<_LoginPageContent> with AppFormMixin<
               context.go(AppRoutes.dashboard);
             case final LoginNeedsVerification needsVerification:
               await _onNeedsVerification(needsVerification);
-            case LoginFailure(:final message):
-              AppSnackbar.error(context, message);
+            case final LoginFailure failure:
+              await _showFailureDialog(failure);
             case LoginInitial() || LoginInProgress():
               break;
           }

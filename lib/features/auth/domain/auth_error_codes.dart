@@ -13,6 +13,15 @@ abstract final class AuthErrorCodes {
   /// Request OTP: SMS gagal dikirim (HTTP 503).
   static const String otpDeliveryFailed = 'OTP_DELIVERY_FAILED';
 
+  /// Login: nomor HP terdaftar tapi password salah (HTTP 401).
+  static const String invalidCredentials = 'INVALID_CREDENTIALS';
+
+  /// Login: nomor HP belum terdaftar (HTTP 404).
+  static const String phoneNotRegistered = 'PHONE_NOT_REGISTERED';
+
+  /// Login: akun dibekukan, user harus ke kantor Mega Finance (HTTP 403).
+  static const String accountSuspended = 'ACCOUNT_SUSPENDED';
+
   /// Reset password: reset token tidak valid / kedaluwarsa (HTTP 422).
   /// User harus mengulang alur lupa password.
   static const String resetTokenExpired = 'RESET_TOKEN_EXPIRED';
