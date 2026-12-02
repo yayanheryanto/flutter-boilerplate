@@ -11,7 +11,8 @@ Respons sukses memakai amplop `{ "reff_no", "response" }` (lihat
 ```
 Dashboard ── ikon lonceng ──▶ /notifications ──GET /notifications──▶ daftar
      │  dikelompokkan: Hari ini · Kemarin · Sebelumnya
-     │  tap item ──▶ POST /notifications/{id}/read + bottom sheet detail
+     │  tap item ──▶ POST /notifications/{id}/read ──▶ /notifications/:id
+     │      GET /notifications/{id} → judul, waktu, pesan, info tambahan
      │      auction_schedule → tombol "Lihat Lelang"
      │      auction_won      → tombol "Lakukan Pelunasan"
      └── "Tandai dibaca" (app bar) ──▶ POST /notifications/read-all
@@ -72,6 +73,27 @@ Respons `200` — urut terbaru dulu:
 | `is_read` | Status dibaca |
 | `data` | Opsional, data tambahan per jenis (string). Contoh: `auction_id`, `auction_name`, `starts_at`, `amount`, `payment_due_at`, `bank_name`, `bank_account` |
 | `unread_count` | Jumlah belum dibaca |
+
+## `GET /notifications/{id}`
+
+Satu notifikasi (bentuk sama dengan item di daftar). Dipakai halaman detail,
+sehingga bisa dibuka langsung dari push notification / deep link
+`/notifications/notif-2`. Bila belum dibaca, aplikasi lalu memanggil
+`POST /notifications/{id}/read`.
+
+Info tambahan di halaman detail diambil dari `data` (yang terisi saja):
+
+| Label | Key `data` |
+|---|---|
+| Lelang | `auction_name` |
+| Waktu Mulai | `starts_at` (ISO 8601) |
+| Harga Akhir / Nominal Deposit | `amount` (angka, rupiah) |
+| Batas Pelunasan | `payment_due_at` (ISO 8601) |
+| Rekening Tujuan | `bank_name` + `bank_account` |
+
+| Status | `code` | Kapan |
+|---|---|---|
+| 404 | `NOTIFICATION_NOT_FOUND` | Notifikasi tidak ditemukan |
 
 ## `POST /notifications/{id}/read`
 

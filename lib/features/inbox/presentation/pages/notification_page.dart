@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
@@ -11,11 +10,10 @@ import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/inbox/domain/entities/inbox_notification.dart';
 import 'package:emas/features/inbox/presentation/bloc/inbox_cubit.dart';
 import 'package:emas/features/inbox/presentation/bloc/inbox_unread_cubit.dart';
+import 'package:emas/features/inbox/presentation/widgets/inbox_style.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
-import 'package:emas/shared/widgets/bottomsheets/app_bottom_sheet.dart';
-import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 
 /// Halaman Notifikasi: jadwal lelang, hasil lelang (menang / tidak), dan
@@ -122,59 +120,20 @@ class _GroupHeader extends StatelessWidget {
   }
 }
 
-/// Ikon & warna per jenis notifikasi.
-({IconData icon, Color color, Color background}) _styleOf(InboxNotificationType type) => switch (type) {
-      InboxNotificationType.auctionSchedule => (
-          icon: Icons.event_available_rounded,
-          color: AppColors.secondary500,
-          background: AppColors.info50,
-        ),
-      InboxNotificationType.auctionWon => (
-          icon: Icons.emoji_events_rounded,
-          color: AppColors.warning600,
-          background: AppColors.primary50,
-        ),
-      InboxNotificationType.auctionLost => (
-          icon: Icons.gavel_rounded,
-          color: AppColors.neutral500,
-          background: AppColors.neutral100,
-        ),
-      InboxNotificationType.depositRefund => (
-          icon: Icons.account_balance_wallet_rounded,
-          color: AppColors.success500,
-          background: AppColors.success50,
-        ),
-      InboxNotificationType.other => (
-          icon: Icons.notifications_rounded,
-          color: AppColors.neutral500,
-          background: AppColors.neutral100,
-        ),
-    };
-
-/// "10.30" (hari ini), "Kemarin, 10.30", atau "28 Nov 2026, 10.30".
-String _timeLabel(DateTime date) {
-  final now = DateTime.now();
-  final time = DateFormat('HH.mm', 'id_ID').format(date);
-  final dayDiff = DateTime(now.year, now.month, now.day).difference(DateTime(date.year, date.month, date.day)).inDays;
-  if (dayDiff <= 0) return time;
-  if (dayDiff == 1) return 'Kemarin, $time';
-  return '${DateFormat('d MMM yyyy', 'id_ID').format(date)}, $time';
-}
-
 class _NotificationTile extends StatelessWidget {
   final InboxNotification item;
 
   const _NotificationTile({required this.item});
 
+  /// Tandai dibaca (badge langsung berkurang) lalu buka halaman detail.
   Future<void> _onTap(BuildContext context) async {
-    final cubit = context.read<InboxCubit>();
-    unawaited(cubit.markRead(item.id));
-    await _NotificationDetailSheet.show(context, item);
+    unawaited(context.read<InboxCubit>().markRead(item.id));
+    await context.push(AppRoutes.notificationDetailPath(item.id));
   }
 
   @override
   Widget build(BuildContext context) {
-    final style = _styleOf(item.type);
+    final style = inboxStyleOf(item.type);
     return Material(
       // Belum dibaca → latar kuning muda.
       color: item.isRead ? AppColors.white : AppColors.primary50.withValues(alpha: 0.5),
@@ -225,59 +184,12 @@ class _NotificationTile extends StatelessWidget {
                       maxLines: 3,
                     ),
                     const AppSpacer.xs(),
-                    AppText(_timeLabel(item.createdAt), variant: AppTextVariant.labelSmall, color: AppColors.neutral400),
+                    AppText(inboxTimeLabel(item.createdAt), variant: AppTextVariant.labelSmall, color: AppColors.neutral400),
                   ],
                 ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Detail notifikasi + aksi lanjutan sesuai jenis.
-class _NotificationDetailSheet {
-  static Future<void> show(BuildContext context, InboxNotification item) {
-    final style = _styleOf(item.type);
-    final (String label, String route)? action = switch (item.type) {
-      InboxNotificationType.auctionSchedule => ('Lihat Lelang', AppRoutes.auctionList),
-      InboxNotificationType.auctionWon => ('Lakukan Pelunasan', AppRoutes.payment),
-      _ => null,
-    };
-
-    return AppCustomBottomSheet.show<void>(
-      context,
-      content: Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacings.md),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(color: style.background, shape: BoxShape.circle),
-              child: Icon(style.icon, size: 26, color: style.color),
-            ),
-            const AppSpacer.md(),
-            AppText(item.title, variant: AppTextVariant.titleMedium, fontWeight: FontWeight.w700),
-            const AppSpacer.xs(),
-            AppText(_timeLabel(item.createdAt), variant: AppTextVariant.labelSmall, color: AppColors.neutral400),
-            const AppSpacer.md(),
-            AppText(item.message, color: AppColors.neutral700, height: 1.5),
-            if (action != null) ...[
-              const AppSpacer.lg(),
-              AppButton(
-                label: action.$1,
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  unawaited(context.push(action.$2));
-                },
-              ),
-            ],
-          ],
         ),
       ),
     );

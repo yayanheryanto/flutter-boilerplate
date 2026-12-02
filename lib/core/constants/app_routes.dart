@@ -35,6 +35,10 @@ class AppRoutes {
   static const String buyNplConfirmation = '/buy-npl-confirmation';
   static const String notifications = '/notifications';
 
+  /// Detail notifikasi. Pakai [notificationDetailPath] untuk navigasi.
+  static const String notificationDetail = '/notifications/:id';
+  static String notificationDetailPath(String id) => '/notifications/$id';
+
   /// Halaman "Fitur ini belum tersedia". Pakai [featureUnavailablePath].
   static const String featureUnavailable = '/feature-unavailable';
   static String featureUnavailablePath({String? title}) =>

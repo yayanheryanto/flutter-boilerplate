@@ -84,6 +84,8 @@ import '../../features/inbox/domain/repositories/inbox_repository.dart'
     as _i717;
 import '../../features/inbox/domain/usecases/inbox_usecases.dart' as _i355;
 import '../../features/inbox/presentation/bloc/inbox_cubit.dart' as _i190;
+import '../../features/inbox/presentation/bloc/inbox_detail_cubit.dart'
+    as _i9911;
 import '../../features/inbox/presentation/bloc/inbox_unread_cubit.dart'
     as _i827;
 import '../../features/kyc/data/datasources/kyc_remote_datasource.dart'
@@ -281,6 +283,15 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1017.KycRepository>(
       () => _i832.KycRepositoryImpl(gh<_i619.KycRemoteDataSource>()),
+    );
+    gh.factory<_i355.GetNotificationDetailUseCase>(
+      () => _i355.GetNotificationDetailUseCase(gh<_i717.InboxRepository>()),
+    );
+    gh.factory<_i9911.InboxDetailCubit>(
+      () => _i9911.InboxDetailCubit(
+        gh<_i355.GetNotificationDetailUseCase>(),
+        gh<_i355.MarkNotificationReadUseCase>(),
+      ),
     );
     gh.factory<_i355.GetNotificationsUseCase>(
       () => _i355.GetNotificationsUseCase(gh<_i717.InboxRepository>()),

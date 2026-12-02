@@ -4,6 +4,7 @@ import 'package:emas/features/inbox/data/datasources/inbox_endpoints.dart';
 /// Backend palsu untuk notifikasi. Dipakai selama `AppConfig.useMock`.
 ///
 /// - `GET /notifications` → semua notifikasi (urut terbaru) + `unread_count`
+/// - `GET /notifications/{id}` → satu notifikasi; id tidak dikenal → 404
 /// - `POST /notifications/{id}/read` → tandai dibaca; id tidak dikenal → 404
 /// - `POST /notifications/read-all` → tandai semua dibaca
 ///
@@ -74,6 +75,7 @@ class InboxMockApi {
 
   List<MockRoute> get routes => [
         MockRoute.get(InboxEndpoints.list, _list),
+        MockRoute.get(InboxEndpoints.detail, _detail),
         MockRoute.post(InboxEndpoints.markRead, _markRead),
         MockRoute.post(InboxEndpoints.markAllRead, _markAllRead),
       ];
@@ -85,6 +87,14 @@ class InboxMockApi {
       'items': items,
       'unread_count': items.where((e) => e['is_read'] != true).length,
     });
+  }
+
+  MockResponse _detail(MockRequest req) {
+    final id = req.pathParams['id'];
+    for (final item in _items) {
+      if (item['id'] == id) return MockResponse.ok(item, delay: const Duration(milliseconds: 400));
+    }
+    return MockResponse.error(404, 'Notifikasi tidak ditemukan', code: 'NOTIFICATION_NOT_FOUND');
   }
 
   MockResponse _markRead(MockRequest req) {

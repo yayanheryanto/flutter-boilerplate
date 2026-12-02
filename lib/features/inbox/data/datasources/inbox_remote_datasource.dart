@@ -15,6 +15,9 @@ abstract class InboxRemoteDataSource {
   @GET(InboxEndpoints.list)
   Future<InboxListModel> getNotifications();
 
+  @GET(InboxEndpoints.detail)
+  Future<InboxNotificationModel> getNotificationDetail(@Path('id') String id);
+
   @POST(InboxEndpoints.markRead)
   Future<void> markRead(@Path('id') String id);
 
