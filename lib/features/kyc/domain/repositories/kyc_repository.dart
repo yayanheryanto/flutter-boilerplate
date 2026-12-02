@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import 'package:emas/core/errors/app_failure.dart';
+import 'package:emas/core/utils/cancel_signal.dart';
 import 'package:emas/features/kyc/domain/entities/bank.dart';
 import 'package:emas/features/kyc/domain/entities/bank_account_inquiry.dart';
 import 'package:emas/features/kyc/domain/entities/kyc_submission.dart';
@@ -11,7 +12,9 @@ abstract class KycRepository {
   ///
   /// Gagal dengan `code == KycErrorCodes.ktpAlreadyUsed` bila NIK sudah
   /// pernah dipakai verifikasi akun.
-  Future<Either<AppFailure, KtpData>> scanKtp(String imagePath);
+  ///
+  /// [cancel] membatalkan upload (mis. halaman ditutup).
+  Future<Either<AppFailure, KtpData>> scanKtp(String imagePath, {CancelSignal? cancel});
 
   /// Cek rekening [bankAccount] di bank [bankCode] atas NIK [nik].
   ///

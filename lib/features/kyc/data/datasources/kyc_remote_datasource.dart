@@ -19,7 +19,10 @@ abstract class KycRemoteDataSource {
   /// Mengunggah foto KTP base64 → sendTimeout diperpanjang.
   @POST(KycEndpoints.ktpOcr)
   @Extra({UploadTimeoutInterceptor.key: true})
-  Future<KtpOcrModel> scanKtp(@Body() KtpOcrRequestModel body);
+  Future<KtpOcrModel> scanKtp(
+    @Body() KtpOcrRequestModel body, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
 
   @POST(KycEndpoints.bankInquiry)
   Future<BankInquiryModel> inquireBankAccount(@Body() BankInquiryRequestModel body);

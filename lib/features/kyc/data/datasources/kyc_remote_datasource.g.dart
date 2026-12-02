@@ -21,7 +21,10 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<KtpOcrModel> scanKtp(KtpOcrRequestModel body) async {
+  Future<KtpOcrModel> scanKtp(
+    KtpOcrRequestModel body, {
+    CancelToken? cancelToken,
+  }) async {
     final _extra = <String, dynamic>{'upload': true};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
@@ -34,6 +37,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
             '/kyc/ktp/ocr',
             queryParameters: queryParameters,
             data: _data,
+            cancelToken: cancelToken,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );

@@ -108,11 +108,17 @@ class _ConfirmationVerificationPageState extends State<ConfirmationVerificationP
     return BlocConsumer<KycSubmitCubit, KycSubmitState>(
       bloc: _submitCubit,
       listener: _onSubmitState,
-      builder: (context, state) => Stack(
-        children: [
-          _buildPage(context),
-          if (state is KycSubmitInProgress) const AppLoading(),
-        ],
+      // Saat submit berjalan, tombol back (sistem & app bar) diblok: request
+      // tidak dibatalkan karena server mungkin sudah memproses — tunggu hasilnya.
+      builder: (context, state) => PopScope(
+        canPop: state is! KycSubmitInProgress,
+        child: Stack(
+          children: [
+            _buildPage(context),
+            // Overlay juga menahan sentuhan, termasuk tombol back di app bar.
+            if (state is KycSubmitInProgress) const AppLoading(),
+          ],
+        ),
       ),
     );
   }

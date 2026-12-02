@@ -10,6 +10,7 @@ import 'package:emas/core/errors/app_exception.dart';
 import 'package:emas/core/errors/app_failure.dart';
 import 'package:emas/core/errors/error_mapper.dart';
 import 'package:emas/core/utils/app_logger.dart';
+import 'package:emas/core/utils/cancel_signal.dart';
 import 'package:emas/features/kyc/data/datasources/kyc_remote_datasource.dart';
 import 'package:emas/features/kyc/data/models/bank_inquiry_model.dart';
 import 'package:emas/features/kyc/data/models/kyc_submit_model.dart';
@@ -34,10 +35,15 @@ class KycRepositoryImpl implements KycRepository {
       Isolate.run(() async => base64Encode(await File(path).readAsBytes()));
 
   @override
-  Future<Either<AppFailure, KtpData>> scanKtp(String imagePath) {
+  Future<Either<AppFailure, KtpData>> scanKtp(String imagePath, {CancelSignal? cancel}) {
     return _guard(() async {
       final imageBase64 = await _encodeFile(imagePath);
-      final model = await _remote.scanKtp(KtpOcrRequestModel(imageBase64: imageBase64));
+      final cancelToken = CancelToken();
+      cancel?.onCancel(cancelToken.cancel);
+      final model = await _remote.scanKtp(
+        KtpOcrRequestModel(imageBase64: imageBase64),
+        cancelToken: cancelToken,
+      );
       return model.toEntity();
     });
   }
