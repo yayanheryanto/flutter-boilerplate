@@ -96,9 +96,10 @@ class _ArticleHeader extends StatelessWidget {
 
 /// Kartu artikel: gambar di kiri; kategori, judul, tanggal & waktu baca di kanan.
 class ArticleCard extends StatelessWidget {
-  /// Ukuran gambar sesuai desain (frame 375 pt): 150 × 112 (rasio ±4:3).
-  static const double _imageWidth = 150;
-  static const double _imageHeight = 112;
+  /// Ukuran gambar sesuai desain Figma: 160 × 122, radius 10, scale crop.
+  static const double _imageWidth = 160;
+  static const double _imageHeight = 122;
+  static const double _imageRadius = 10;
 
   /// Jarak vertikal tiap kartu (±24 pt antar kartu di desain).
   static const EdgeInsets _padding = EdgeInsets.symmetric(horizontal: AppSpacings.md, vertical: 12);
@@ -123,7 +124,8 @@ class ArticleCard extends StatelessWidget {
                 src: article.imageUrl,
                 width: _imageWidth,
                 height: _imageHeight,
-                borderRadius: BorderRadius.circular(AppRadius.md),
+                fit: BoxFit.cover,
+                borderRadius: BorderRadius.circular(_imageRadius),
               ),
             ),
             const AppSpacer.sm(horizontal: true),
@@ -172,7 +174,11 @@ class _ArticleCardSkeleton extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SkeletonBox(width: ArticleCard._imageWidth, height: ArticleCard._imageHeight),
+          SkeletonBox(
+            width: ArticleCard._imageWidth,
+            height: ArticleCard._imageHeight,
+            borderRadius: ArticleCard._imageRadius,
+          ),
           AppSpacer.sm(horizontal: true),
           Expanded(
             child: Column(
