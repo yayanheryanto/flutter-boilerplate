@@ -97,8 +97,8 @@ class _ArticleHeader extends StatelessWidget {
 /// Kartu artikel: gambar di kiri; kategori, judul, tanggal & waktu baca di kanan.
 class ArticleCard extends StatelessWidget {
   /// Ukuran gambar sesuai desain Figma: 160 × 122, radius 10, scale crop.
-  static const double _imageWidth = 160;
-  static const double _imageHeight = 122;
+  static const double _imageWidth = 150;
+  static const double _imageHeight = 112;
   static const double _imageRadius = 10;
 
   /// Jarak vertikal tiap kartu (±24 pt antar kartu di desain).
