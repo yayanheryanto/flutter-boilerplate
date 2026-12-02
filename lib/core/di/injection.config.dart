@@ -17,6 +17,18 @@ import 'package:injectable/injectable.dart' as _i526;
 
 import '../../app/di/mock_module.dart' as _i53;
 import '../../app/router/app_router.dart' as _i180;
+import '../../features/article/data/datasources/article_remote_datasource.dart'
+    as _i787;
+import '../../features/article/data/repositories/article_repository_impl.dart'
+    as _i473;
+import '../../features/article/di/article_module.dart' as _i1030;
+import '../../features/article/domain/repositories/article_repository.dart'
+    as _i904;
+import '../../features/article/domain/usecases/article_usecases.dart' as _i200;
+import '../../features/article/presentation/bloc/article_detail/article_detail_bloc.dart'
+    as _i372;
+import '../../features/article/presentation/bloc/article_list/article_list_bloc.dart'
+    as _i559;
 import '../../features/auction/data/datasources/auction_datasource.dart'
     as _i595;
 import '../../features/auction/data/repositories/auction_repository_impl.dart'
@@ -42,7 +54,7 @@ import '../../features/auth/data/datasources/auth_remote_datasource.dart'
 import '../../features/auth/data/repositories/auth_repository_impl.dart'
     as _i153;
 import '../../features/auth/di/auth_module.dart' as _i433;
-import '../../features/auth/domain/repositories/auth_repository.dart' as _i787;
+import '../../features/auth/domain/repositories/auth_repository.dart' as _i788;
 import '../../features/auth/domain/usecases/auth/auth_usecase.dart' as _i370;
 import '../../features/auth/domain/usecases/auth/forgot_password_usecase.dart'
     as _i911;
@@ -114,18 +126,6 @@ import '../../features/promo/data/datasources/promo_remote_datasource.dart'
 import '../../features/promo/data/repositories/promo_repository_impl.dart'
     as _i1008;
 import '../../features/promo/di/promo_module.dart' as _i840;
-import '../../features/article/di/article_module.dart' as _i9801;
-import '../../features/article/data/datasources/article_remote_datasource.dart'
-    as _i9802;
-import '../../features/article/domain/repositories/article_repository.dart'
-    as _i9803;
-import '../../features/article/data/repositories/article_repository_impl.dart'
-    as _i9804;
-import '../../features/article/domain/usecases/article_usecases.dart' as _i9805;
-import '../../features/article/presentation/bloc/article_list/article_list_bloc.dart'
-    as _i9806;
-import '../../features/article/presentation/bloc/article_detail/article_detail_bloc.dart'
-    as _i9807;
 import '../../features/promo/domain/repositories/promo_repository.dart'
     as _i536;
 import '../../features/promo/domain/usecases/promo_usecases.dart' as _i999;
@@ -162,11 +162,11 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final mockModule = _$MockModule();
     final appModule = _$AppModule();
+    final articleModule = _$ArticleModule();
     final authModule = _$AuthModule();
     final kycModule = _$KycModule();
     final profileModule = _$ProfileModule();
     final promoModule = _$PromoModule();
-    final articleModule = _$ArticleModule();
     gh.factory<_i875.AuctionDetailBloc>(() => _i875.AuctionDetailBloc());
     gh.factory<_i847.JoinAuctionBloc>(() => _i847.JoinAuctionBloc());
     gh.factory<_i544.BuyNplConfirmationBloc>(
@@ -240,6 +240,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i860.CameraService>(
       () => _i860.CameraServiceImpl(gh<_i183.ImagePicker>()),
     );
+    gh.lazySingleton<_i787.ArticleRemoteDataSource>(
+      () => articleModule.articleRemoteDataSource(gh<_i667.DioClient>()),
+    );
     gh.lazySingleton<_i161.AuthRemoteDataSource>(
       () => authModule.authRemoteDataSource(gh<_i667.DioClient>()),
     );
@@ -251,24 +254,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i560.PromoRemoteDataSource>(
       () => promoModule.promoRemoteDataSource(gh<_i667.DioClient>()),
-    );
-    gh.lazySingleton<_i9802.ArticleRemoteDataSource>(
-      () => articleModule.articleRemoteDataSource(gh<_i667.DioClient>()),
-    );
-    gh.lazySingleton<_i9803.ArticleRepository>(
-      () => _i9804.ArticleRepositoryImpl(gh<_i9802.ArticleRemoteDataSource>()),
-    );
-    gh.factory<_i9805.GetArticlesUseCase>(
-      () => _i9805.GetArticlesUseCase(gh<_i9803.ArticleRepository>()),
-    );
-    gh.factory<_i9805.GetArticleDetailUseCase>(
-      () => _i9805.GetArticleDetailUseCase(gh<_i9803.ArticleRepository>()),
-    );
-    gh.factory<_i9806.ArticleListBloc>(
-      () => _i9806.ArticleListBloc(gh<_i9805.GetArticlesUseCase>()),
-    );
-    gh.factory<_i9807.ArticleDetailBloc>(
-      () => _i9807.ArticleDetailBloc(gh<_i9805.GetArticleDetailUseCase>()),
     );
     gh.lazySingleton<_i894.ProfileRepository>(
       () => _i334.ProfileRepositoryImpl(gh<_i327.ProfileRemoteDataSource>()),
@@ -282,7 +267,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i536.PromoRepository>(
       () => _i1008.PromoRepositoryImpl(gh<_i560.PromoRemoteDataSource>()),
     );
-    gh.lazySingleton<_i787.AuthRepository>(
+    gh.lazySingleton<_i788.AuthRepository>(
       () => _i153.AuthRepositoryImpl(
         gh<_i161.AuthRemoteDataSource>(),
         gh<_i992.AuthLocalDataSource>(),
@@ -322,6 +307,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i919.KycSubmitCubit>(
       () => _i919.KycSubmitCubit(gh<_i25.SubmitKycUseCase>()),
     );
+    gh.lazySingleton<_i904.ArticleRepository>(
+      () => _i473.ArticleRepositoryImpl(gh<_i787.ArticleRemoteDataSource>()),
+    );
     gh.factory<_i821.BankListCubit>(
       () => _i821.BankListCubit(gh<_i369.GetBanksUseCase>()),
     );
@@ -329,34 +317,40 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i965.GetProfileUseCase(gh<_i894.ProfileRepository>()),
     );
     gh.factory<_i911.ForgotPasswordUseCase>(
-      () => _i911.ForgotPasswordUseCase(gh<_i787.AuthRepository>()),
+      () => _i911.ForgotPasswordUseCase(gh<_i788.AuthRepository>()),
     );
     gh.factory<_i911.VerifyResetOtpUseCase>(
-      () => _i911.VerifyResetOtpUseCase(gh<_i787.AuthRepository>()),
+      () => _i911.VerifyResetOtpUseCase(gh<_i788.AuthRepository>()),
     );
     gh.factory<_i911.ResetPasswordUseCase>(
-      () => _i911.ResetPasswordUseCase(gh<_i787.AuthRepository>()),
+      () => _i911.ResetPasswordUseCase(gh<_i788.AuthRepository>()),
     );
     gh.factory<_i26.GetCachedAuthUseCase>(
-      () => _i26.GetCachedAuthUseCase(gh<_i787.AuthRepository>()),
+      () => _i26.GetCachedAuthUseCase(gh<_i788.AuthRepository>()),
     );
     gh.factory<_i985.LoginUseCase>(
-      () => _i985.LoginUseCase(gh<_i787.AuthRepository>()),
+      () => _i985.LoginUseCase(gh<_i788.AuthRepository>()),
     );
     gh.factory<_i726.LogoutUseCase>(
-      () => _i726.LogoutUseCase(gh<_i787.AuthRepository>()),
+      () => _i726.LogoutUseCase(gh<_i788.AuthRepository>()),
     );
     gh.factory<_i880.RequestOtpUseCase>(
-      () => _i880.RequestOtpUseCase(gh<_i787.AuthRepository>()),
+      () => _i880.RequestOtpUseCase(gh<_i788.AuthRepository>()),
     );
     gh.factory<_i880.VerifyOtpUseCase>(
-      () => _i880.VerifyOtpUseCase(gh<_i787.AuthRepository>()),
+      () => _i880.VerifyOtpUseCase(gh<_i788.AuthRepository>()),
     );
     gh.factory<_i880.ResendOtpUseCase>(
-      () => _i880.ResendOtpUseCase(gh<_i787.AuthRepository>()),
+      () => _i880.ResendOtpUseCase(gh<_i788.AuthRepository>()),
     );
     gh.factory<_i48.RegisterUseCase>(
-      () => _i48.RegisterUseCase(gh<_i787.AuthRepository>()),
+      () => _i48.RegisterUseCase(gh<_i788.AuthRepository>()),
+    );
+    gh.factory<_i200.GetArticlesUseCase>(
+      () => _i200.GetArticlesUseCase(gh<_i904.ArticleRepository>()),
+    );
+    gh.factory<_i200.GetArticleDetailUseCase>(
+      () => _i200.GetArticleDetailUseCase(gh<_i904.ArticleRepository>()),
     );
     gh.factory<_i728.PromoDetailBloc>(
       () => _i728.PromoDetailBloc(gh<_i999.GetPromoDetailUseCase>()),
@@ -367,6 +361,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i454.AnalyticsService>(),
         gh<_i454.CrashlyticsService>(),
       ),
+    );
+    gh.factory<_i559.ArticleListBloc>(
+      () => _i559.ArticleListBloc(gh<_i200.GetArticlesUseCase>()),
     );
     gh.factory<_i797.AuthBloc>(
       () => _i797.AuthBloc(
@@ -411,6 +408,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i891.LeaveLiveAuctionUseCase>(
       () => _i891.LeaveLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()),
     );
+    gh.factory<_i372.ArticleDetailBloc>(
+      () => _i372.ArticleDetailBloc(gh<_i200.GetArticleDetailUseCase>()),
+    );
     gh.factory<_i210.RegisterBloc>(
       () => _i210.RegisterBloc(gh<_i48.RegisterUseCase>()),
     );
@@ -454,6 +454,8 @@ class _$MockModule extends _i53.MockModule {}
 
 class _$AppModule extends _i460.AppModule {}
 
+class _$ArticleModule extends _i1030.ArticleModule {}
+
 class _$AuthModule extends _i433.AuthModule {}
 
 class _$KycModule extends _i671.KycModule {}
@@ -461,5 +463,3 @@ class _$KycModule extends _i671.KycModule {}
 class _$ProfileModule extends _i1051.ProfileModule {}
 
 class _$PromoModule extends _i840.PromoModule {}
-
-class _$ArticleModule extends _i9801.ArticleModule {}
