@@ -9,7 +9,6 @@ import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 ///
 /// ```json
 /// {
-///   "ocr_reff_no": "23112121151310651700576113269",
 ///   "ktp_image_base64": "/9j/4AAQ...",
 ///   "id": "3174015503950001",
 ///   "name": "John Doe",
@@ -39,7 +38,6 @@ class KycSubmitRequestModel {
 
   factory KycSubmitRequestModel.fromEntity(KycSubmission s, {required String ktpImageBase64}) =>
       KycSubmitRequestModel._({
-        'ocr_reff_no': s.ocrReffNo,
         'ktp_image_base64': ktpImageBase64,
         'id': s.nik,
         'name': s.name,

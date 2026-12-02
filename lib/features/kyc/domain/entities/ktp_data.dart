@@ -8,8 +8,6 @@ enum KtpGender { male, female }
 /// Field alamat ([address] s.d. [province]) belum dipakai halaman
 /// Verifikasi KTP; tersedia untuk mengisi halaman Informasi Alamat.
 class KtpData extends Equatable {
-  /// Nomor referensi hasil OCR (`reff_no` envelope respons OCR).
-  final String? reffNo;
   final String nik;
   final String? name;
   final KtpGender? gender;
@@ -37,7 +35,6 @@ class KtpData extends Equatable {
 
   const KtpData({
     required this.nik,
-    this.reffNo,
     this.name,
     this.gender,
     this.birthPlace,
@@ -57,7 +54,6 @@ class KtpData extends Equatable {
 
   @override
   List<Object?> get props => [
-        reffNo,
         nik,
         name,
         gender,

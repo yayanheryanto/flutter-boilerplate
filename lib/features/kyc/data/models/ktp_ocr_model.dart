@@ -39,9 +39,6 @@ class KtpOcrRequestModel {
 /// `id` = NIK, `neighborhood_unit` = RT, `community_unit` = RW.
 /// `dob` berformat `DD-MM-YYYY`. Field selain `id` boleh `null`
 /// bila tidak terbaca; user mengisinya manual.
-///
-/// Nomor referensi OCR = `reff_no` envelope (di luar `response`), diteruskan
-/// repository lewat [toEntity].
 class KtpOcrModel {
   final String id;
   final String? name;
@@ -133,9 +130,7 @@ class KtpOcrModel {
     return date.day == day && date.month == month ? date : null;
   }
 
-  /// [reffNo] = `reff_no` envelope respons OCR.
-  KtpData toEntity({String? reffNo}) => KtpData(
-        reffNo: reffNo,
+  KtpData toEntity() => KtpData(
         nik: id,
         name: name,
         gender: switch (gender?.trim().toUpperCase()) {

@@ -21,7 +21,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<HttpResponse<KtpOcrModel>> scanKtp(KtpOcrRequestModel body) async {
+  Future<KtpOcrModel> scanKtp(KtpOcrRequestModel body) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
@@ -45,8 +45,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
-    final httpResponse = HttpResponse(_value, _result);
-    return httpResponse;
+    return _value;
   }
 
   @override

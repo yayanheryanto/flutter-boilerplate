@@ -50,7 +50,6 @@ class _ConfirmationVerificationPageState extends State<ConfirmationVerificationP
 
     return KycSubmission(
       ktpPhotoPath: photoPath,
-      ocrReffNo: _draft.ktp?.reffNo,
       nik: identity.nik,
       name: identity.name,
       gender: identity.gender,

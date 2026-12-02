@@ -69,8 +69,7 @@ Respons `200`
 }
 ```
 
-`reff_no` (envelope, di luar `response`) sekaligus menjadi nomor referensi
-hasil OCR: disimpan aplikasi dan dikirim lagi sebagai `ocr_reff_no` saat submit.
+`reff_no` hanya ada di luar `response` (ID pelacakan request).
 
 | Field | Tipe | Di aplikasi |
 |---|---|---|
@@ -191,7 +190,6 @@ penuh). Nama & format field data KTP mengikuti respons OCR.
 
 ```json
 {
-  "ocr_reff_no": "23112121151310651700576113269",
   "ktp_image_base64": "/9j/4AAQ...",
   "id": "3174015503950001",
   "name": "John Doe",
@@ -217,7 +215,6 @@ penuh). Nama & format field data KTP mengikuti respons OCR.
 
 | Field | Sumber |
 |---|---|
-| `ocr_reff_no` | `reff_no` envelope respons OCR KTP |
 | `ktp_image_base64` | Foto KTP terakhir (base64, di-encode di isolate) |
 | `id` … `nationality` | Halaman Verifikasi KTP (`gender` LAKI-LAKI/PEREMPUAN, `dob` DD-MM-YYYY) |
 | `address` … `village` | Halaman Informasi Alamat (`neighborhood_unit` = RT, `community_unit` = RW) |

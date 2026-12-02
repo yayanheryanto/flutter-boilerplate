@@ -6,7 +6,6 @@ import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 class KycSubmission extends Equatable {
   // Verifikasi KTP
   final String ktpPhotoPath;
-  final String? ocrReffNo;
   final String nik;
   final String name;
   final KtpGender? gender;
@@ -33,7 +32,6 @@ class KycSubmission extends Equatable {
 
   const KycSubmission({
     required this.ktpPhotoPath,
-    required this.ocrReffNo,
     required this.nik,
     required this.name,
     required this.gender,
@@ -57,7 +55,7 @@ class KycSubmission extends Equatable {
 
   @override
   List<Object?> get props => [
-        ktpPhotoPath, ocrReffNo, nik, name, gender, birthPlace, birthDate, occupation, nationality,
+        ktpPhotoPath, nik, name, gender, birthPlace, birthDate, occupation, nationality,
         address, rt, rw, province, city, district, village,
         bankCode, bankName, bankAccount, bankAccountName, bankInquiryTrxId,
       ];

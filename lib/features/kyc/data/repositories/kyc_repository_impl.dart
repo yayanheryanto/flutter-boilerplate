@@ -9,7 +9,6 @@ import 'package:injectable/injectable.dart';
 import 'package:emas/core/errors/app_exception.dart';
 import 'package:emas/core/errors/app_failure.dart';
 import 'package:emas/core/errors/error_mapper.dart';
-import 'package:emas/core/network/interceptors/api_envelope_interceptor.dart';
 import 'package:emas/core/utils/app_logger.dart';
 import 'package:emas/features/kyc/data/datasources/kyc_remote_datasource.dart';
 import 'package:emas/features/kyc/data/models/bank_inquiry_model.dart';
@@ -38,10 +37,8 @@ class KycRepositoryImpl implements KycRepository {
   Future<Either<AppFailure, KtpData>> scanKtp(String imagePath) {
     return _guard(() async {
       final imageBase64 = await _encodeFile(imagePath);
-      final result = await _remote.scanKtp(KtpOcrRequestModel(imageBase64: imageBase64));
-      // Nomor referensi OCR = `reff_no` envelope (disimpan ApiEnvelopeInterceptor).
-      final reffNo = result.response.extra[ApiEnvelopeInterceptor.reffNoKey]?.toString();
-      return result.data.toEntity(reffNo: reffNo);
+      final model = await _remote.scanKtp(KtpOcrRequestModel(imageBase64: imageBase64));
+      return model.toEntity();
     });
   }
 
