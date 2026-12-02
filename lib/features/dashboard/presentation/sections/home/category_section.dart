@@ -54,6 +54,11 @@ class _CategoryItem extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () async {
+        // Kategori Elektronik belum tersedia → halaman informasi.
+        if (category == AuctionCategory.elektronik) {
+          await context.push(AppRoutes.featureUnavailablePath(title: category.label));
+          return;
+        }
         await context.push(AppRoutes.auctionList);
       },
       child: SizedBox(

@@ -34,6 +34,11 @@ class AppRoutes {
   static const String buyNplDetail = '/buy-npl-detail';
   static const String buyNplConfirmation = '/buy-npl-confirmation';
   static const String notifications = '/notifications';
+
+  /// Halaman "Fitur ini belum tersedia". Pakai [featureUnavailablePath].
+  static const String featureUnavailable = '/feature-unavailable';
+  static String featureUnavailablePath({String? title}) =>
+      title == null ? featureUnavailable : '$featureUnavailable?title=${Uri.encodeQueryComponent(title)}';
   static const String uiDemo = '/ui-demo';
 
   static const String payment = '/payment';

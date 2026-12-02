@@ -18,6 +18,7 @@ import 'package:emas/features/payment/presentation/routes/payment_routes.dart';
 import 'package:emas/features/profile/presentation/routes/profile_routes.dart';
 import 'package:emas/features/promo/presentation/routes/promo_routes.dart';
 import 'package:emas/features/article/presentation/routes/article_routes.dart';
+import 'package:emas/shared/pages/feature_unavailable_page.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 
 /// Router aplikasi. Setiap fitur mendefinisikan route-nya sendiri di
@@ -49,6 +50,11 @@ class AppRouter {
         ...profileRoutes,
         ...promoRoutes,
         ...articleRoutes,
+        GoRoute(
+          path: AppRoutes.featureUnavailable,
+          name: 'feature-unavailable',
+          builder: (context, state) => FeatureUnavailablePage(title: state.uri.queryParameters['title']),
+        ),
 
         // TODO: ganti placeholder dengan halaman sungguhan.
         GoRoute(
