@@ -6,7 +6,6 @@ import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/features/auction/presentation/bloc/auction_list/auction_list_bloc.dart';
-import 'package:emas/gen/assets.gen.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/widgets/navigation/app_navigation.dart';
 import 'package:emas/shared/theme/app_colors.dart';
@@ -121,21 +120,16 @@ class _AuctionListPageState extends State<AuctionListPage> {
       child: BlocBuilder<AuctionListBloc, AuctionListState>(
         builder: (context, state) {
           return AppScaffoldWrapper(
-            backgroundColor: AppColors.white,
+            backgroundColor: AppColors.background,
             appBar: _SearchAppBar(
               controller: _searchController,
               onChanged: (value) => context.read<AuctionListBloc>().add(AuctionListSearchChanged(value)),
               onBack: () => context.popOrGo(),
-              topMargin: MediaQuery.of(context).padding.top,
             ),
             body: Column(
               children: [
                 _FilterToolbar(
-                  sortLabel: switch (state.sort) {
-                    AuctionListSort.newest => 'Terbaru',
-                    AuctionListSort.lowestPrice => 'Harga Terendah',
-                    AuctionListSort.highestPrice => 'Harga Tertinggi',
-                  },
+                  sortActive: state.sort != AuctionListSort.newest,
                   filterActive: state.minimumPrice != null || state.maximumPrice != null,
                   onSortTap: () async => _showSortSheet(context),
                   onFilterTap: () async => _showFilterSheet(context),
@@ -158,19 +152,28 @@ class _AuctionListPageState extends State<AuctionListPage> {
     }
     if (state.items.isEmpty) return const _EmptyState();
 
-    return GridView.builder(
-      padding: const EdgeInsets.all(AppSpacings.md),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: AppSpacings.sm,
-        mainAxisSpacing: AppSpacings.sm,
-        childAspectRatio: 0.78,
-      ),
-      itemCount: state.items.length,
-      itemBuilder: (context, index) => _AuctionGridCard(
-        data: state.items[index],
-        onTap: () async => context.push(AppRoutes.auctionDetail),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const crossSpacing = 12.0;
+        final cardWidth = (constraints.maxWidth - AppSpacings.md * 2 - crossSpacing) / 2;
+        // Tinggi kartu seragam: gambar (rasio desain) + area teks tetap,
+        // judul selalu memakan 2 baris.
+        final cardHeight = cardWidth / _AuctionGridCard.imageAspectRatio + _AuctionGridCard.infoHeight;
+        return GridView.builder(
+          padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.xs, AppSpacings.md, AppSpacings.md),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: crossSpacing,
+            mainAxisSpacing: crossSpacing,
+            mainAxisExtent: cardHeight,
+          ),
+          itemCount: state.items.length,
+          itemBuilder: (context, index) => _AuctionGridCard(
+            data: state.items[index],
+            onTap: () async => context.push(AppRoutes.auctionDetail),
+          ),
+        );
+      },
     );
   }
 }
@@ -179,19 +182,21 @@ class _SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final VoidCallback onBack;
-  final double topMargin;
 
-  const _SearchAppBar({required this.controller, required this.onChanged, required this.onBack, this.topMargin = 0});
+  const _SearchAppBar({required this.controller, required this.onChanged, required this.onBack});
 
   @override
-  Size get preferredSize => Size.fromHeight(kToolbarHeight + topMargin);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
-    final bar = AppBar(
+    // AppBar sudah menambahkan padding status bar sendiri — tidak perlu
+    // margin atas tambahan (sebelumnya membuat jarak ganda).
+    return AppBar(
       elevation: AppElevations.none,
       scrolledUnderElevation: AppElevations.none,
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.background,
+      surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
       titleSpacing: AppSpacings.none,
       title: Row(
@@ -200,32 +205,73 @@ class _SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(right: AppSpacings.md),
-              child: AppSearchField(controller: controller, hint: 'Cari', onChanged: onChanged),
+              child: _SearchBox(controller: controller, onChanged: onChanged),
             ),
           ),
         ],
       ),
     );
-    if (topMargin == 0) return bar;
-    return Column(mainAxisSize: MainAxisSize.min, children: [Container(height: topMargin, color: AppColors.white), bar]);
+  }
+}
+
+/// Kolom cari sesuai desain: putih, border abu tipis, radius 8, tinggi 40.
+class _SearchBox extends StatelessWidget {
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  const _SearchBox({required this.controller, required this.onChanged});
+
+  static OutlineInputBorder _border(Color color) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        borderSide: BorderSide(color: color),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 40,
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+        decoration: InputDecoration(
+          hintText: 'Cari',
+          hintStyle: const TextStyle(fontSize: 14, color: AppColors.neutral400),
+          prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.neutral400),
+          prefixIconConstraints: const BoxConstraints(minWidth: 40),
+          filled: true,
+          fillColor: AppColors.white,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(vertical: 10),
+          border: _border(AppColors.neutral300),
+          enabledBorder: _border(AppColors.neutral300),
+          focusedBorder: _border(AppColors.primary500),
+        ),
+      ),
+    );
   }
 }
 
 class _FilterToolbar extends StatelessWidget {
-  final String sortLabel;
+  final bool sortActive;
   final bool filterActive;
   final VoidCallback onSortTap;
   final VoidCallback onFilterTap;
 
-  const _FilterToolbar({required this.sortLabel, required this.filterActive, required this.onSortTap, required this.onFilterTap});
+  const _FilterToolbar({
+    required this.sortActive,
+    required this.filterActive,
+    required this.onSortTap,
+    required this.onFilterTap,
+  });
 
   @override
-  Widget build(BuildContext context) => Container(
-        color: AppColors.white,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacings.md, vertical: AppSpacings.sm),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.xs, AppSpacings.md, AppSpacings.sm),
         child: Row(
           children: [
-            _ToolbarChip(label: sortLabel, active: false, onTap: onSortTap),
+            _ToolbarChip(label: 'Urutkan', active: sortActive, onTap: onSortTap),
             const SizedBox(width: AppSpacings.sm),
             _ToolbarChip(label: 'Filter', active: filterActive, onTap: onFilterTap),
           ],
@@ -233,6 +279,7 @@ class _FilterToolbar extends StatelessWidget {
       );
 }
 
+/// Chip kecil "Urutkan" / "Filter": putih berborder abu; kuning saat aktif.
 class _ToolbarChip extends StatelessWidget {
   final String label;
   final bool active;
@@ -244,11 +291,11 @@ class _ToolbarChip extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacings.sm + 4, vertical: AppSpacings.xs + 2),
+          padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
           decoration: BoxDecoration(
-            color: active ? AppColors.primary100 : AppColors.white,
+            color: active ? AppColors.primary50 : AppColors.white,
             borderRadius: BorderRadius.circular(AppRadius.full),
-            border: Border.all(color: active ? AppColors.primary500 : AppColors.neutral300, width: active ? 1.5 : 1),
+            border: Border.all(color: active ? AppColors.primary500 : AppColors.neutral300),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -257,17 +304,26 @@ class _ToolbarChip extends StatelessWidget {
                 label,
                 variant: AppTextVariant.labelSmall,
                 fontWeight: FontWeight.w500,
-                color: active ? AppColors.primary500 : AppColors.textPrimary,
+                color: AppColors.textPrimary,
               ),
               const SizedBox(width: 2),
-              Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: active ? AppColors.primary500 : AppColors.textSecondary),
+              const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: AppColors.textPrimary),
             ],
           ),
         ),
       );
 }
 
+/// Kartu lelang di grid: gambar di atas; nama, harga, lokasi, tanggal.
 class _AuctionGridCard extends StatelessWidget {
+  /// Lebar : tinggi area gambar (desain ±138 × 97).
+  static const double imageAspectRatio = 1.42;
+
+  /// Tinggi tetap area teks (padding + 2 baris judul + harga + lokasi + tanggal).
+  static const double infoHeight = 112;
+
+  static const double _radius = 12;
+
   final AuctionListItem data;
   final VoidCallback onTap;
 
@@ -275,71 +331,94 @@ class _AuctionGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      onTap: onTap,
-      padding: EdgeInsets.zero,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      borderColor: AppColors.neutral300,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              color: AppColors.neutral200,
-              child: Image.asset(Assets.images.png.icMotorcycle.path),
-            ),
+    return Material(
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(_radius),
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(_radius),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 2)),
+          ],
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(_radius),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Placeholder gambar unit (abu-abu) sampai data gambar tersedia.
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    color: AppColors.neutral200,
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(_radius)),
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: infoHeight,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Selalu 2 baris agar posisi harga sejajar antar kartu.
+                      SizedBox(
+                        height: 32,
+                        child: AppText(
+                          data.name,
+                          fontSize: 12,
+                          height: 1.33,
+                          color: AppColors.textDark,
+                          maxLines: 2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      AppText(
+                        CurrencyFormatter.rupiah(data.price),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textDark,
+                        maxLines: 1,
+                      ),
+                      const SizedBox(height: 4),
+                      _IconLine(icon: Icons.location_on_outlined, text: data.location),
+                      const SizedBox(height: 4),
+                      _IconLine(icon: Icons.calendar_today_outlined, text: data.date),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacings.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-               AppText(
-                  data.name,
-                  variant: AppTextVariant.labelSmall,
-                  fontWeight: FontWeight.w600,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  // height: 1.35,
-                ),
-                const SizedBox(height: 2),
-                AppText(
-                  CurrencyFormatter.rupiah(data.price),
-                  variant: AppTextVariant.labelMedium,
-                  fontWeight: FontWeight.w700,
-                ),
-                const SizedBox(height: 2),
-                AppText(
-                  data.location,
-                  variant: AppTextVariant.labelSmall,
-                  color: AppColors.textPrimary,
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    AppText(
-                      data.date,
-                      variant: AppTextVariant.labelSmall,
-                      color: AppColors.textPrimary,
-                    ),
-                    const AppText(
-                      ' | ',
-                      variant: AppTextVariant.labelSmall,
-                      color: AppColors.neutral300,
-                    ),
-                    AppText(
-                      data.time,
-                      variant: AppTextVariant.labelSmall,
-                      color: AppColors.textPrimary,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+/// Ikon kecil + teks satu baris (lokasi / tanggal) di kartu lelang.
+class _IconLine extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _IconLine({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: AppColors.textDark),
+        const SizedBox(width: 4),
+        Expanded(
+          child: AppText(text, fontSize: 12, color: AppColors.textDark, maxLines: 1),
+        ),
+      ],
     );
   }
 }
