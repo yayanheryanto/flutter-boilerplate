@@ -51,10 +51,10 @@ Respons `200`
   "response": {
     "name": "John Doe",
     "id": "3174015503950001",
-    "pob": "PT Mega Finance",
+    "pob": "Jakarta",
     "dob": "15-03-1995",
     "gender": "PEREMPUAN",
-    "address": "PT Mega Finance",
+    "address": "Jakarta",
     "neighborhood_unit": "002",
     "community_unit": "007",
     "village": "UTARA",
