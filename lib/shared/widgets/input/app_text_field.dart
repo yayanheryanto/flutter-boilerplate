@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 ///
 /// Label 12 SemiBold abu, jarak 4 ke field; isi 14 Medium; latar sama dengan
 /// halaman; border 1px `#D4D4D4`, radius 8; error = border merah + teks merah
-/// 14 Medium di bawah field.
+/// 14 Medium di bawah field, rata kiri dengan tepi field (tanpa indentasi).
 abstract final class AppFieldStyle {
   /// Latar field nonaktif / terkunci (mis. NIK hasil OCR) — dibedakan dari
   /// field aktif yang transparan (mengikuti latar halaman, Figma `#F8F9FB`).
@@ -40,6 +40,9 @@ abstract final class AppFieldStyle {
     fontWeight: FontWeight.w500,
   );
 
+  /// Jarak isi field dari tepi kiri/kanan.
+  static const double horizontalPadding = 16;
+
   static OutlineInputBorder _border(Color color, [double width = 1]) => OutlineInputBorder(
         borderRadius: BorderRadius.circular(radius),
         borderSide: BorderSide(color: color, width: width),
@@ -61,8 +64,14 @@ abstract final class AppFieldStyle {
       filled: true,
       fillColor: enabled ? Colors.transparent : disabledFill,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-      prefixIcon: prefixIcon,
+      // Teks error/helper Flutter mengikuti padding kiri contentPadding. Agar
+      // error rata dengan tepi field (desain), padding kiri dibuat 0 dan jarak
+      // isi field diganti spacer di prefixIcon.
+      contentPadding: const EdgeInsets.fromLTRB(0, 15, horizontalPadding, 15),
+      prefixIcon: prefixIcon ?? const SizedBox(width: horizontalPadding),
+      prefixIconConstraints: prefixIcon == null
+          ? const BoxConstraints(minWidth: horizontalPadding, maxWidth: horizontalPadding)
+          : null,
       suffixIcon: suffixIcon,
       border: _border(AppColors.border),
       enabledBorder: _border(AppColors.border),
