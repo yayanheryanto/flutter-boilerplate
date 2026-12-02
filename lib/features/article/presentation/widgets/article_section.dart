@@ -129,38 +129,32 @@ class ArticleCard extends StatelessWidget {
               ),
             ),
             const AppSpacer.sm(horizontal: true),
-            // Tinggi kolom = tinggi gambar agar tanggal selalu di bawah,
-            // sejajar dengan sisi bawah gambar.
             Expanded(
-              child: SizedBox(
-                height: _imageHeight,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (article.category.isNotEmpty)
-                      AppText(
-                        article.category.toUpperCase(),
-                        variant: AppTextVariant.labelSmall,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.info500,
-                      ),
-                    const AppSpacer.xxs(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (article.category.isNotEmpty)
                     AppText(
-                      article.title,
-                      variant: AppTextVariant.bodyMedium,
-                      fontWeight: FontWeight.w700,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const Spacer(),
-                    AppText(
-                      articleMetaLabel(article),
+                      article.category.toUpperCase(),
                       variant: AppTextVariant.labelSmall,
-                      color: AppColors.neutral500,
-                      maxLines: 1,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.info500,
                     ),
-                  ],
-                ),
+                  const AppSpacer.xxs(),
+                  AppText(
+                    article.title,
+                    variant: AppTextVariant.bodyMedium,
+                    fontWeight: FontWeight.w700,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const AppSpacer.xs(),
+                  AppText(
+                    articleMetaLabel(article),
+                    variant: AppTextVariant.labelSmall,
+                    color: AppColors.neutral500,
+                  ),
+                ],
               ),
             ),
           ],
@@ -187,20 +181,17 @@ class _ArticleCardSkeleton extends StatelessWidget {
           ),
           AppSpacer.sm(horizontal: true),
           Expanded(
-            child: SizedBox(
-              height: ArticleCard._imageHeight,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SkeletonBox(width: 64, height: 10),
-                  AppSpacer.xs(),
-                  SkeletonBox(width: double.infinity, height: 14),
-                  AppSpacer.xxs(),
-                  SkeletonBox(width: 160, height: 14),
-                  Spacer(),
-                  SkeletonBox(width: 120, height: 10),
-                ],
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(width: 64, height: 10),
+                AppSpacer.xs(),
+                SkeletonBox(width: double.infinity, height: 14),
+                AppSpacer.xxs(),
+                SkeletonBox(width: 160, height: 14),
+                AppSpacer.sm(),
+                SkeletonBox(width: 120, height: 10),
+              ],
             ),
           ),
         ],
