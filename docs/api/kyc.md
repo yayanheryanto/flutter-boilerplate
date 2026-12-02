@@ -92,10 +92,10 @@ Error
 | 422 | — | `image_base64` kosong / bukan base64 (`errors.image_base64`) |
 | 409 | `KTP_ALREADY_USED` | NIK pada KTP sudah pernah dipakai untuk verifikasi akun |
 
-`KTP_ALREADY_USED` (di OCR maupun submit) selalu tampil sebagai popup
-Kesalahan dengan teks baku: *KTP sudah pernah digunakan. Silakan gunakan KTP
-lain atau hubungi kantor Mega Finance terdekat.* Di halaman KTP, foto kembali
-ke foto terakhir yang berhasil dibaca dan form tetap terkunci.
+`KTP_ALREADY_USED` (di OCR maupun submit) tampil sebagai popup Kesalahan
+berisi `message` dari backend, yang diharapkan: *KTP sudah pernah digunakan.
+Silakan gunakan KTP lain atau hubungi kantor Mega Finance terdekat.* Di halaman
+KTP, foto kembali ke foto terakhir yang berhasil dibaca dan form tetap terkunci.
 
 ## Skenario mock
 

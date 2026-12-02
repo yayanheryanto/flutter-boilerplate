@@ -117,8 +117,19 @@ format sesi yang sama.
 | 429 | — | Password salah 3x (terkunci sementara) | Popup dengan `message` server |
 | 500 | — | Server error | Popup |
 
-Semua popup error memakai judul **Kesalahan** dan ikon alert (`AppErrorDialog`). Teks tiga kondisi pertama dibakukan di aplikasi (`LoginBloc._messageOf`) berdasarkan
-`code`, jadi tetap sama walaupun `message` dari backend berbeda.
+Semua popup error memakai judul **Kesalahan** dan ikon alert (`AppErrorDialog`).
+Teks popup = `message` dari backend apa adanya (aplikasi tidak menimpa teks
+berdasarkan `code`; `code` hanya dipakai untuk perilaku, mis. membuka halaman
+OTP). Backend diharapkan mengirim `message` berikut:
+
+| `code` | `message` yang diharapkan |
+|---|---|
+| `INVALID_CREDENTIALS` | Nomor ponsel atau Kata sandi yang dimasukkan salah |
+| `PHONE_NOT_REGISTERED` (login) | Nomor ponsel yang dimasukan belum terdaftar |
+| `PHONE_NOT_REGISTERED` (lupa password) | Nomor ponsel tidak terdaftar! |
+| `ACCOUNT_SUSPENDED` | Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat |
+| `OTP_INVALID` | Kode OTP anda belum sesuai. Silahkan kirim ulang kode OTP |
+| `OTP_EXPIRED` | Kode OTP anda sudah kadaluarsa. Silahkan kirim ulang kode OTP |
 
 ---
 

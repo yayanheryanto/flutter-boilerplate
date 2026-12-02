@@ -57,7 +57,7 @@ class KycMockApi {
 
   static MockResponse _ktpAlreadyUsed() => MockResponse.error(
         409,
-        'KTP sudah pernah digunakan untuk verifikasi akun.',
+        'KTP sudah pernah digunakan. Silakan gunakan KTP lain atau hubungi kantor Mega Finance terdekat.',
         code: KycErrorCodes.ktpAlreadyUsed,
         delay: const Duration(milliseconds: 1500),
       );

@@ -4,7 +4,6 @@ import 'package:injectable/injectable.dart';
 
 import 'package:emas/core/utils/cancel_signal.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
-import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 import 'package:emas/features/kyc/domain/usecases/scan_ktp_usecase.dart';
 
 part 'ktp_ocr_state.dart';
@@ -42,7 +41,7 @@ class KtpOcrCubit extends Cubit<KtpOcrState> {
       // Gagal → kembali ke kondisi sebelumnya (data OCR lama tetap dipakai
       // bila ada), plus pesan error untuk ditampilkan.
       (failure) => emit(
-        KtpOcrFailure(KycErrorCodes.messageOf(failure.code, failure.message), previous: previous),
+        KtpOcrFailure(failure.message, previous: previous),
       ),
       (data) => emit(KtpOcrSuccess(data, imagePath: imagePath)),
     );
