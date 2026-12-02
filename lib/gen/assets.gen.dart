@@ -31,11 +31,25 @@ class $AssetsCertsGen {
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
+  /// Directory path: assets/images/jpg
+  $AssetsImagesJpgGen get jpg => const $AssetsImagesJpgGen();
+
   /// Directory path: assets/images/png
   $AssetsImagesPngGen get png => const $AssetsImagesPngGen();
 
   /// Directory path: assets/images/svg
   $AssetsImagesSvgGen get svg => const $AssetsImagesSvgGen();
+}
+
+class $AssetsImagesJpgGen {
+  const $AssetsImagesJpgGen();
+
+  /// File path: assets/images/jpg/feature_unavailable.jpg
+  AssetGenImage get featureUnavailable =>
+      const AssetGenImage('assets/images/jpg/feature_unavailable.jpg');
+
+  /// List of all assets
+  List<AssetGenImage> get values => [featureUnavailable];
 }
 
 class $AssetsImagesPngGen {
