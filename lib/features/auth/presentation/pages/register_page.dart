@@ -368,13 +368,10 @@ class _FieldErrorText extends StatelessWidget {
     final text = message;
     if (text == null || text.isEmpty) return const SizedBox.shrink();
 
-    final theme = Theme.of(context);
-    final base = theme.inputDecorationTheme.errorStyle ?? theme.textTheme.bodySmall;
-    final style = base?.copyWith(color: base.color ?? theme.colorScheme.error);
-
+    // Gaya sama dengan teks error field (AppFieldStyle.error).
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacings.xs),
-      child: Text(text, style: style),
+      child: Text(text, style: AppFieldStyle.error),
     );
   }
 }
