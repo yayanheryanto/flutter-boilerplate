@@ -18,7 +18,6 @@ class KtpOcrRequestModel {
 ///
 /// ```json
 /// {
-///   "reff_no": "23112101101700576203991",
 ///   "name": "John Doe",
 ///   "id": "1207816770006",
 ///   "pob": "PT Mega Finance",
@@ -40,9 +39,10 @@ class KtpOcrRequestModel {
 /// `id` = NIK, `neighborhood_unit` = RT, `community_unit` = RW.
 /// `dob` berformat `DD-MM-YYYY`. Field selain `id` boleh `null`
 /// bila tidak terbaca; user mengisinya manual.
+///
+/// Nomor referensi OCR = `reff_no` envelope (di luar `response`), diteruskan
+/// repository lewat [toEntity].
 class KtpOcrModel {
-  /// Nomor referensi hasil OCR (beda dengan `reff_no` envelope).
-  final String? reffNo;
   final String id;
   final String? name;
   final String? pob;
@@ -66,7 +66,6 @@ class KtpOcrModel {
 
   const KtpOcrModel({
     required this.id,
-    this.reffNo,
     this.name,
     this.pob,
     this.dob,
@@ -85,7 +84,6 @@ class KtpOcrModel {
   });
 
   factory KtpOcrModel.fromJson(Map<String, dynamic> json) => KtpOcrModel(
-        reffNo: json['reff_no'] as String?,
         id: json['id'] as String,
         name: json['name'] as String?,
         pob: json['pob'] as String?,
@@ -105,7 +103,6 @@ class KtpOcrModel {
       );
 
   Map<String, dynamic> toJson() => {
-        'reff_no': reffNo,
         'name': name,
         'id': id,
         'pob': pob,
@@ -136,7 +133,8 @@ class KtpOcrModel {
     return date.day == day && date.month == month ? date : null;
   }
 
-  KtpData toEntity() => KtpData(
+  /// [reffNo] = `reff_no` envelope respons OCR.
+  KtpData toEntity({String? reffNo}) => KtpData(
         reffNo: reffNo,
         nik: id,
         name: name,

@@ -9,7 +9,7 @@ import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 ///
 /// ```json
 /// {
-///   "ocr_reff_no": "23112101101700576203991",
+///   "ocr_reff_no": "23112121151310651700576113269",
 ///   "ktp_image_base64": "/9j/4AAQ...",
 ///   "id": "3174015503950001",
 ///   "name": "John Doe",

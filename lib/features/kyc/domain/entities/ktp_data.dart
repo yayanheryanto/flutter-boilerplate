@@ -8,7 +8,7 @@ enum KtpGender { male, female }
 /// Field alamat ([address] s.d. [province]) belum dipakai halaman
 /// Verifikasi KTP; tersedia untuk mengisi halaman Informasi Alamat.
 class KtpData extends Equatable {
-  /// Nomor referensi hasil OCR dari backend.
+  /// Nomor referensi hasil OCR (`reff_no` envelope respons OCR).
   final String? reffNo;
   final String nik;
   final String? name;

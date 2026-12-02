@@ -16,7 +16,8 @@ abstract class KycRemoteDataSource {
   factory KycRemoteDataSource(Dio dio, {String baseUrl}) = _KycRemoteDataSource;
 
   @POST(KycEndpoints.ktpOcr)
-  Future<KtpOcrModel> scanKtp(@Body() KtpOcrRequestModel body);
+  /// [HttpResponse] agar repository bisa membaca `reff_no` envelope.
+  Future<HttpResponse<KtpOcrModel>> scanKtp(@Body() KtpOcrRequestModel body);
 
   @POST(KycEndpoints.bankInquiry)
   Future<BankInquiryModel> inquireBankAccount(@Body() BankInquiryRequestModel body);
