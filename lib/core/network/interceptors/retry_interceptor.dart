@@ -79,6 +79,9 @@ class RetryInterceptor extends Interceptor {
       case DioExceptionType.badResponse:
         return _isIdempotent(options) && _retryableStatus.contains(err.response?.statusCode);
       case DioExceptionType.sendTimeout:
+      // Respons sudah diterima tapi gagal diolah (transformer) → hasilnya
+      // akan sama bila diulang.
+      case DioExceptionType.transformTimeout:
       case DioExceptionType.badCertificate:
       case DioExceptionType.cancel:
       case DioExceptionType.unknown:
