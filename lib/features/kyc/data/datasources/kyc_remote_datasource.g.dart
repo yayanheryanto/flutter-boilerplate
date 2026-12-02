@@ -27,6 +27,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
   }) async {
     final _extra = <String, dynamic>{'upload': true};
     final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
