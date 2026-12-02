@@ -96,8 +96,12 @@ class _ArticleHeader extends StatelessWidget {
 
 /// Kartu artikel: gambar di kiri; kategori, judul, tanggal & waktu baca di kanan.
 class ArticleCard extends StatelessWidget {
-  static const double _imageWidth = 96;
-  static const double _imageHeight = 96;
+  /// Ukuran gambar sesuai desain (frame 375 pt): 150 × 112 (rasio ±4:3).
+  static const double _imageWidth = 150;
+  static const double _imageHeight = 112;
+
+  /// Jarak vertikal tiap kartu (±24 pt antar kartu di desain).
+  static const EdgeInsets _padding = EdgeInsets.symmetric(horizontal: AppSpacings.md, vertical: 12);
 
   final Article article;
 
@@ -108,7 +112,7 @@ class ArticleCard extends StatelessWidget {
     return InkWell(
       onTap: () => context.push(AppRoutes.articleDetailPath(article.id)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacings.md, vertical: AppSpacings.xs),
+        padding: _padding,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -164,7 +168,7 @@ class _ArticleCardSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacings.md, vertical: AppSpacings.xs),
+      padding: ArticleCard._padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
