@@ -9,6 +9,8 @@ import 'package:emas/features/profile/data/datasources/profile_endpoints.dart';
 /// - `usr_verified` (HP `081222222222`) → `verified`, profil lengkap
 /// - `usr_demo` (HP `081234567890`) & user lain → `unverified`, hanya data
 ///   akun (`ktp`/`address`/`bank` `null`)
+/// - `usr_kyc_rejected` (HP `081244444444`) → `rejected` + alasan; verifikasi
+///   ulang → `pending`
 /// - setelah submit KYC → `pending` (KTP/alamat/bank dari data submit), lalu
 ///   otomatis `verified` setelah [MockAccountState.autoApproveAfter]
 /// - tanpa token → 401
@@ -53,6 +55,7 @@ class ProfileMockApi {
     'usr_demo': {'name': 'Pengguna Demo', 'email': 'demo@emas.id', 'phone': '081234567890'},
     'usr_unverified': {'name': 'Belum Verifikasi', 'email': 'belum@emas.id', 'phone': '081211111111'},
     'usr_suspended': {'name': 'Akun Dibekukan', 'email': 'beku@emas.id', 'phone': '081233333333'},
+    'usr_kyc_rejected': {'name': 'Verifikasi Ditolak', 'email': 'ditolak@emas.id', 'phone': '081244444444'},
   };
 
   List<MockRoute> get routes => [
@@ -76,7 +79,7 @@ class ProfileMockApi {
         'user_id': userId,
         ...account,
         'kyc_status': status,
-        'kyc_rejection_reason': null,
+        'kyc_rejection_reason': MockAccountState.kycRejectionReasonOf(userId),
         'registered_as': kyc == null ? null : 'personal',
         'ktp': kyc == null
             ? null

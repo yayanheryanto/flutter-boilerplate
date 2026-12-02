@@ -9,7 +9,13 @@ abstract final class MockAccountState {
   /// jeda ini — meniru admin menyetujui verifikasi.
   static const Duration autoApproveAfter = Duration(minutes: 1);
 
-  static final Map<String, String> _kycStatus = {'usr_verified': 'verified'};
+  static final Map<String, String> _kycStatus = {
+    'usr_verified': 'verified',
+    'usr_kyc_rejected': 'rejected',
+  };
+  static final Map<String, String> _rejectionReason = {
+    'usr_kyc_rejected': 'Foto KTP buram sehingga NIK tidak terbaca. Silakan foto ulang KTP Anda dengan pencahayaan yang cukup.',
+  };
   static final Map<String, DateTime> _pendingSince = {};
   static final Map<String, Map<String, dynamic>> _kycData = {};
 
@@ -23,9 +29,15 @@ abstract final class MockAccountState {
     return _kycStatus[userId] ?? 'unverified';
   }
 
-  /// Dipanggil mock submit KYC yang berhasil; [data] = body submit.
+  /// Alasan penolakan bila status `rejected`.
+  static String? kycRejectionReasonOf(String userId) =>
+      kycStatusOf(userId) == 'rejected' ? _rejectionReason[userId] : null;
+
+  /// Dipanggil mock submit KYC yang berhasil (termasuk verifikasi ulang
+  /// setelah ditolak); [data] = body submit.
   static void markKycPending(String userId, Map<String, dynamic> data) {
     _kycStatus[userId] = 'pending';
+    _rejectionReason.remove(userId);
     _pendingSince[userId] = DateTime.now();
     _kycData[userId] = Map.of(data)..remove('ktp_image_base64');
   }

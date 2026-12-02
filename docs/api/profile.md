@@ -58,6 +58,26 @@ sama dengan OCR KTP dan submit verifikasi ([kyc.md](kyc.md)).
 }
 ```
 
+Respons 200 (verifikasi ditolak):
+
+```json
+{
+  "reff_no": "…",
+  "response": {
+    "user_id": "usr_kyc_rejected",
+    "name": "Verifikasi Ditolak",
+    "email": "ditolak@emas.id",
+    "phone": "081244444444",
+    "kyc_status": "rejected",
+    "kyc_rejection_reason": "Foto KTP buram sehingga NIK tidak terbaca. Silakan foto ulang KTP Anda dengan pencahayaan yang cukup.",
+    "registered_as": null,
+    "ktp": null,
+    "address": null,
+    "bank": null
+  }
+}
+```
+
 ### `kyc_status`
 
 | Nilai | Arti | Kartu di dashboard |
@@ -96,6 +116,7 @@ disimpan bersama di `MockAccountState` (memori).
 |---|---|
 | `081222222222` / `Rahasia123` | `verified`, profil lengkap (John Doe) |
 | `081234567890` / `Rahasia123` | `unverified`, hanya data akun; KTP/alamat/bank `null` |
+| `081244444444` / `Rahasia123` | `rejected` + `kyc_rejection_reason`; tombol Verifikasi Ulang → submit → `pending` |
 | `081234567890` setelah submit KYC | `pending`, KTP/alamat/bank dari data submit |
 | … 1 menit setelah submit | otomatis `verified` (meniru admin menyetujui) |
 | Tanpa token | 401 |
