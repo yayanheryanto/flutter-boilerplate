@@ -11,6 +11,7 @@ import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 /// - base64 kosong / tidak valid → 422 `errors.image_base64`
 /// - gambar < [minImageBytes] (mis. screenshot kecil) → 422
 ///   `KTP_NOT_READABLE` "Foto KTP tidak terbaca…"
+/// - NIK sudah dipakai (sudah pernah submit berhasil) → 409 `KTP_ALREADY_USED`
 /// - selain itu → 200 data KTP contoh ([sampleKtp]) setelah jeda 1,5 detik
 ///   (meniru proses OCR)
 ///
@@ -24,6 +25,7 @@ import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 ///
 /// `POST /kyc/submit` — semua data verifikasi (lihat `KycSubmitRequestModel`):
 /// - field wajib kosong / format salah → 422 `errors.*`
+/// - NIK sudah dipakai → 409 `KTP_ALREADY_USED`
 /// - selain itu → 200 `{ submission_id, status: "WAITING_VERIFICATION", message }`
 ///   setelah jeda 2 detik
 class KycMockApi {
@@ -52,6 +54,17 @@ class KycMockApi {
 
   /// Ukuran minimal foto (byte setelah decode) agar dianggap terbaca.
   static const int minImageBytes = 20 * 1024;
+
+  /// NIK yang sudah berhasil di-submit (hilang saat aplikasi ditutup).
+  /// Verifikasi ulang dengan KTP yang sama → 409 `KTP_ALREADY_USED`.
+  static final Set<String> _usedNiks = {};
+
+  static MockResponse _ktpAlreadyUsed() => MockResponse.error(
+        409,
+        'KTP sudah pernah digunakan untuk verifikasi akun.',
+        code: KycErrorCodes.ktpAlreadyUsed,
+        delay: const Duration(milliseconds: 1500),
+      );
 
   static const Map<String, dynamic> sampleKtp = {
     'reff_no': '23112101101700576203991',
@@ -111,6 +124,9 @@ class KycMockApi {
       return MockResponse.error(422, errors.values.first.first, errors: errors);
     }
 
+    if (_usedNiks.contains(field('id'))) return _ktpAlreadyUsed();
+    _usedNiks.add(field('id'));
+
     final now = DateTime.now();
     final date = '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
     return MockResponse.ok(
@@ -150,6 +166,8 @@ class KycMockApi {
         code: 'KTP_NOT_READABLE',
       );
     }
+
+    if (_usedNiks.contains(sampleKtp['id'])) return _ktpAlreadyUsed();
 
     return const MockResponse.ok(sampleKtp, delay: Duration(milliseconds: 1500));
   }

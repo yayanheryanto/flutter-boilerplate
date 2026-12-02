@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import 'package:emas/features/kyc/domain/entities/kyc_submission.dart';
+import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 import 'package:emas/features/kyc/domain/usecases/submit_kyc_usecase.dart';
 
 part 'kyc_submit_state.dart';
@@ -20,7 +21,7 @@ class KycSubmitCubit extends Cubit<KycSubmitState> {
     final result = await _submit(submission);
     if (isClosed) return;
     result.fold(
-      (failure) => emit(KycSubmitFailure(failure.message)),
+      (failure) => emit(KycSubmitFailure(KycErrorCodes.messageOf(failure.code, failure.message))),
       (result) => emit(KycSubmitSuccess(result)),
     );
   }

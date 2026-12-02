@@ -93,6 +93,12 @@ Error
 |---|---|---|
 | 422 | — | `image_base64` kosong / bukan base64 (`errors.image_base64`) |
 | 422 | `KTP_NOT_READABLE` | Foto buram, bukan KTP, atau tidak terbaca |
+| 409 | `KTP_ALREADY_USED` | NIK pada KTP sudah pernah dipakai untuk verifikasi akun |
+
+`KTP_ALREADY_USED` (di OCR maupun submit) selalu tampil sebagai popup
+Kesalahan dengan teks baku: *KTP sudah pernah digunakan. Silakan gunakan KTP
+lain atau hubungi kantor Mega Finance terdekat.* Di halaman KTP, foto kembali
+ke foto terakhir yang berhasil dibaca dan form tetap terkunci.
 
 ## Skenario mock
 
@@ -100,6 +106,9 @@ Error
 |---|---|
 | Foto KTP dari kamera / galeri (≥ 20 KB) | 200 setelah ±1,5 detik — data contoh di atas (John Doe, NIK `3174015503950001`) |
 | Gambar sangat kecil (< 20 KB, mis. screenshot kecil) | 422 `KTP_NOT_READABLE` — popup "Foto KTP tidak terbaca…" |
+| Foto KTP lagi setelah pernah submit berhasil (NIK `3174015503950001`) | 409 `KTP_ALREADY_USED` — popup "KTP sudah pernah digunakan…" |
+
+Daftar NIK terpakai di mock hanya di memori: hilang saat aplikasi ditutup.
 
 Mock selalu mengembalikan data yang sama, apa pun isi fotonya.
 
@@ -231,6 +240,7 @@ Respons sukses:
 ```
 
 - 200 → draft dikosongkan, lalu ke halaman Akun Diproses.
+- 409 `KTP_ALREADY_USED` → popup "KTP sudah pernah digunakan…" (lihat OCR).
 - Error → popup Kesalahan berisi `message` dari server.
 - Mock: field wajib kosong / NIK bukan 16 digit / `dob` bukan DD-MM-YYYY /
   rekening tidak valid → 422; selain itu 200 setelah ±2 detik.

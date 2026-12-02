@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
+import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 import 'package:emas/features/kyc/domain/usecases/scan_ktp_usecase.dart';
 
 part 'ktp_ocr_state.dart';
@@ -34,7 +35,9 @@ class KtpOcrCubit extends Cubit<KtpOcrState> {
     result.fold(
       // Gagal → kembali ke kondisi sebelumnya (data OCR lama tetap dipakai
       // bila ada), plus pesan error untuk ditampilkan.
-      (failure) => emit(KtpOcrFailure(failure.message, previous: previous)),
+      (failure) => emit(
+        KtpOcrFailure(KycErrorCodes.messageOf(failure.code, failure.message), previous: previous),
+      ),
       (data) => emit(KtpOcrSuccess(data, imagePath: imagePath)),
     );
   }
