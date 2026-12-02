@@ -182,12 +182,11 @@ Respons `200`
 Request
 
 ```json
-{ "phone": "081234567889", "purpose": "register" }
+{ "phone": "081234567889" }
 ```
 
-`purpose`: `register` \| `forgot_password` \| `change_password`
-(mock saat ini baru mendukung `register`). Lupa password memakai endpoint
-sendiri, lihat [Alur lupa password](#alur-lupa-password).
+Khusus OTP register. Lupa password memakai endpoint sendiri, lihat
+[Alur lupa password](#alur-lupa-password).
 
 Respons `200`
 

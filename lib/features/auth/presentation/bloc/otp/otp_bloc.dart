@@ -85,7 +85,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     emit(state.copyWith(status: OtpStatus.requesting, clearMessage: true));
 
     final result = await _requestOtp(
-      RequestOtpParams(phone: state.destination, purpose: state.purpose),
+      RequestOtpParams(phone: state.destination),
     );
 
     result.fold(

@@ -17,7 +17,6 @@ import 'package:emas/features/auth/data/models/password_reset_models.dart';
 import 'package:emas/features/auth/data/models/register_request_model.dart';
 import 'package:emas/features/auth/domain/entities/auth_entity.dart';
 import 'package:emas/features/auth/domain/entities/otp_challenge.dart';
-import 'package:emas/features/auth/domain/entities/otp_purpose.dart';
 import 'package:emas/features/auth/domain/entities/registered_user.dart';
 import 'package:emas/features/auth/domain/repositories/auth_repository.dart';
 
@@ -78,13 +77,10 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<AppFailure, OtpChallenge>> requestOtp({
-    required String phone,
-    required OtpPurpose purpose,
-  }) {
+  Future<Either<AppFailure, OtpChallenge>> requestOtp({required String phone}) {
     return _guard(() async {
       final model = await _remoteDataSource.requestOtp(
-        RequestOtpRequestModel(phone: phone, purpose: _purposeToApi(purpose)),
+        RequestOtpRequestModel(phone: phone),
       );
       return model.toEntity();
     });
@@ -192,13 +188,6 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   // ── Helpers ────────────────────────────────────────────────────────────────
-
-  /// Nilai `purpose` di API (snake_case) — format wire, jadi ada di data layer.
-  String _purposeToApi(OtpPurpose purpose) => switch (purpose) {
-        OtpPurpose.register => 'register',
-        OtpPurpose.forgotPassword => 'forgot_password',
-        OtpPurpose.changePassword => 'change_password',
-      };
 
   /// Satu tempat untuk mengubah exception menjadi [AppFailure], supaya tiap
   /// method repository cukup berisi "jalur bahagia".

@@ -242,17 +242,6 @@ class AuthMockApi {
 
   MockResponse _requestOtp(MockRequest req) {
     final phone = (req.body['phone'] as String? ?? '').trim();
-    final purpose = req.body['purpose'] as String? ?? '';
-
-    if (purpose != 'register') {
-      return MockResponse.error(
-        422,
-        'Purpose tidak didukung',
-        errors: {
-          'purpose': ['Mock baru mendukung purpose "register"'],
-        },
-      );
-    }
 
     final user = _users[phone];
     if (user == null) {
@@ -270,7 +259,7 @@ class AuthMockApi {
     }
 
     final id = 'otp_${DateTime.now().millisecondsSinceEpoch}';
-    _sessions[id] = _OtpSession(phone: phone, purpose: purpose);
+    _sessions[id] = _OtpSession(phone: phone, purpose: 'register');
     return MockResponse.ok(_challengeJson(id, phone));
   }
 
