@@ -158,7 +158,7 @@ class _AuctionListPageState extends State<AuctionListPage> {
         final cardWidth = (constraints.maxWidth - AppSpacings.md * 2 - crossSpacing) / 2;
         // Tinggi kartu seragam: gambar (rasio desain) + area teks tetap,
         // judul selalu memakan 2 baris.
-        final cardHeight = cardWidth / _AuctionGridCard.imageAspectRatio + _AuctionGridCard.infoHeight;
+        final cardHeight = cardWidth / _AuctionGridCard.imageAspectRatio + _AuctionGridCard.infoHeightOf(context);
         return GridView.builder(
           padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.xs, AppSpacings.md, AppSpacings.md),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -319,8 +319,13 @@ class _AuctionGridCard extends StatelessWidget {
   /// Lebar : tinggi area gambar (desain ±138 × 97).
   static const double imageAspectRatio = 1.42;
 
-  /// Tinggi tetap area teks (padding + 2 baris judul + harga + lokasi + tanggal).
-  static const double infoHeight = 112;
+  /// Tinggi area teks pada skala teks normal: padding 18 + judul 2 baris 32
+  /// + harga ±17 + lokasi ±17 + tanggal ±17 + jarak 12, ditambah sedikit
+  /// ruang aman agar tidak overflow karena perbedaan metrik font.
+  static const double _infoHeight = 120;
+
+  /// Tinggi area teks mengikuti pengaturan ukuran teks perangkat.
+  static double infoHeightOf(BuildContext context) => MediaQuery.textScalerOf(context).scale(_infoHeight);
 
   static const double _radius = 12;
 
@@ -361,7 +366,7 @@ class _AuctionGridCard extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                height: infoHeight,
+                height: infoHeightOf(context),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
                   child: Column(
@@ -369,7 +374,7 @@ class _AuctionGridCard extends StatelessWidget {
                     children: [
                       // Selalu 2 baris agar posisi harga sejajar antar kartu.
                       SizedBox(
-                        height: 32,
+                        height: MediaQuery.textScalerOf(context).scale(32),
                         child: AppText(
                           data.name,
                           fontSize: 12,
