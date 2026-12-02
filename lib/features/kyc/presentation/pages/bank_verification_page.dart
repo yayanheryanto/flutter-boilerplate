@@ -145,8 +145,14 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
       builder: (context, state) => Stack(
         children: [
           _buildForm(context),
-          // Loading layar penuh saat cek rekening, sama seperti login.
-          if (state is BankInquiryChecking) const AppLoading(),
+          // Loading layar penuh saat memuat daftar bank & cek rekening,
+          // sama seperti login.
+          BlocBuilder<BankListCubit, BankListState>(
+            bloc: _bankListCubit,
+            builder: (context, listState) => listState is BankListLoading || state is BankInquiryChecking
+                ? const AppLoading()
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );
