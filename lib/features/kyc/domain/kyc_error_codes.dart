@@ -1,8 +1,5 @@
 /// Nilai `code` pada respons error endpoint KYC.
 abstract final class KycErrorCodes {
-  /// OCR: foto KTP buram / bukan KTP / tidak terbaca (HTTP 422).
-  static const String ktpNotReadable = 'KTP_NOT_READABLE';
-
   /// OCR / submit: NIK pada KTP sudah dipakai untuk verifikasi akun (HTTP 409).
   static const String ktpAlreadyUsed = 'KTP_ALREADY_USED';
 

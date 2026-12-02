@@ -17,8 +17,9 @@ Dashboard "Verifikasi" ──▶ Panduan Foto KTP ──▶ Verifikasi KTP
                      ├── 200 ──▶ form terisi; NIK terkunci, field lain bisa diedit,
                      │           tombol Lanjut aktif ──▶ Informasi Alamat (alamat terisi
                      │           otomatis dari OCR) ──▶ Data Bank ──▶ Review
-                     └── 422 ──▶ popup Kesalahan; foto kembali ke foto terakhir yang
-                                 berhasil dibaca (atau kosong), form tetap terkunci
+                     └── error (422 / 409 KTP_ALREADY_USED) ──▶ popup Kesalahan; foto
+                                 kembali ke foto terakhir yang berhasil dibaca (atau
+                                 kosong), form tetap terkunci
 ```
 
 Foto ulang memanggil OCR lagi dan menimpa isi form dengan hasil terbaru.
@@ -92,7 +93,6 @@ Error
 | Status | `code` | Kapan |
 |---|---|---|
 | 422 | — | `image_base64` kosong / bukan base64 (`errors.image_base64`) |
-| 422 | `KTP_NOT_READABLE` | Foto buram, bukan KTP, atau tidak terbaca |
 | 409 | `KTP_ALREADY_USED` | NIK pada KTP sudah pernah dipakai untuk verifikasi akun |
 
 `KTP_ALREADY_USED` (di OCR maupun submit) selalu tampil sebagai popup
@@ -104,8 +104,7 @@ ke foto terakhir yang berhasil dibaca dan form tetap terkunci.
 
 | Input | Hasil |
 |---|---|
-| Foto KTP dari kamera / galeri (≥ 20 KB) | 200 setelah ±1,5 detik — data contoh di atas (John Doe, NIK `3174015503950001`) |
-| Gambar sangat kecil (< 20 KB, mis. screenshot kecil) | 422 `KTP_NOT_READABLE` — popup "Foto KTP tidak terbaca…" |
+| Foto KTP dari kamera / galeri | 200 setelah ±1,5 detik — data contoh di atas (John Doe, NIK `3174015503950001`) |
 | Foto KTP lagi setelah pernah submit berhasil (NIK `3174015503950001`) | 409 `KTP_ALREADY_USED` — popup "KTP sudah pernah digunakan…" |
 
 Daftar NIK terpakai di mock hanya di memori: hilang saat aplikasi ditutup.

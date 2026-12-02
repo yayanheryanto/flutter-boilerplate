@@ -9,8 +9,8 @@ import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 abstract class KycRepository {
   /// Kirim foto e-KTP di [imagePath] (dikodekan base64) untuk dibaca OCR.
   ///
-  /// Gagal dengan `code == KycErrorCodes.ktpNotReadable` bila foto tidak
-  /// terbaca; user perlu foto ulang.
+  /// Gagal dengan `code == KycErrorCodes.ktpAlreadyUsed` bila NIK sudah
+  /// pernah dipakai verifikasi akun.
   Future<Either<AppFailure, KtpData>> scanKtp(String imagePath);
 
   /// Cek rekening [bankAccount] di bank [bankCode] atas NIK [nik].

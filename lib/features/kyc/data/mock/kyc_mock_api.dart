@@ -9,8 +9,6 @@ import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 ///
 /// `POST /kyc/ktp/ocr` — body `{ "image_base64": "..." }`:
 /// - base64 kosong / tidak valid → 422 `errors.image_base64`
-/// - gambar < [minImageBytes] (mis. screenshot kecil) → 422
-///   `KTP_NOT_READABLE` "Foto KTP tidak terbaca…"
 /// - NIK sudah dipakai (sudah pernah submit berhasil) → 409 `KTP_ALREADY_USED`
 /// - selain itu → 200 data KTP contoh ([sampleKtp]) setelah jeda 1,5 detik
 ///   (meniru proses OCR)
@@ -51,9 +49,6 @@ class KycMockApi {
     'terminalid': 'IDS1',
     'signature': 'c3ee41ff6f6ed75189d2f850ac67647e355db15f',
   };
-
-  /// Ukuran minimal foto (byte setelah decode) agar dianggap terbaca.
-  static const int minImageBytes = 20 * 1024;
 
   /// NIK yang sudah berhasil di-submit (hilang saat aplikasi ditutup).
   /// Verifikasi ulang dengan KTP yang sama → 409 `KTP_ALREADY_USED`.
@@ -157,13 +152,6 @@ class KycMockApi {
         errors: {
           'image_base64': ['Foto KTP tidak valid'],
         },
-      );
-    }
-    if (bytes.length < minImageBytes) {
-      return MockResponse.error(
-        422,
-        'Foto KTP tidak terbaca. Pastikan foto jelas, tidak buram, dan seluruh KTP terlihat.',
-        code: 'KTP_NOT_READABLE',
       );
     }
 
