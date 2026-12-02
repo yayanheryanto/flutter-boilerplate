@@ -17,6 +17,7 @@ import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/design_system.dart';
+import 'package:emas/shared/widgets/loading/app_loading.dart';
 
 /// Detail notifikasi (`/notifications/:id`): ikon, judul, waktu, pesan
 /// lengkap, info tambahan sesuai jenis, dan tombol aksi.
@@ -41,7 +42,8 @@ class NotificationDetailPage extends StatelessWidget {
         appBar: const AppPageBar(title: 'Detail Notifikasi'),
         body: BlocBuilder<InboxDetailCubit, InboxDetailState>(
           builder: (context, state) => switch (state) {
-            InboxDetailLoading() => const Center(child: CircularProgressIndicator()),
+            // Loading layar penuh, sama seperti login.
+            InboxDetailLoading() => const AppLoading(),
             InboxDetailFailure(:final message) => ErrorStateWidget(
                 message: message,
                 onRetry: () => unawaited(context.read<InboxDetailCubit>().load(notificationId)),
