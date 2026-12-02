@@ -8,6 +8,7 @@ import 'package:emas/core/network/interceptors/auth_interceptor.dart';
 import 'package:emas/core/network/interceptors/logging_interceptor.dart';
 import 'package:emas/core/network/interceptors/mock_interceptor.dart';
 import 'package:emas/core/network/interceptors/retry_interceptor.dart';
+import 'package:emas/core/network/interceptors/upload_timeout_interceptor.dart';
 
 @singleton
 class DioClient {
@@ -40,6 +41,8 @@ class DioClient {
     );
 
     _dio.interceptors.addAll([
+      // sendTimeout 60 detik untuk endpoint bertanda @Extra({'upload': true}).
+      const UploadTimeoutInterceptor(),
       authInterceptor,
       retryInterceptor,
       loggingInterceptor,

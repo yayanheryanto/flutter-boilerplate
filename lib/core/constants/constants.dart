@@ -6,6 +6,10 @@ class Constants {
   static const int receiveTimeout = 30000;
   static const int sendTimeout = 30000;
 
+  /// `sendTimeout` untuk unggahan besar (foto KTP base64); lihat
+  /// `UploadTimeoutInterceptor`.
+  static const int uploadSendTimeout = 60000;
+
   // Hive boxes
   static const String authBox = 'auth_box';
   static const String settingsBox = 'settings_box';

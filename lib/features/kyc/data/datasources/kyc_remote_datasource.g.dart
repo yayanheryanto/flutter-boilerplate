@@ -22,7 +22,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
 
   @override
   Future<KtpOcrModel> scanKtp(KtpOcrRequestModel body) async {
-    final _extra = <String, dynamic>{};
+    final _extra = <String, dynamic>{'upload': true};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
@@ -109,7 +109,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
 
   @override
   Future<KycSubmitModel> submit(KycSubmitRequestModel body) async {
-    final _extra = <String, dynamic>{};
+    final _extra = <String, dynamic>{'upload': true};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};

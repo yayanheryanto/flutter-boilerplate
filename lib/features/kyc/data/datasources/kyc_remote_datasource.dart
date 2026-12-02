@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
+import 'package:emas/core/network/interceptors/upload_timeout_interceptor.dart';
 import 'package:emas/features/kyc/data/datasources/kyc_endpoints.dart';
 import 'package:emas/features/kyc/data/models/bank_inquiry_model.dart';
 import 'package:emas/features/kyc/data/models/bank_model.dart';
@@ -15,7 +16,9 @@ part 'kyc_remote_datasource.g.dart';
 abstract class KycRemoteDataSource {
   factory KycRemoteDataSource(Dio dio, {String baseUrl}) = _KycRemoteDataSource;
 
+  /// Mengunggah foto KTP base64 → sendTimeout diperpanjang.
   @POST(KycEndpoints.ktpOcr)
+  @Extra({UploadTimeoutInterceptor.key: true})
   Future<KtpOcrModel> scanKtp(@Body() KtpOcrRequestModel body);
 
   @POST(KycEndpoints.bankInquiry)
@@ -24,6 +27,8 @@ abstract class KycRemoteDataSource {
   @GET(KycEndpoints.banks)
   Future<List<BankModel>> getBanks();
 
+  /// Mengunggah foto KTP base64 → sendTimeout diperpanjang.
   @POST(KycEndpoints.submit)
+  @Extra({UploadTimeoutInterceptor.key: true})
   Future<KycSubmitModel> submit(@Body() KycSubmitRequestModel body);
 }
