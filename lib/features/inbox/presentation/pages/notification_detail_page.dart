@@ -17,7 +17,6 @@ import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/design_system.dart';
-import 'package:emas/shared/widgets/loading/app_loading.dart';
 
 /// Detail notifikasi (`/notifications/:id`): ikon, judul, waktu, pesan
 /// lengkap, info tambahan sesuai jenis, dan tombol aksi.
@@ -42,8 +41,7 @@ class NotificationDetailPage extends StatelessWidget {
         appBar: const AppPageBar(title: 'Detail Notifikasi'),
         body: BlocBuilder<InboxDetailCubit, InboxDetailState>(
           builder: (context, state) => switch (state) {
-            // Loading layar penuh, sama seperti login.
-            InboxDetailLoading() => const AppLoading(),
+            InboxDetailLoading() => const _DetailSkeleton(),
             InboxDetailFailure(:final message) => ErrorStateWidget(
                 message: message,
                 onRetry: () => unawaited(context.read<InboxDetailCubit>().load(notificationId)),
@@ -178,6 +176,39 @@ class _DetailContent extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Skeleton dengan susunan sama seperti isi detail.
+class _DetailSkeleton extends StatelessWidget {
+  const _DetailSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SingleChildScrollView(
+      physics: NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.all(AppSpacings.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SkeletonBox(width: 56, height: 56, borderRadius: 28),
+          AppSpacer.md(),
+          SkeletonBox(width: 240, height: 20),
+          AppSpacer.xs(),
+          SkeletonBox(width: 90, height: 12),
+          AppSpacer.md(),
+          Divider(height: 1, color: AppColors.neutral200),
+          AppSpacer.md(),
+          SkeletonBox(width: double.infinity, height: 14),
+          AppSpacer.xs(),
+          SkeletonBox(width: double.infinity, height: 14),
+          AppSpacer.xs(),
+          SkeletonBox(width: 200, height: 14),
+          AppSpacer.lg(),
+          SkeletonBox(width: double.infinity, height: 96, borderRadius: 12),
+        ],
+      ),
     );
   }
 }
