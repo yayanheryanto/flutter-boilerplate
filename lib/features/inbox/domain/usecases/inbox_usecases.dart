@@ -1,0 +1,38 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:injectable/injectable.dart';
+
+import 'package:emas/core/errors/app_failure.dart';
+import 'package:emas/core/usecases/base_usecase.dart';
+import 'package:emas/features/inbox/domain/entities/inbox_notification.dart';
+import 'package:emas/features/inbox/domain/repositories/inbox_repository.dart';
+
+@injectable
+class GetNotificationsUseCase extends UseCaseNoParams<List<InboxNotification>> {
+  final InboxRepository _repository;
+
+  GetNotificationsUseCase(this._repository);
+
+  @override
+  Future<Either<AppFailure, List<InboxNotification>>> call() => _repository.getNotifications();
+}
+
+@injectable
+class MarkNotificationReadUseCase extends UseCase<Unit, String> {
+  final InboxRepository _repository;
+
+  MarkNotificationReadUseCase(this._repository);
+
+  /// [params] = id notifikasi.
+  @override
+  Future<Either<AppFailure, Unit>> call(String params) => _repository.markRead(params);
+}
+
+@injectable
+class MarkAllNotificationsReadUseCase extends UseCaseNoParams<Unit> {
+  final InboxRepository _repository;
+
+  MarkAllNotificationsReadUseCase(this._repository);
+
+  @override
+  Future<Either<AppFailure, Unit>> call() => _repository.markAllRead();
+}

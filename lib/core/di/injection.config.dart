@@ -126,6 +126,15 @@ import '../../features/promo/data/datasources/promo_remote_datasource.dart'
 import '../../features/promo/data/repositories/promo_repository_impl.dart'
     as _i1008;
 import '../../features/promo/di/promo_module.dart' as _i840;
+import '../../features/inbox/di/inbox_module.dart' as _i9901;
+import '../../features/inbox/data/datasources/inbox_remote_datasource.dart'
+    as _i9902;
+import '../../features/inbox/domain/repositories/inbox_repository.dart'
+    as _i9903;
+import '../../features/inbox/data/repositories/inbox_repository_impl.dart'
+    as _i9904;
+import '../../features/inbox/domain/usecases/inbox_usecases.dart' as _i9905;
+import '../../features/inbox/presentation/bloc/inbox_cubit.dart' as _i9906;
 import '../../features/promo/domain/repositories/promo_repository.dart'
     as _i536;
 import '../../features/promo/domain/usecases/promo_usecases.dart' as _i999;
@@ -167,6 +176,7 @@ extension GetItInjectableX on _i174.GetIt {
     final kycModule = _$KycModule();
     final profileModule = _$ProfileModule();
     final promoModule = _$PromoModule();
+    final inboxModule = _$InboxModule();
     gh.factory<_i875.AuctionDetailBloc>(() => _i875.AuctionDetailBloc());
     gh.factory<_i847.JoinAuctionBloc>(() => _i847.JoinAuctionBloc());
     gh.factory<_i544.BuyNplConfirmationBloc>(
@@ -254,6 +264,28 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i560.PromoRemoteDataSource>(
       () => promoModule.promoRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i9902.InboxRemoteDataSource>(
+      () => inboxModule.inboxRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i9903.InboxRepository>(
+      () => _i9904.InboxRepositoryImpl(gh<_i9902.InboxRemoteDataSource>()),
+    );
+    gh.factory<_i9905.GetNotificationsUseCase>(
+      () => _i9905.GetNotificationsUseCase(gh<_i9903.InboxRepository>()),
+    );
+    gh.factory<_i9905.MarkNotificationReadUseCase>(
+      () => _i9905.MarkNotificationReadUseCase(gh<_i9903.InboxRepository>()),
+    );
+    gh.factory<_i9905.MarkAllNotificationsReadUseCase>(
+      () => _i9905.MarkAllNotificationsReadUseCase(gh<_i9903.InboxRepository>()),
+    );
+    gh.factory<_i9906.InboxCubit>(
+      () => _i9906.InboxCubit(
+        gh<_i9905.GetNotificationsUseCase>(),
+        gh<_i9905.MarkNotificationReadUseCase>(),
+        gh<_i9905.MarkAllNotificationsReadUseCase>(),
+      ),
     );
     gh.lazySingleton<_i894.ProfileRepository>(
       () => _i334.ProfileRepositoryImpl(gh<_i327.ProfileRemoteDataSource>()),
@@ -463,3 +495,5 @@ class _$KycModule extends _i671.KycModule {}
 class _$ProfileModule extends _i1051.ProfileModule {}
 
 class _$PromoModule extends _i840.PromoModule {}
+
+class _$InboxModule extends _i9901.InboxModule {}

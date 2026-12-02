@@ -18,6 +18,7 @@ import 'package:emas/features/payment/presentation/routes/payment_routes.dart';
 import 'package:emas/features/profile/presentation/routes/profile_routes.dart';
 import 'package:emas/features/promo/presentation/routes/promo_routes.dart';
 import 'package:emas/features/article/presentation/routes/article_routes.dart';
+import 'package:emas/features/inbox/presentation/routes/inbox_routes.dart';
 import 'package:emas/shared/pages/feature_unavailable_page.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 
@@ -50,6 +51,7 @@ class AppRouter {
         ...profileRoutes,
         ...promoRoutes,
         ...articleRoutes,
+        ...inboxRoutes,
         GoRoute(
           path: AppRoutes.featureUnavailable,
           name: 'feature-unavailable',

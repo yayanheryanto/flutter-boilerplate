@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:emas/core/network/mock/mock_api.dart';
 import 'package:emas/features/article/data/mock/article_mock_api.dart';
 import 'package:emas/features/auth/data/mock/auth_mock_api.dart';
+import 'package:emas/features/inbox/data/mock/inbox_mock_api.dart';
 import 'package:emas/features/kyc/data/mock/kyc_mock_api.dart';
 import 'package:emas/features/profile/data/mock/profile_mock_api.dart';
 import 'package:emas/features/promo/data/mock/promo_mock_api.dart';
@@ -20,6 +21,7 @@ abstract class MockModule {
         ...AuthMockApi().routes,
         ...PromoMockApi().routes,
         ...ArticleMockApi().routes,
+        ...InboxMockApi().routes,
         ...KycMockApi().routes,
         ...ProfileMockApi().routes,
       ]);

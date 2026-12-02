@@ -1,0 +1,23 @@
+import 'package:dio/dio.dart';
+import 'package:retrofit/retrofit.dart';
+
+import 'package:emas/features/inbox/data/datasources/inbox_endpoints.dart';
+import 'package:emas/features/inbox/data/models/inbox_notification_model.dart';
+
+part 'inbox_remote_datasource.g.dart';
+
+/// Kontrak HTTP notifikasi. Selama `AppConfig.useMock` aktif, dijawab oleh
+/// `inbox_mock_api.dart` lewat `MockInterceptor`.
+@RestApi()
+abstract class InboxRemoteDataSource {
+  factory InboxRemoteDataSource(Dio dio, {String baseUrl}) = _InboxRemoteDataSource;
+
+  @GET(InboxEndpoints.list)
+  Future<InboxListModel> getNotifications();
+
+  @POST(InboxEndpoints.markRead)
+  Future<void> markRead(@Path('id') String id);
+
+  @POST(InboxEndpoints.markAllRead)
+  Future<void> markAllRead();
+}
