@@ -135,6 +135,8 @@ import '../../features/inbox/data/repositories/inbox_repository_impl.dart'
     as _i9904;
 import '../../features/inbox/domain/usecases/inbox_usecases.dart' as _i9905;
 import '../../features/inbox/presentation/bloc/inbox_cubit.dart' as _i9906;
+import '../../features/inbox/presentation/bloc/inbox_unread_cubit.dart'
+    as _i9907;
 import '../../features/promo/domain/repositories/promo_repository.dart'
     as _i536;
 import '../../features/promo/domain/usecases/promo_usecases.dart' as _i999;
@@ -273,6 +275,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i9905.GetNotificationsUseCase>(
       () => _i9905.GetNotificationsUseCase(gh<_i9903.InboxRepository>()),
+    );
+    gh.factory<_i9905.GetUnreadNotificationCountUseCase>(
+      () => _i9905.GetUnreadNotificationCountUseCase(gh<_i9903.InboxRepository>()),
+    );
+    gh.factory<_i9907.InboxUnreadCubit>(
+      () => _i9907.InboxUnreadCubit(gh<_i9905.GetUnreadNotificationCountUseCase>()),
     );
     gh.factory<_i9905.MarkNotificationReadUseCase>(
       () => _i9905.MarkNotificationReadUseCase(gh<_i9903.InboxRepository>()),

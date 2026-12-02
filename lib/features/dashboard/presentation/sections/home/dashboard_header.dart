@@ -1,12 +1,8 @@
-import 'dart:async';
-
-import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/images.dart';
-import 'package:emas/shared/widgets/notification/notification_widgets.dart';
+import 'package:emas/features/inbox/presentation/widgets/inbox_bell.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({super.key});
@@ -27,8 +23,7 @@ class DashboardHeader extends StatelessWidget {
             src: Images.emasTextIcon,
           ),
           const Spacer(),
-          NotificationBadge(
-            onTap: () => unawaited(context.push(AppRoutes.notifications)),
+          InboxBell(
             child: AppImage(src: Images.notificationIcon),
           ),
         ],

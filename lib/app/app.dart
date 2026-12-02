@@ -6,6 +6,7 @@ import 'package:emas/app/router/app_router.dart';
 import 'package:emas/core/bloc/notification_bloc.dart';
 import 'package:emas/core/config/app_config.dart';
 import 'package:emas/core/di/injection.dart';
+import 'package:emas/features/inbox/presentation/bloc/inbox_unread_cubit.dart';
 import 'package:emas/shared/theme/app_theme.dart';
 
 /// Root widget aplikasi, dipakai bersama oleh `main.dart`, `main.dev.dart`, dan `main.stag.dart`.
@@ -23,6 +24,8 @@ class App extends StatelessWidget {
             BlocProvider<NotificationBloc>(
               create: (_) => getIt<NotificationBloc>()..add(NotificationStartListening()),
             ),
+            // Badge lonceng: jumlah notifikasi belum dibaca (inbox).
+            BlocProvider<InboxUnreadCubit>(create: (_) => getIt<InboxUnreadCubit>()),
           ],
           child: MaterialApp.router(
             title: AppConfig.appName,

@@ -10,6 +10,7 @@ import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/inbox/domain/entities/inbox_notification.dart';
 import 'package:emas/features/inbox/presentation/bloc/inbox_cubit.dart';
+import 'package:emas/features/inbox/presentation/bloc/inbox_unread_cubit.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
@@ -30,7 +31,11 @@ class NotificationPage extends StatelessWidget {
         unawaited(cubit.load());
         return cubit;
       },
-      child: BlocBuilder<InboxCubit, InboxState>(
+      child: BlocConsumer<InboxCubit, InboxState>(
+        // Samakan badge lonceng dengan jumlah belum dibaca di halaman ini.
+        listener: (context, state) {
+          if (state is InboxLoaded) context.read<InboxUnreadCubit>().setCount(state.unreadCount);
+        },
         builder: (context, state) {
           final unread = state is InboxLoaded ? state.unreadCount : 0;
           return AppScaffoldWrapper(

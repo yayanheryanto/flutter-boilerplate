@@ -18,6 +18,10 @@ Dashboard ── ikon lonceng ──▶ /notifications ──GET /notifications�
 ```
 
 - Belum dibaca: latar kuning muda, judul tebal, titik merah.
+- Badge angka di ikon lonceng dashboard = `unread_count` dari
+  `GET /notifications`. Dimuat saat dashboard tampil, saat kembali dari halaman
+  Notifikasi, dan saat push notification baru diterima; ikut berkurang saat
+  item ditandai dibaca.
 - Tandai dibaca bersifat optimis (UI langsung berubah).
 - Pull-to-refresh memuat ulang; kosong → "Belum ada notifikasi".
 

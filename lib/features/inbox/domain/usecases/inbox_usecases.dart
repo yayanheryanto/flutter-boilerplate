@@ -16,6 +16,17 @@ class GetNotificationsUseCase extends UseCaseNoParams<List<InboxNotification>> {
   Future<Either<AppFailure, List<InboxNotification>>> call() => _repository.getNotifications();
 }
 
+/// Jumlah notifikasi belum dibaca untuk badge lonceng.
+@injectable
+class GetUnreadNotificationCountUseCase extends UseCaseNoParams<int> {
+  final InboxRepository _repository;
+
+  GetUnreadNotificationCountUseCase(this._repository);
+
+  @override
+  Future<Either<AppFailure, int>> call() => _repository.getUnreadCount();
+}
+
 @injectable
 class MarkNotificationReadUseCase extends UseCase<Unit, String> {
   final InboxRepository _repository;

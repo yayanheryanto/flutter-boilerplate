@@ -7,6 +7,9 @@ abstract class InboxRepository {
   /// Semua notifikasi user, urut terbaru dulu.
   Future<Either<AppFailure, List<InboxNotification>>> getNotifications();
 
+  /// Jumlah notifikasi belum dibaca (untuk badge lonceng).
+  Future<Either<AppFailure, int>> getUnreadCount();
+
   Future<Either<AppFailure, Unit>> markRead(String id);
 
   Future<Either<AppFailure, Unit>> markAllRead();

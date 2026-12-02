@@ -25,6 +25,13 @@ class InboxRepositoryImpl implements InboxRepository {
   }
 
   @override
+  Future<Either<AppFailure, int>> getUnreadCount() {
+    // Memakai `unread_count` dari daftar; ganti ke endpoint khusus bila
+    // backend menyediakannya.
+    return _guard(() async => (await _remote.getNotifications()).unreadCount);
+  }
+
+  @override
   Future<Either<AppFailure, Unit>> markRead(String id) {
     return _guard(() async {
       await _remote.markRead(id);

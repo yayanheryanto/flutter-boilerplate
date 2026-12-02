@@ -144,39 +144,48 @@ class NotificationBadge extends StatelessWidget {
   final Color? badgeColor;
   final Color? textColor;
 
+  /// Jumlah yang ditampilkan. `null` = pakai `unreadCount` dari
+  /// [NotificationBloc] (notifikasi push yang diterima sesi ini).
+  final int? count;
+
   const NotificationBadge({
     super.key,
     required this.child,
     this.onTap,
     this.badgeColor,
     this.textColor,
+    this.count,
   });
 
   @override
   Widget build(BuildContext context) {
+    final count = this.count;
+    if (count != null) return _build(context, count);
     return BlocBuilder<NotificationBloc, NotificationState>(
       buildWhen: (prev, curr) => prev.unreadCount != curr.unreadCount,
-      builder: (context, state) {
-        return GestureDetector(
-          onTap: onTap,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              child,
-              if (state.unreadCount > 0)
-                Positioned(
-                  top: -4,
-                  right: -4,
-                  child: _BadgeCount(
-                    count: state.unreadCount,
-                    badgeColor: badgeColor ?? Theme.of(context).colorScheme.error,
-                    textColor: textColor ?? Theme.of(context).colorScheme.onError,
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
+      builder: (context, state) => _build(context, state.unreadCount),
+    );
+  }
+
+  Widget _build(BuildContext context, int count) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          child,
+          if (count > 0)
+            Positioned(
+              top: -4,
+              right: -4,
+              child: _BadgeCount(
+                count: count,
+                badgeColor: badgeColor ?? Theme.of(context).colorScheme.error,
+                textColor: textColor ?? Theme.of(context).colorScheme.onError,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
