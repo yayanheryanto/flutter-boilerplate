@@ -16,9 +16,6 @@ abstract class AuthModel with _$AuthModel {
     @JsonKey(name: 'access_token') required String accessToken,
     @JsonKey(name: 'refresh_token') String? refreshToken,
     @JsonKey(name: 'token_expiry') DateTime? tokenExpiry,
-    /// `false` = belum verifikasi akun (KYC) → dashboard menampilkan kartu
-    /// "Verifikasi Akun Sekarang!".
-    @JsonKey(name: 'is_account_verified') @Default(false) bool isAccountVerified,
   }) = _AuthModel;
 
   factory AuthModel.fromJson(Map<String, dynamic> json) =>
@@ -35,7 +32,6 @@ extension AuthModelMapper on AuthModel {
       accessToken: accessToken,
       refreshToken: refreshToken,
       tokenExpiry: tokenExpiry,
-      isAccountVerified: isAccountVerified,
     );
   }
 }
@@ -50,7 +46,6 @@ extension AuthEntityMapper on AuthEntity {
       accessToken: accessToken,
       refreshToken: refreshToken,
       tokenExpiry: tokenExpiry,
-      isAccountVerified: isAccountVerified,
     );
   }
 }

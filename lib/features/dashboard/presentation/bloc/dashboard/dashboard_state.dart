@@ -4,20 +4,39 @@ class DashboardState extends Equatable {
   final int navigationIndex;
   final bool isRefreshing;
 
-  /// `is_account_verified` dari sesi login. `null` = belum dibaca; kartu
-  /// verifikasi hanya tampil bila `false`.
-  final bool? isAccountVerified;
+  /// Status verifikasi akun dari `GET /profile` (atau cache profil terakhir).
+  /// `null` = belum diketahui.
+  final KycStatus? kycStatus;
 
-  const DashboardState({this.navigationIndex = 0, this.isRefreshing = false, this.isAccountVerified});
+  /// Alasan penolakan bila [kycStatus] = rejected.
+  final String? kycRejectionReason;
 
-  bool get showVerificationBanner => isAccountVerified == false;
+  /// Sedang memuat status dari server.
+  final bool isAccountStatusLoading;
 
-  DashboardState copyWith({int? navigationIndex, bool? isRefreshing, bool? isAccountVerified}) => DashboardState(
-    navigationIndex: navigationIndex ?? this.navigationIndex,
-    isRefreshing: isRefreshing ?? this.isRefreshing,
-    isAccountVerified: isAccountVerified ?? this.isAccountVerified,
-  );
+  const DashboardState({
+    this.navigationIndex = 0,
+    this.isRefreshing = false,
+    this.kycStatus,
+    this.kycRejectionReason,
+    this.isAccountStatusLoading = false,
+  });
+
+  DashboardState copyWith({
+    int? navigationIndex,
+    bool? isRefreshing,
+    KycStatus? kycStatus,
+    String? kycRejectionReason,
+    bool? isAccountStatusLoading,
+  }) =>
+      DashboardState(
+        navigationIndex: navigationIndex ?? this.navigationIndex,
+        isRefreshing: isRefreshing ?? this.isRefreshing,
+        kycStatus: kycStatus ?? this.kycStatus,
+        kycRejectionReason: kycStatus != null ? kycRejectionReason : this.kycRejectionReason,
+        isAccountStatusLoading: isAccountStatusLoading ?? this.isAccountStatusLoading,
+      );
 
   @override
-  List<Object?> get props => [navigationIndex, isRefreshing, isAccountVerified];
+  List<Object?> get props => [navigationIndex, isRefreshing, kycStatus, kycRejectionReason, isAccountStatusLoading];
 }

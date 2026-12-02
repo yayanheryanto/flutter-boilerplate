@@ -17,7 +17,7 @@ class DashboardRefreshRequested extends DashboardEvent {
   const DashboardRefreshRequested();
 }
 
-/// Baca status verifikasi akun dari sesi login (untuk kartu verifikasi).
+/// Muat status verifikasi akun: cache profil dulu, lalu `GET /profile`.
 class DashboardAccountStatusRequested extends DashboardEvent {
   const DashboardAccountStatusRequested();
 }

@@ -1,20 +1,44 @@
-/// Data halaman Pengaturan Profil (`GET /profile`).
+/// Status verifikasi akun (KYC) dari `GET /profile` (`kyc_status`).
+enum KycStatus {
+  /// Belum pernah submit verifikasi.
+  unverified,
+
+  /// Sudah submit, menunggu review.
+  pending,
+
+  /// Lolos verifikasi.
+  verified,
+
+  /// Ditolak; boleh verifikasi ulang (alasan di [UserProfile.kycRejectionReason]).
+  rejected,
+}
+
+/// Data akun user yang login (`GET /profile`): halaman Pengaturan Profil &
+/// status verifikasi di dashboard.
 ///
-/// [profile], [address], dan [bank] `null` bila akun belum verifikasi (KYC).
+/// [profile], [address], dan [bank] `null` bila data verifikasi belum ada.
 class UserProfile {
+  final String userId;
   final AccountInfo account;
-  final bool isAccountVerified;
+  final KycStatus kycStatus;
+
+  /// Alasan penolakan bila [kycStatus] = [KycStatus.rejected].
+  final String? kycRejectionReason;
   final ProfileInfo? profile;
   final AddressInfo? address;
   final BankInfo? bank;
 
   const UserProfile({
+    required this.userId,
     required this.account,
-    required this.isAccountVerified,
+    required this.kycStatus,
+    this.kycRejectionReason,
     this.profile,
     this.address,
     this.bank,
   });
+
+  bool get isAccountVerified => kycStatus == KycStatus.verified;
 }
 
 class AccountInfo {

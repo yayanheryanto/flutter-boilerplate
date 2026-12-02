@@ -1,0 +1,42 @@
+import 'package:emas/core/network/mock/mock_api.dart';
+
+/// Status akun bersama antar mock fitur (auth, KYC, profil), agar perubahan di
+/// satu fitur (mis. submit KYC) terlihat di fitur lain (`GET /profile`).
+///
+/// Hanya untuk mock; disimpan di memori (kembali semula saat aplikasi ditutup).
+abstract final class MockAccountState {
+  /// Setelah submit KYC, status `pending` otomatis menjadi `verified` setelah
+  /// jeda ini — meniru admin menyetujui verifikasi.
+  static const Duration autoApproveAfter = Duration(minutes: 1);
+
+  static final Map<String, String> _kycStatus = {'usr_verified': 'verified'};
+  static final Map<String, DateTime> _pendingSince = {};
+  static final Map<String, Map<String, dynamic>> _kycData = {};
+
+  /// `unverified` | `pending` | `verified` | `rejected`.
+  static String kycStatusOf(String userId) {
+    final since = _pendingSince[userId];
+    if (_kycStatus[userId] == 'pending' && since != null && DateTime.now().difference(since) >= autoApproveAfter) {
+      _kycStatus[userId] = 'verified';
+      _pendingSince.remove(userId);
+    }
+    return _kycStatus[userId] ?? 'unverified';
+  }
+
+  /// Dipanggil mock submit KYC yang berhasil; [data] = body submit.
+  static void markKycPending(String userId, Map<String, dynamic> data) {
+    _kycStatus[userId] = 'pending';
+    _pendingSince[userId] = DateTime.now();
+    _kycData[userId] = Map.of(data)..remove('ktp_image_base64');
+  }
+
+  /// Body submit KYC terakhir milik [userId] (tanpa foto); `null` bila belum.
+  static Map<String, dynamic>? kycDataOf(String userId) => _kycData[userId];
+
+  /// User yang login, dibaca dari access token mock
+  /// (`Bearer mock-access-<user_id>-<timestamp>`, dibuat `AuthMockApi`).
+  static String? userIdFrom(MockRequest req) {
+    final match = RegExp(r'mock-access-(.+)-\d+$').firstMatch(req.header('Authorization') ?? '');
+    return match?.group(1);
+  }
+}

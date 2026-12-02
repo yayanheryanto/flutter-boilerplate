@@ -9,9 +9,6 @@ class AuthEntity extends Equatable {
   final String? refreshToken;
   final DateTime? tokenExpiry;
 
-  /// Sudah lolos verifikasi akun (KYC). `false` → tampilkan kartu verifikasi.
-  final bool isAccountVerified;
-
   const AuthEntity({
     required this.userId,
     required this.email,
@@ -20,7 +17,6 @@ class AuthEntity extends Equatable {
     required this.accessToken,
     this.refreshToken,
     this.tokenExpiry,
-    this.isAccountVerified = false,
   });
 
   bool get isTokenExpired {
@@ -37,6 +33,5 @@ class AuthEntity extends Equatable {
         accessToken,
         refreshToken,
         tokenExpiry,
-        isAccountVerified,
       ];
 }

@@ -121,6 +121,8 @@ import '../../features/npl/presentation/bloc/buy_npl_confirmation/buy_npl_confir
     as _i544;
 import '../../features/npl/presentation/bloc/buy_npl_detail/buy_npl_detail_bloc.dart'
     as _i520;
+import '../../features/profile/data/datasources/profile_local_datasource.dart'
+    as _i9951;
 import '../../features/profile/data/datasources/profile_remote_datasource.dart'
     as _i327;
 import '../../features/profile/data/repositories/profile_repository_impl.dart'
@@ -276,7 +278,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i987.InboxRepositoryImpl(gh<_i94.InboxRemoteDataSource>()),
     );
     gh.lazySingleton<_i894.ProfileRepository>(
-      () => _i334.ProfileRepositoryImpl(gh<_i327.ProfileRemoteDataSource>()),
+      () => _i334.ProfileRepositoryImpl(
+        gh<_i327.ProfileRemoteDataSource>(),
+        gh<_i9951.ProfileLocalDataSource>(),
+      ),
     );
     gh.lazySingleton<_i47.ConnectivityService>(
       () => _i47.ConnectivityServiceImpl(gh<_i895.Connectivity>()),
@@ -358,7 +363,10 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.factory<_i919.KycSubmitCubit>(
-      () => _i919.KycSubmitCubit(gh<_i25.SubmitKycUseCase>()),
+      () => _i919.KycSubmitCubit(
+        gh<_i25.SubmitKycUseCase>(),
+        gh<_i965.CacheKycStatusUseCase>(),
+      ),
     );
     gh.lazySingleton<_i904.ArticleRepository>(
       () => _i473.ArticleRepositoryImpl(gh<_i787.ArticleRemoteDataSource>()),
@@ -366,8 +374,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i821.BankListCubit>(
       () => _i821.BankListCubit(gh<_i369.GetBanksUseCase>()),
     );
+    gh.lazySingleton<_i9951.ProfileLocalDataSource>(
+      () => _i9951.HiveProfileLocalDataSource(),
+    );
     gh.factory<_i965.GetProfileUseCase>(
       () => _i965.GetProfileUseCase(gh<_i894.ProfileRepository>()),
+    );
+    gh.factory<_i965.GetCachedProfileUseCase>(
+      () => _i965.GetCachedProfileUseCase(gh<_i894.ProfileRepository>()),
+    );
+    gh.factory<_i965.CacheKycStatusUseCase>(
+      () => _i965.CacheKycStatusUseCase(gh<_i894.ProfileRepository>()),
     );
     gh.factory<_i911.ForgotPasswordUseCase>(
       () => _i911.ForgotPasswordUseCase(gh<_i788.AuthRepository>()),
@@ -429,7 +446,11 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i244.KtpOcrCubit(gh<_i503.ScanKtpUseCase>()),
     );
     gh.factory<_i72.DashboardBloc>(
-      () => _i72.DashboardBloc(gh<_i26.GetCachedAuthUseCase>()),
+      () => _i72.DashboardBloc(
+        gh<_i26.GetCachedAuthUseCase>(),
+        gh<_i965.GetCachedProfileUseCase>(),
+        gh<_i965.GetProfileUseCase>(),
+      ),
     );
     gh.factory<_i56.ResetPasswordCubit>(
       () => _i56.ResetPasswordCubit(gh<_i911.ResetPasswordUseCase>()),

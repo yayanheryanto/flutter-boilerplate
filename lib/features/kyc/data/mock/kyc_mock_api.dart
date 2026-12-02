@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:emas/core/network/mock/mock_account_state.dart';
 import 'package:emas/core/network/mock/mock_api.dart';
 import 'package:emas/features/kyc/data/datasources/kyc_endpoints.dart';
 import 'package:emas/features/kyc/data/mock/kyc_mock_banks.dart';
@@ -120,6 +121,11 @@ class KycMockApi {
 
     if (_usedNiks.contains(field('id'))) return _ktpAlreadyUsed();
     _usedNiks.add(field('id'));
+
+    // Status akun → pending (terlihat di GET /profile), lalu otomatis
+    // verified setelah MockAccountState.autoApproveAfter.
+    final userId = MockAccountState.userIdFrom(req);
+    if (userId != null) MockAccountState.markKycPending(userId, req.body);
 
     final now = DateTime.now();
     final date = '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';

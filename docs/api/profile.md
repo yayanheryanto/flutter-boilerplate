@@ -6,9 +6,17 @@ mengikuti envelope `{ "reff_no", "response" }` seperti di [auth.md](auth.md).
 
 ## `GET /profile`
 
-Dipanggil saat halaman **Pengaturan Profil** dibuka (bisa tarik untuk
-memuat ulang). Nama & format field KTP/alamat sama dengan OCR KTP dan submit
-verifikasi ([kyc.md](kyc.md)).
+Sumber data akun **dan status verifikasi akun** (`kyc_status`). Dipanggil
+saat:
+
+- halaman **Pengaturan Profil** dibuka (bisa tarik untuk memuat ulang);
+- dashboard dibuka, pull-to-refresh, dan aplikasi kembali dari background —
+  untuk kartu status verifikasi.
+
+Hasil terakhir disimpan di perangkat (Hive `cache_box`, key `profile`) agar
+dashboard bisa menampilkan status seketika / saat offline; cache hanya dipakai
+bila `user_id`-nya sama dengan user yang login. Nama & format field KTP/alamat
+sama dengan OCR KTP dan submit verifikasi ([kyc.md](kyc.md)).
 
 ```json
 {
@@ -18,7 +26,8 @@ verifikasi ([kyc.md](kyc.md)).
     "name": "John Doe",
     "email": "test@gmail.com",
     "phone": "081222222222",
-    "is_account_verified": true,
+    "kyc_status": "verified",
+    "kyc_rejection_reason": null,
     "registered_as": "personal",
     "ktp": {
       "photo_url": null,
@@ -49,6 +58,23 @@ verifikasi ([kyc.md](kyc.md)).
 }
 ```
 
+### `kyc_status`
+
+| Nilai | Arti | Kartu di dashboard |
+|---|---|---|
+| `unverified` | Belum pernah submit verifikasi | "Verifikasi Akun Sekarang!" + tombol Verifikasi |
+| `pending` | Sudah submit, menunggu review | "Verifikasi Sedang Diproses" (tanpa tombol) |
+| `verified` | Lolos verifikasi | Disembunyikan |
+| `rejected` | Ditolak | "Verifikasi Ditolak" + `kyc_rejection_reason` + tombol Verifikasi Ulang |
+
+Nilai lain / tidak ada → dianggap `unverified`. Selama status pertama kali
+dimuat (belum ada cache) kartu tampil sebagai skeleton.
+
+Setelah `POST /kyc/submit` berhasil, aplikasi langsung menyimpan `pending` ke
+cache sehingga dashboard menampilkan "sedang diproses" tanpa menunggu.
+
+### Pemetaan ke halaman Pengaturan Profil
+
 | Bagian di halaman | Sumber |
 |---|---|
 | Informasi Akun | `email`, `phone` |
@@ -63,10 +89,13 @@ verifikasi ([kyc.md](kyc.md)).
 
 ## Skenario mock
 
-User dibaca dari access token mock (`mock-access-<user_id>-…`).
+User dibaca dari access token mock (`mock-access-<user_id>-…`); status
+disimpan bersama di `MockAccountState` (memori).
 
 | Login | Hasil `GET /profile` |
 |---|---|
-| `081222222222` / `Rahasia123` | Profil lengkap (John Doe) |
-| `081234567890` / `Rahasia123` | Hanya data akun; KTP/alamat/bank `null` |
+| `081222222222` / `Rahasia123` | `verified`, profil lengkap (John Doe) |
+| `081234567890` / `Rahasia123` | `unverified`, hanya data akun; KTP/alamat/bank `null` |
+| `081234567890` setelah submit KYC | `pending`, KTP/alamat/bank dari data submit |
+| … 1 menit setelah submit | otomatis `verified` (meniru admin menyetujui) |
 | Tanpa token | 401 |

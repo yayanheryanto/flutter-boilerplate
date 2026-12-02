@@ -51,6 +51,24 @@ class _DashboardView extends StatefulWidget {
 }
 
 class _DashboardViewState extends State<_DashboardView> {
+  /// Kembali dari background → muat ulang status verifikasi (mungkin sudah
+  /// disetujui / ditolak selama aplikasi tidak aktif).
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => context.read<DashboardBloc>().add(const DashboardAccountStatusRequested()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   /// Pull-to-refresh tab Beranda: muat ulang promo & artikel dan tunggu
   /// keduanya selesai agar indikator refresh berhenti tepat waktu.
   Future<void> _refreshHome() async {

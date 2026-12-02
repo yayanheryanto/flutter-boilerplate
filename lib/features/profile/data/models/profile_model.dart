@@ -6,8 +6,11 @@ import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 ///
 /// Nama & format field KTP/alamat sama dengan OCR KTP dan submit verifikasi
 /// (`dob` DD-MM-YYYY, `gender` LAKI-LAKI/PEREMPUAN, `neighborhood_unit` = RT,
-/// `community_unit` = RW). `ktp`, `address`, `bank` bernilai `null` bila akun
-/// belum verifikasi.
+/// `community_unit` = RW). `ktp`, `address`, `bank` bernilai `null` bila data
+/// verifikasi belum ada.
+///
+/// `kyc_status`: `unverified` | `pending` | `verified` | `rejected` — satu-
+/// satunya sumber status verifikasi akun (tidak lagi ada di respons login).
 ///
 /// ```json
 /// {
@@ -15,7 +18,8 @@ import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 ///   "name": "John Doe",
 ///   "email": "test@gmail.com",
 ///   "phone": "081222222222",
-///   "is_account_verified": true,
+///   "kyc_status": "verified",
+///   "kyc_rejection_reason": null,
 ///   "registered_as": "personal",
 ///   "ktp": {
 ///     "photo_url": null,
@@ -52,6 +56,11 @@ class ProfileModel {
   factory ProfileModel.fromJson(Map<String, dynamic> json) => ProfileModel(json);
 
   Map<String, dynamic> toJson() => json;
+
+  String get userId => _str(json, 'user_id');
+
+  /// Salinan dengan `kyc_status` baru (untuk memperbarui cache lokal).
+  ProfileModel withKycStatus(String status) => ProfileModel({...json, 'kyc_status': status});
 
   static final DateFormat _displayDate = DateFormat('d MMMM yyyy', 'id_ID');
 
@@ -91,7 +100,14 @@ class ProfileModel {
         email: _str(json, 'email'),
         phoneNumber: _str(json, 'phone'),
       ),
-      isAccountVerified: json['is_account_verified'] == true,
+      userId: _str(json, 'user_id'),
+      kycStatus: switch (_str(json, 'kyc_status').toLowerCase()) {
+        'pending' => KycStatus.pending,
+        'verified' => KycStatus.verified,
+        'rejected' => KycStatus.rejected,
+        _ => KycStatus.unverified,
+      },
+      kycRejectionReason: _str(json, 'kyc_rejection_reason').isEmpty ? null : _str(json, 'kyc_rejection_reason'),
       profile: ktp == null
           ? null
           : ProfileInfo(
