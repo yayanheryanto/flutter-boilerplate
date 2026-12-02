@@ -44,4 +44,8 @@ class AppRoutes {
   /// Detail promo. Pakai [promoDetailPath] untuk navigasi.
   static const String promoDetail = '/promo/:id';
   static String promoDetailPath(String id) => '/promo/$id';
+
+  /// Detail artikel. Pakai [articleDetailPath] untuk navigasi.
+  static const String articleDetail = '/article/:id';
+  static String articleDetailPath(String id) => '/article/$id';
 }

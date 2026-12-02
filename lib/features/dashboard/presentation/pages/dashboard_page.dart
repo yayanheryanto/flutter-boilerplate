@@ -8,6 +8,8 @@ import 'package:emas/features/auction/presentation/pages/join_auction_page.dart'
 import 'package:emas/features/dashboard/presentation/layouts/dashboard_layout.dart';
 import 'package:emas/features/dashboard/presentation/bloc/dashboard/dashboard_bloc.dart';
 import 'package:emas/features/promo/presentation/bloc/promo_list/promo_list_bloc.dart';
+import 'package:emas/features/article/presentation/bloc/article_list/article_list_bloc.dart';
+import 'package:emas/features/article/presentation/widgets/article_section.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
@@ -31,6 +33,10 @@ class DashboardPage extends StatelessWidget {
         BlocProvider<PromoListBloc>(
           create: (_) => getIt<PromoListBloc>()..add(const PromoListRequested()),
         ),
+        BlocProvider<ArticleListBloc>(
+          create: (_) => getIt<ArticleListBloc>()
+            ..add(const ArticleListRequested(limit: ArticleSection.dashboardLimit)),
+        ),
       ],
       child: const _DashboardView(),
     );
@@ -45,16 +51,21 @@ class _DashboardView extends StatefulWidget {
 }
 
 class _DashboardViewState extends State<_DashboardView> {
-  /// Pull-to-refresh tab Beranda: muat ulang promo dan tunggu selesai
-  /// agar indikator refresh berhenti tepat waktu.
+  /// Pull-to-refresh tab Beranda: muat ulang promo & artikel dan tunggu
+  /// keduanya selesai agar indikator refresh berhenti tepat waktu.
   Future<void> _refreshHome() async {
     final promoBloc = context.read<PromoListBloc>();
-    final done = promoBloc.stream.firstWhere(
+    final articleBloc = context.read<ArticleListBloc>();
+    final promoDone = promoBloc.stream.firstWhere(
       (s) => s is! PromoListLoading && !(s is PromoListLoaded && s.isRefreshing),
+    );
+    final articleDone = articleBloc.stream.firstWhere(
+      (s) => s is! ArticleListLoading && !(s is ArticleListLoaded && s.isRefreshing),
     );
     context.read<DashboardBloc>().add(const DashboardRefreshRequested());
     promoBloc.add(const PromoListRequested());
-    await done;
+    articleBloc.add(const ArticleListRequested(limit: ArticleSection.dashboardLimit));
+    await Future.wait([promoDone, articleDone]);
   }
 
   @override

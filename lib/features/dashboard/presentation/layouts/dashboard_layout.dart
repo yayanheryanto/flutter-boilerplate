@@ -7,6 +7,7 @@ import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/display/app_display.dart';
 import 'package:emas/features/dashboard/presentation/sections/home/category_section.dart';
 import 'package:emas/features/promo/presentation/widgets/promo_carousel.dart';
+import 'package:emas/features/article/presentation/widgets/article_section.dart';
 import 'package:emas/features/dashboard/presentation/sections/home/dashboard_header.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:material_ui/material_ui.dart';
@@ -150,6 +151,11 @@ class DashboardLayout extends StatelessWidget {
               ],
             ),
           ),
+
+          // ===============================================================
+          // ARTIKEL
+          // ===============================================================
+          const SliverToBoxAdapter(child: ArticleSection()),
         ],
       ),
     );

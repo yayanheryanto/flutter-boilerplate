@@ -114,6 +114,18 @@ import '../../features/promo/data/datasources/promo_remote_datasource.dart'
 import '../../features/promo/data/repositories/promo_repository_impl.dart'
     as _i1008;
 import '../../features/promo/di/promo_module.dart' as _i840;
+import '../../features/article/di/article_module.dart' as _i9801;
+import '../../features/article/data/datasources/article_remote_datasource.dart'
+    as _i9802;
+import '../../features/article/domain/repositories/article_repository.dart'
+    as _i9803;
+import '../../features/article/data/repositories/article_repository_impl.dart'
+    as _i9804;
+import '../../features/article/domain/usecases/article_usecases.dart' as _i9805;
+import '../../features/article/presentation/bloc/article_list/article_list_bloc.dart'
+    as _i9806;
+import '../../features/article/presentation/bloc/article_detail/article_detail_bloc.dart'
+    as _i9807;
 import '../../features/promo/domain/repositories/promo_repository.dart'
     as _i536;
 import '../../features/promo/domain/usecases/promo_usecases.dart' as _i999;
@@ -154,6 +166,7 @@ extension GetItInjectableX on _i174.GetIt {
     final kycModule = _$KycModule();
     final profileModule = _$ProfileModule();
     final promoModule = _$PromoModule();
+    final articleModule = _$ArticleModule();
     gh.factory<_i875.AuctionDetailBloc>(() => _i875.AuctionDetailBloc());
     gh.factory<_i847.JoinAuctionBloc>(() => _i847.JoinAuctionBloc());
     gh.factory<_i544.BuyNplConfirmationBloc>(
@@ -238,6 +251,24 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i560.PromoRemoteDataSource>(
       () => promoModule.promoRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i9802.ArticleRemoteDataSource>(
+      () => articleModule.articleRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i9803.ArticleRepository>(
+      () => _i9804.ArticleRepositoryImpl(gh<_i9802.ArticleRemoteDataSource>()),
+    );
+    gh.factory<_i9805.GetArticlesUseCase>(
+      () => _i9805.GetArticlesUseCase(gh<_i9803.ArticleRepository>()),
+    );
+    gh.factory<_i9805.GetArticleDetailUseCase>(
+      () => _i9805.GetArticleDetailUseCase(gh<_i9803.ArticleRepository>()),
+    );
+    gh.factory<_i9806.ArticleListBloc>(
+      () => _i9806.ArticleListBloc(gh<_i9805.GetArticlesUseCase>()),
+    );
+    gh.factory<_i9807.ArticleDetailBloc>(
+      () => _i9807.ArticleDetailBloc(gh<_i9805.GetArticleDetailUseCase>()),
     );
     gh.lazySingleton<_i894.ProfileRepository>(
       () => _i334.ProfileRepositoryImpl(gh<_i327.ProfileRemoteDataSource>()),
@@ -430,3 +461,5 @@ class _$KycModule extends _i671.KycModule {}
 class _$ProfileModule extends _i1051.ProfileModule {}
 
 class _$PromoModule extends _i840.PromoModule {}
+
+class _$ArticleModule extends _i9801.ArticleModule {}

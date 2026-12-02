@@ -17,6 +17,7 @@ import 'package:emas/features/npl/presentation/routes/npl_routes.dart';
 import 'package:emas/features/payment/presentation/routes/payment_routes.dart';
 import 'package:emas/features/profile/presentation/routes/profile_routes.dart';
 import 'package:emas/features/promo/presentation/routes/promo_routes.dart';
+import 'package:emas/features/article/presentation/routes/article_routes.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 
 /// Router aplikasi. Setiap fitur mendefinisikan route-nya sendiri di
@@ -47,6 +48,7 @@ class AppRouter {
         ...paymentRoutes,
         ...profileRoutes,
         ...promoRoutes,
+        ...articleRoutes,
 
         // TODO: ganti placeholder dengan halaman sungguhan.
         GoRoute(
