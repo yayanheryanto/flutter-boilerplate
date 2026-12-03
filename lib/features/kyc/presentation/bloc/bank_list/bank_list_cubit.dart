@@ -20,7 +20,17 @@ class BankListCubit extends Cubit<BankListState> {
     if (isClosed) return;
     result.fold(
       (failure) => emit(BankListFailure(failure.message)),
-      (banks) => emit(BankListLoaded(banks)),
+      (banks) => emit(BankListLoaded(uniqueByName(banks))),
     );
+  }
+
+  /// Dropdown hanya menampilkan nama bank, jadi bank bernama sama (mis.
+  /// BANK MEGA 014 & 426) cukup tampil sekali: yang pertama dari backend.
+  static List<Bank> uniqueByName(List<Bank> banks) {
+    final seen = <String>{};
+    return [
+      for (final bank in banks)
+        if (seen.add(bank.name.trim().toUpperCase())) bank,
+    ];
   }
 }

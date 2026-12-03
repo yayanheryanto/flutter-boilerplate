@@ -113,11 +113,11 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
     final profileBank = _profileBank;
     if (profileBank == null || state is! BankListLoaded) return;
     _profileBank = null;
-    final match = state.banks.where(
-      (b) => profileBank.bankCode.isNotEmpty
-          ? b.code == profileBank.bankCode
-          : b.name.toLowerCase() == profileBank.bankName.toLowerCase(),
-    );
+    // Kode dulu; nama sebagai cadangan (kode bisa tersaring sebagai duplikat).
+    final name = profileBank.bankName.trim().toUpperCase();
+    final match = state.banks.where((b) => profileBank.bankCode.isNotEmpty && b.code == profileBank.bankCode).followedBy(
+          state.banks.where((b) => b.name.trim().toUpperCase() == name),
+        );
     if (match.isNotEmpty) setState(() => _bank = match.first);
   }
 
@@ -201,6 +201,17 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
     );
   }
 
+  Bank? _bankInList(List<Bank> banks) {
+    final bank = _bank;
+    if (bank == null) return null;
+    if (banks.contains(bank)) return bank;
+    final name = bank.name.trim().toUpperCase();
+    for (final b in banks) {
+      if (b.name.trim().toUpperCase() == name) return b;
+    }
+    return null;
+  }
+
   Widget _buildBankDropdown(BankListState listState) {
     final banks = listState.banks;
     return Column(
@@ -214,10 +225,11 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
             BankListLoaded() => 'Pilih nama bank',
           },
           enabled: listState is BankListLoaded,
-          // Nilai harus ada di daftar; bank tersimpan cocok lewat kode bank.
-          value: banks.contains(_bank) ? _bank : null,
+          // Nilai harus ada di daftar; bank tersimpan cocok lewat kode bank,
+          // atau lewat nama bila kodenya tersaring sebagai duplikat.
+          value: _bankInList(banks),
           items: banks,
-          itemLabel: (bank) => bank.label,
+          itemLabel: (bank) => bank.name,
           onChanged: (v) => setState(() {
             _bank = v;
             _resetHolder();

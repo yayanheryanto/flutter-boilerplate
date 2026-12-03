@@ -11,8 +11,8 @@ class Bank extends Equatable {
   /// Nama bank saja (`bank_name_only`), mis. "BANK BNI".
   final String name;
 
-  /// Teks untuk ditampilkan (`bank_code_name`), mis. "009 - BANK BNI". Dipakai
-  /// di dropdown karena beberapa bank bernama sama (mis. BANK MEGA 014 & 426).
+  /// Nama berkode (`bank_code_name`), mis. "009 - BANK BNI". Dropdown memakai
+  /// [name] saja; bank bernama sama ditampilkan sekali (lihat `BankListCubit`).
   final String label;
 
   const Bank({required this.code, required this.name, required this.label});
