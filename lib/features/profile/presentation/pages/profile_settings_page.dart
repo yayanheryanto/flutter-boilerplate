@@ -29,7 +29,7 @@ class ProfileSettingsPage extends StatelessWidget {
         appBar: const AppPageBar(title: 'Pengaturan Profil'),
         body: BlocBuilder<ProfileCubit, ProfileState>(
           builder: (context, state) => switch (state) {
-            ProfileLoading() => const Center(child: CircularProgressIndicator()),
+            ProfileLoading() => const _ProfileSkeleton(),
             ProfileFailure(:final message) => ErrorStateWidget(
                 message: message,
                 onRetry: () => unawaited(context.read<ProfileCubit>().load()),
@@ -159,6 +159,164 @@ class _ProfileContent extends StatelessWidget {
           _FieldRow(label: 'Atas Nama', value: bank.accountHolderName),
         ],
       ],
+    );
+  }
+}
+
+/// Skeleton dengan urutan, jarak, dan tinggi baris yang sama dengan
+/// [_ProfileContent], agar konten tidak "melompat" saat data tampil.
+class _ProfileSkeleton extends StatelessWidget {
+  const _ProfileSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(AppSpacings.md),
+      children: const [
+        // Informasi Akun
+        _SectionHeaderSkeleton(titleWidth: 0.55),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.12, valueWidth: 0.55),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.28, valueWidth: 0.4),
+        _SectionDividerSkeleton(),
+
+        // Informasi Profil
+        _SectionHeaderSkeleton(titleWidth: 0.6),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.42, valueWidth: 0.3),
+        AppSpacer.md(),
+        _KtpPhotoSkeleton(),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.18, valueWidth: 0.45),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.4, valueWidth: 0.5),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.25, valueWidth: 0.25),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.22, valueWidth: 0.3),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.24, valueWidth: 0.35),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.2, valueWidth: 0.4),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.3, valueWidth: 0.15),
+        _SectionDividerSkeleton(),
+
+        // Informasi Alamat
+        _SectionHeaderSkeleton(titleWidth: 0.62),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.14, valueWidth: 0.85),
+        AppSpacer.md(),
+        Row(
+          children: [
+            Expanded(child: _FieldRowSkeleton(labelWidth: 0.15, valueWidth: 0.25)),
+            AppSpacer.md(horizontal: true),
+            Expanded(child: _FieldRowSkeleton(labelWidth: 0.15, valueWidth: 0.25)),
+          ],
+        ),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.18, valueWidth: 0.4),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.12, valueWidth: 0.35),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.22, valueWidth: 0.3),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.2, valueWidth: 0.3),
+        _SectionDividerSkeleton(),
+
+        // Informasi Data Bank
+        _SectionHeaderSkeleton(titleWidth: 0.7),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.1, valueWidth: 0.2),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.3, valueWidth: 0.35),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.2, valueWidth: 0.45),
+      ],
+    );
+  }
+}
+
+/// Judul bagian (kiri) + tombol "Ubah …" berbentuk pil (kanan).
+class _SectionHeaderSkeleton extends StatelessWidget {
+  /// Lebar judul relatif terhadap ruang di kiri tombol.
+  final double titleWidth;
+
+  const _SectionHeaderSkeleton({required this.titleWidth});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: SkeletonLines(widthFactors: [titleWidth])),
+        const SkeletonBox(width: 120, height: 36, borderRadius: AppRadius.full),
+      ],
+    );
+  }
+}
+
+/// Label kecil di atas nilai tebal, seperti [_FieldRow].
+class _FieldRowSkeleton extends StatelessWidget {
+  final double labelWidth;
+  final double valueWidth;
+
+  const _FieldRowSkeleton({required this.labelWidth, required this.valueWidth});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SkeletonLines(widthFactors: [labelWidth], fontSize: 11),
+        const AppSpacer.xxs(),
+        SkeletonLines(widthFactors: [valueWidth]),
+      ],
+    );
+  }
+}
+
+/// Label "Foto KTP" + kotak berbingkai berisi gambar 200×120, seperti [_KtpPhotoField].
+class _KtpPhotoSkeleton extends StatelessWidget {
+  const _KtpPhotoSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SkeletonLines(widthFactors: [0.16], fontSize: 11),
+        const AppSpacer.sm(),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppSpacings.sm),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.neutral200),
+          ),
+          child: const Row(
+            children: [
+              SkeletonBox(width: 200, height: 120),
+              Spacer(),
+              SkeletonBox(width: 72, height: 14),
+              AppSpacer.sm(horizontal: true),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionDividerSkeleton extends StatelessWidget {
+  const _SectionDividerSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacings.lg),
+      child: Divider(height: 1, color: AppColors.neutral200),
     );
   }
 }

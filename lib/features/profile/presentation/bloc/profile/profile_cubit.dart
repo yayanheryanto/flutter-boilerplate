@@ -13,8 +13,9 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   ProfileCubit(this._getProfile) : super(const ProfileLoading());
 
+  /// Pull-to-refresh saat data sudah tampil tidak kembali ke skeleton.
   Future<void> load() async {
-    emit(const ProfileLoading());
+    if (state is! ProfileLoaded) emit(const ProfileLoading());
     final result = await _getProfile();
     if (isClosed) return;
     result.fold(
