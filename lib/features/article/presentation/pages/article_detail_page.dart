@@ -116,34 +116,48 @@ class _ArticleDetailContent extends StatelessWidget {
 class _ArticleDetailSkeleton extends StatelessWidget {
   const _ArticleDetailSkeleton();
 
+  /// Lebar baris tiap paragraf; meniru panjang paragraf yang bervariasi.
+  static const List<List<double>> _paragraphs = [
+    [1, 1, 1, 0.6],
+    [1, 1, 0.85],
+    [1, 1, 1, 1, 0.4],
+    [1, 0.7],
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SkeletonBox(width: double.infinity, height: 28.h, borderRadius: 0),
-        const Padding(
-          padding: EdgeInsets.all(AppSpacings.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SkeletonBox(width: 80, height: 12),
-              AppSpacer.sm(),
-              SkeletonBox(width: double.infinity, height: 24),
-              AppSpacer.xs(),
-              SkeletonBox(width: 220, height: 24),
-              AppSpacer.md(),
-              SkeletonBox(width: 180, height: 12),
-              AppSpacer.lg(),
-              SkeletonBox(width: double.infinity, height: 14),
-              AppSpacer.xs(),
-              SkeletonBox(width: double.infinity, height: 14),
-              AppSpacer.xs(),
-              SkeletonBox(width: 200, height: 14),
-            ],
+    // Urutan & jarak sama dengan _ArticleDetailContent.
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SkeletonBox(width: double.infinity, height: 28.h, borderRadius: 0),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacings.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Kategori (labelMedium).
+                const SkeletonLines(widthFactors: [0.22], fontSize: 12),
+                const AppSpacer.xs(),
+                // Judul (headlineSmall, 2–3 baris).
+                const SkeletonLines(widthFactors: [1, 0.9, 0.45], fontSize: 24),
+                const AppSpacer.sm(),
+                // Penulis · tanggal · waktu baca (bodySmall).
+                const SkeletonLines(widthFactors: [0.6], fontSize: 12),
+                const AppSpacer.md(),
+                const Divider(height: 1, color: AppColors.neutral200),
+                const AppSpacer.md(),
+                for (final lines in _paragraphs) ...[
+                  SkeletonLines(widthFactors: lines, lineHeight: 1.5),
+                  const AppSpacer.md(),
+                ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

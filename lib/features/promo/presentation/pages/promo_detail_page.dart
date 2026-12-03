@@ -154,28 +154,37 @@ class _PromoDetailSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SkeletonBox(width: double.infinity, height: 28.h, borderRadius: 0),
-        const Padding(
-          padding: EdgeInsets.all(AppSpacings.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SkeletonBox(width: 240, height: 24),
-              AppSpacer.sm(),
-              SkeletonBox(width: 180, height: 16),
-              AppSpacer.lg(),
-              SkeletonBox(width: double.infinity, height: 14),
-              AppSpacer.xs(),
-              SkeletonBox(width: double.infinity, height: 14),
-              AppSpacer.xs(),
-              SkeletonBox(width: 200, height: 14),
-            ],
+    // Urutan & jarak sama dengan _PromoDetailContent.
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SkeletonBox(width: double.infinity, height: 28.h, borderRadius: 0),
+          const Padding(
+            padding: EdgeInsets.all(AppSpacings.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Judul (headlineSmall, 2 baris).
+                SkeletonLines(widthFactors: [0.95, 0.55], fontSize: 24),
+                AppSpacer.xs(),
+                // Subjudul.
+                SkeletonLines(widthFactors: [0.75]),
+                AppSpacer.md(),
+                // Badge "Berlaku hingga …".
+                SkeletonBox(width: 210, height: 28, borderRadius: AppRadius.md),
+                AppSpacer.lg(),
+                // Label "Deskripsi" (titleSmall).
+                SkeletonLines(widthFactors: [0.25]),
+                AppSpacer.sm(),
+                // Isi deskripsi.
+                SkeletonLines(widthFactors: [1, 1, 1, 0.8, 1, 1, 0.55]),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

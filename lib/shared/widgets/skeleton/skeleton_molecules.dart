@@ -91,3 +91,43 @@ class SkeletonInfoCard extends StatelessWidget {
     );
   }
 }
+
+/// Placeholder teks beberapa baris yang tinggi tiap barisnya mengikuti teks
+/// asli ([fontSize] × [lineHeight], ikut skala teks sistem), sehingga posisi
+/// konten tidak "melompat" saat data tampil.
+///
+/// [widthFactors]: lebar tiap baris relatif terhadap lebar parent (1.0 = penuh).
+class SkeletonLines extends StatelessWidget {
+  final List<double> widthFactors;
+  final double fontSize;
+  final double lineHeight;
+
+  const SkeletonLines({
+    super.key,
+    required this.widthFactors,
+    this.fontSize = 14,
+    this.lineHeight = 1.3,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.textScalerOf(context).scale(fontSize);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final factor in widthFactors)
+          SizedBox(
+            height: size * lineHeight,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: factor,
+                child: SkeletonBox(width: double.infinity, height: size * 0.8),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
