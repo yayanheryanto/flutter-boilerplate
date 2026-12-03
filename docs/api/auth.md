@@ -157,14 +157,19 @@ Request — seluruh isi form:
   "name": "Dinar Daniswara",
   "phone": "081234567889",
   "email": "dinar@gmail.com",
-  "password": "rahasia123",
-  "password_confirmation": "rahasia123",
+  "password": "Rahasia123!",
+  "password_confirmation": "Rahasia123!",
   "terms_accepted": true
 }
 ```
 
 `phone` sudah dinormalisasi aplikasi ke format `08…` (tanpa spasi/strip,
 `+62`/`62` → `0`). `email` di-lowercase.
+
+Aturan `password`: minimal 8 karakter, berisi huruf kecil, huruf besar, angka,
+dan karakter khusus (selain huruf/angka/spasi). Pesan error:
+*Minimal 8 karakter terdiri dari huruf kecil dan besar, angka, serta karakter khusus*.
+Backend wajib memvalidasi ulang aturan yang sama.
 
 Respons `200`
 
@@ -184,7 +189,7 @@ Respons `200`
 
 | Status | Kapan |
 |---|---|
-| 422 | Validasi gagal / email atau HP sudah terdaftar / konfirmasi password beda / S&K belum disetujui (`errors` per field) |
+| 422 | Validasi gagal / email atau HP sudah terdaftar / password tidak memenuhi aturan / konfirmasi password beda / S&K belum disetujui (`errors` per field) |
 | 500 | Server error |
 
 ### `POST /auth/otp/request`
@@ -385,10 +390,12 @@ Request
 ```json
 {
   "reset_token": "rst_1717000000000",
-  "password": "RahasiaBaru123",
-  "password_confirmation": "RahasiaBaru123"
+  "password": "RahasiaBaru123!",
+  "password_confirmation": "RahasiaBaru123!"
 }
 ```
+
+`password` wajib memenuhi aturan password (sama dengan register).
 
 Respons `200`
 

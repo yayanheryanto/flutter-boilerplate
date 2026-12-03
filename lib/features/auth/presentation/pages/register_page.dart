@@ -212,10 +212,7 @@ class _RegisterPageContentState extends State<_RegisterPageContent> with AppForm
                             textInputAction: TextInputAction.next,
                             validator: AppValidators.compose([
                               AppValidators.required(message: 'Password belum diisi'),
-                              AppValidators.minLength(
-                                8,
-                                message: 'Password minimal 8 karakter',
-                              ),
+                              AppValidators.strongPassword(),
                             ]),
                           ),
                           const AppSpacer.md(),

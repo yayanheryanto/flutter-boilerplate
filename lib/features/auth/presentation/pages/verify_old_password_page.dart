@@ -114,7 +114,8 @@ class _VerifyOldPasswordPageContentState extends State<_VerifyOldPasswordPageCon
                               AppValidators.required(
                                 message: 'Password belum diisi',
                               ),
-                              AppValidators.strongPassword(),
+                              // Password lama tidak divalidasi aturan baru: akun
+                              // lama bisa punya password yang lebih lemah.
                             ]),
                           ),
                           const AppSpacer.xxxl(),

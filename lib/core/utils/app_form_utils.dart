@@ -109,32 +109,25 @@ class AppValidators {
     };
   }
 
+  /// Aturan password baru (register, reset, ubah password).
+  static const String strongPasswordMessage =
+      'Minimal 8 karakter terdiri dari huruf kecil dan besar, angka, serta karakter khusus';
+
+  /// Minimal 8 karakter, huruf kecil, huruf besar, angka, dan karakter khusus
+  /// (apa pun selain huruf/angka/spasi). Satu pesan lengkap untuk semua syarat.
+  static bool isStrongPassword(String v) =>
+      v.length >= 8 &&
+      v.contains(RegExp(r'[a-z]')) &&
+      v.contains(RegExp(r'[A-Z]')) &&
+      v.contains(RegExp(r'\d')) &&
+      v.contains(RegExp(r'[^A-Za-z0-9\s]'));
+
   static String? Function(String?) strongPassword({
-    String message = 'Password harus terdiri dari minimal 6 karakter, huruf besar-kecil, angka, dan simbol',
-    int minLength = 6,
-    bool requireUppercase = true,
-    bool requireLowercase = true,
-    bool requireDigit = true,
-    bool requireSpecial = true,
+    String message = strongPasswordMessage,
   }) {
     return (v) {
       if (v == null || v.isEmpty) return null;
-      if (v.length < minLength) {
-        return 'Password minimal $minLength karakter';
-      }
-      if (requireUppercase && !v.contains(RegExp(r'[A-Z]'))) {
-        return 'Password harus mengandung minimal 1 huruf besar';
-      }
-      if (requireLowercase && !v.contains(RegExp(r'[a-z]'))) {
-        return 'Password harus mengandung minimal 1 huruf kecil';
-      }
-      if (requireDigit && !v.contains(RegExp(r'\d'))) {
-        return 'Password harus mengandung minimal 1 angka';
-      }
-      if (requireSpecial && !v.contains(RegExp(r'[!@#\$%^&*(),.?":{}|<>]'))) {
-        return 'Password harus mengandung minimal 1 simbol';
-      }
-      return null;
+      return isStrongPassword(v) ? null : message;
     };
   }
 

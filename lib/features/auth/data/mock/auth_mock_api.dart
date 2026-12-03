@@ -1,4 +1,5 @@
 import 'package:emas/core/network/mock/mock_api.dart';
+import 'package:emas/core/utils/app_form_utils.dart';
 import 'package:emas/features/auth/data/datasources/auth_endpoints.dart';
 
 /// Backend palsu untuk endpoint auth. Dipakai selama `AppConfig.useMock`.
@@ -248,7 +249,7 @@ class AuthMockApi {
         'email': ['Format email tidak valid']
       else if (emailTaken)
         'email': ['Email sudah terdaftar'],
-      if (password.length < 8) 'password': ['Password minimal 8 karakter'],
+      if (!AppValidators.isStrongPassword(password)) 'password': [AppValidators.strongPasswordMessage],
       if (confirmation != password) 'password_confirmation': ['Konfirmasi password tidak sama'],
       if (!termsAccepted) 'terms_accepted': ['Syarat & Ketentuan wajib disetujui'],
     };
@@ -461,8 +462,8 @@ class AuthMockApi {
     }
 
     final errors = <String, List<String>>{
-      if (password.length < 8)
-        'password': ['Password minimal 8 karakter']
+      if (!AppValidators.isStrongPassword(password))
+        'password': [AppValidators.strongPasswordMessage]
       else if (password == user.password)
         'password': ['Password baru tidak boleh sama dengan password lama'],
       if (confirmation != password) 'password_confirmation': ['Konfirmasi password tidak sama'],

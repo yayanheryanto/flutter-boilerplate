@@ -154,7 +154,6 @@ class _ChangePasswordPageContentState extends State<_ChangePasswordPageContent>
                               AppValidators.required(
                                 message: 'Konfirmasi password belum diisi',
                               ),
-                              AppValidators.strongPassword(),
                               AppValidators.matchesOther(
                                 () => _passwordController.text,
                                 message: 'Password tidak sama',
