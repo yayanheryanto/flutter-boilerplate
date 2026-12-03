@@ -26,9 +26,9 @@ import '../../features/article/domain/repositories/article_repository.dart'
     as _i904;
 import '../../features/article/domain/usecases/article_usecases.dart' as _i200;
 import '../../features/article/presentation/bloc/article_detail/article_detail_cubit.dart'
-    as _i372;
+    as _i830;
 import '../../features/article/presentation/bloc/article_list/article_list_cubit.dart'
-    as _i559;
+    as _i642;
 import '../../features/auction/data/datasources/auction_datasource.dart'
     as _i595;
 import '../../features/auction/data/repositories/auction_repository_impl.dart'
@@ -40,13 +40,13 @@ import '../../features/auction/domain/usecases/get_auction_list_usecase.dart'
 import '../../features/auction/domain/usecases/get_auctions_by_category_usecase.dart'
     as _i687;
 import '../../features/auction/presentation/bloc/auction_detail/auction_detail_cubit.dart'
-    as _i875;
+    as _i906;
 import '../../features/auction/presentation/bloc/auction_list/auction_list_bloc.dart'
     as _i189;
 import '../../features/auction/presentation/bloc/category/category_bloc.dart'
     as _i423;
 import '../../features/auction/presentation/bloc/join_auction/join_auction_cubit.dart'
-    as _i847;
+    as _i332;
 import '../../features/auth/data/datasources/auth_local_datasource.dart'
     as _i992;
 import '../../features/auth/data/datasources/auth_remote_datasource.dart'
@@ -64,7 +64,7 @@ import '../../features/auth/domain/usecases/auth/login_usecase.dart' as _i985;
 import '../../features/auth/domain/usecases/auth/logout_usecase.dart' as _i726;
 import '../../features/auth/domain/usecases/auth/otp_usecase.dart' as _i880;
 import '../../features/auth/domain/usecases/auth/register_usecase.dart' as _i48;
-import '../../features/auth/presentation/bloc/auth_cubit.dart' as _i797;
+import '../../features/auth/presentation/bloc/auth_cubit.dart' as _i52;
 import '../../features/auth/presentation/bloc/forgot_password/forgot_password_cubit.dart'
     as _i951;
 import '../../features/auth/presentation/bloc/login/login_bloc.dart' as _i208;
@@ -74,7 +74,7 @@ import '../../features/auth/presentation/bloc/register/register_bloc.dart'
 import '../../features/auth/presentation/bloc/reset_password/reset_password_cubit.dart'
     as _i56;
 import '../../features/dashboard/presentation/bloc/dashboard/dashboard_cubit.dart'
-    as _i72;
+    as _i112;
 import '../../features/inbox/data/datasources/inbox_remote_datasource.dart'
     as _i94;
 import '../../features/inbox/data/repositories/inbox_repository_impl.dart'
@@ -118,9 +118,9 @@ import '../../features/live_auction/domain/usecases/live_auction_usecases.dart'
 import '../../features/live_auction/presentation/bloc/live_auction_bloc.dart'
     as _i470;
 import '../../features/npl/presentation/bloc/buy_npl_confirmation/buy_npl_confirmation_cubit.dart'
-    as _i544;
+    as _i607;
 import '../../features/npl/presentation/bloc/buy_npl_detail/buy_npl_detail_cubit.dart'
-    as _i520;
+    as _i688;
 import '../../features/profile/data/datasources/profile_local_datasource.dart'
     as _i1046;
 import '../../features/profile/data/datasources/profile_remote_datasource.dart'
@@ -145,9 +145,9 @@ import '../../features/promo/domain/repositories/promo_repository.dart'
     as _i536;
 import '../../features/promo/domain/usecases/promo_usecases.dart' as _i999;
 import '../../features/promo/presentation/bloc/promo_detail/promo_detail_cubit.dart'
-    as _i728;
+    as _i35;
 import '../../features/promo/presentation/bloc/promo_list/promo_list_cubit.dart'
-    as _i172;
+    as _i841;
 import '../bloc/notification_bloc.dart' as _i1015;
 import '../firebase/firebase_services.dart' as _i454;
 import '../firebase/notification_service.dart' as _i650;
@@ -183,12 +183,12 @@ extension GetItInjectableX on _i174.GetIt {
     final kycModule = _$KycModule();
     final profileModule = _$ProfileModule();
     final promoModule = _$PromoModule();
-    gh.factory<_i875.AuctionDetailCubit>(() => _i875.AuctionDetailCubit());
-    gh.factory<_i847.JoinAuctionCubit>(() => _i847.JoinAuctionCubit());
-    gh.factory<_i544.BuyNplConfirmationCubit>(
-      () => _i544.BuyNplConfirmationCubit(),
+    gh.factory<_i906.AuctionDetailCubit>(() => _i906.AuctionDetailCubit());
+    gh.factory<_i332.JoinAuctionCubit>(() => _i332.JoinAuctionCubit());
+    gh.factory<_i607.BuyNplConfirmationCubit>(
+      () => _i607.BuyNplConfirmationCubit(),
     );
-    gh.factory<_i520.BuyNplDetailCubit>(() => _i520.BuyNplDetailCubit());
+    gh.factory<_i688.BuyNplDetailCubit>(() => _i688.BuyNplDetailCubit());
     gh.singleton<_i1005.MockRegistry>(() => mockModule.mockRegistry);
     gh.singleton<_i1053.ApiEnvelopeInterceptor>(
       () => _i1053.ApiEnvelopeInterceptor(),
@@ -425,15 +425,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i200.GetArticleDetailUseCase>(
       () => _i200.GetArticleDetailUseCase(gh<_i904.ArticleRepository>()),
     );
-    gh.factory<_i72.DashboardCubit>(
-      () => _i72.DashboardCubit(
+    gh.factory<_i112.DashboardCubit>(
+      () => _i112.DashboardCubit(
         gh<_i26.GetCachedAuthUseCase>(),
         gh<_i965.GetCachedProfileUseCase>(),
         gh<_i965.GetProfileUseCase>(),
       ),
     );
-    gh.factory<_i728.PromoDetailCubit>(
-      () => _i728.PromoDetailCubit(gh<_i999.GetPromoDetailUseCase>()),
+    gh.factory<_i35.PromoDetailCubit>(
+      () => _i35.PromoDetailCubit(gh<_i999.GetPromoDetailUseCase>()),
     );
     gh.factory<_i208.LoginBloc>(
       () => _i208.LoginBloc(
@@ -442,11 +442,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i454.CrashlyticsService>(),
       ),
     );
-    gh.factory<_i559.ArticleListCubit>(
-      () => _i559.ArticleListCubit(gh<_i200.GetArticlesUseCase>()),
+    gh.factory<_i642.ArticleListCubit>(
+      () => _i642.ArticleListCubit(gh<_i200.GetArticlesUseCase>()),
     );
-    gh.factory<_i797.AuthCubit>(
-      () => _i797.AuthCubit(
+    gh.factory<_i52.AuthCubit>(
+      () => _i52.AuthCubit(
         gh<_i370.LogoutUseCase>(),
         gh<_i370.GetCachedAuthUseCase>(),
         gh<_i454.AnalyticsService>(),
@@ -464,8 +464,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.singleton<_i180.AppRouter>(
       () => _i180.AppRouter(gh<_i26.GetCachedAuthUseCase>()),
     );
-    gh.factory<_i172.PromoListCubit>(
-      () => _i172.PromoListCubit(gh<_i999.GetPromosUseCase>()),
+    gh.factory<_i841.PromoListCubit>(
+      () => _i841.PromoListCubit(gh<_i999.GetPromosUseCase>()),
     );
     gh.factory<_i891.WatchLiveAuctionEventsUseCase>(
       () =>
@@ -485,8 +485,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i891.LeaveLiveAuctionUseCase>(
       () => _i891.LeaveLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()),
     );
-    gh.factory<_i372.ArticleDetailCubit>(
-      () => _i372.ArticleDetailCubit(gh<_i200.GetArticleDetailUseCase>()),
+    gh.factory<_i830.ArticleDetailCubit>(
+      () => _i830.ArticleDetailCubit(gh<_i200.GetArticleDetailUseCase>()),
     );
     gh.factory<_i210.RegisterBloc>(
       () => _i210.RegisterBloc(gh<_i48.RegisterUseCase>()),
