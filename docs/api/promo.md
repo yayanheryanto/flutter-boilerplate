@@ -41,7 +41,7 @@ Respons `200`
 }
 ```
 
-`items` kosong → carousel disembunyikan.
+`items` kosong → area carousel tetap tampil dengan tulisan "Belum ada promo".
 
 ## `GET /promos/{id}`
 

@@ -28,7 +28,8 @@ class PromoCarousel extends StatelessWidget {
         return switch (state) {
           PromoListLoading() => SkeletonBox(width: double.infinity, height: height, borderRadius: 0),
           PromoListFailure(:final message) => _PromoError(height: height, message: message),
-          PromoListLoaded(:final promos) when promos.isEmpty => const SizedBox.shrink(),
+          // Tidak ada promo → area tetap tampil dengan pesan kosong.
+          PromoListLoaded(:final promos) when promos.isEmpty => _PromoEmpty(height: height),
           PromoListLoaded(:final promos) => _PromoPager(promos: promos, height: height),
         };
       },
@@ -137,6 +138,30 @@ class _PromoPagerState extends State<_PromoPager> {
         const AppSpacer.sm(),
         _DotIndicator(count: promos.length, currentIndex: _page),
       ],
+    );
+  }
+}
+
+class _PromoEmpty extends StatelessWidget {
+  final double height;
+
+  const _PromoEmpty({required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      width: double.infinity,
+      color: Colors.grey.shade100,
+      alignment: Alignment.center,
+      child: const Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.local_offer_outlined, color: AppColors.neutral400),
+          AppSpacer.sm(),
+          AppText('Belum ada promo', variant: AppTextVariant.bodySmall, color: AppColors.neutral500),
+        ],
+      ),
     );
   }
 }
