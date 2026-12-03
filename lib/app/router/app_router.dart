@@ -6,6 +6,7 @@ import 'package:injectable/injectable.dart';
 
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/utils/navigator_key.dart';
+import 'package:emas/app/router/user_profile_extra.dart';
 import 'package:emas/features/auction/presentation/routes/auction_routes.dart';
 import 'package:emas/features/auth/domain/usecases/auth/get_cached_usecase.dart';
 import 'package:emas/features/auth/presentation/routes/auth_routes.dart';
@@ -15,6 +16,7 @@ import 'package:emas/features/kyc/presentation/routes/kyc_routes.dart';
 import 'package:emas/features/live_auction/presentation/routes/live_auction_routes.dart';
 import 'package:emas/features/npl/presentation/routes/npl_routes.dart';
 import 'package:emas/features/payment/presentation/routes/payment_routes.dart';
+import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 import 'package:emas/features/profile/presentation/routes/profile_routes.dart';
 import 'package:emas/features/promo/presentation/routes/promo_routes.dart';
 import 'package:emas/features/article/presentation/routes/article_routes.dart';
@@ -118,6 +120,8 @@ class _AppExtraEncoder extends Converter<Object?, Object?> {
       return {'__type': 'AccountType', 'value': input.name};
     }
 
+    if (input is UserProfile) return UserProfileExtra.encode(input);
+
     if (input is Map<String, dynamic>) return input;
     if (input is String || input is int || input is double || input is bool) {
       return input;
@@ -140,6 +144,8 @@ class _AppExtraDecoder extends Converter<Object?, Object?> {
       if (type == 'AccountType') {
         return AccountType.values.byName(input['value'] as String);
       }
+
+      if (type == UserProfileExtra.type) return UserProfileExtra.decode(input);
 
       return input;
     }
