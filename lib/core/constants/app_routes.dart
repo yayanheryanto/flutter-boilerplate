@@ -54,6 +54,9 @@ class AppRoutes {
   static const String promoDetail = '/promo/:id';
   static String promoDetailPath(String id) => '/promo/$id';
 
+  /// Daftar semua artikel ("Lihat Semua" di dashboard).
+  static const String articleList = '/articles';
+
   /// Detail artikel. Pakai [articleDetailPath] untuk navigasi.
   static const String articleDetail = '/article/:id';
   static String articleDetailPath(String id) => '/article/$id';

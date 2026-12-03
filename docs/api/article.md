@@ -13,12 +13,17 @@ Dashboard (tab Beranda) ──GET /articles?limit=3──▶ bagian "Artikel" (3
      │  tap kartu
      ▼
 /article/:id ──GET /articles/{id}──▶ gambar, kategori, judul, penulis, tanggal, isi
+
+Dashboard ── "Lihat Semua" ──▶ /articles ──GET /articles──▶ semua artikel (urut terbaru)
+     tap kartu ──▶ /article/:id
 ```
 
 - Pull-to-refresh di tab Beranda memuat ulang artikel (bersama promo).
 - Saat memuat tampil skeleton; gagal → pesan + tombol "Coba lagi"; daftar
   kosong → bagian Artikel disembunyikan.
-- "Lihat Semua" belum punya halaman (TODO).
+- Halaman semua artikel (`/articles`): kartu sama dengan dashboard, skeleton
+  saat memuat, pull-to-refresh, gagal → pesan + "Coba lagi", kosong →
+  *Belum ada artikel*. Tanpa `limit` (belum ada pagination).
 - Halaman detail selalu mengambil data berdasarkan `id`, jadi bisa dibuka
   langsung lewat deep link `/article/article-1`.
 
@@ -93,5 +98,9 @@ Respons `200` — objek artikel seperti di atas **plus** `content`:
 | `article-2` | FINANSIAL | Mengenal Aset NPL dan Peluangnya bagi Pembeli | 20 Nov 2026 |
 | `article-3` | EDUKASI | Cara Membaca Laporan Kondisi Kendaraan Lelang | 12 Nov 2026 |
 | `article-4` | FINANSIAL | Atur Anggaran Sebelum Menawar: Hitung Biaya Tambahan | 5 Nov 2026 |
+| `article-5` | TIPS | 5 Kesalahan yang Sering Dilakukan Peserta Lelang Baru | 29 Okt 2026 |
+| `article-6` | EDUKASI | Apa Itu Deposit Lelang dan Kapan Dikembalikan? | 21 Okt 2026 |
+| `article-7` | FINANSIAL | Membandingkan Harga Lelang dengan Harga Pasar | 14 Okt 2026 |
+| `article-8` | TIPS | Persiapan Dokumen Setelah Memenangkan Lelang | 6 Okt 2026 |
 
-Dashboard menampilkan 3 teratas. Gambar dari `picsum.photos` (butuh internet).
+Dashboard menampilkan 3 teratas; halaman "Lihat Semua" menampilkan semuanya. Gambar dari `picsum.photos` (butuh internet).

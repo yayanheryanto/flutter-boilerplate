@@ -35,7 +35,7 @@ class ArticleSection extends StatelessWidget {
             const _ArticleHeader(),
             const AppSpacer.sm(),
             ...switch (state) {
-              ArticleListLoading() => List.generate(dashboardLimit, (_) => const _ArticleCardSkeleton()),
+              ArticleListLoading() => List.generate(dashboardLimit, (_) => const ArticleCardSkeleton()),
               ArticleListFailure(:final message) => [
                   _ArticleError(
                     message: message,
@@ -75,9 +75,7 @@ class _ArticleHeader extends StatelessWidget {
           const Spacer(),
           GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () {
-              // TODO: halaman daftar semua artikel.
-            },
+            onTap: () => context.push(AppRoutes.articleList),
             child: const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: AppText(
@@ -164,8 +162,9 @@ class ArticleCard extends StatelessWidget {
   }
 }
 
-class _ArticleCardSkeleton extends StatelessWidget {
-  const _ArticleCardSkeleton();
+/// Placeholder [ArticleCard] saat memuat.
+class ArticleCardSkeleton extends StatelessWidget {
+  const ArticleCardSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {

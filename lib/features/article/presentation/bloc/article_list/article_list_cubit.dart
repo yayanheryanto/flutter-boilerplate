@@ -7,7 +7,8 @@ import 'package:emas/features/article/domain/usecases/article_usecases.dart';
 
 part 'article_list_state.dart';
 
-/// Artikel terbaru untuk bagian "Artikel" di dashboard.
+/// Daftar artikel terbaru: bagian "Artikel" di dashboard (pakai `limit`) dan
+/// halaman semua artikel (tanpa `limit`).
 @injectable
 class ArticleListCubit extends Cubit<ArticleListState> {
   final GetArticlesUseCase _getArticles;
