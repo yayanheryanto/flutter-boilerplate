@@ -6,6 +6,7 @@ import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 import 'package:emas/features/kyc/presentation/kyc_navigation.dart';
 import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
+import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
@@ -17,16 +18,22 @@ import 'package:emas/features/kyc/presentation/widgets/verification_stepper.dart
 import 'package:emas/core/utils/navigation_extension.dart';
 
 class AddressVerificationPage extends StatelessWidget {
-  const AddressVerificationPage({super.key});
+  /// Diisi bila dibuka dari "Ubah Alamat" (lihat [KycProfileEdit]).
+  final UserProfile? editProfile;
+
+  const AddressVerificationPage({super.key, this.editProfile});
 
   @override
   Widget build(BuildContext context) {
-    return const _AddressVerificationContent();
+    return _AddressVerificationContent(editAddress: editProfile?.address, isProfileEdit: editProfile != null);
   }
 }
 
 class _AddressVerificationContent extends StatefulWidget {
-  const _AddressVerificationContent();
+  final AddressInfo? editAddress;
+  final bool isProfileEdit;
+
+  const _AddressVerificationContent({this.editAddress, this.isProfileEdit = false});
 
   @override
   State<_AddressVerificationContent> createState() => _AddressVerificationContentState();
@@ -56,6 +63,11 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
   @override
   void initState() {
     super.initState();
+    final editAddress = widget.editAddress;
+    if (editAddress != null) {
+      _fillFromProfile(editAddress);
+      return;
+    }
     // Isian terakhir (dibuka lagi dari Review) atau, bila belum ada, dari OCR KTP.
     final saved = _draft.address;
     final ktp = _draft.ktp;
@@ -75,6 +87,16 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
     _city = _optionFor(_cityOptions, ktp.city);
     _district = _optionFor(_districtOptions, ktp.district);
     _village = _optionFor(_villageOptions, ktp.village);
+  }
+
+  void _fillFromProfile(AddressInfo address) {
+    _addressController.text = address.address;
+    _rtController.text = address.rt;
+    _rwController.text = address.rw;
+    _province = _optionFor(_provinceOptions, address.province);
+    _city = _optionFor(_cityOptions, address.city);
+    _district = _optionFor(_districtOptions, address.district);
+    _village = _optionFor(_villageOptions, address.subDistrict);
   }
 
   void _fillFromSaved(KycAddressForm saved) {
@@ -112,6 +134,13 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
   }
 
   Future<void> _onSubmit() async {
+    if (widget.isProfileEdit) {
+      if (!validateForm()) return;
+      // TODO(api): kirim perubahan alamat, lalu kembali & muat ulang profil.
+      AppSnackbar.info(context, KycProfileEdit.saveUnavailableMessage);
+      return;
+    }
+
     // Validasi form sementara belum diaktifkan (tombol langsung lanjut);
     // aktifkan dengan: if (!validateForm()) return;
 
@@ -137,7 +166,7 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
     return AppScaffoldWrapper(
       backgroundColor: AppColors.white,
       appBar: AppPageBar(
-        title: 'Verifikasi Akun',
+        title: widget.isProfileEdit ? 'Ubah Alamat' : 'Verifikasi Akun',
         onBack: () => context.popOrGo(),
         elevation: AppElevations.xs,
       ),
@@ -149,7 +178,7 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
             child: Column(
               children: [
                 const AppSpacer.md(),
-                const VerificationStepper(currentStep: 1),
+                if (!widget.isProfileEdit) const VerificationStepper(currentStep: 1),
                 Container(
                   margin: const EdgeInsets.symmetric(
                     horizontal: AppSpacings.md,
@@ -259,7 +288,7 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
                       const AppSpacer.lg(),
 
                       AppButton(
-                        label: 'Lanjut',
+                        label: widget.isProfileEdit ? 'Simpan' : 'Lanjut',
                         onPressed: _onSubmit,
                         borderRadius: 25,
                       ),

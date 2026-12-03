@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:emas/core/constants/app_radius.dart';
+import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
@@ -12,6 +13,7 @@ import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 import 'package:emas/features/profile/presentation/bloc/profile/profile_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 class ProfileSettingsPage extends StatelessWidget {
   const ProfileSettingsPage({super.key});
@@ -50,6 +52,12 @@ class _ProfileContent extends StatelessWidget {
 
   const _ProfileContent({required this.profile});
 
+  /// Buka form KYC dalam mode ubah, terisi data [profile] saat ini.
+  // TODO(api): setelah penyimpanan tersedia, muat ulang profil saat kembali.
+  void _openEdit(BuildContext context, String route) {
+    unawaited(context.push(route, extra: profile));
+  }
+
   @override
   Widget build(BuildContext context) {
     final account = profile.account;
@@ -79,8 +87,8 @@ class _ProfileContent extends StatelessWidget {
         _SectionHeader(
           title: 'Informasi Profil',
           actionLabel: 'Ubah Profil',
-          // TODO: navigasi ke halaman ubah profil
-          onAction: info == null ? null : () {},
+          // Form KYC mode ubah (NIK & foto KTP terkunci).
+          onAction: info == null ? null : () => _openEdit(context, AppRoutes.idCardVerification),
         ),
         const AppSpacer.md(),
         if (info == null)
@@ -112,8 +120,7 @@ class _ProfileContent extends StatelessWidget {
         _SectionHeader(
           title: 'Informasi Alamat',
           actionLabel: 'Ubah Alamat',
-          // TODO: navigasi ke halaman ubah alamat
-          onAction: address == null ? null : () {},
+          onAction: address == null ? null : () => _openEdit(context, AppRoutes.addressVerification),
         ),
         const AppSpacer.md(),
         if (address == null)
@@ -145,8 +152,7 @@ class _ProfileContent extends StatelessWidget {
         _SectionHeader(
           title: 'Informasi Data Bank',
           actionLabel: 'Ubah Data Bank',
-          // TODO: navigasi ke halaman ubah data bank
-          onAction: bank == null ? null : () {},
+          onAction: bank == null ? null : () => _openEdit(context, AppRoutes.bankVerification),
         ),
         const AppSpacer.md(),
         if (bank == null)

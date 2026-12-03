@@ -10,6 +10,7 @@ import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 import 'package:emas/features/kyc/presentation/bloc/ktp_ocr/ktp_ocr_cubit.dart';
 import 'package:emas/features/kyc/presentation/kyc_navigation.dart';
 import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
+import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
 import 'package:emas/core/constants/images.dart';
@@ -32,9 +33,13 @@ import 'package:emas/core/utils/navigation_extension.dart';
 class IdCardVerificationPage extends StatefulWidget {
   final AccountType accountType;
 
+  /// Diisi bila dibuka dari "Ubah Profil" (lihat [KycProfileEdit]).
+  final UserProfile? editProfile;
+
   const IdCardVerificationPage({
     super.key,
     required this.accountType,
+    this.editProfile,
   });
 
   @override
@@ -60,9 +65,17 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
   late final KtpOcrCubit _ocrCubit = getIt<KtpOcrCubit>();
   final _draft = getIt<KycDraftStore>();
 
+  /// Ubah Profil: data dari profil, NIK & foto KTP terkunci, tanpa OCR.
+  bool get _isProfileEdit => widget.editProfile != null;
+
   @override
   void initState() {
     super.initState();
+    final profile = widget.editProfile?.profile;
+    if (profile != null) {
+      _fillFromProfile(profile);
+      return;
+    }
     // Dibuka lagi (mis. "Ubah" dari Review): pulihkan foto, hasil OCR, dan
     // isian terakhir tanpa OCR ulang.
     final ktp = _draft.ktp;
@@ -85,6 +98,17 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
     _kewarganegaraan = identity.nationality;
     _selectedDob = identity.birthDate;
     _dobController.text = identity.birthDate == null ? '' : _dateFormat.format(identity.birthDate!);
+  }
+
+  void _fillFromProfile(ProfileInfo profile) {
+    _nikController.text = profile.nik;
+    _namaController.text = profile.fullName;
+    _tempatLahirController.text = profile.birthPlace;
+    _pekerjaanController.text = profile.occupation;
+    _jenisKelamin = _jenisKelaminOptions.contains(profile.gender) ? profile.gender : null;
+    _kewarganegaraan = _kewarganegaraanOptions.contains(profile.nationality) ? profile.nationality : null;
+    _selectedDob = _dateFormat.tryParse(profile.birthDate);
+    _dobController.text = _selectedDob == null ? '' : _dateFormat.format(_selectedDob!);
   }
 
   String? _genderLabel(KtpGender? gender) => switch (gender) {
@@ -223,6 +247,12 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
     // Semua field wajib diisi; error tampil di bawah field yang kosong.
     if (!validateForm()) return;
 
+    if (_isProfileEdit) {
+      // TODO(api): kirim perubahan profil, lalu kembali & muat ulang profil.
+      AppSnackbar.info(context, KycProfileEdit.saveUnavailableMessage);
+      return;
+    }
+
     _draft.identity = KycIdentityForm(
       nik: _nikController.text.trim(),
       name: _namaController.text.trim(),
@@ -256,14 +286,14 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
   Widget _buildPage(BuildContext context, KtpOcrState ocrState) {
     final isScanning = ocrState is KtpOcrScanning;
     // Field (selain foto) baru aktif setelah foto KTP berhasil dibaca.
-    final formEnabled = !isScanning && ocrState.lastSuccess != null;
+    final formEnabled = _isProfileEdit || (!isScanning && ocrState.lastSuccess != null);
 
     return Stack(
       children: [
         AppScaffoldWrapper(
       backgroundColor: AppColors.white,
       appBar: AppPageBar(
-        title: 'Verifikasi Akun',
+        title: _isProfileEdit ? 'Ubah Profil' : 'Verifikasi Akun',
         onBack: () => context.popOrGo(),
         elevation: AppElevations.xs,
       ),
@@ -275,10 +305,11 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
             child: Column(
               children: [
                 const AppSpacer.md(),
-                VerificationStepper(
-                  currentStep: 0,
-                  accountType: widget.accountType,
-                ),
+                if (!_isProfileEdit)
+                  VerificationStepper(
+                    currentStep: 0,
+                    accountType: widget.accountType,
+                  ),
                 Container(
                   margin: const EdgeInsets.symmetric(
                     horizontal: AppSpacings.md,
@@ -289,13 +320,16 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                     children: [
                       const AppSpacer.sm(),
                       // Card with photo
-                      _KtpPhotoCard(
-                        photo: _ktpPhoto,
-                        // Saat OCR, loading layar penuh yang tampil.
-                        isLoading: _isLoadingPhoto && !isScanning,
-                        onTap: _showPhotoPicker,
-                        accountType: widget.accountType,
-                      ),
+                      if (_isProfileEdit)
+                        _KtpPhotoReadOnlyCard(photoUrl: widget.editProfile?.profile?.ktpPhotoUrl)
+                      else
+                        _KtpPhotoCard(
+                          photo: _ktpPhoto,
+                          // Saat OCR, loading layar penuh yang tampil.
+                          isLoading: _isLoadingPhoto && !isScanning,
+                          onTap: _showPhotoPicker,
+                          accountType: widget.accountType,
+                        ),
                       const AppSpacer.lg(),
 
                       // NIK
@@ -392,7 +426,7 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                       ),
                       const AppSpacer.xl(),
                       AppButton(
-                        label: 'Lanjut',
+                        label: _isProfileEdit ? 'Simpan' : 'Lanjut',
                         onPressed: formEnabled ? _onSubmit : null,
                         borderRadius: 25,
                       ),
@@ -504,6 +538,62 @@ class _KtpPhotoCard extends StatelessWidget {
             borderColor: AppColors.primary500,
             borderWidth: 1,
             borderRadius: 25,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── KTP Photo (Ubah Profil, tidak bisa diganti) ──────────────────────────────
+
+class _KtpPhotoReadOnlyCard extends StatelessWidget {
+  final String? photoUrl;
+
+  const _KtpPhotoReadOnlyCard({this.photoUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholder = Image.asset(Images.placeholderIdCard, fit: BoxFit.contain);
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFDF6EE),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.neutral200, width: 0.8),
+      ),
+      padding: const EdgeInsets.all(AppSpacings.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const AppText(
+            'Foto KTP',
+            variant: AppTextVariant.titleMedium,
+            fontWeight: FontWeight.bold,
+          ),
+          const AppSpacer.md(),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              child: SizedBox(
+                height: 18.h,
+                width: 58.w,
+                child: photoUrl == null
+                    ? placeholder
+                    : Image.network(
+                        photoUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => placeholder,
+                      ),
+              ),
+            ),
+          ),
+          const AppSpacer.md(),
+          const AppText(
+            'Foto KTP dan NIK tidak dapat diubah.',
+            variant: AppTextVariant.bodySmall,
+            color: AppColors.textLabel,
           ),
         ],
       ),

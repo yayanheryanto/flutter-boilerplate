@@ -11,6 +11,7 @@ import 'package:emas/features/kyc/presentation/bloc/bank_inquiry/bank_inquiry_cu
 import 'package:emas/features/kyc/presentation/bloc/bank_list/bank_list_cubit.dart';
 import 'package:emas/features/kyc/presentation/kyc_navigation.dart';
 import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
+import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 import 'package:emas/shared/widgets/loading/app_loading.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
@@ -24,16 +25,21 @@ import 'package:emas/features/kyc/presentation/widgets/verification_stepper.dart
 import 'package:emas/core/utils/navigation_extension.dart';
 
 class BankVerificationPage extends StatelessWidget {
-  const BankVerificationPage({super.key});
+  /// Diisi bila dibuka dari "Ubah Data Bank" (lihat [KycProfileEdit]).
+  final UserProfile? editProfile;
+
+  const BankVerificationPage({super.key, this.editProfile});
 
   @override
   Widget build(BuildContext context) {
-    return const _BankVerificationContent();
+    return _BankVerificationContent(editProfile: editProfile);
   }
 }
 
 class _BankVerificationContent extends StatefulWidget {
-  const _BankVerificationContent();
+  final UserProfile? editProfile;
+
+  const _BankVerificationContent({this.editProfile});
 
   @override
   State<_BankVerificationContent> createState() => _BankVerificationContentState();
@@ -54,10 +60,27 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
   /// Atas Nama baru diwajibkan saat Lanjut, bukan saat Cek Rekening.
   bool _requireHolder = false;
 
+  bool get _isProfileEdit => widget.editProfile != null;
+
+  /// Ubah Data Bank: rekening tersimpan dianggap sudah dicek sampai bank
+  /// atau nomor rekening diubah.
+  bool _holderFromProfile = false;
+
+  /// Bank dari profil; dicocokkan ke daftar bank setelah daftar dimuat.
+  BankInfo? _profileBank;
+
   @override
   void initState() {
     super.initState();
     unawaited(_bankListCubit.load());
+    final profileBank = widget.editProfile?.bank;
+    if (profileBank != null) {
+      _profileBank = profileBank;
+      _accountNoController.text = profileBank.accountNumber;
+      _accountNameController.text = profileBank.accountHolderName;
+      _holderFromProfile = true;
+      return;
+    }
     // Dibuka lagi dari Review: tampilkan rekening yang sudah dicek.
     final saved = _draft.bank;
     if (saved != null) {
@@ -80,14 +103,29 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
   /// Bank / nomor rekening berubah → nama pemilik lama tidak berlaku lagi.
   void _resetHolder() {
     _inquiry = null;
+    _holderFromProfile = false;
     if (_accountNameController.text.isNotEmpty) _accountNameController.clear();
+  }
+
+  /// Pilih bank profil di dropdown setelah daftar bank dimuat (cocok lewat
+  /// kode bank, atau nama bila kode tidak ada).
+  void _onBankListState(BuildContext context, BankListState state) {
+    final profileBank = _profileBank;
+    if (profileBank == null || state is! BankListLoaded) return;
+    _profileBank = null;
+    final match = state.banks.where(
+      (b) => profileBank.bankCode.isNotEmpty
+          ? b.code == profileBank.bankCode
+          : b.name.toLowerCase() == profileBank.bankName.toLowerCase(),
+    );
+    if (match.isNotEmpty) setState(() => _bank = match.first);
   }
 
   /// Tombol "Cek Rekening" di suffix Nomor Rekening.
   Future<void> _onCheckAccount() async {
     _requireHolder = false;
     if (!validateForm()) return;
-    final nik = _draft.nik;
+    final nik = widget.editProfile?.profile?.nik ?? _draft.nik;
     if (nik == null) {
       await AppErrorDialog.show(context, message: 'Data KTP belum lengkap. Silakan ulangi verifikasi KTP.');
       return;
@@ -103,6 +141,11 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
   Future<void> _onSubmit() async {
     _requireHolder = true;
     if (!validateForm()) return;
+    if (_isProfileEdit) {
+      // TODO(api): kirim perubahan rekening, lalu kembali & muat ulang profil.
+      AppSnackbar.info(context, KycProfileEdit.saveUnavailableMessage);
+      return;
+    }
     final inquiry = _inquiry;
     if (inquiry == null) {
       // Cadangan bila error di field Atas Nama (nonaktif) tidak tampil.
@@ -196,7 +239,7 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
     return AppScaffoldWrapper(
       backgroundColor: AppColors.white,
       appBar: AppPageBar(
-        title: 'Verifikasi Akun',
+        title: _isProfileEdit ? 'Ubah Data Bank' : 'Verifikasi Akun',
         onBack: () => context.popOrGo(),
         elevation: AppElevations.xs,
       ),
@@ -208,7 +251,7 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
             child: Column(
               children: [
                 const AppSpacer.md(),
-                const VerificationStepper(currentStep: 2),
+                if (!_isProfileEdit) const VerificationStepper(currentStep: 2),
                 Container(
                   margin: const EdgeInsets.symmetric(
                     horizontal: AppSpacings.md,
@@ -231,8 +274,9 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
                       ),
                       const AppSpacer.md(),
 
-                      BlocBuilder<BankListCubit, BankListState>(
+                      BlocConsumer<BankListCubit, BankListState>(
                         bloc: _bankListCubit,
+                        listener: _onBankListState,
                         builder: (context, listState) => _buildBankDropdown(listState),
                       ),
                       const AppSpacer.md(),
@@ -267,14 +311,15 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
                         label: 'Atas Nama',
                         hint: 'Terisi otomatis setelah cek rekening',
                         enabled: false,
-                        validator: (_) =>
-                            _requireHolder && _inquiry == null ? 'Silakan cek rekening terlebih dahulu' : null,
+                        validator: (_) => _requireHolder && _inquiry == null && !_holderFromProfile
+                            ? 'Silakan cek rekening terlebih dahulu'
+                            : null,
                       ),
 
                       const AppSpacer.lg(),
 
                       AppButton(
-                        label: 'Lanjut',
+                        label: _isProfileEdit ? 'Simpan' : 'Lanjut',
                         onPressed: _onSubmit,
                         borderRadius: 25,
                       ),

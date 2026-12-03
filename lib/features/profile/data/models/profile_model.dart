@@ -142,6 +142,7 @@ class ProfileModel {
       bank: bank == null
           ? null
           : BankInfo(
+              bankCode: _str(bank, 'bank_code'),
               bankName: _str(bank, 'bank_name'),
               accountNumber: _str(bank, 'bank_account'),
               accountHolderName: _str(bank, 'bank_account_name'),

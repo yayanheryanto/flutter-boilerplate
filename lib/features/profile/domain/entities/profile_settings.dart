@@ -110,11 +110,14 @@ class AddressInfo {
 }
 
 class BankInfo {
+  /// Kode bank 3 digit (`bank_code`); kosong bila backend tidak mengirim.
+  final String bankCode;
   final String bankName;
   final String accountNumber;
   final String accountHolderName;
 
   const BankInfo({
+    this.bankCode = '',
     required this.bankName,
     required this.accountNumber,
     required this.accountHolderName,
