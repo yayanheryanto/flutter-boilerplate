@@ -6,7 +6,7 @@ import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/responsive/responsive_context_extension.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
-import 'package:emas/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:emas/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:emas/features/auth/domain/entities/otp_purpose.dart';
 import 'package:emas/features/auth/presentation/models/otp_page_args.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
@@ -23,9 +23,9 @@ class VerifyOldPasswordPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      // Tanpa AuthCheckCacheRequested: user di halaman ini sudah login, dan
+      // Tanpa checkCache(): user di halaman ini sudah login, dan
       // listener AuthAuthenticated di bawah akan langsung melempar ke dashboard.
-      create: (_) => getIt<AuthBloc>(),
+      create: (_) => getIt<AuthCubit>(),
       child: const _VerifyOldPasswordPageContent(),
     );
   }
@@ -73,7 +73,7 @@ class _VerifyOldPasswordPageContentState extends State<_VerifyOldPasswordPageCon
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const AppSpacer.md(),
-              BlocConsumer<AuthBloc, AuthState>(
+              BlocConsumer<AuthCubit, AuthState>(
                 listener: (context, state) {
                   if (state is AuthAuthenticated) {
                     context.go(AppRoutes.dashboard);

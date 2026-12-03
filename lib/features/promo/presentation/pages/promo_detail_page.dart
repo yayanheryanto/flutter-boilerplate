@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -7,7 +9,7 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/promo/domain/entities/promo.dart';
-import 'package:emas/features/promo/presentation/bloc/promo_detail/promo_detail_bloc.dart';
+import 'package:emas/features/promo/presentation/bloc/promo_detail/promo_detail_cubit.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
@@ -22,17 +24,21 @@ class PromoDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<PromoDetailBloc>()..add(PromoDetailRequested(promoId)),
+      create: (_) {
+        final cubit = getIt<PromoDetailCubit>();
+        unawaited(cubit.load(promoId));
+        return cubit;
+      },
       child: AppScaffoldWrapper(
         backgroundColor: AppColors.white,
         appBar: const AppPageBar(title: 'Detail Promo'),
-        body: BlocBuilder<PromoDetailBloc, PromoDetailState>(
+        body: BlocBuilder<PromoDetailCubit, PromoDetailState>(
           builder: (context, state) {
             return switch (state) {
               PromoDetailLoading() => const _PromoDetailSkeleton(),
               PromoDetailFailure(:final message) => ErrorStateWidget(
                   message: message,
-                  onRetry: () => context.read<PromoDetailBloc>().add(PromoDetailRequested(promoId)),
+                  onRetry: () => unawaited(context.read<PromoDetailCubit>().load(promoId)),
                 ),
               PromoDetailLoaded(:final promo) => _PromoDetailContent(promo: promo),
             };

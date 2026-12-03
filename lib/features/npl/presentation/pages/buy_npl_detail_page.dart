@@ -10,7 +10,7 @@ import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:emas/core/di/injection.dart';
-import 'package:emas/features/npl/presentation/bloc/buy_npl_detail/buy_npl_detail_bloc.dart';
+import 'package:emas/features/npl/presentation/bloc/buy_npl_detail/buy_npl_detail_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -74,8 +74,8 @@ class BuyNplDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<BuyNplDetailBloc>()..add(const BuyNplDetailStarted()),
-      child: BlocBuilder<BuyNplDetailBloc, BuyNplDetailState>(
+      create: (_) => getIt<BuyNplDetailCubit>()..start(),
+      child: BlocBuilder<BuyNplDetailCubit, BuyNplDetailState>(
         builder: (context, state) => AppScaffoldWrapper(
           backgroundColor: AppColors.neutral50,
           appBar: const AppPageBar(title: 'Beli NPL'),

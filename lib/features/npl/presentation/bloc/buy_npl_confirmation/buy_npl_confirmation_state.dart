@@ -1,4 +1,4 @@
-part of 'buy_npl_confirmation_bloc.dart';
+part of 'buy_npl_confirmation_cubit.dart';
 
 class BuyNplConfirmationState extends Equatable {
   final PaymentMethod? selectedMethod;

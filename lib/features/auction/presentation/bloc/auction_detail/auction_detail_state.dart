@@ -1,4 +1,4 @@
-part of 'auction_detail_bloc.dart';
+part of 'auction_detail_cubit.dart';
 
 enum AuctionDetailStatus { initial, loaded }
 

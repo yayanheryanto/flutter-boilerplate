@@ -3,7 +3,7 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
 import 'package:emas/features/payment/domain/entities/payment_method.dart';
-import 'package:emas/features/npl/presentation/bloc/buy_npl_confirmation/buy_npl_confirmation_bloc.dart';
+import 'package:emas/features/npl/presentation/bloc/buy_npl_confirmation/buy_npl_confirmation_cubit.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
@@ -74,11 +74,9 @@ class _BuyNplConfirmationPageState extends State<BuyNplConfirmationPage> {
             .map(
               (method) => _PaymentMethodTile(
                 method: method,
-                selected: blocContext.read<BuyNplConfirmationBloc>().state.selectedMethod?.id == method.id,
+                selected: blocContext.read<BuyNplConfirmationCubit>().state.selectedMethod?.id == method.id,
                 onTap: () {
-                  blocContext.read<BuyNplConfirmationBloc>().add(
-                        PaymentMethodSelected(method),
-                      );
+                  blocContext.read<BuyNplConfirmationCubit>().selectPaymentMethod(method);
 
                   blocContext.pop();
                 },
@@ -91,9 +89,9 @@ class _BuyNplConfirmationPageState extends State<BuyNplConfirmationPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<BuyNplConfirmationBloc>(
-      create: (_) => getIt<BuyNplConfirmationBloc>(),
-      child: BlocBuilder<BuyNplConfirmationBloc, BuyNplConfirmationState>(
+    return BlocProvider<BuyNplConfirmationCubit>(
+      create: (_) => getIt<BuyNplConfirmationCubit>(),
+      child: BlocBuilder<BuyNplConfirmationCubit, BuyNplConfirmationState>(
         builder: (context, state) {
           return AppScaffoldWrapper(
             backgroundColor: AppColors.white,
@@ -156,11 +154,7 @@ class _BuyNplConfirmationPageState extends State<BuyNplConfirmationPage> {
                   agreeToTerms: state.agreeToTerms,
                   canPay: state.canPay,
                   onAgreeChanged: (value) {
-                    context.read<BuyNplConfirmationBloc>().add(
-                          PaymentTermsChanged(
-                            value ?? false,
-                          ),
-                        );
+                    context.read<BuyNplConfirmationCubit>().setAgreeToTerms(value ?? false);
                   },
                   onPay: state.canPay
                       ? () {

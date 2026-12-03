@@ -1,4 +1,4 @@
-part of 'join_auction_bloc.dart';
+part of 'join_auction_cubit.dart';
 
 class JoinAuctionState extends Equatable {
   final AuctionCategory selectedCategory;

@@ -8,13 +8,13 @@ import 'package:sizer/sizer.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/features/promo/domain/entities/promo.dart';
-import 'package:emas/features/promo/presentation/bloc/promo_list/promo_list_bloc.dart';
+import 'package:emas/features/promo/presentation/bloc/promo_list/promo_list_cubit.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 
 /// Carousel gambar promo (auto-slide). Tap gambar → halaman detail promo.
 ///
-/// Membutuhkan [PromoListBloc] di atasnya (disediakan `DashboardPage`
+/// Membutuhkan [PromoListCubit] di atasnya (disediakan `DashboardPage`
 /// agar pull-to-refresh dashboard juga memuat ulang promo).
 class PromoCarousel extends StatelessWidget {
   const PromoCarousel({super.key});
@@ -23,7 +23,7 @@ class PromoCarousel extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = 28.h;
 
-    return BlocBuilder<PromoListBloc, PromoListState>(
+    return BlocBuilder<PromoListCubit, PromoListState>(
       builder: (context, state) {
         return switch (state) {
           PromoListLoading() => SkeletonBox(width: double.infinity, height: height, borderRadius: 0),
@@ -186,7 +186,7 @@ class _PromoError extends StatelessWidget {
           const AppSpacer.sm(),
           AppText(message, variant: AppTextVariant.bodySmall, color: AppColors.neutral500),
           TextButton(
-            onPressed: () => context.read<PromoListBloc>().add(const PromoListRequested()),
+            onPressed: () => unawaited(context.read<PromoListCubit>().load()),
             child: const Text('Coba lagi'),
           ),
         ],

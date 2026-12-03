@@ -7,7 +7,7 @@ import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:emas/core/di/injection.dart';
-import 'package:emas/features/auction/presentation/bloc/auction_detail/auction_detail_bloc.dart';
+import 'package:emas/features/auction/presentation/bloc/auction_detail/auction_detail_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -19,8 +19,8 @@ class AuctionDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<AuctionDetailBloc>()..add(const AuctionDetailStarted()),
-      child: BlocBuilder<AuctionDetailBloc, AuctionDetailState>(
+      create: (_) => getIt<AuctionDetailCubit>()..start(),
+      child: BlocBuilder<AuctionDetailCubit, AuctionDetailState>(
         builder: (context, state) => AppScaffoldWrapper(
           backgroundColor: AppColors.neutral50,
           appBar: const AppPageBar(title: 'Live Auction'),

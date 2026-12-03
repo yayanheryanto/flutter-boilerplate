@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/images.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
@@ -5,7 +7,7 @@ import 'package:emas/shared/widgets/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:emas/features/dashboard/presentation/bloc/dashboard/dashboard_bloc.dart';
+import 'package:emas/features/dashboard/presentation/bloc/dashboard/dashboard_cubit.dart';
 import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 import 'package:go_router/go_router.dart';
 
@@ -106,7 +108,7 @@ class _CategoryItem extends StatelessWidget {
 }
 
 /// Syarat memakai menu lelang (Mobil / Motor / Elektronik), dari status akun
-/// di [DashboardBloc] (`GET /profile`):
+/// di [DashboardCubit] (`GET /profile`):
 /// 1. akun dibekukan → popup akun dibekukan (sama seperti login);
 /// 2. belum verifikasi (`unverified` / `rejected`) → popup ajakan verifikasi
 ///    dengan tombol Tutup & Verifikasi;
@@ -115,8 +117,8 @@ class _CategoryItem extends StatelessWidget {
 ///
 /// `true` bila boleh lanjut.
 Future<bool> _ensureCanUseAuction(BuildContext context) async {
-  final bloc = context.read<DashboardBloc>();
-  final state = bloc.state;
+  final cubit = context.read<DashboardCubit>();
+  final state = cubit.state;
 
   if (state.accountStatus == AccountStatus.suspended) {
     await AppErrorDialog.show(
@@ -151,7 +153,7 @@ Future<bool> _ensureCanUseAuction(BuildContext context) async {
       );
       return false;
     case null:
-      bloc.add(const DashboardAccountStatusRequested());
+      unawaited(cubit.loadAccountStatus());
       await AppErrorDialog.show(
         context,
         message: 'Status akun belum termuat. Silakan coba lagi beberapa saat.',

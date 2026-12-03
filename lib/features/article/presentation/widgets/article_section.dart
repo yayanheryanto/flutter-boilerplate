@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,14 +8,14 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/features/article/domain/entities/article.dart';
-import 'package:emas/features/article/presentation/bloc/article_list/article_list_bloc.dart';
+import 'package:emas/features/article/presentation/bloc/article_list/article_list_cubit.dart';
 import 'package:emas/features/article/presentation/widgets/article_meta.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 
 /// Bagian "Artikel" di tab Beranda: judul + daftar artikel terbaru.
 ///
-/// Butuh [ArticleListBloc] di atasnya (disediakan `DashboardPage`).
+/// Butuh [ArticleListCubit] di atasnya (disediakan `DashboardPage`).
 class ArticleSection extends StatelessWidget {
   /// Jumlah artikel yang ditampilkan di dashboard.
   static const int dashboardLimit = 3;
@@ -22,7 +24,7 @@ class ArticleSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ArticleListBloc, ArticleListState>(
+    return BlocBuilder<ArticleListCubit, ArticleListState>(
       builder: (context, state) {
         // Tidak ada artikel → bagian disembunyikan seluruhnya.
         if (state is ArticleListLoaded && state.articles.isEmpty) return const SizedBox.shrink();
@@ -37,9 +39,7 @@ class ArticleSection extends StatelessWidget {
               ArticleListFailure(:final message) => [
                   _ArticleError(
                     message: message,
-                    onRetry: () => context
-                        .read<ArticleListBloc>()
-                        .add(const ArticleListRequested(limit: dashboardLimit)),
+                    onRetry: () => unawaited(context.read<ArticleListCubit>().load(limit: dashboardLimit)),
                   ),
                 ],
               ArticleListLoaded(:final articles) => articles.map((a) => ArticleCard(article: a)),

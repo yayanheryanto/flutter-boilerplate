@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sizer/sizer.dart';
@@ -5,7 +7,7 @@ import 'package:sizer/sizer.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/article/domain/entities/article.dart';
-import 'package:emas/features/article/presentation/bloc/article_detail/article_detail_bloc.dart';
+import 'package:emas/features/article/presentation/bloc/article_detail/article_detail_cubit.dart';
 import 'package:emas/features/article/presentation/widgets/article_meta.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
@@ -21,17 +23,21 @@ class ArticleDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<ArticleDetailBloc>()..add(ArticleDetailRequested(articleId)),
+      create: (_) {
+        final cubit = getIt<ArticleDetailCubit>();
+        unawaited(cubit.load(articleId));
+        return cubit;
+      },
       child: AppScaffoldWrapper(
         backgroundColor: AppColors.white,
         appBar: const AppPageBar(title: 'Artikel'),
-        body: BlocBuilder<ArticleDetailBloc, ArticleDetailState>(
+        body: BlocBuilder<ArticleDetailCubit, ArticleDetailState>(
           builder: (context, state) {
             return switch (state) {
               ArticleDetailLoading() => const _ArticleDetailSkeleton(),
               ArticleDetailFailure(:final message) => ErrorStateWidget(
                   message: message,
-                  onRetry: () => context.read<ArticleDetailBloc>().add(ArticleDetailRequested(articleId)),
+                  onRetry: () => unawaited(context.read<ArticleDetailCubit>().load(articleId)),
                 ),
               ArticleDetailLoaded(:final article) => _ArticleDetailContent(article: article),
             };

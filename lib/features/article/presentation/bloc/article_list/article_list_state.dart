@@ -1,4 +1,4 @@
-part of 'article_list_bloc.dart';
+part of 'article_list_cubit.dart';
 
 sealed class ArticleListState extends Equatable {
   const ArticleListState();

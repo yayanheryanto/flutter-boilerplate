@@ -1,4 +1,4 @@
-part of 'promo_detail_bloc.dart';
+part of 'promo_detail_cubit.dart';
 
 sealed class PromoDetailState extends Equatable {
   const PromoDetailState();

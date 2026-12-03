@@ -5,28 +5,27 @@ import 'package:injectable/injectable.dart';
 import 'package:emas/features/article/domain/entities/article.dart';
 import 'package:emas/features/article/domain/usecases/article_usecases.dart';
 
-part 'article_list_event.dart';
 part 'article_list_state.dart';
 
 /// Artikel terbaru untuk bagian "Artikel" di dashboard.
 @injectable
-class ArticleListBloc extends Bloc<ArticleListEvent, ArticleListState> {
+class ArticleListCubit extends Cubit<ArticleListState> {
   final GetArticlesUseCase _getArticles;
 
-  ArticleListBloc(this._getArticles) : super(const ArticleListLoading()) {
-    on<ArticleListRequested>(_onRequested);
-  }
+  ArticleListCubit(this._getArticles) : super(const ArticleListLoading());
 
-  Future<void> _onRequested(ArticleListRequested event, Emitter<ArticleListState> emit) async {
+  /// Muat (atau muat ulang) daftar. [limit] = jumlah maksimal.
+  Future<void> load({int? limit}) async {
     final current = state;
-    // Saat pull-to-refresh, artikel lama tetap tampil (tanpa skeleton).
+    // Saat pull-to-refresh, data lama tetap tampil (tanpa skeleton).
     if (current is ArticleListLoaded) {
       emit(current.copyWith(isRefreshing: true));
     } else {
       emit(const ArticleListLoading());
     }
 
-    final result = await _getArticles(event.limit);
+    final result = await _getArticles(limit);
+    if (isClosed) return;
 
     result.fold(
       (failure) => emit(
@@ -35,7 +34,7 @@ class ArticleListBloc extends Bloc<ArticleListEvent, ArticleListState> {
             ? current.copyWith(isRefreshing: false)
             : ArticleListFailure(failure.message),
       ),
-      (articles) => emit(ArticleListLoaded(articles)),
+      (items) => emit(ArticleListLoaded(items)),
     );
   }
 }

@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:emas/features/dashboard/presentation/bloc/dashboard/dashboard_bloc.dart';
+import 'package:emas/features/dashboard/presentation/bloc/dashboard/dashboard_cubit.dart';
 import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 
 import 'package:emas/features/dashboard/presentation/dummy/home_dummy_data.dart';
@@ -180,7 +180,7 @@ class _VerificationBannerSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (status, reason, loading) = context.select<DashboardBloc, (KycStatus?, String?, bool)>(
+    final (status, reason, loading) = context.select<DashboardCubit, (KycStatus?, String?, bool)>(
       (bloc) => (bloc.state.kycStatus, bloc.state.kycRejectionReason, bloc.state.isAccountStatusLoading),
     );
 

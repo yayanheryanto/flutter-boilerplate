@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:emas/core/constants/images.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/di/injection.dart';
@@ -6,9 +8,9 @@ import 'package:emas/features/profile/presentation/layouts/profile_layout.dart';
 import 'package:emas/features/transaction/presentation/layouts/transaction_layout.dart';
 import 'package:emas/features/auction/presentation/pages/join_auction_page.dart';
 import 'package:emas/features/dashboard/presentation/layouts/dashboard_layout.dart';
-import 'package:emas/features/dashboard/presentation/bloc/dashboard/dashboard_bloc.dart';
-import 'package:emas/features/promo/presentation/bloc/promo_list/promo_list_bloc.dart';
-import 'package:emas/features/article/presentation/bloc/article_list/article_list_bloc.dart';
+import 'package:emas/features/dashboard/presentation/bloc/dashboard/dashboard_cubit.dart';
+import 'package:emas/features/promo/presentation/bloc/promo_list/promo_list_cubit.dart';
+import 'package:emas/features/article/presentation/bloc/article_list/article_list_cubit.dart';
 import 'package:emas/features/article/presentation/widgets/article_section.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/design_system.dart';
@@ -25,17 +27,28 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<DashboardBloc>(
-          create: (_) => getIt<DashboardBloc>()..add(const DashboardAccountStatusRequested()),
+        BlocProvider<DashboardCubit>(
+          create: (_) {
+            final cubit = getIt<DashboardCubit>();
+            unawaited(cubit.loadAccountStatus());
+            return cubit;
+          },
         ),
         // Di level halaman (bukan di carousel) agar pull-to-refresh tab
         // Beranda juga bisa memuat ulang promo.
-        BlocProvider<PromoListBloc>(
-          create: (_) => getIt<PromoListBloc>()..add(const PromoListRequested()),
+        BlocProvider<PromoListCubit>(
+          create: (_) {
+            final cubit = getIt<PromoListCubit>();
+            unawaited(cubit.load());
+            return cubit;
+          },
         ),
-        BlocProvider<ArticleListBloc>(
-          create: (_) => getIt<ArticleListBloc>()
-            ..add(const ArticleListRequested(limit: ArticleSection.dashboardLimit)),
+        BlocProvider<ArticleListCubit>(
+          create: (_) {
+            final cubit = getIt<ArticleListCubit>();
+            unawaited(cubit.load(limit: ArticleSection.dashboardLimit));
+            return cubit;
+          },
         ),
       ],
       child: const _DashboardView(),
@@ -59,7 +72,7 @@ class _DashboardViewState extends State<_DashboardView> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () => context.read<DashboardBloc>().add(const DashboardAccountStatusRequested()),
+      onResume: () => unawaited(context.read<DashboardCubit>().loadAccountStatus()),
     );
   }
 
@@ -69,26 +82,19 @@ class _DashboardViewState extends State<_DashboardView> {
     super.dispose();
   }
 
-  /// Pull-to-refresh tab Beranda: muat ulang promo & artikel dan tunggu
-  /// keduanya selesai agar indikator refresh berhenti tepat waktu.
+  /// Pull-to-refresh tab Beranda: muat ulang status akun, promo & artikel
+  /// dan tunggu semuanya selesai agar indikator refresh berhenti tepat waktu.
   Future<void> _refreshHome() async {
-    final promoBloc = context.read<PromoListBloc>();
-    final articleBloc = context.read<ArticleListBloc>();
-    final promoDone = promoBloc.stream.firstWhere(
-      (s) => s is! PromoListLoading && !(s is PromoListLoaded && s.isRefreshing),
-    );
-    final articleDone = articleBloc.stream.firstWhere(
-      (s) => s is! ArticleListLoading && !(s is ArticleListLoaded && s.isRefreshing),
-    );
-    context.read<DashboardBloc>().add(const DashboardRefreshRequested());
-    promoBloc.add(const PromoListRequested());
-    articleBloc.add(const ArticleListRequested(limit: ArticleSection.dashboardLimit));
-    await Future.wait([promoDone, articleDone]);
+    await Future.wait([
+      context.read<DashboardCubit>().loadAccountStatus(),
+      context.read<PromoListCubit>().load(),
+      context.read<ArticleListCubit>().load(limit: ArticleSection.dashboardLimit),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<DashboardBloc, DashboardState>(
+    return BlocBuilder<DashboardCubit, DashboardState>(
       builder: (context, state) {
         // Tombol back HP di tab selain Beranda → kembali ke Beranda dulu,
         // baru keluar aplikasi bila sudah di Beranda.
@@ -96,7 +102,7 @@ class _DashboardViewState extends State<_DashboardView> {
           canPop: state.navigationIndex == 0,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) {
-              context.read<DashboardBloc>().add(const DashboardTabChanged(0));
+              context.read<DashboardCubit>().changeTab(0);
             }
           },
           child: _buildScaffold(context, state),
@@ -112,9 +118,7 @@ class _DashboardViewState extends State<_DashboardView> {
       floatingActionButton: _CenterFAB(
         selected: state.navigationIndex == 2,
         onTap: () {
-          context.read<DashboardBloc>().add(
-                const DashboardTabChanged(2),
-              );
+          context.read<DashboardCubit>().changeTab(2);
         },
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
@@ -123,7 +127,7 @@ class _DashboardViewState extends State<_DashboardView> {
         onTap: (index) {
           if (index == 2) return;
 
-          context.read<DashboardBloc>().add(DashboardTabChanged(index));
+          context.read<DashboardCubit>().changeTab(index);
         },
       ),
     );

@@ -1,4 +1,4 @@
-part of 'buy_npl_detail_bloc.dart';
+part of 'buy_npl_detail_cubit.dart';
 
 enum BuyNplDetailStatus { initial, loaded }
 

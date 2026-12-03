@@ -5,21 +5,19 @@ import 'package:injectable/injectable.dart';
 import 'package:emas/features/promo/domain/entities/promo.dart';
 import 'package:emas/features/promo/domain/usecases/promo_usecases.dart';
 
-part 'promo_list_event.dart';
 part 'promo_list_state.dart';
 
 /// Daftar promo untuk carousel dashboard.
 @injectable
-class PromoListBloc extends Bloc<PromoListEvent, PromoListState> {
+class PromoListCubit extends Cubit<PromoListState> {
   final GetPromosUseCase _getPromos;
 
-  PromoListBloc(this._getPromos) : super(const PromoListLoading()) {
-    on<PromoListRequested>(_onRequested);
-  }
+  PromoListCubit(this._getPromos) : super(const PromoListLoading());
 
-  Future<void> _onRequested(PromoListRequested event, Emitter<PromoListState> emit) async {
+  /// Muat (atau muat ulang) daftar.
+  Future<void> load() async {
     final current = state;
-    // Saat pull-to-refresh, promo lama tetap tampil (tanpa skeleton).
+    // Saat pull-to-refresh, data lama tetap tampil (tanpa skeleton).
     if (current is PromoListLoaded) {
       emit(current.copyWith(isRefreshing: true));
     } else {
@@ -27,6 +25,7 @@ class PromoListBloc extends Bloc<PromoListEvent, PromoListState> {
     }
 
     final result = await _getPromos();
+    if (isClosed) return;
 
     result.fold(
       (failure) => emit(
@@ -35,7 +34,7 @@ class PromoListBloc extends Bloc<PromoListEvent, PromoListState> {
             ? current.copyWith(isRefreshing: false)
             : PromoListFailure(failure.message),
       ),
-      (promos) => emit(PromoListLoaded(promos)),
+      (items) => emit(PromoListLoaded(items)),
     );
   }
 }

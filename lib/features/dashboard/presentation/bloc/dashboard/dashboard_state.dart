@@ -1,8 +1,7 @@
-part of 'dashboard_bloc.dart';
+part of 'dashboard_cubit.dart';
 
 class DashboardState extends Equatable {
   final int navigationIndex;
-  final bool isRefreshing;
 
   /// Status verifikasi akun dari `GET /profile` (atau cache profil terakhir).
   /// `null` = belum diketahui.
@@ -19,7 +18,6 @@ class DashboardState extends Equatable {
 
   const DashboardState({
     this.navigationIndex = 0,
-    this.isRefreshing = false,
     this.kycStatus,
     this.accountStatus,
     this.kycRejectionReason,
@@ -28,7 +26,6 @@ class DashboardState extends Equatable {
 
   DashboardState copyWith({
     int? navigationIndex,
-    bool? isRefreshing,
     KycStatus? kycStatus,
     AccountStatus? accountStatus,
     String? kycRejectionReason,
@@ -36,7 +33,6 @@ class DashboardState extends Equatable {
   }) =>
       DashboardState(
         navigationIndex: navigationIndex ?? this.navigationIndex,
-        isRefreshing: isRefreshing ?? this.isRefreshing,
         kycStatus: kycStatus ?? this.kycStatus,
         accountStatus: accountStatus ?? this.accountStatus,
         kycRejectionReason: kycStatus != null ? kycRejectionReason : this.kycRejectionReason,
@@ -44,5 +40,5 @@ class DashboardState extends Equatable {
       );
 
   @override
-  List<Object?> get props => [navigationIndex, isRefreshing, kycStatus, accountStatus, kycRejectionReason, isAccountStatusLoading];
+  List<Object?> get props => [navigationIndex, kycStatus, accountStatus, kycRejectionReason, isAccountStatusLoading];
 }

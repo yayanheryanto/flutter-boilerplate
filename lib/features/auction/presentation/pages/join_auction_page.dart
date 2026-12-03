@@ -1,6 +1,6 @@
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/di/injection.dart';
-import 'package:emas/features/auction/presentation/bloc/join_auction/join_auction_bloc.dart';
+import 'package:emas/features/auction/presentation/bloc/join_auction/join_auction_cubit.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
@@ -109,8 +109,8 @@ class _JoinAuctionPageState extends State<JoinAuctionPage> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<JoinAuctionBloc>(),
-      child: BlocBuilder<JoinAuctionBloc, JoinAuctionState>(
+      create: (_) => getIt<JoinAuctionCubit>(),
+      child: BlocBuilder<JoinAuctionCubit, JoinAuctionState>(
         builder: (context, state) {
           final selectedCategory = state.selectedCategory;
           return AppScaffoldWrapper(
@@ -145,7 +145,7 @@ class _JoinAuctionPageState extends State<JoinAuctionPage> {
                 const AppSpacer.md(),
                 _CategorySelector(
                   selected: selectedCategory,
-                  onSelected: (cat) => context.read<JoinAuctionBloc>().add(JoinAuctionCategoryChanged(cat)),
+                  onSelected: (cat) => context.read<JoinAuctionCubit>().selectCategory(cat),
                 ),
               ],
             ),

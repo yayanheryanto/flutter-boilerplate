@@ -5,27 +5,23 @@ import 'package:injectable/injectable.dart';
 import 'package:emas/features/article/domain/entities/article.dart';
 import 'package:emas/features/article/domain/usecases/article_usecases.dart';
 
-part 'article_detail_event.dart';
 part 'article_detail_state.dart';
 
 /// Detail satu artikel. Selalu mengambil dari API berdasarkan id agar halaman
 /// juga bisa dibuka langsung lewat deep link `/article/:id`.
 @injectable
-class ArticleDetailBloc extends Bloc<ArticleDetailEvent, ArticleDetailState> {
+class ArticleDetailCubit extends Cubit<ArticleDetailState> {
   final GetArticleDetailUseCase _getArticleDetail;
 
-  ArticleDetailBloc(this._getArticleDetail) : super(const ArticleDetailLoading()) {
-    on<ArticleDetailRequested>(_onRequested);
-  }
+  ArticleDetailCubit(this._getArticleDetail) : super(const ArticleDetailLoading());
 
-  Future<void> _onRequested(ArticleDetailRequested event, Emitter<ArticleDetailState> emit) async {
+  Future<void> load(String id) async {
     emit(const ArticleDetailLoading());
-
-    final result = await _getArticleDetail(event.id);
-
+    final result = await _getArticleDetail(id);
+    if (isClosed) return;
     result.fold(
       (failure) => emit(ArticleDetailFailure(failure.message)),
-      (article) => emit(ArticleDetailLoaded(article)),
+      (item) => emit(ArticleDetailLoaded(item)),
     );
   }
 }

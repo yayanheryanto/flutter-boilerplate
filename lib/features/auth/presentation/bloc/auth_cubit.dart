@@ -8,32 +8,25 @@ import 'package:injectable/injectable.dart';
 
 import 'package:emas/core/firebase/firebase_services.dart';
 
-part 'auth_event.dart';
-
 part 'auth_state.dart';
 
 @injectable
-class AuthBloc extends Bloc<AuthEvent, AuthState> {
+class AuthCubit extends Cubit<AuthState> {
   final LogoutUseCase _logoutUseCase;
   final GetCachedAuthUseCase _getCachedAuthUseCase;
   final AnalyticsService _analyticsService;
 
-  AuthBloc(
+  AuthCubit(
     this._logoutUseCase,
     this._getCachedAuthUseCase,
     this._analyticsService,
-  ) : super(const AuthInitial()) {
-    on<AuthLogoutRequested>(_onLogoutRequested);
-    on<AuthCheckCacheRequested>(_onCheckCacheRequested);
-  }
+  ) : super(const AuthInitial());
 
-  Future<void> _onLogoutRequested(
-    AuthLogoutRequested event,
-    Emitter<AuthState> emit,
-  ) async {
+  Future<void> logout() async {
     emit(const AuthLoading());
 
     final result = await _logoutUseCase();
+    if (isClosed) return;
 
     result.fold(
       (failure) => emit(AuthError(message: failure.message)),
@@ -44,13 +37,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
-  Future<void> _onCheckCacheRequested(
-    AuthCheckCacheRequested event,
-    Emitter<AuthState> emit,
-  ) async {
+  /// Sesi tersimpan masih berlaku → [AuthAuthenticated].
+  Future<void> checkCache() async {
     emit(const AuthLoading());
 
     final result = await _getCachedAuthUseCase();
+    if (isClosed) return;
 
     result.fold(
       (failure) => emit(const AuthUnauthenticated()),

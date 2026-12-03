@@ -118,6 +118,20 @@ Antar fitur:
 | `sections/` | Large UI blocks inside a page | `LoginFormSection`, `BannerCarousel` |
 | `widgets/` | Small, reusable UI components | `AuctionCard`, `MetricCard`, `LiveBadge` |
 
+### Cubit vs Bloc
+
+Default pakai **Cubit** (method biasa, mis. `load()`, `submit()`, `selectCategory()`), file `*_cubit.dart` + `*_state.dart`.
+
+Pakai **Bloc** (event class, `*_bloc.dart` + `*_event.dart`) hanya jika butuh salah satu:
+
+- event transformer (debounce, `droppable`, `restartable`, dll.);
+- subscribe ke stream (WebSocket, timer, push notification);
+- banyak event yang saling bergantung/berurutan sehingga riwayat event perlu dilacak.
+
+Saat ini Bloc: `LiveAuctionBloc`, `NotificationBloc`, `OtpBloc`, `LoginBloc`, `RegisterBloc`, `AuctionListBloc`, `CategoryBloc`. Selain itu Cubit.
+
+Panggil method async dari UI dengan `unawaited(cubit.load())` (lint `discarded_futures`), atau `await` bila perlu menunggu (mis. pull-to-refresh).
+
 ### Token Split
 
 | Location | Content | Flutter dep? |
