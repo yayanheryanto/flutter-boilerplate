@@ -9,8 +9,13 @@ abstract final class MockAccountState {
   /// jeda ini — meniru admin menyetujui verifikasi.
   static const Duration autoApproveAfter = Duration(minutes: 1);
 
+  /// Akun yang dibekukan setelah login (login tetap berhasil; fitur lelang
+  /// diblok). Akun yang dibekukan sebelum login ditolak di `/auth/login`.
+  static final Set<String> _suspended = {'usr_verified_suspended'};
+
   static final Map<String, String> _kycStatus = {
     'usr_verified': 'verified',
+    'usr_verified_suspended': 'verified',
     'usr_kyc_rejected': 'rejected',
   };
   static final Map<String, String> _rejectionReason = {
@@ -28,6 +33,9 @@ abstract final class MockAccountState {
     }
     return _kycStatus[userId] ?? 'unverified';
   }
+
+  /// `active` | `suspended`.
+  static String accountStatusOf(String userId) => _suspended.contains(userId) ? 'suspended' : 'active';
 
   /// Alasan penolakan bila status `rejected`.
   static String? kycRejectionReasonOf(String userId) =>

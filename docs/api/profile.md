@@ -26,6 +26,7 @@ sama dengan OCR KTP dan submit verifikasi ([kyc.md](kyc.md)).
     "name": "John Doe",
     "email": "test@gmail.com",
     "phone": "081222222222",
+    "account_status": "active",
     "kyc_status": "verified",
     "kyc_rejection_reason": null,
     "registered_as": "personal",
@@ -78,6 +79,27 @@ Respons 200 (verifikasi ditolak):
 }
 ```
 
+### `account_status`
+
+| Nilai | Arti |
+|---|---|
+| `active` | Akun aktif |
+| `suspended` | Akun dibekukan **setelah login** (sesi masih aktif). Akun yang sudah dibekukan sebelum login ditolak `/auth/login` dengan 403 `ACCOUNT_SUSPENDED` |
+
+Nilai lain / tidak ada → dianggap `active`.
+
+### Akses menu lelang di dashboard (Mobil / Motor / Elektronik)
+
+Dicek berurutan berdasarkan status terakhir dari `GET /profile`:
+
+| Kondisi | Popup |
+|---|---|
+| `account_status` = `suspended` | Kesalahan: "Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat" (sama seperti login) |
+| `kyc_status` = `unverified` / `rejected` | "Anda tidak bisa menggunakan fitur ini, silahkan melakukan verifikasi terlebih dahulu" — tombol **Tutup** & **Verifikasi** (→ panduan foto KTP) |
+| `kyc_status` = `pending` | "Verifikasi akun Anda sedang diproses…" — tombol Tutup |
+| Status belum termuat | Muat ulang status + popup "coba lagi" |
+| `verified` & `active` | Lanjut (Mobil/Motor → daftar lelang, Elektronik → halaman fitur belum tersedia) |
+
 ### `kyc_status`
 
 | Nilai | Arti | Kartu di dashboard |
@@ -117,6 +139,7 @@ disimpan bersama di `MockAccountState` (memori).
 | `081222222222` / `Rahasia123` | `verified`, profil lengkap (John Doe) |
 | `081234567890` / `Rahasia123` | `unverified`, hanya data akun; KTP/alamat/bank `null` |
 | `081244444444` / `Rahasia123` | `rejected` + `kyc_rejection_reason`; tombol Verifikasi Ulang → submit → `pending` |
+| `081255555555` / `Rahasia123` | `verified` + `account_status` `suspended` → menu lelang menampilkan popup akun dibekukan |
 | `081234567890` setelah submit KYC | `pending`, KTP/alamat/bank dari data submit |
 | … 1 menit setelah submit | otomatis `verified` (meniru admin menyetujui) |
 | Tanpa token | 401 |

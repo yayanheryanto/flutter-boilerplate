@@ -3,6 +3,10 @@ import 'package:emas/core/constants/images.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:emas/features/dashboard/presentation/bloc/dashboard/dashboard_bloc.dart';
+import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 import 'package:go_router/go_router.dart';
 
 final Map<AuctionCategory, String> _categoryIcons = {
@@ -54,6 +58,9 @@ class _CategoryItem extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () async {
+        if (!await _ensureCanUseAuction(context)) return;
+        if (!context.mounted) return;
+
         // Kategori Elektronik belum tersedia → halaman informasi.
         if (category == AuctionCategory.elektronik) {
           await context.push(AppRoutes.featureUnavailablePath(title: category.label));
@@ -95,5 +102,60 @@ class _CategoryItem extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Syarat memakai menu lelang (Mobil / Motor / Elektronik), dari status akun
+/// di [DashboardBloc] (`GET /profile`):
+/// 1. akun dibekukan → popup akun dibekukan (sama seperti login);
+/// 2. belum verifikasi (`unverified` / `rejected`) → popup ajakan verifikasi
+///    dengan tombol Tutup & Verifikasi;
+/// 3. verifikasi sedang diproses (`pending`) → popup informasi;
+/// 4. status belum termuat → muat ulang & minta coba lagi.
+///
+/// `true` bila boleh lanjut.
+Future<bool> _ensureCanUseAuction(BuildContext context) async {
+  final bloc = context.read<DashboardBloc>();
+  final state = bloc.state;
+
+  if (state.accountStatus == AccountStatus.suspended) {
+    await AppErrorDialog.show(
+      context,
+      message: 'Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat',
+    );
+    return false;
+  }
+
+  switch (state.kycStatus) {
+    case KycStatus.verified:
+      return true;
+    case KycStatus.unverified:
+    case KycStatus.rejected:
+      final verify = await AppConfirmDialog.show(
+        context,
+        title: 'Verifikasi Akun',
+        message: 'Anda tidak bisa menggunakan fitur ini, silahkan melakukan verifikasi terlebih dahulu',
+        confirmLabel: 'Verifikasi',
+        cancelLabel: 'Tutup',
+        type: AppDialogType.warning,
+      );
+      if (verify == true && context.mounted) await context.push(AppRoutes.idCardGuide);
+      return false;
+    case KycStatus.pending:
+      await AppAlertDialog.show(
+        context,
+        title: 'Verifikasi Diproses',
+        message: 'Verifikasi akun Anda sedang diproses. Fitur ini bisa digunakan setelah verifikasi disetujui.',
+        buttonLabel: 'Tutup',
+        type: AppDialogType.info,
+      );
+      return false;
+    case null:
+      bloc.add(const DashboardAccountStatusRequested());
+      await AppErrorDialog.show(
+        context,
+        message: 'Status akun belum termuat. Silakan coba lagi beberapa saat.',
+      );
+      return false;
   }
 }

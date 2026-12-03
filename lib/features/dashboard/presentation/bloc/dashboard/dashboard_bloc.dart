@@ -37,7 +37,13 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       if (userId != null) {
         final cached = (await _getCachedProfile(userId)).fold((_) => null, (p) => p);
         if (cached != null) {
-          emit(state.copyWith(kycStatus: cached.kycStatus, kycRejectionReason: cached.kycRejectionReason));
+          emit(
+            state.copyWith(
+              kycStatus: cached.kycStatus,
+              accountStatus: cached.accountStatus,
+              kycRejectionReason: cached.kycRejectionReason,
+            ),
+          );
         }
       }
     }
@@ -48,6 +54,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       (profile) => emit(
         state.copyWith(
           kycStatus: profile.kycStatus,
+          accountStatus: profile.accountStatus,
           kycRejectionReason: profile.kycRejectionReason,
           isAccountStatusLoading: false,
         ),

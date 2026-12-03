@@ -13,6 +13,14 @@ enum KycStatus {
   rejected,
 }
 
+/// Status akun dari `GET /profile` (`account_status`).
+enum AccountStatus {
+  active,
+
+  /// Dibekukan — fitur lelang tidak bisa dipakai.
+  suspended,
+}
+
 /// Data akun user yang login (`GET /profile`): halaman Pengaturan Profil &
 /// status verifikasi di dashboard.
 ///
@@ -21,6 +29,7 @@ class UserProfile {
   final String userId;
   final AccountInfo account;
   final KycStatus kycStatus;
+  final AccountStatus accountStatus;
 
   /// Alasan penolakan bila [kycStatus] = [KycStatus.rejected].
   final String? kycRejectionReason;
@@ -32,6 +41,7 @@ class UserProfile {
     required this.userId,
     required this.account,
     required this.kycStatus,
+    this.accountStatus = AccountStatus.active,
     this.kycRejectionReason,
     this.profile,
     this.address,

@@ -13,6 +13,8 @@ import 'package:emas/features/profile/data/datasources/profile_endpoints.dart';
 ///   ulang → `pending`
 /// - setelah submit KYC → `pending` (KTP/alamat/bank dari data submit), lalu
 ///   otomatis `verified` setelah [MockAccountState.autoApproveAfter]
+/// - `usr_verified_suspended` (HP `081255555555`) → `verified` +
+///   `account_status` suspended (menu lelang diblok)
 /// - tanpa token → 401
 class ProfileMockApi {
   static const Map<String, dynamic> verifiedProfile = {
@@ -20,6 +22,7 @@ class ProfileMockApi {
     'name': 'John Doe',
     'email': 'test@gmail.com',
     'phone': '081222222222',
+    'account_status': 'active',
     'kyc_status': 'verified',
     'kyc_rejection_reason': null,
     'registered_as': 'personal',
@@ -56,6 +59,7 @@ class ProfileMockApi {
     'usr_unverified': {'name': 'Belum Verifikasi', 'email': 'belum@emas.id', 'phone': '081211111111'},
     'usr_suspended': {'name': 'Akun Dibekukan', 'email': 'beku@emas.id', 'phone': '081233333333'},
     'usr_kyc_rejected': {'name': 'Verifikasi Ditolak', 'email': 'ditolak@emas.id', 'phone': '081244444444'},
+    'usr_verified_suspended': {'name': 'Terverifikasi Dibekukan', 'email': 'beku.verified@emas.id', 'phone': '081255555555'},
   };
 
   List<MockRoute> get routes => [
@@ -69,15 +73,33 @@ class ProfileMockApi {
     }
     final status = MockAccountState.kycStatusOf(userId);
     if (userId == verifiedProfile['user_id']) {
-      return MockResponse.ok({...verifiedProfile, 'kyc_status': status}, delay: const Duration(milliseconds: 600));
+      return MockResponse.ok(
+        {...verifiedProfile, 'kyc_status': status, 'account_status': MockAccountState.accountStatusOf(userId)},
+        delay: const Duration(milliseconds: 600),
+      );
     }
 
     final account = _accounts[userId] ?? const {'name': 'Pengguna Baru', 'email': '', 'phone': ''};
+
+    // Akun terverifikasi lain tanpa data submit → pakai data KTP contoh.
+    if (status == 'verified' && MockAccountState.kycDataOf(userId) == null) {
+      return MockResponse.ok(
+        {
+          ...verifiedProfile,
+          'user_id': userId,
+          ...account,
+          'account_status': MockAccountState.accountStatusOf(userId),
+        },
+        delay: const Duration(milliseconds: 600),
+      );
+    }
+
     final kyc = MockAccountState.kycDataOf(userId);
     return MockResponse.ok(
       {
         'user_id': userId,
         ...account,
+        'account_status': MockAccountState.accountStatusOf(userId),
         'kyc_status': status,
         'kyc_rejection_reason': MockAccountState.kycRejectionReasonOf(userId),
         'registered_as': kyc == null ? null : 'personal',

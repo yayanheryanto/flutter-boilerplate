@@ -51,6 +51,10 @@ class AuthMockApi {
   /// `GET /profile`) — dashboard menampilkan kartu "Verifikasi Ditolak".
   static const kycRejectedPhone = '081244444444';
 
+  /// Akun demo terverifikasi yang dibekukan setelah login: login berhasil,
+  /// `account_status` suspended di `GET /profile` → menu lelang diblok.
+  static const suspendedVerifiedPhone = '081255555555';
+
   static const _maxLoginAttempts = 3;
   static const _lockDuration = Duration(minutes: 1);
   static const _maxResend = 3;
@@ -94,6 +98,14 @@ class AuthMockApi {
     )
       ..isVerified = true
       ..isSuspended = true,
+    suspendedVerifiedPhone: _MockUser(
+      id: 'usr_verified_suspended',
+      name: 'Terverifikasi Dibekukan',
+      phone: suspendedVerifiedPhone,
+      email: 'beku.verified@emas.id',
+      password: demoPassword,
+      createdAt: DateTime(2026),
+    )..isVerified = true,
     kycRejectedPhone: _MockUser(
       id: 'usr_kyc_rejected',
       name: 'Verifikasi Ditolak',
