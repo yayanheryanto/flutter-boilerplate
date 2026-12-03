@@ -139,6 +139,7 @@ disimpan bersama di `MockAccountState` (memori).
 | `081222222222` / `Rahasia123` | `verified`, profil lengkap (John Doe) |
 | `081234567890` / `Rahasia123` | `unverified`, hanya data akun; KTP/alamat/bank `null` |
 | `081244444444` / `Rahasia123` | `rejected` + `kyc_rejection_reason`; tombol Verifikasi Ulang → submit → `pending` |
+| `081266666666` / `Rahasia123` | `pending` tetap (tidak otomatis disetujui), KTP/alamat/bank terisi; kartu "Verifikasi Sedang Diproses", menu lelang → popup sedang diproses |
 | `081255555555` / `Rahasia123` | `verified` + `account_status` `suspended` → menu lelang menampilkan popup akun dibekukan |
 | `081234567890` setelah submit KYC | `pending`, KTP/alamat/bank dari data submit |
 | … 1 menit setelah submit | otomatis `verified` (meniru admin menyetujui) |

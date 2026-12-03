@@ -16,13 +16,36 @@ abstract final class MockAccountState {
   static final Map<String, String> _kycStatus = {
     'usr_verified': 'verified',
     'usr_verified_suspended': 'verified',
+    // Tanpa _pendingSince → tetap pending (tidak disetujui otomatis).
+    'usr_kyc_pending': 'pending',
     'usr_kyc_rejected': 'rejected',
   };
   static final Map<String, String> _rejectionReason = {
     'usr_kyc_rejected': 'Foto KTP buram sehingga NIK tidak terbaca. Silakan foto ulang KTP Anda dengan pencahayaan yang cukup.',
   };
   static final Map<String, DateTime> _pendingSince = {};
-  static final Map<String, Map<String, dynamic>> _kycData = {};
+  static final Map<String, Map<String, dynamic>> _kycData = {
+    'usr_kyc_pending': {
+      'id': '3174015503950007',
+      'name': 'TESTING',
+      'gender': 'PEREMPUAN',
+      'pob': 'BANDUNG',
+      'dob': '07-08-1996',
+      'work': 'KARYAWAN SWASTA',
+      'nationality': 'WNI',
+      'address': 'JL. SUDIRMAN NO. 5',
+      'neighborhood_unit': '003',
+      'community_unit': '004',
+      'province': 'JAWA BARAT',
+      'city': 'BANDUNG',
+      'district': 'COBLONG',
+      'village': 'DAGO',
+      'bank_code': '002',
+      'bank_name': 'BANK BRI',
+      'bank_account': '1234567890',
+      'bank_account_name': 'TESTING',
+    },
+  };
 
   /// `unverified` | `pending` | `verified` | `rejected`.
   static String kycStatusOf(String userId) {
