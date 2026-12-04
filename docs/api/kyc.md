@@ -200,12 +200,17 @@ Field (semua wajib, divalidasi saat Lanjut/Simpan): Alamat, RT & RW (tepat 3
 digit, mis. `001`), Provinsi → Kota → Kecamatan → Kelurahan (dropdown
 bertingkat), **Kode Pos** (tepat 5 digit).
 
-| Endpoint | Query | Item `response` |
-|---|---|---|
-| `GET /regions/provinces` | – | `{ "id": "31", "name": "DKI JAKARTA" }` |
-| `GET /regions/cities` | `province_id` | `{ "id": "3171", "name": "KOTA JAKARTA SELATAN" }` |
-| `GET /regions/districts` | `city_id` | `{ "id": "317101", "name": "SETIABUDI" }` |
-| `GET /regions/villages` | `district_id` | `{ "id": "3171011001", "name": "KARET", "postal_code": "12920" }` |
+Induk wajib, jadi ditulis di **path** (satu tingkat nesting per request).
+Query dipakai untuk parameter opsional (mis. `?search=` bila nanti ada).
+
+| Endpoint | Item `response` |
+|---|---|
+| `GET /regions/provinces` | `{ "id": "31", "name": "DKI JAKARTA" }` |
+| `GET /regions/provinces/{province_id}/cities` | `{ "id": "3171", "name": "KOTA JAKARTA SELATAN" }` |
+| `GET /regions/cities/{city_id}/districts` | `{ "id": "317101", "name": "SETIABUDI" }` |
+| `GET /regions/districts/{district_id}/villages` | `{ "id": "3171011001", "name": "KARET", "postal_code": "12920" }` |
+
+ID induk tidak dikenal → **404**.
 
 - Dropdown tingkat bawah aktif setelah tingkat atasnya dipilih; mengganti
   pilihan mengosongkan tingkat di bawahnya lalu memuat daftar berikutnya.
@@ -215,8 +220,7 @@ bertingkat), **Kode Pos** (tepat 5 digit).
 - Mode Ubah Alamat mencocokkan nama wilayah dari profil (tanpa beda huruf
   besar/kecil) ke daftar.
 - Mock (`kyc_mock_regions.dart`): DKI Jakarta, Jawa Barat, Banten dengan
-  beberapa kota/kecamatan/kelurahan contoh. Query induk kosong → 422; induk
-  tidak dikenal → `[]`.
+  beberapa kota/kecamatan/kelurahan contoh. Induk tidak dikenal → 404.
 
 ## `POST /kyc/submit`
 

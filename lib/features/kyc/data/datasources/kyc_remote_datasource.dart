@@ -35,13 +35,13 @@ abstract class KycRemoteDataSource {
   Future<List<RegionModel>> getProvinces();
 
   @GET(KycEndpoints.cities)
-  Future<List<RegionModel>> getCities(@Query('province_id') String provinceId);
+  Future<List<RegionModel>> getCities(@Path('province_id') String provinceId);
 
   @GET(KycEndpoints.districts)
-  Future<List<RegionModel>> getDistricts(@Query('city_id') String cityId);
+  Future<List<RegionModel>> getDistricts(@Path('city_id') String cityId);
 
   @GET(KycEndpoints.villages)
-  Future<List<RegionModel>> getVillages(@Query('district_id') String districtId);
+  Future<List<RegionModel>> getVillages(@Path('district_id') String districtId);
 
   /// Mengunggah foto KTP base64 → sendTimeout diperpanjang.
   @POST(KycEndpoints.submit)

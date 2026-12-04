@@ -23,10 +23,11 @@ import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 ///
 /// `GET /kyc/banks` → 200 daftar bank ([kycMockBanks], 37 bank).
 ///
-/// `GET /regions/provinces`, `/regions/cities?province_id=`,
-/// `/regions/districts?city_id=`, `/regions/villages?district_id=` → 200
-/// daftar wilayah contoh (`kyc_mock_regions.dart`: DKI Jakarta, Jawa Barat,
-/// Banten). Query induk kosong → 422; induk tidak dikenal → `[]`.
+/// `GET /regions/provinces`, `/regions/provinces/{province_id}/cities`,
+/// `/regions/cities/{city_id}/districts`,
+/// `/regions/districts/{district_id}/villages` → 200 daftar wilayah contoh
+/// (`kyc_mock_regions.dart`: DKI Jakarta, Jawa Barat, Banten). Induk tidak
+/// dikenal → 404.
 ///
 /// `POST /kyc/submit` — semua data verifikasi (lihat `KycSubmitRequestModel`):
 /// - field wajib kosong / format salah → 422 `errors.*`
@@ -100,16 +101,13 @@ class KycMockApi {
 
   static const _regionDelay = Duration(milliseconds: 400);
 
-  /// Wilayah anak dari induk di query [param]; tanpa query → 422, induk tidak
-  /// dikenal → daftar kosong.
+  /// Wilayah anak dari induk di path param [param]; induk tidak dikenal → 404.
   static MockResponse _regions(MockRequest req, String param, Map<String, List<Map<String, String>>> source) {
-    final parentId = req.query[param]?.toString().trim() ?? '';
-    if (parentId.isEmpty) {
-      return MockResponse.error(422, '$param wajib diisi', errors: {
-        param: ['$param wajib diisi'],
-      });
+    final children = source[req.pathParams[param]];
+    if (children == null) {
+      return MockResponse.error(404, 'Wilayah tidak ditemukan', delay: _regionDelay);
     }
-    return MockResponse.ok(source[parentId] ?? const <Map<String, String>>[], delay: _regionDelay);
+    return MockResponse.ok(children, delay: _regionDelay);
   }
 
   /// Field wajib pada body submit beserta pesan error-nya.
