@@ -45,18 +45,11 @@ class AppConfig {
     _baseUrl = _defaultBaseUrl;
   }
 
-  /// Pakai base URL dari Remote Config (`base_url`). Kosong / bukan URL
-  /// http(s) yang valid → tetap [defaultBaseUrl]. Mengembalikan URL terpakai.
-  static String applyRemoteBaseUrl(String? url) {
-    final value = url?.trim() ?? '';
-    final uri = Uri.tryParse(value);
-    final valid = uri != null && (uri.scheme == 'https' || uri.scheme == 'http') && uri.host.isNotEmpty;
-    _baseUrl = valid ? value : _defaultBaseUrl;
-    return _baseUrl;
-  }
+  /// Base URL untuk sesi ini (dari Remote Config, lihat `setupRemoteConfig`).
+  static void setBaseUrl(String url) => _baseUrl = url;
 
   static Environment get environment => _environment;
-  /// Base URL API yang dipakai: Remote Config `base_url`, atau
+  /// Base URL API yang dipakai sesi ini: Remote Config `base_url`, atau
   /// [defaultBaseUrl] per environment.
   static String get baseUrl => _baseUrl;
 

@@ -472,8 +472,17 @@ tanda `[<=13]` = tidak ada di Android 13, `[7.0]` = ada di Android 13 tapi tidak
 
 ## 🔥 Firebase Remote Config Keys
 
-| Key | Type | Default |
-|-----|------|---------|
+Dibaca lewat getter bertipe di `RemoteConfigService`
+(`lib/core/firebase/remote_config_service.dart`); nama key & default hanya ada
+di sana. Firebase nonaktif / belum fetch → default. Menambah key: tambahkan
+getter + default di service, lalu catat di tabel ini.
+
+| Key | Getter | Type | Default |
+|-----|--------|------|---------|
+| `base_url` | `baseUrl` | string | Base URL environment (`AppConfig.defaultBaseUrl`): dev `https://api-dev.example.com`, stag `https://api-staging.example.com`, prod `https://api.example.com`. Diterapkan sekali saat start (`setupRemoteConfig`); nilai baru berlaku di pembukaan berikutnya. Kosong/tidak valid → default |
+| `is_required_check_account_no` | `isRequiredCheckAccountNo` | bool | `false` — `true`: data bank wajib Cek Rekening (Atas Nama otomatis); `false`: Atas Nama diisi manual |
+
+-----|------|---------|
 | `base_url` | string | base URL environment (`AppConfig`): dev `https://api-dev.example.com`, stag `https://api-staging.example.com`, prod `https://api.example.com`. Diterapkan saat aplikasi dibuka; nilai baru berlaku di pembukaan berikutnya. Kosong/tidak valid → default |
 | `enable_social_login` | bool | false |
 | `maintenance_mode` | bool | false |

@@ -7,12 +7,11 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:emas/app/app.dart';
 import 'package:emas/core/config/app_config.dart';
 import 'package:emas/core/config/env.dart';
+import 'package:emas/core/config/remote_config_setup.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/network/security/trusted_certificates.dart';
 import 'package:emas/core/firebase/firebase_options_dev.dart';
-import 'package:emas/core/firebase/firebase_services.dart';
 import 'package:emas/core/firebase/notification_service.dart';
-import 'package:emas/core/network/dio_client.dart';
 import 'package:emas/core/utils/app_bloc_observer.dart';
 
 /// Entry point Development.
@@ -45,13 +44,8 @@ Future<void> main() async {
 
   // Initialize notification service
   await getIt<NotificationService>().initialize();
-  final remoteConfig = getIt<RemoteConfigService>();
-  await remoteConfig.initialize();
-  // Base URL dari Remote Config (nilai aktif saat ini; hasil fetch baru
-  // berlaku di pembukaan aplikasi berikutnya).
-  getIt<DioClient>().updateBaseUrl(
-    AppConfig.applyRemoteBaseUrl(remoteConfig.getString(RemoteConfigKeys.baseUrl)),
-  );
+  // Remote Config (base URL, feature flag) sebelum request pertama.
+  await setupRemoteConfig();
   await initializeDateFormatting('id_ID');
 
   Bloc.observer = AppBlocObserver();
