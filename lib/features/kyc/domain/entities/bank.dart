@@ -8,17 +8,14 @@ class Bank extends Equatable {
   /// Kode bank 3 digit (`bank_code`).
   final String code;
 
-  /// Nama bank saja (`bank_name_only`), mis. "BANK BNI".
+  /// Nama bank (`bank_name`), mis. "BANK BNI". Ditampilkan di dropdown; bank
+  /// bernama sama ditampilkan sekali (lihat `BankListCubit`).
   final String name;
 
-  /// Nama berkode (`bank_code_name`), mis. "009 - BANK BNI". Dropdown memakai
-  /// [name] saja; bank bernama sama ditampilkan sekali (lihat `BankListCubit`).
-  final String label;
-
-  const Bank({required this.code, required this.name, required this.label});
+  const Bank({required this.code, required this.name});
 
   @override
-  String toString() => label;
+  String toString() => name;
 
   @override
   List<Object?> get props => [code];

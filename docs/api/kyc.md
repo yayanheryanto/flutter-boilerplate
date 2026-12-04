@@ -171,15 +171,15 @@ tombol **Muat ulang**.
 {
   "reff_no": "23112121044510651700575485295",
   "response": [
-    { "bank_code": "037", "bank_code_name": "037 - BANK ARTHA GRAHA", "bank_name_only": "BANK ARTHA GRAHA" },
-    { "bank_code": "014", "bank_code_name": "014 - BANK MEGA", "bank_name_only": "BANK MEGA" }
+    { "bank_code": "037", "bank_name": "BANK ARTHA GRAHA" },
+    { "bank_code": "014", "bank_name": "BANK MEGA" }
   ]
 }
 ```
 
-- Dropdown menampilkan `bank_name_only` saja; nama yang sama (mis. BANK MEGA
-  014 & 426) tampil sekali. `bank_code` dikirim ke cek rekening & submit,
-  `bank_name_only` dikirim sebagai `bank_name` saat submit.
+- Dropdown menampilkan `bank_name`; nama yang sama (mis. BANK MEGA 014 & 426)
+  tampil sekali. `bank_code` dikirim ke cek rekening & submit, `bank_name`
+  dikirim sebagai `bank_name` saat submit.
 - Wajib cek rekening atau tidak diatur **Firebase Remote Config**
   `is_required_check_account_no` (bool, sama untuk semua bank, default `false`):
   - `true` → tombol **Cek Rekening** tampil, field Atas Nama nonaktif dan
