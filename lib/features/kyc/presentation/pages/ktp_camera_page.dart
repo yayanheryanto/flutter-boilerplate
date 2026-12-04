@@ -193,7 +193,7 @@ class _KtpCameraPageState extends State<KtpCameraPage> with WidgetsBindingObserv
               const AppSpacer.md(),
               AppText(
                 hasPhoto
-                    ? 'Pastikan NIK, pas foto, dan tulisan pada KTP terlihat jelas dan tidak terpotong.'
+                    ? 'Pastikan dan tulisan dan foto pada KTP terlihat jelas dan tidak terpotong.'
                     : 'Tempatkan KTP di dalam area yang tersedia.',
                 variant: AppTextVariant.bodySmall,
                 color: AppColors.textLabel,
