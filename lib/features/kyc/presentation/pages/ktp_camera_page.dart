@@ -320,7 +320,8 @@ class _KtpFramePainter extends CustomPainter {
     final w = frame.width;
     final h = frame.height;
 
-    // Label "NIK" + kotak NIK (kiri atas, mengikuti tata letak KTP).
+    // Posisi relatif mengikuti tata letak e-KTP (diukur dari contoh KTP).
+    // Label "NIK" + kotak NIK (kiri atas).
     final label = TextPainter(
       text: TextSpan(
         text: 'NIK',
@@ -328,20 +329,20 @@ class _KtpFramePainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    final nikTop = frame.top + h * 0.17;
-    label.paint(canvas, Offset(frame.left + w * 0.05, nikTop + (h * 0.09 - label.height) / 2));
+    final nikTop = frame.top + h * 0.15;
+    label.paint(canvas, Offset(frame.left + w * 0.03, nikTop + (h * 0.09 - label.height) / 2));
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTWH(frame.left + w * 0.2, nikTop, w * 0.5, h * 0.09),
+        Rect.fromLTWH(frame.left + w * 0.2, nikTop, w * 0.47, h * 0.09),
         const Radius.circular(4),
       ),
       guide,
     );
 
-    // Pas foto (kanan).
+    // Pas foto (kanan; di bawahnya tempat & tanggal terbit, di luar kotak).
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTWH(frame.left + w * 0.73, frame.top + h * 0.3, w * 0.22, h * 0.55),
+        Rect.fromLTWH(frame.left + w * 0.70, frame.top + h * 0.19, w * 0.255, h * 0.50),
         const Radius.circular(6),
       ),
       guide,
