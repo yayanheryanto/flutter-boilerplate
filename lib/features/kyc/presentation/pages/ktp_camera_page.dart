@@ -19,8 +19,9 @@ import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 
-/// Kamera foto KTP dengan bingkai panduan (area NIK & pas foto).
+/// Kamera foto KTP dengan bingkai seukuran KTP sebagai panduan posisi.
 ///
+/// Hanya membantu agar foto bagus; validasi isi KTP dilakukan server (OCR).
 /// Hasil foto dipotong sesuai bingkai, jadi yang dikirim ke OCR hanya area
 /// KTP. `pop` dengan [File] hasil potongan, atau `null` bila dibatalkan.
 class KtpCameraPage extends StatefulWidget {
@@ -292,8 +293,6 @@ abstract final class _KtpFrame {
 class _KtpFramePainter extends CustomPainter {
   const _KtpFramePainter();
 
-  static const _guide = Color(0xFFFFB59E);
-
   @override
   void paint(Canvas canvas, Size size) {
     final frame = _KtpFrame.rectIn(size);
@@ -311,41 +310,6 @@ class _KtpFramePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5
         ..color = AppColors.white,
-    );
-
-    final guide = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = _guide;
-    final w = frame.width;
-    final h = frame.height;
-
-    // Posisi relatif mengikuti tata letak e-KTP (diukur dari contoh KTP).
-    // Label "NIK" + kotak NIK (kiri atas).
-    final label = TextPainter(
-      text: TextSpan(
-        text: 'NIK',
-        style: TextStyle(color: _guide, fontSize: h * 0.075, fontWeight: FontWeight.w700),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final nikTop = frame.top + h * 0.15;
-    label.paint(canvas, Offset(frame.left + w * 0.03, nikTop + (h * 0.09 - label.height) / 2));
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(frame.left + w * 0.2, nikTop, w * 0.47, h * 0.09),
-        const Radius.circular(4),
-      ),
-      guide,
-    );
-
-    // Pas foto (kanan; di bawahnya tempat & tanggal terbit, di luar kotak).
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(frame.left + w * 0.70, frame.top + h * 0.19, w * 0.255, h * 0.50),
-        const Radius.circular(6),
-      ),
-      guide,
     );
   }
 
