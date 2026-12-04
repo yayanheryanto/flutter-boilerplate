@@ -94,12 +94,13 @@ import '../../features/kyc/data/repositories/kyc_repository_impl.dart' as _i832;
 import '../../features/kyc/di/kyc_module.dart' as _i671;
 import '../../features/kyc/domain/repositories/kyc_repository.dart' as _i1017;
 import '../../features/kyc/domain/usecases/get_banks_usecase.dart' as _i369;
-import '../../features/kyc/domain/usecases/get_regions_usecase.dart' as _i8802;
-import '../../features/kyc/presentation/bloc/address_region/address_region_cubit.dart' as _i8801;
+import '../../features/kyc/domain/usecases/get_regions_usecase.dart' as _i623;
 import '../../features/kyc/domain/usecases/inquire_bank_account_usecase.dart'
     as _i838;
 import '../../features/kyc/domain/usecases/scan_ktp_usecase.dart' as _i503;
 import '../../features/kyc/domain/usecases/submit_kyc_usecase.dart' as _i25;
+import '../../features/kyc/presentation/bloc/address_region/address_region_cubit.dart'
+    as _i775;
 import '../../features/kyc/presentation/bloc/bank_inquiry/bank_inquiry_cubit.dart'
     as _i117;
 import '../../features/kyc/presentation/bloc/bank_list/bank_list_cubit.dart'
@@ -358,8 +359,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i369.GetBanksUseCase>(
       () => _i369.GetBanksUseCase(gh<_i1017.KycRepository>()),
     );
-    gh.factory<_i8802.GetRegionsUseCase>(
-      () => _i8802.GetRegionsUseCase(gh<_i1017.KycRepository>()),
+    gh.factory<_i623.GetRegionsUseCase>(
+      () => _i623.GetRegionsUseCase(gh<_i1017.KycRepository>()),
     );
     gh.factory<_i838.InquireBankAccountUseCase>(
       () => _i838.InquireBankAccountUseCase(gh<_i1017.KycRepository>()),
@@ -389,14 +390,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i355.MarkAllNotificationsReadUseCase>(),
       ),
     );
+    gh.factory<_i775.AddressRegionCubit>(
+      () => _i775.AddressRegionCubit(gh<_i623.GetRegionsUseCase>()),
+    );
     gh.lazySingleton<_i904.ArticleRepository>(
       () => _i473.ArticleRepositoryImpl(gh<_i787.ArticleRemoteDataSource>()),
     );
     gh.factory<_i821.BankListCubit>(
       () => _i821.BankListCubit(gh<_i369.GetBanksUseCase>()),
-    );
-    gh.factory<_i8801.AddressRegionCubit>(
-      () => _i8801.AddressRegionCubit(gh<_i8802.GetRegionsUseCase>()),
     );
     gh.factory<_i911.ForgotPasswordUseCase>(
       () => _i911.ForgotPasswordUseCase(gh<_i788.AuthRepository>()),

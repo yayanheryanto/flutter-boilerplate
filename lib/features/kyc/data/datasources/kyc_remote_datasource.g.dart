@@ -144,8 +144,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
   @override
   Future<List<RegionModel>> getCities(String provinceId) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
-    queryParameters[r'province_id'] = provinceId;
+    final queryParameters = <String, dynamic>{r'province_id': provinceId};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<List<RegionModel>>(
@@ -174,8 +173,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
   @override
   Future<List<RegionModel>> getDistricts(String cityId) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
-    queryParameters[r'city_id'] = cityId;
+    final queryParameters = <String, dynamic>{r'city_id': cityId};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<List<RegionModel>>(
@@ -204,8 +202,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
   @override
   Future<List<RegionModel>> getVillages(String districtId) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
-    queryParameters[r'district_id'] = districtId;
+    final queryParameters = <String, dynamic>{r'district_id': districtId};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<List<RegionModel>>(
