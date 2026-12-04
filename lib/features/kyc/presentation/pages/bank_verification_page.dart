@@ -5,6 +5,7 @@ import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
 import 'package:emas/core/di/injection.dart';
+import 'package:emas/core/firebase/firebase_services.dart';
 import 'package:emas/features/kyc/domain/entities/bank.dart';
 import 'package:emas/features/kyc/domain/entities/bank_account_inquiry.dart';
 import 'package:emas/features/kyc/presentation/bloc/bank_inquiry/bank_inquiry_cubit.dart';
@@ -100,9 +101,9 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
     super.dispose();
   }
 
-  /// Bank wajib cek rekening (`is_required_check_account_no`); belum pilih
-  /// bank → anggap wajib.
-  bool get _requiresCheck => _bank?.requiresAccountCheck ?? true;
+  /// Wajib cek rekening (Remote Config `is_required_check_account_no`, sama
+  /// untuk semua bank, default `false`). Dibaca sekali saat halaman dibuka.
+  final bool _requiresCheck = getIt<RemoteConfigService>().getBool(RemoteConfigKeys.isRequiredCheckAccountNo);
 
   /// Bank / nomor rekening berubah → hasil cek rekening tidak berlaku lagi.
   /// Nama pemilik ikut dikosongkan bila berasal dari cek rekening; nama yang

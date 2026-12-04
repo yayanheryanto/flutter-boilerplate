@@ -478,6 +478,7 @@ tanda `[<=13]` = tidak ada di Android 13, `[7.0]` = ada di Android 13 tapi tidak
 | `maintenance_mode` | bool | false |
 | `min_app_version` | string | 1.0.0 |
 | `feature_dark_mode` | bool | true |
+| `is_required_check_account_no` | bool | false — `true`: data bank wajib Cek Rekening (Atas Nama otomatis); `false`: Atas Nama diisi manual |
 
 ---
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
@@ -106,6 +108,15 @@ class FirebaseCrashlyticsService implements CrashlyticsService {
   }
 }
 
+/// Key Firebase Remote Config yang dipakai aplikasi (default di
+/// [FirebaseRemoteConfigService]).
+abstract final class RemoteConfigKeys {
+  /// Halaman Informasi Data Bank (semua bank):
+  /// - `true` → tombol Cek Rekening tampil, Atas Nama terisi dari cek rekening;
+  /// - `false` (default) → tanpa Cek Rekening, Atas Nama diisi manual.
+  static const String isRequiredCheckAccountNo = 'is_required_check_account_no';
+}
+
 abstract class RemoteConfigService {
   Future<void> initialize();
   Future<void> fetchAndActivate();
@@ -124,6 +135,7 @@ class FirebaseRemoteConfigService implements RemoteConfigService {
     'maintenance_mode': false,
     'min_app_version': '1.0.0',
     'feature_dark_mode': true,
+    RemoteConfigKeys.isRequiredCheckAccountNo: false,
   };
 
   @override
@@ -140,12 +152,18 @@ class FirebaseRemoteConfigService implements RemoteConfigService {
       ),
     );
     await _remoteConfig!.setDefaults(_defaults);
-    await fetchAndActivate();
+    // Tidak ditunggu agar start aplikasi tidak tertahan (mis. offline): sampai
+    // fetch selesai dipakai nilai aktif terakhir, atau default.
+    unawaited(fetchAndActivate());
   }
 
   @override
   Future<void> fetchAndActivate() async {
-    await _remoteConfig?.fetchAndActivate();
+    try {
+      await _remoteConfig?.fetchAndActivate();
+    } catch (e) {
+      AppLogger.w('Remote Config fetch gagal: $e');
+    }
   }
 
   @override

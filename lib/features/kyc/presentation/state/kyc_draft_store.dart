@@ -88,11 +88,11 @@ class KycBankForm extends Equatable {
   final Bank bank;
   final String accountNumber;
 
-  /// Nama pemilik rekening: dari cek rekening, atau diisi manual bila bank
-  /// tidak mewajibkan cek rekening ([Bank.requiresAccountCheck] `false`).
+  /// Nama pemilik rekening: dari cek rekening, atau diisi manual bila cek
+  /// rekening tidak diwajibkan (Remote Config `is_required_check_account_no`).
   final String accountHolder;
 
-  /// Hasil cek rekening; `null` bila bank tidak mewajibkan cek rekening.
+  /// Hasil cek rekening; `null` bila cek rekening tidak diwajibkan.
   final BankAccountInquiry? inquiry;
 
   const KycBankForm({

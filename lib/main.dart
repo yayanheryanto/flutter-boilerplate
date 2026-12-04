@@ -10,6 +10,7 @@ import 'package:emas/core/config/env.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/network/security/trusted_certificates.dart';
 import 'package:emas/core/firebase/firebase_options_prod.dart';
+import 'package:emas/core/firebase/firebase_services.dart';
 import 'package:emas/core/firebase/notification_service.dart';
 import 'package:emas/core/utils/app_bloc_observer.dart';
 
@@ -43,6 +44,7 @@ Future<void> main() async {
 
   // Initialize notification service
   await getIt<NotificationService>().initialize();
+  await getIt<RemoteConfigService>().initialize();
   await initializeDateFormatting('id_ID');
 
   Bloc.observer = AppBlocObserver();
