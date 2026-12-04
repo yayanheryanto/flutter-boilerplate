@@ -14,6 +14,7 @@ import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
+import 'package:emas/shared/widgets/loading/app_loading.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -156,13 +157,11 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
       children: [
         AppDropdownField<Region>(
           label: label,
-          hint: loading
-              ? 'Memuat $name…'
-              : failed
-                  ? 'Daftar $name gagal dimuat'
-                  : parentSelected
-                      ? 'Pilih $name domisili'
-                      : 'Pilih ${_parentLabel(level)} terlebih dahulu',
+          hint: failed
+              ? 'Daftar $name gagal dimuat'
+              : parentSelected
+                  ? 'Pilih $name domisili'
+                  : 'Pilih ${_parentLabel(level)} terlebih dahulu',
           enabled: parentSelected && !loading && items.isNotEmpty,
           value: items.contains(value) ? value : null,
           items: items,
@@ -190,6 +189,20 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
 
   @override
   Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        _buildForm(context),
+        // Loading layar penuh saat memuat daftar wilayah, sama seperti login.
+        BlocBuilder<AddressRegionCubit, AddressRegionState>(
+          bloc: _regionCubit,
+          buildWhen: (a, b) => (a.loadingLevel == null) != (b.loadingLevel == null),
+          builder: (context, state) => state.loadingLevel != null ? const AppLoading() : const SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
     return AppScaffoldWrapper(
       backgroundColor: AppColors.white,
       appBar: AppPageBar(

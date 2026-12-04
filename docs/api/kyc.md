@@ -215,6 +215,7 @@ ID induk tidak dikenal → **404**.
 - Dropdown tingkat bawah aktif setelah tingkat atasnya dipilih; mengganti
   pilihan mengosongkan tingkat di bawahnya lalu memuat daftar berikutnya.
 - Memilih kelurahan mengisi **Kode Pos** dari `postal_code` (tetap bisa diubah).
+- Selama memuat daftar → loading layar penuh (`AppLoading`, sama seperti login).
 - Gagal memuat → hint "Daftar … gagal dimuat" + tombol **Muat ulang**.
 - Daftar disimpan di memori per induk selama aplikasi berjalan.
 - Mode Ubah Alamat mencocokkan nama wilayah dari profil (tanpa beda huruf
