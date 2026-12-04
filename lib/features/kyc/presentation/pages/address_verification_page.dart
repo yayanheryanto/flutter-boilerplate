@@ -108,15 +108,14 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
   }
 
   Future<void> _onSubmit() async {
+    // Semua field wajib; error tampil di bawah field yang belum valid.
+    if (!validateForm()) return;
+
     if (widget.isProfileEdit) {
-      if (!validateForm()) return;
       // TODO(api): kirim perubahan alamat, lalu kembali & muat ulang profil.
       AppSnackbar.info(context, KycProfileEdit.saveUnavailableMessage);
       return;
     }
-
-    // Validasi form sementara belum diaktifkan (tombol langsung lanjut);
-    // aktifkan dengan: if (!validateForm()) return;
 
     final regions = _regionCubit.state;
     _draft.address = KycAddressForm(
@@ -245,10 +244,13 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
                               hint: 'Masukkan RT',
                               keyboardType: TextInputType.number,
                               textInputAction: TextInputAction.next,
-                              inputFormatters: AppInputFormatters.digitsOnly(),
+                              inputFormatters: [
+                                ...AppInputFormatters.digitsOnly(),
+                                LengthLimitingTextInputFormatter(3),
+                              ],
                               validator: AppValidators.compose([
                                 AppValidators.required(message: 'RT wajib diisi'),
-                                AppValidators.maxLength(3, message: 'Maksimal 3 karakter'),
+                                AppValidators.exactLength(3, message: 'RT harus 3 digit, mis. 001'),
                               ]),
                             ),
                           ),
@@ -263,10 +265,13 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
                               hint: 'Masukkan RW',
                               keyboardType: TextInputType.number,
                               textInputAction: TextInputAction.next,
-                              inputFormatters: AppInputFormatters.digitsOnly(),
+                              inputFormatters: [
+                                ...AppInputFormatters.digitsOnly(),
+                                LengthLimitingTextInputFormatter(3),
+                              ],
                               validator: AppValidators.compose([
                                 AppValidators.required(message: 'RW wajib diisi'),
-                                AppValidators.maxLength(3, message: 'Maksimal 3 karakter'),
+                                AppValidators.exactLength(3, message: 'RW harus 3 digit, mis. 001'),
                               ]),
                             ),
                           ),

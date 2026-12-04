@@ -196,8 +196,9 @@ Halaman Informasi Alamat kosong saat pertama dibuka setelah Verifikasi KTP.
 Isian terakhir dipulihkan bila halaman dibuka lagi (kembali dari Data Bank /
 "Ubah" di Review); mode Ubah Alamat (profil) terisi dari `GET /profile`.
 
-Field: Alamat, RT, RW, Provinsi → Kota → Kecamatan → Kelurahan (dropdown
-bertingkat), **Kode Pos** (5 digit, wajib).
+Field (semua wajib, divalidasi saat Lanjut/Simpan): Alamat, RT & RW (tepat 3
+digit, mis. `001`), Provinsi → Kota → Kecamatan → Kelurahan (dropdown
+bertingkat), **Kode Pos** (tepat 5 digit).
 
 | Endpoint | Query | Item `response` |
 |---|---|---|
