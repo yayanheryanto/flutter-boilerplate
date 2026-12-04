@@ -150,8 +150,8 @@ import '../../features/promo/presentation/bloc/promo_list/promo_list_cubit.dart'
     as _i841;
 import '../bloc/notification_bloc.dart' as _i1015;
 import '../firebase/firebase_services.dart' as _i454;
-import '../firebase/remote_config_service.dart' as _i990;
 import '../firebase/notification_service.dart' as _i650;
+import '../firebase/remote_config_service.dart' as _i130;
 import '../network/dio_client.dart' as _i667;
 import '../network/interceptors/api_envelope_interceptor.dart' as _i1053;
 import '../network/interceptors/auth_interceptor.dart' as _i745;
@@ -216,10 +216,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i454.AnalyticsService>(
       () => _i454.FirebaseAnalyticsService(),
     );
-    gh.lazySingleton<_i145.AppSocketService>(() => _i436.DummySocketService());
-    gh.lazySingleton<_i990.RemoteConfigService>(
-      () => _i990.FirebaseRemoteConfigService(),
+    gh.lazySingleton<_i130.RemoteConfigService>(
+      () => _i130.FirebaseRemoteConfigService(),
     );
+    gh.lazySingleton<_i145.AppSocketService>(() => _i436.DummySocketService());
     gh.lazySingleton<_i227.TokenService>(() => _i227.HiveTokenService());
     gh.lazySingleton<_i650.NotificationService>(
       () => _i650.AppNotificationService(),
