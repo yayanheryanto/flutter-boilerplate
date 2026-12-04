@@ -59,4 +59,7 @@ class DioClient {
   }
 
   Dio get dio => _dio;
+
+  /// Ganti base URL untuk request berikutnya (mis. dari Remote Config).
+  void updateBaseUrl(String url) => _dio.options.baseUrl = url;
 }

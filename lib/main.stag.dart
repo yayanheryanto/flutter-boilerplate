@@ -12,6 +12,7 @@ import 'package:emas/core/network/security/trusted_certificates.dart';
 import 'package:emas/core/firebase/firebase_options_staging.dart';
 import 'package:emas/core/firebase/firebase_services.dart';
 import 'package:emas/core/firebase/notification_service.dart';
+import 'package:emas/core/network/dio_client.dart';
 import 'package:emas/core/utils/app_bloc_observer.dart';
 
 /// Entry point Staging.
@@ -44,7 +45,13 @@ Future<void> main() async {
 
   // Initialize notification service
   await getIt<NotificationService>().initialize();
-  await getIt<RemoteConfigService>().initialize();
+  final remoteConfig = getIt<RemoteConfigService>();
+  await remoteConfig.initialize();
+  // Base URL dari Remote Config (nilai aktif saat ini; hasil fetch baru
+  // berlaku di pembukaan aplikasi berikutnya).
+  getIt<DioClient>().updateBaseUrl(
+    AppConfig.applyRemoteBaseUrl(remoteConfig.getString(RemoteConfigKeys.baseUrl)),
+  );
   await initializeDateFormatting('id_ID');
 
   Bloc.observer = AppBlocObserver();

@@ -474,6 +474,7 @@ tanda `[<=13]` = tidak ada di Android 13, `[7.0]` = ada di Android 13 tapi tidak
 
 | Key | Type | Default |
 |-----|------|---------|
+| `base_url` | string | base URL environment (`AppConfig`): dev `https://api-dev.example.com`, stag `https://api-staging.example.com`, prod `https://api.example.com`. Diterapkan saat aplikasi dibuka; nilai baru berlaku di pembukaan berikutnya. Kosong/tidak valid → default |
 | `enable_social_login` | bool | false |
 | `maintenance_mode` | bool | false |
 | `min_app_version` | string | 1.0.0 |

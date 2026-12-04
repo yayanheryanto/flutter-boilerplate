@@ -111,6 +111,10 @@ class FirebaseCrashlyticsService implements CrashlyticsService {
 /// Key Firebase Remote Config yang dipakai aplikasi (default di
 /// [FirebaseRemoteConfigService]).
 abstract final class RemoteConfigKeys {
+  /// Base URL API. Default = base URL environment ([AppConfig.defaultBaseUrl]).
+  /// Diterapkan saat aplikasi dibuka; nilai baru berlaku di pembukaan berikutnya.
+  static const String baseUrl = 'base_url';
+
   /// Halaman Informasi Data Bank (semua bank):
   /// - `true` → tombol Cek Rekening tampil, Atas Nama terisi dari cek rekening;
   /// - `false` (default) → tanpa Cek Rekening, Atas Nama diisi manual.
@@ -130,7 +134,12 @@ abstract class RemoteConfigService {
 class FirebaseRemoteConfigService implements RemoteConfigService {
   FirebaseRemoteConfig? _remoteConfig;
 
-  static const _defaults = <String, dynamic>{
+  static Map<String, dynamic> get _defaults => {
+        RemoteConfigKeys.baseUrl: AppConfig.defaultBaseUrl,
+        ..._staticDefaults,
+      };
+
+  static const _staticDefaults = <String, dynamic>{
     'enable_social_login': false,
     'maintenance_mode': false,
     'min_app_version': '1.0.0',
