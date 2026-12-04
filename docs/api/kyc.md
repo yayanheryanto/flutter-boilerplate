@@ -184,7 +184,7 @@ tombol **Muat ulang**.
   - `true` → tombol **Cek Rekening** tampil, field Atas Nama nonaktif dan
     terisi dari hasil cek rekening (wajib dicek sebelum Lanjut);
   - `false` → tombol Cek Rekening disembunyikan, Atas Nama diisi manual
-    (wajib), `bank_inquiry_trxid` dikirim `null` saat submit.
+    (wajib).
   - Dibaca saat halaman dibuka; nilai baru dari console berlaku setelah
     fetch berikutnya (dev: setiap buka aplikasi, prod: maks. 1 jam).
 - Spasi di akhir nilai dari backend di-trim.
@@ -249,8 +249,7 @@ penuh). Nama & format field data KTP mengikuti respons OCR.
   "bank_code": "009",
   "bank_name": "BANK BNI",
   "bank_account": "8760673566",
-  "bank_account_name": "Jane Doe",
-  "bank_inquiry_trxid": "BJC340060020230619221731"
+  "bank_account_name": "Jane Doe"
 }
 ```
 
@@ -259,7 +258,7 @@ penuh). Nama & format field data KTP mengikuti respons OCR.
 | `ktp_image_base64` | Foto KTP terakhir (base64, di-encode di isolate) |
 | `id` … `nationality` | Halaman Verifikasi KTP (`gender` LAKI-LAKI/PEREMPUAN, `dob` DD-MM-YYYY) |
 | `address` … `postal_code` | Halaman Informasi Alamat (`neighborhood_unit` = RT, `community_unit` = RW; `*_id` dari `/regions/*`, nama wilayah tidak dikirim) |
-| `bank_*` | Halaman Informasi Data Bank (`bank_inquiry_trxid` = `trxid` cek rekening; `null` bila cek rekening tidak diwajibkan) |
+| `bank_*` | Halaman Informasi Data Bank (`bank_account_name` dari cek rekening, atau diisi manual bila cek rekening tidak diwajibkan) |
 
 Respons sukses:
 

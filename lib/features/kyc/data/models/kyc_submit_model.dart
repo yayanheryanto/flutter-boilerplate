@@ -28,8 +28,7 @@ import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 ///   "bank_code": "009",
 ///   "bank_name": "BANK BNI",
 ///   "bank_account": "8760673566",
-///   "bank_account_name": "Jane Doe",
-///   "bank_inquiry_trxid": "BJC340060020230619221731"
+///   "bank_account_name": "Jane Doe"
 /// }
 /// ```
 class KycSubmitRequestModel {
@@ -63,7 +62,6 @@ class KycSubmitRequestModel {
         'bank_name': s.bankName,
         'bank_account': s.bankAccount,
         'bank_account_name': s.bankAccountName,
-        'bank_inquiry_trxid': s.bankInquiryTrxId,
       });
 
   Map<String, dynamic> toJson() => _json;

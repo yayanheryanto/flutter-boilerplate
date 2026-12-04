@@ -30,7 +30,6 @@ class KycSubmission extends Equatable {
   final String bankName;
   final String bankAccount;
   final String bankAccountName;
-  final String? bankInquiryTrxId;
 
   const KycSubmission({
     required this.ktpPhotoPath,
@@ -53,7 +52,6 @@ class KycSubmission extends Equatable {
     required this.bankName,
     required this.bankAccount,
     required this.bankAccountName,
-    required this.bankInquiryTrxId,
   });
 
   @override
@@ -61,7 +59,7 @@ class KycSubmission extends Equatable {
         ktpPhotoPath, nik, name, gender, birthPlace, birthDate, occupation, nationality,
         address, rt, rw,
         provinceId, cityId, districtId, villageId, postalCode,
-        bankCode, bankName, bankAccount, bankAccountName, bankInquiryTrxId,
+        bankCode, bankName, bankAccount, bankAccountName,
       ];
 }
 
