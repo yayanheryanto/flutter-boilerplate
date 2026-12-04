@@ -93,7 +93,7 @@ android {
             dimension "flavor"
             applicationIdSuffix ".dev"
             versionNameSuffix "-dev"
-            resValue "string", "app_name", "Boilerplate - Dev"
+            resValue "string", "app_name", "Emas - Dev"
 //            println "Using Dev google-service.json"
 //            copy {
 //                from 'src/dev/'
@@ -105,7 +105,7 @@ android {
             dimension "flavor"
             applicationIdSuffix ".stag"
             versionNameSuffix "-stag"
-            resValue "string", "app_name", "Boilerplate - Staging"
+            resValue "string", "app_name", "Emas - Staging"
 //            println "Using UAT google-service.json"
 //            copy {
 //                from 'src/stag/'
@@ -115,7 +115,7 @@ android {
         }
         prod {
             dimension "flavor"
-            resValue "string", "app_name", "Boilerplate"
+            resValue "string", "app_name", "Emas"
 //            println "Using Prod google-service.json"
 //            copy {
 //                from 'src/prod/'
