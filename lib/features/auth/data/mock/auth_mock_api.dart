@@ -278,7 +278,7 @@ class AuthMockApi {
 
   MockResponse _verifyOtp(MockRequest req) {
     final id = req.body['verification_id'] as String? ?? '';
-    final code = req.body['code'] as String? ?? '';
+    final code = req.body['otp_code'] as String? ?? '';
     final session = _sessions[id];
     final user = session == null ? null : _users[session.phone];
 
@@ -304,7 +304,7 @@ class AuthMockApi {
         'Kode OTP anda sudah kadaluarsa. Silahkan kirim ulang kode OTP',
         code: 'OTP_EXPIRED',
         errors: {
-          'code': ['Kode OTP anda sudah kadaluarsa'],
+          'otp_code': ['Kode OTP anda sudah kadaluarsa'],
         },
       );
     }
@@ -314,7 +314,7 @@ class AuthMockApi {
         'Kode OTP anda belum sesuai. Silahkan kirim ulang kode OTP',
         code: 'OTP_INVALID',
         errors: {
-          'code': ['Kode OTP anda belum sesuai'],
+          'otp_code': ['Kode OTP anda belum sesuai'],
         },
       );
     }
@@ -396,7 +396,7 @@ class AuthMockApi {
 
   MockResponse _verifyResetOtp(MockRequest req) {
     final id = req.body['verification_id'] as String? ?? '';
-    final code = req.body['code'] as String? ?? '';
+    final code = req.body['otp_code'] as String? ?? '';
     final session = _sessions[id];
 
     if (session == null || session.purpose != 'forgot_password') {

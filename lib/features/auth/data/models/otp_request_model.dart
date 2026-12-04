@@ -9,16 +9,16 @@ class RequestOtpRequestModel {
   Map<String, dynamic> toJson() => {'phone': phone};
 }
 
-/// Body `POST AuthEndpoints.verifyOtp`.
+/// Body `POST AuthEndpoints.verifyOtp` & `AuthEndpoints.verifyResetOtp`.
 class VerifyOtpRequestModel {
   final String verificationId;
-  final String code;
+  final String otpCode;
 
-  const VerifyOtpRequestModel({required this.verificationId, required this.code});
+  const VerifyOtpRequestModel({required this.verificationId, required this.otpCode});
 
   Map<String, dynamic> toJson() => {
         'verification_id': verificationId,
-        'code': code,
+        'otp_code': otpCode,
       };
 }
 

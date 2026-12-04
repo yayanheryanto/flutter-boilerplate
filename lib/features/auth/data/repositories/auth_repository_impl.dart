@@ -93,7 +93,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }) {
     return _guard(() async {
       final model = await _remoteDataSource.verifyOtp(
-        VerifyOtpRequestModel(verificationId: verificationId, code: code),
+        VerifyOtpRequestModel(verificationId: verificationId, otpCode: code),
       );
       await _saveAuth(model);
       return model.toEntity();
@@ -163,7 +163,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }) {
     return _guard(() async {
       final model = await _remoteDataSource.verifyResetOtp(
-        VerifyOtpRequestModel(verificationId: verificationId, code: code),
+        VerifyOtpRequestModel(verificationId: verificationId, otpCode: code),
       );
       return model.resetToken;
     });

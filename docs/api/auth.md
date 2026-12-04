@@ -228,7 +228,7 @@ Respons `200`
 Request
 
 ```json
-{ "verification_id": "otp_1717000000000", "code": "123456" }
+{ "verification_id": "otp_1717000000000", "otp_code": "123456" }
 ```
 
 Respons `200` — sesi login (sama dengan respons login):
@@ -250,8 +250,8 @@ Respons `200` — sesi login (sama dengan respons login):
 
 | Status | Kapan |
 |---|---|
-| 422 | Kode salah (`"code": "OTP_INVALID"`, `errors.code`) → popup *Kode OTP anda belum sesuai. Silahkan kirim ulang kode OTP* |
-| 422 | Kode kedaluwarsa (`"code": "OTP_EXPIRED"`, `errors.code`) → popup *Kode OTP anda sudah kadaluarsa. Silahkan kirim ulang kode OTP* |
+| 422 | Kode salah (`"code": "OTP_INVALID"`, `errors.otp_code`) → popup *Kode OTP anda belum sesuai. Silahkan kirim ulang kode OTP* |
+| 422 | Kode kedaluwarsa (`"code": "OTP_EXPIRED"`, `errors.otp_code`) → popup *Kode OTP anda sudah kadaluarsa. Silahkan kirim ulang kode OTP* |
 | 404 | `verification_id` tidak dikenal |
 
 ### `POST /auth/otp/resend`
@@ -366,7 +366,7 @@ Respons `200` — bentuk sama dengan `/auth/otp/request`:
 Request
 
 ```json
-{ "verification_id": "rst_otp_1717000000000", "code": "123456" }
+{ "verification_id": "rst_otp_1717000000000", "otp_code": "123456" }
 ```
 
 Respons `200`
@@ -380,7 +380,7 @@ Respons `200`
 
 | Status | Kapan |
 |---|---|
-| 422 | Kode salah (`OTP_INVALID`) / kedaluwarsa (`OTP_EXPIRED`) |
+| 422 | Kode salah (`OTP_INVALID`) / kedaluwarsa (`OTP_EXPIRED`), `errors.otp_code` |
 | 404 | `verification_id` tidak dikenal atau bukan sesi lupa password |
 
 ### `POST /auth/password/reset`
