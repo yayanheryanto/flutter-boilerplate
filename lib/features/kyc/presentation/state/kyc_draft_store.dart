@@ -87,20 +87,24 @@ class KycAddressForm extends Equatable {
 class KycBankForm extends Equatable {
   final Bank bank;
   final String accountNumber;
-  final BankAccountInquiry inquiry;
+
+  /// Nama pemilik rekening: dari cek rekening, atau diisi manual bila bank
+  /// tidak mewajibkan cek rekening ([Bank.requiresAccountCheck] `false`).
+  final String accountHolder;
+
+  /// Hasil cek rekening; `null` bila bank tidak mewajibkan cek rekening.
+  final BankAccountInquiry? inquiry;
 
   const KycBankForm({
     required this.bank,
     required this.accountNumber,
-    required this.inquiry,
+    required this.accountHolder,
+    this.inquiry,
   });
 
   String get bankCode => bank.code;
   String get bankName => bank.name;
 
-  /// Nama pemilik rekening dari bank.
-  String get accountHolder => inquiry.accountHolder;
-
   @override
-  List<Object?> get props => [bank, accountNumber, inquiry];
+  List<Object?> get props => [bank, accountNumber, accountHolder, inquiry];
 }

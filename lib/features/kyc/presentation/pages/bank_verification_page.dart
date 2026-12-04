@@ -100,10 +100,17 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
     super.dispose();
   }
 
-  /// Bank / nomor rekening berubah → nama pemilik lama tidak berlaku lagi.
-  void _resetHolder() {
+  /// Bank wajib cek rekening (`is_required_check_account_no`); belum pilih
+  /// bank → anggap wajib.
+  bool get _requiresCheck => _bank?.requiresAccountCheck ?? true;
+
+  /// Bank / nomor rekening berubah → hasil cek rekening tidak berlaku lagi.
+  /// Nama pemilik ikut dikosongkan bila berasal dari cek rekening; nama yang
+  /// diisi manual dipertahankan saat nomor rekening diubah.
+  void _resetHolder({bool keepManualName = false}) {
     _inquiry = null;
     _holderFromProfile = false;
+    if (keepManualName && !_requiresCheck) return;
     if (_accountNameController.text.isNotEmpty) _accountNameController.clear();
   }
 
@@ -146,8 +153,8 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
       AppSnackbar.info(context, KycProfileEdit.saveUnavailableMessage);
       return;
     }
-    final inquiry = _inquiry;
-    if (inquiry == null) {
+    final inquiry = _requiresCheck ? _inquiry : null;
+    if (_requiresCheck && inquiry == null) {
       // Cadangan bila error di field Atas Nama (nonaktif) tidak tampil.
       await AppErrorDialog.show(context, message: 'Silakan cek rekening terlebih dahulu.');
       return;
@@ -156,6 +163,7 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
     _draft.bank = KycBankForm(
       bank: _bank!,
       accountNumber: _accountNoController.text.trim(),
+      accountHolder: inquiry?.accountHolder ?? _accountNameController.text.trim(),
       inquiry: inquiry,
     );
     if (KycEditMode.isActive(context)) {
@@ -299,33 +307,42 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
                         keyboardType: TextInputType.number,
                         inputFormatters: AppInputFormatters.digitsOnly(),
                         textInputAction: TextInputAction.done,
-                        onChanged: (_) => setState(_resetHolder),
-                        suffix: Padding(
-                          padding: const EdgeInsets.only(right: AppSpacings.xs),
-                          child: TextButton(
-                            onPressed: _onCheckAccount,
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.secondary500,
-                              textStyle: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                            child: const Text('Cek Rekening'),
-                          ),
-                        ),
+                        onChanged: (_) => setState(() => _resetHolder(keepManualName: true)),
+                        // Hanya untuk bank yang mewajibkan cek rekening.
+                        suffix: _requiresCheck
+                            ? Padding(
+                                padding: const EdgeInsets.only(right: AppSpacings.xs),
+                                child: TextButton(
+                                  onPressed: _onCheckAccount,
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: AppColors.secondary500,
+                                    textStyle: const TextStyle(fontWeight: FontWeight.w600),
+                                  ),
+                                  child: const Text('Cek Rekening'),
+                                ),
+                              )
+                            : null,
                         validator: AppValidators.compose([
                           AppValidators.required(message: 'Nomor rekening wajib diisi'),
                           AppValidators.minLength(6, message: 'Nomor rekening minimal 6 digit'),
                         ]),
                       ),
                       const AppSpacer.md(),
-                      // Diisi otomatis dari hasil cek rekening; tidak bisa diedit.
+                      // Wajib cek rekening → terisi otomatis & nonaktif;
+                      // tidak wajib → diisi manual.
                       AppTextField(
                         controller: _accountNameController,
                         label: 'Atas Nama',
-                        hint: 'Terisi otomatis setelah cek rekening',
-                        enabled: false,
-                        validator: (_) => _requireHolder && _inquiry == null && !_holderFromProfile
-                            ? 'Silakan cek rekening terlebih dahulu'
-                            : null,
+                        hint: _requiresCheck ? 'Terisi otomatis setelah cek rekening' : 'Masukkan nama pemilik rekening',
+                        enabled: !_requiresCheck,
+                        validator: (v) {
+                          if (!_requiresCheck) {
+                            return (v?.trim().isEmpty ?? true) ? 'Nama pemilik rekening wajib diisi' : null;
+                          }
+                          return _requireHolder && _inquiry == null && !_holderFromProfile
+                              ? 'Silakan cek rekening terlebih dahulu'
+                              : null;
+                        },
                       ),
 
                       const AppSpacer.lg(),

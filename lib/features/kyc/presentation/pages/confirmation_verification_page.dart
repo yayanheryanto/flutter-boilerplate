@@ -68,7 +68,7 @@ class _ConfirmationVerificationPageState extends State<ConfirmationVerificationP
       bankName: bank.bankName,
       bankAccount: bank.accountNumber,
       bankAccountName: bank.accountHolder,
-      bankInquiryTrxId: bank.inquiry.transactionId,
+      bankInquiryTrxId: bank.inquiry?.transactionId,
     );
   }
 

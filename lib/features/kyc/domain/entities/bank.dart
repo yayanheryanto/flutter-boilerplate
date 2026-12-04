@@ -15,7 +15,12 @@ class Bank extends Equatable {
   /// [name] saja; bank bernama sama ditampilkan sekali (lihat `BankListCubit`).
   final String label;
 
-  const Bank({required this.code, required this.name, required this.label});
+  /// `is_required_check_account_no`:
+  /// - `true` → nama pemilik wajib dari "Cek Rekening" (field nama nonaktif);
+  /// - `false` → tanpa cek rekening, nama pemilik diisi manual.
+  final bool requiresAccountCheck;
+
+  const Bank({required this.code, required this.name, required this.label, this.requiresAccountCheck = true});
 
   @override
   String toString() => label;

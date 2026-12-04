@@ -171,17 +171,23 @@ tombol **Muat ulang**.
 {
   "reff_no": "23112121044510651700575485295",
   "response": [
-    { "bank_code": "037", "bank_code_name": "037 - BANK ARTHA GRAHA", "bank_name_only": "BANK ARTHA GRAHA" },
-    { "bank_code": "014", "bank_code_name": "014 - BANK MEGA", "bank_name_only": "BANK MEGA" }
+    { "bank_code": "037", "bank_code_name": "037 - BANK ARTHA GRAHA", "bank_name_only": "BANK ARTHA GRAHA", "is_required_check_account_no": false },
+    { "bank_code": "014", "bank_code_name": "014 - BANK MEGA", "bank_name_only": "BANK MEGA", "is_required_check_account_no": true }
   ]
 }
 ```
 
-- Dropdown menampilkan `bank_code_name` (ada nama bank yang sama dengan kode
-  berbeda, mis. BANK MEGA 014 & 426). `bank_code` dikirim ke cek rekening &
-  submit, `bank_name_only` dikirim sebagai `bank_name` saat submit.
+- Dropdown menampilkan `bank_name_only` saja; nama yang sama (mis. BANK MEGA
+  014 & 426) tampil sekali. `bank_code` dikirim ke cek rekening & submit,
+  `bank_name_only` dikirim sebagai `bank_name` saat submit.
+- `is_required_check_account_no` (tidak ada → `true`):
+  - `true` → tombol **Cek Rekening** tampil, field Atas Nama nonaktif dan
+    terisi dari hasil cek rekening (wajib dicek sebelum Lanjut);
+  - `false` → tombol Cek Rekening disembunyikan, Atas Nama diisi manual
+    (wajib), `bank_inquiry_trxid` dikirim `null` saat submit.
 - Spasi di akhir nilai dari backend di-trim.
-- Mock: 37 bank sesuai contoh (`kyc_mock_banks.dart`).
+- Mock: 37 bank sesuai contoh (`kyc_mock_banks.dart`); tanpa cek rekening
+  (`false`): ARTHA GRAHA 037, BENGKULU 133, BUMI ARTA 076, CHINA CONSTRUCTION 036.
 
 ## `POST /kyc/submit`
 
@@ -218,7 +224,7 @@ penuh). Nama & format field data KTP mengikuti respons OCR.
 | `ktp_image_base64` | Foto KTP terakhir (base64, di-encode di isolate) |
 | `id` … `nationality` | Halaman Verifikasi KTP (`gender` LAKI-LAKI/PEREMPUAN, `dob` DD-MM-YYYY) |
 | `address` … `village` | Halaman Informasi Alamat (`neighborhood_unit` = RT, `community_unit` = RW) |
-| `bank_*` | Halaman Informasi Data Bank (`bank_inquiry_trxid` = `trxid` cek rekening) |
+| `bank_*` | Halaman Informasi Data Bank (`bank_inquiry_trxid` = `trxid` cek rekening; `null` bila bank tidak wajib cek rekening) |
 
 Respons sukses:
 
