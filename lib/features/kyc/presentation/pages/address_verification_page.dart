@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:emas/core/constants/app_elevations.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
 import 'package:emas/core/di/injection.dart';
-import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
+import 'package:emas/features/kyc/domain/entities/region.dart';
+import 'package:emas/features/kyc/presentation/bloc/address_region/address_region_cubit.dart';
 import 'package:emas/features/kyc/presentation/kyc_navigation.dart';
 import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
 import 'package:emas/features/profile/domain/entities/profile_settings.dart';
@@ -12,6 +15,8 @@ import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:emas/features/kyc/presentation/widgets/verification_stepper.dart';
@@ -43,94 +48,63 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
   final _addressController = TextEditingController();
   final _rtController = TextEditingController();
   final _rwController = TextEditingController();
-  final _provinceController = TextEditingController();
-  final _cityController = TextEditingController();
-  final _districtController = TextEditingController();
-  final _villageController = TextEditingController();
+  final _postalCodeController = TextEditingController();
 
   final _draft = getIt<KycDraftStore>();
-  String? _province;
-  String? _city;
-  String? _district;
-  String? _village;
-
-  // TODO(api): ganti dengan daftar wilayah dari backend.
-  final _provinceOptions = ['DKI Jakarta', 'Jawa Barat'];
-  final _cityOptions = ['Jakarta', 'Bandung'];
-  final _districtOptions = ['Kebon Jeruk', 'Dipatiukur'];
-  final _villageOptions = ['Kedoya', 'Sekeloa'];
+  final _regionCubit = getIt<AddressRegionCubit>();
 
   @override
   void initState() {
     super.initState();
+    // Isian awal: alamat profil (Ubah Alamat) atau isian terakhir (dibuka lagi
+    // dari Review / kembali dari Data Bank). Tidak diambil dari OCR KTP:
+    // alamat domisili bisa berbeda dengan alamat di KTP.
     final editAddress = widget.editAddress;
-    if (editAddress != null) {
-      _fillFromProfile(editAddress);
-      return;
-    }
-    // Isian terakhir (dibuka lagi dari Review) atau, bila belum ada, dari OCR KTP.
     final saved = _draft.address;
-    final ktp = _draft.ktp;
-    if (saved != null) {
-      _fillFromSaved(saved);
-    } else if (ktp != null) {
-      _fillFromKtp(ktp);
+    if (editAddress != null) {
+      _addressController.text = editAddress.address;
+      _rtController.text = editAddress.rt;
+      _rwController.text = editAddress.rw;
+      _postalCodeController.text = editAddress.postalCode;
+      unawaited(_regionCubit.start(
+        province: (id: null, name: editAddress.province),
+        city: (id: null, name: editAddress.city),
+        district: (id: null, name: editAddress.district),
+        village: (id: null, name: editAddress.subDistrict),
+      ));
+    } else if (saved != null) {
+      _addressController.text = saved.address;
+      _rtController.text = saved.rt;
+      _rwController.text = saved.rw;
+      _postalCodeController.text = saved.postalCode;
+      unawaited(_regionCubit.start(
+        province: _pick(saved.province),
+        city: _pick(saved.city),
+        district: _pick(saved.district),
+        village: _pick(saved.village),
+      ));
+    } else {
+      unawaited(_regionCubit.start());
     }
   }
 
-  /// Isi alamat dari hasil OCR KTP. Semua field tetap bisa diedit.
-  void _fillFromKtp(KtpData ktp) {
-    _addressController.text = ktp.address ?? '';
-    _rtController.text = ktp.rt ?? '';
-    _rwController.text = ktp.rw ?? '';
-    _province = _optionFor(_provinceOptions, ktp.province);
-    _city = _optionFor(_cityOptions, ktp.city);
-    _district = _optionFor(_districtOptions, ktp.district);
-    _village = _optionFor(_villageOptions, ktp.village);
-  }
-
-  void _fillFromProfile(AddressInfo address) {
-    _addressController.text = address.address;
-    _rtController.text = address.rt;
-    _rwController.text = address.rw;
-    _province = _optionFor(_provinceOptions, address.province);
-    _city = _optionFor(_cityOptions, address.city);
-    _district = _optionFor(_districtOptions, address.district);
-    _village = _optionFor(_villageOptions, address.subDistrict);
-  }
-
-  void _fillFromSaved(KycAddressForm saved) {
-    _addressController.text = saved.address;
-    _rtController.text = saved.rt;
-    _rwController.text = saved.rw;
-    _province = _optionFor(_provinceOptions, saved.province);
-    _city = _optionFor(_cityOptions, saved.city);
-    _district = _optionFor(_districtOptions, saved.district);
-    _village = _optionFor(_villageOptions, saved.village);
-  }
-
-  /// Pilihan yang cocok dengan [value] (tanpa beda huruf besar/kecil). Bila
-  /// belum ada di daftar, [value] ditambahkan agar hasil OCR tetap terpilih.
-  String? _optionFor(List<String> options, String? value) {
-    final v = value?.trim();
-    if (v == null || v.isEmpty) return null;
-    for (final option in options) {
-      if (option.toLowerCase() == v.toLowerCase()) return option;
-    }
-    options.add(v);
-    return v;
-  }
+  static RegionPick? _pick(Region? region) => region == null ? null : (id: region.id, name: region.name);
 
   @override
   void dispose() {
     _addressController.dispose();
     _rtController.dispose();
     _rwController.dispose();
-    _provinceController.dispose();
-    _cityController.dispose();
-    _districtController.dispose();
-    _villageController.dispose();
+    _postalCodeController.dispose();
+    unawaited(_regionCubit.close());
     super.dispose();
+  }
+
+  /// Kelurahan dipilih → Kode Pos diisi dari data kelurahan (tetap bisa diubah).
+  void _onVillageChanged(Region? village) {
+    _regionCubit.selectVillage(village);
+    final postalCode = village?.postalCode;
+    if (postalCode != null) _postalCodeController.text = postalCode;
   }
 
   Future<void> _onSubmit() async {
@@ -144,14 +118,16 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
     // Validasi form sementara belum diaktifkan (tombol langsung lanjut);
     // aktifkan dengan: if (!validateForm()) return;
 
+    final regions = _regionCubit.state;
     _draft.address = KycAddressForm(
       address: _addressController.text.trim(),
       rt: _rtController.text.trim(),
       rw: _rwController.text.trim(),
-      province: _province,
-      city: _city,
-      district: _district,
-      village: _village,
+      province: regions.province,
+      city: regions.city,
+      district: regions.district,
+      village: regions.village,
+      postalCode: _postalCodeController.text.trim(),
     );
 
     if (KycEditMode.isActive(context)) {
@@ -160,6 +136,58 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
       await context.push(AppRoutes.bankVerification);
     }
   }
+
+  /// Dropdown satu tingkat wilayah. Aktif bila tingkat di atasnya sudah
+  /// dipilih dan daftarnya sudah dimuat.
+  Widget _regionDropdown({
+    required AddressRegionState state,
+    required RegionLevel level,
+    required String label,
+    required Region? value,
+    required List<Region> items,
+    required bool parentSelected,
+    required ValueChanged<Region?> onChanged,
+  }) {
+    final loading = state.loadingLevel == level;
+    final failed = state.failedLevel == level;
+    final name = label.toLowerCase();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppDropdownField<Region>(
+          label: label,
+          hint: loading
+              ? 'Memuat $name…'
+              : failed
+                  ? 'Daftar $name gagal dimuat'
+                  : parentSelected
+                      ? 'Pilih $name domisili'
+                      : 'Pilih ${_parentLabel(level)} terlebih dahulu',
+          enabled: parentSelected && !loading && items.isNotEmpty,
+          value: items.contains(value) ? value : null,
+          items: items,
+          itemLabel: (r) => r.name,
+          onChanged: onChanged,
+          validator: (v) => v == null ? '$label wajib dipilih' : null,
+        ),
+        if (failed)
+          TextButton.icon(
+            onPressed: () => unawaited(_regionCubit.retry()),
+            icon: const Icon(Icons.refresh_rounded, size: 18),
+            label: const Text('Muat ulang'),
+            style: TextButton.styleFrom(foregroundColor: AppColors.secondary500),
+          ),
+      ],
+    );
+  }
+
+  static String _parentLabel(RegionLevel level) => switch (level) {
+        RegionLevel.province => '',
+        RegionLevel.city => 'provinsi',
+        RegionLevel.district => 'kota',
+        RegionLevel.village => 'kecamatan',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -237,7 +265,7 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
                               textInputAction: TextInputAction.next,
                               inputFormatters: AppInputFormatters.digitsOnly(),
                               validator: AppValidators.compose([
-                                AppValidators.required(message: 'RT wajib diisi'),
+                                AppValidators.required(message: 'RW wajib diisi'),
                                 AppValidators.maxLength(3, message: 'Maksimal 3 karakter'),
                               ]),
                             ),
@@ -247,43 +275,68 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
 
                       const AppSpacer.md(),
 
-                      AppDropdownField(
-                        label: 'Provinsi',
-                        hint: 'Pilih provinsi domisili',
-                        value: _province,
-                        items: _provinceOptions,
-                        onChanged: (v) => setState(() => _province = v),
-                        validator: (v) => v == null ? 'Provinsi wajib dipilih' : null,
+                      BlocBuilder<AddressRegionCubit, AddressRegionState>(
+                        bloc: _regionCubit,
+                        builder: (context, state) => Column(
+                          children: [
+                            _regionDropdown(
+                              state: state,
+                              level: RegionLevel.province,
+                              label: 'Provinsi',
+                              value: state.province,
+                              items: state.provinces,
+                              parentSelected: true,
+                              onChanged: (v) => unawaited(_regionCubit.selectProvince(v)),
+                            ),
+                            const AppSpacer.md(),
+                            _regionDropdown(
+                              state: state,
+                              level: RegionLevel.city,
+                              label: 'Kota',
+                              value: state.city,
+                              items: state.cities,
+                              parentSelected: state.province != null,
+                              onChanged: (v) => unawaited(_regionCubit.selectCity(v)),
+                            ),
+                            const AppSpacer.md(),
+                            _regionDropdown(
+                              state: state,
+                              level: RegionLevel.district,
+                              label: 'Kecamatan',
+                              value: state.district,
+                              items: state.districts,
+                              parentSelected: state.city != null,
+                              onChanged: (v) => unawaited(_regionCubit.selectDistrict(v)),
+                            ),
+                            const AppSpacer.md(),
+                            _regionDropdown(
+                              state: state,
+                              level: RegionLevel.village,
+                              label: 'Kelurahan',
+                              value: state.village,
+                              items: state.villages,
+                              parentSelected: state.district != null,
+                              onChanged: _onVillageChanged,
+                            ),
+                          ],
+                        ),
                       ),
                       const AppSpacer.md(),
 
-                      AppDropdownField(
-                        label: 'Kota',
-                        hint: 'Pilih kota domisili',
-                        value: _city,
-                        items: _cityOptions,
-                        onChanged: (v) => setState(() => _city = v),
-                        validator: (v) => v == null ? 'Kota wajib dipilih' : null,
-                      ),
-                      const AppSpacer.md(),
-
-                      AppDropdownField(
-                        label: 'Kecamatan',
-                        hint: 'Pilih kecamatan domisili',
-                        value: _district,
-                        items: _districtOptions,
-                        onChanged: (v) => setState(() => _district = v),
-                        validator: (v) => v == null ? 'Kecamatan wajib dipilih' : null,
-                      ),
-                      const AppSpacer.md(),
-
-                      AppDropdownField(
-                        label: 'Kelurahan',
-                        hint: 'Pilih kelurahan domisili',
-                        value: _village,
-                        items: _villageOptions,
-                        onChanged: (v) => setState(() => _village = v),
-                        validator: (v) => v == null ? 'Kelurahan wajib dipilih' : null,
+                      AppTextField(
+                        controller: _postalCodeController,
+                        label: 'Kode Pos',
+                        hint: 'Masukkan kode pos',
+                        keyboardType: TextInputType.number,
+                        textInputAction: TextInputAction.done,
+                        inputFormatters: [
+                          ...AppInputFormatters.digitsOnly(),
+                          LengthLimitingTextInputFormatter(5),
+                        ],
+                        validator: AppValidators.compose([
+                          AppValidators.required(message: 'Kode pos wajib diisi'),
+                          AppValidators.exactLength(5, message: 'Kode pos harus 5 digit'),
+                        ]),
                       ),
                       const AppSpacer.lg(),
 

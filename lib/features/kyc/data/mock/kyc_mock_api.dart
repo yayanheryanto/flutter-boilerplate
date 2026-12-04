@@ -4,6 +4,7 @@ import 'package:emas/core/network/mock/mock_account_state.dart';
 import 'package:emas/core/network/mock/mock_api.dart';
 import 'package:emas/features/kyc/data/datasources/kyc_endpoints.dart';
 import 'package:emas/features/kyc/data/mock/kyc_mock_banks.dart';
+import 'package:emas/features/kyc/data/mock/kyc_mock_regions.dart';
 import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 
 /// Backend palsu verifikasi akun (KYC). Dipakai selama `AppConfig.useMock`.
@@ -21,6 +22,11 @@ import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 /// - selain itu → 200, `customername` "Jane Doe" ([sampleBankInquiry])
 ///
 /// `GET /kyc/banks` → 200 daftar bank ([kycMockBanks], 37 bank).
+///
+/// `GET /regions/provinces`, `/regions/cities?province_id=`,
+/// `/regions/districts?city_id=`, `/regions/villages?district_id=` → 200
+/// daftar wilayah contoh (`kyc_mock_regions.dart`: DKI Jakarta, Jawa Barat,
+/// Banten). Query induk kosong → 422; induk tidak dikenal → `[]`.
 ///
 /// `POST /kyc/submit` — semua data verifikasi (lihat `KycSubmitRequestModel`):
 /// - field wajib kosong / format salah → 422 `errors.*`
@@ -85,8 +91,26 @@ class KycMockApi {
         MockRoute.post(KycEndpoints.ktpOcr, _scanKtp),
         MockRoute.post(KycEndpoints.bankInquiry, _inquireBank),
         MockRoute.get(KycEndpoints.banks, (_) => const MockResponse.ok(kycMockBanks)),
+        MockRoute.get(KycEndpoints.provinces, (_) => const MockResponse.ok(kycMockProvinces, delay: _regionDelay)),
+        MockRoute.get(KycEndpoints.cities, (req) => _regions(req, 'province_id', kycMockCities)),
+        MockRoute.get(KycEndpoints.districts, (req) => _regions(req, 'city_id', kycMockDistricts)),
+        MockRoute.get(KycEndpoints.villages, (req) => _regions(req, 'district_id', kycMockVillages)),
         MockRoute.post(KycEndpoints.submit, _submit),
       ];
+
+  static const _regionDelay = Duration(milliseconds: 400);
+
+  /// Wilayah anak dari induk di query [param]; tanpa query → 422, induk tidak
+  /// dikenal → daftar kosong.
+  static MockResponse _regions(MockRequest req, String param, Map<String, List<Map<String, String>>> source) {
+    final parentId = req.query[param]?.toString().trim() ?? '';
+    if (parentId.isEmpty) {
+      return MockResponse.error(422, '$param wajib diisi', errors: {
+        param: ['$param wajib diisi'],
+      });
+    }
+    return MockResponse.ok(source[parentId] ?? const <Map<String, String>>[], delay: _regionDelay);
+  }
 
   /// Field wajib pada body submit beserta pesan error-nya.
   static const Map<String, String> _requiredSubmitFields = {

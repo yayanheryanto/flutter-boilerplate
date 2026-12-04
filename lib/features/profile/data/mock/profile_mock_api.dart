@@ -37,9 +37,10 @@ class ProfileMockApi {
       'neighborhood_unit': '002',
       'community_unit': '007',
       'province': 'DKI JAKARTA',
-      'city': 'JAKARTA SELATAN',
+      'city': 'KOTA JAKARTA SELATAN',
       'district': 'SETIABUDI',
       'village': 'KARET',
+      'postal_code': '12920',
     },
     'bank': {
       'bank_code': '009',
@@ -106,7 +107,7 @@ class ProfileMockApi {
         'address': kyc == null
             ? null
             : {
-                for (final k in ['address', 'neighborhood_unit', 'community_unit', 'province', 'city', 'district', 'village'])
+                for (final k in ['address', 'neighborhood_unit', 'community_unit', 'province', 'city', 'district', 'village', 'postal_code'])
                   k: kyc[k],
               },
         'bank': kyc == null

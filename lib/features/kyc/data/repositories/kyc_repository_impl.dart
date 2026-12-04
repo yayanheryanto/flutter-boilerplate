@@ -19,6 +19,7 @@ import 'package:emas/features/kyc/domain/entities/bank.dart';
 import 'package:emas/features/kyc/domain/entities/bank_account_inquiry.dart';
 import 'package:emas/features/kyc/domain/entities/kyc_submission.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
+import 'package:emas/features/kyc/domain/entities/region.dart';
 import 'package:emas/features/kyc/domain/repositories/kyc_repository.dart';
 
 @LazySingleton(as: KycRepository)
@@ -75,6 +76,31 @@ class KycRepositoryImpl implements KycRepository {
       );
     });
     result.fold((_) {}, (banks) => _banks = banks);
+    return result;
+  }
+
+  /// Cache wilayah per `level/parentId` (data jarang berubah).
+  final Map<String, List<Region>> _regions = {};
+
+  @override
+  Future<Either<AppFailure, List<Region>>> getRegions(RegionLevel level, {String? parentId}) async {
+    final key = '${level.name}/${parentId ?? ''}';
+    final cached = _regions[key];
+    if (cached != null) return Right(cached);
+
+    final result = await _guard(() async {
+      final parent = parentId ?? '';
+      final models = await switch (level) {
+        RegionLevel.province => _remote.getProvinces(),
+        RegionLevel.city => _remote.getCities(parent),
+        RegionLevel.district => _remote.getDistricts(parent),
+        RegionLevel.village => _remote.getVillages(parent),
+      };
+      return List<Region>.unmodifiable(
+        models.map((m) => m.toEntity()).where((r) => r.id.isNotEmpty && r.name.isNotEmpty),
+      );
+    });
+    result.fold((_) {}, (regions) => _regions[key] = regions);
     return result;
   }
 

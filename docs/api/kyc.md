@@ -15,8 +15,8 @@ Dashboard "Verifikasi" ──▶ Panduan Foto KTP ──▶ Verifikasi KTP
                                                    │
                      POST /kyc/ktp/ocr  (foto dikirim sebagai base64)
                      ├── 200 ──▶ form terisi; NIK terkunci, field lain bisa diedit,
-                     │           tombol Lanjut aktif ──▶ Informasi Alamat (alamat terisi
-                     │           otomatis dari OCR) ──▶ Data Bank ──▶ Review
+                     │           tombol Lanjut aktif ──▶ Informasi Alamat (kosong,
+                     │           diisi user) ──▶ Data Bank ──▶ Review
                      └── error (422 / 409 KTP_ALREADY_USED) ──▶ popup Kesalahan; foto
                                  kembali ke foto terakhir yang berhasil dibaca (atau
                                  kosong), form tetap terkunci
@@ -29,11 +29,10 @@ Data Bank → Review Informasi Data**. Verifikasi wajah sudah dihapus.
 
 - NIK (`id`) wajib 16 digit angka. Bila tidak, aplikasi menganggap foto salah
   baca: popup Kesalahan dan user diminta foto ulang (`ScanKtpUseCase`).
-- Hasil OCR disimpan di `KycDraftStore` selama alur verifikasi. Halaman
-  Informasi Alamat mengisi **Alamat, RT, RW, Provinsi (`province`), Kota
-  (`city`), Kecamatan (`district`), Kelurahan (`village`)** dari data ini; semua
-  tetap bisa diedit. Nilai wilayah yang belum ada di daftar pilihan ditambahkan
-  ke daftar agar tetap terpilih.
+- Hasil OCR disimpan di `KycDraftStore` selama alur verifikasi, tapi **tidak**
+  dipakai mengisi halaman Informasi Alamat: alamat domisili bisa berbeda dengan
+  alamat KTP, jadi halaman itu kosong saat pertama dibuka (lihat
+  [Informasi Alamat](#informasi-alamat--regions)).
 
 ## `POST /kyc/ktp/ocr`
 
@@ -80,7 +79,7 @@ Respons `200`
 | `gender` | `LAKI-LAKI` \| `PEREMPUAN` \| null | Jenis Kelamin |
 | `work` | string \| null | Pekerjaan |
 | `nationality` | `WNI` \| `WNA` \| null | Kewarganegaraan |
-| `address`, `neighborhood_unit` (RT), `community_unit` (RW), `province`, `city`, `district` (kecamatan), `village` (kelurahan) | string \| null | Mengisi halaman **Informasi Alamat** |
+| `address`, `neighborhood_unit` (RT), `community_unit` (RW), `province`, `city`, `district` (kecamatan), `village` (kelurahan) | string \| null | Disimpan di `KtpData`, tidak mengisi Informasi Alamat |
 | `religion`, `marital_status` | string \| null | Disimpan di `KtpData`, belum ditampilkan |
 
 Field selain `id` boleh `null` bila tidak terbaca; user mengisinya manual.
@@ -191,6 +190,33 @@ tombol **Muat ulang**.
 - Spasi di akhir nilai dari backend di-trim.
 - Mock: 37 bank sesuai contoh (`kyc_mock_banks.dart`).
 
+## Informasi Alamat & `/regions/*`
+
+Halaman Informasi Alamat kosong saat pertama dibuka setelah Verifikasi KTP.
+Isian terakhir dipulihkan bila halaman dibuka lagi (kembali dari Data Bank /
+"Ubah" di Review); mode Ubah Alamat (profil) terisi dari `GET /profile`.
+
+Field: Alamat, RT, RW, Provinsi → Kota → Kecamatan → Kelurahan (dropdown
+bertingkat), **Kode Pos** (5 digit, wajib).
+
+| Endpoint | Query | Item `response` |
+|---|---|---|
+| `GET /regions/provinces` | – | `{ "id": "31", "name": "DKI JAKARTA" }` |
+| `GET /regions/cities` | `province_id` | `{ "id": "3171", "name": "KOTA JAKARTA SELATAN" }` |
+| `GET /regions/districts` | `city_id` | `{ "id": "317101", "name": "SETIABUDI" }` |
+| `GET /regions/villages` | `district_id` | `{ "id": "3171011001", "name": "KARET", "postal_code": "12920" }` |
+
+- Dropdown tingkat bawah aktif setelah tingkat atasnya dipilih; mengganti
+  pilihan mengosongkan tingkat di bawahnya lalu memuat daftar berikutnya.
+- Memilih kelurahan mengisi **Kode Pos** dari `postal_code` (tetap bisa diubah).
+- Gagal memuat → hint "Daftar … gagal dimuat" + tombol **Muat ulang**.
+- Daftar disimpan di memori per induk selama aplikasi berjalan.
+- Mode Ubah Alamat mencocokkan nama wilayah dari profil (tanpa beda huruf
+  besar/kecil) ke daftar.
+- Mock (`kyc_mock_regions.dart`): DKI Jakarta, Jawa Barat, Banten dengan
+  beberapa kota/kecamatan/kelurahan contoh. Query induk kosong → 422; induk
+  tidak dikenal → `[]`.
+
 ## `POST /kyc/submit`
 
 Dikirim dari tombol **Verifikasi Akun** di halaman Review (loading layar
@@ -209,10 +235,15 @@ penuh). Nama & format field data KTP mengikuti respons OCR.
   "address": "Jl. Contoh No. 1",
   "neighborhood_unit": "002",
   "community_unit": "007",
-  "province": "DKI Jakarta",
-  "city": "Jakarta Selatan",
-  "district": "Setiabudi",
-  "village": "Karet",
+  "province_id": "31",
+  "province": "DKI JAKARTA",
+  "city_id": "3171",
+  "city": "KOTA JAKARTA SELATAN",
+  "district_id": "317101",
+  "district": "SETIABUDI",
+  "village_id": "3171011001",
+  "village": "KARET",
+  "postal_code": "12920",
   "bank_code": "009",
   "bank_name": "BANK BNI",
   "bank_account": "8760673566",
@@ -225,7 +256,7 @@ penuh). Nama & format field data KTP mengikuti respons OCR.
 |---|---|
 | `ktp_image_base64` | Foto KTP terakhir (base64, di-encode di isolate) |
 | `id` … `nationality` | Halaman Verifikasi KTP (`gender` LAKI-LAKI/PEREMPUAN, `dob` DD-MM-YYYY) |
-| `address` … `village` | Halaman Informasi Alamat (`neighborhood_unit` = RT, `community_unit` = RW) |
+| `address` … `postal_code` | Halaman Informasi Alamat (`neighborhood_unit` = RT, `community_unit` = RW; `*_id` & nama wilayah dari `/regions/*`) |
 | `bank_*` | Halaman Informasi Data Bank (`bank_inquiry_trxid` = `trxid` cek rekening; `null` bila cek rekening tidak diwajibkan) |
 
 Respons sukses:

@@ -7,6 +7,7 @@ import 'package:emas/features/kyc/data/models/bank_inquiry_model.dart';
 import 'package:emas/features/kyc/data/models/bank_model.dart';
 import 'package:emas/features/kyc/data/models/kyc_submit_model.dart';
 import 'package:emas/features/kyc/data/models/ktp_ocr_model.dart';
+import 'package:emas/features/kyc/data/models/region_model.dart';
 
 part 'kyc_remote_datasource.g.dart';
 
@@ -29,6 +30,18 @@ abstract class KycRemoteDataSource {
 
   @GET(KycEndpoints.banks)
   Future<List<BankModel>> getBanks();
+
+  @GET(KycEndpoints.provinces)
+  Future<List<RegionModel>> getProvinces();
+
+  @GET(KycEndpoints.cities)
+  Future<List<RegionModel>> getCities(@Query('province_id') String provinceId);
+
+  @GET(KycEndpoints.districts)
+  Future<List<RegionModel>> getDistricts(@Query('city_id') String cityId);
+
+  @GET(KycEndpoints.villages)
+  Future<List<RegionModel>> getVillages(@Query('district_id') String districtId);
 
   /// Mengunggah foto KTP base64 → sendTimeout diperpanjang.
   @POST(KycEndpoints.submit)

@@ -143,6 +143,8 @@ class _ProfileContent extends StatelessWidget {
           _FieldRow(label: 'Kecamatan', value: address.district),
           const AppSpacer.md(),
           _FieldRow(label: 'Kelurahan', value: address.subDistrict),
+          const AppSpacer.md(),
+          _FieldRow(label: 'Kode Pos', value: address.postalCode),
         ],
 
         const AppSpacer.lg(),
@@ -230,6 +232,8 @@ class _ProfileSkeleton extends StatelessWidget {
         _FieldRowSkeleton(labelWidth: 0.22, valueWidth: 0.3),
         AppSpacer.md(),
         _FieldRowSkeleton(labelWidth: 0.2, valueWidth: 0.3),
+        AppSpacer.md(),
+        _FieldRowSkeleton(labelWidth: 0.18, valueWidth: 0.15),
         _SectionDividerSkeleton(),
 
         // Informasi Data Bank

@@ -4,13 +4,14 @@ import 'package:injectable/injectable.dart';
 import 'package:emas/features/kyc/domain/entities/bank.dart';
 import 'package:emas/features/kyc/domain/entities/bank_account_inquiry.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
+import 'package:emas/features/kyc/domain/entities/region.dart';
 
 /// Data sementara selama alur verifikasi akun, dibagi antar halaman KYC dan
 /// ditampilkan di halaman Review.
 ///
 /// Urutan pengisian:
 /// 1. Verifikasi KTP → [ktp] (hasil OCR mentah), [ktpPhotoPath], [identity]
-/// 2. Informasi Alamat → [address] (awalnya dari [ktp])
+/// 2. Informasi Alamat → [address] (diisi user; tidak diambil dari OCR)
 /// 3. Informasi Data Bank → [bank]
 ///
 /// Disimpan di memori saja (hilang saat aplikasi ditutup); [clear] dipanggil
@@ -64,10 +65,11 @@ class KycAddressForm extends Equatable {
   final String address;
   final String rt;
   final String rw;
-  final String? province;
-  final String? city;
-  final String? district;
-  final String? village;
+  final Region? province;
+  final Region? city;
+  final Region? district;
+  final Region? village;
+  final String postalCode;
 
   const KycAddressForm({
     required this.address,
@@ -77,10 +79,11 @@ class KycAddressForm extends Equatable {
     required this.city,
     required this.district,
     required this.village,
+    required this.postalCode,
   });
 
   @override
-  List<Object?> get props => [address, rt, rw, province, city, district, village];
+  List<Object?> get props => [address, rt, rw, province, city, district, village, postalCode];
 }
 
 /// Isian halaman Informasi Data Bank + hasil cek rekening.
