@@ -101,6 +101,25 @@ class KycMockApi {
 
   static const _regionDelay = Duration(milliseconds: 400);
 
+  /// Submit hanya mengirim `*_id` wilayah; nama dicari dari data wilayah mock
+  /// agar `GET /profile` bisa menampilkan alamat.
+  static Map<String, dynamic> _withRegionNames(Map<String, dynamic> body) {
+    String? nameOf(Iterable<Map<String, String>> regions, Object? id) {
+      for (final r in regions) {
+        if (r['id'] == id?.toString()) return r['name'];
+      }
+      return null;
+    }
+
+    return {
+      ...body,
+      'province': nameOf(kycMockProvinces, body['province_id']),
+      'city': nameOf(kycMockCities.values.expand((e) => e), body['city_id']),
+      'district': nameOf(kycMockDistricts.values.expand((e) => e), body['district_id']),
+      'village': nameOf(kycMockVillages.values.expand((e) => e), body['village_id']),
+    };
+  }
+
   /// Wilayah anak dari induk di path param [param]; induk tidak dikenal → 404.
   static MockResponse _regions(MockRequest req, String param, Map<String, List<Map<String, String>>> source) {
     final children = source[req.pathParams[param]];
@@ -120,6 +139,10 @@ class KycMockApi {
     'work': 'Pekerjaan wajib diisi',
     'nationality': 'Kewarganegaraan wajib diisi',
     'address': 'Alamat wajib diisi',
+    'province_id': 'Provinsi wajib dipilih',
+    'city_id': 'Kota wajib dipilih',
+    'district_id': 'Kecamatan wajib dipilih',
+    'village_id': 'Kelurahan wajib dipilih',
     'bank_name': 'Bank wajib diisi',
     'bank_account_name': 'Nama pemilik rekening wajib diisi',
   };
@@ -133,6 +156,9 @@ class KycMockApi {
         if (field(entry.key).isEmpty) entry.key: [entry.value],
       if (!RegExp(r'^\d{2}-\d{2}-\d{4}$').hasMatch(field('dob')) && field('dob').isNotEmpty)
         'dob': ['Format tanggal lahir harus DD-MM-YYYY'],
+      if (!RegExp(r'^\d{3}$').hasMatch(field('neighborhood_unit'))) 'neighborhood_unit': ['RT harus 3 digit'],
+      if (!RegExp(r'^\d{3}$').hasMatch(field('community_unit'))) 'community_unit': ['RW harus 3 digit'],
+      if (!RegExp(r'^\d{5}$').hasMatch(field('postal_code'))) 'postal_code': ['Kode pos harus 5 digit'],
       if (!RegExp(r'^\d{3}$').hasMatch(field('bank_code'))) 'bank_code': ['Kode bank tidak valid'],
       if (!RegExp(r'^\d{6,20}$').hasMatch(field('bank_account')))
         'bank_account': ['Nomor rekening tidak valid'],
@@ -146,7 +172,7 @@ class KycMockApi {
 
     // Akun langsung verified (terlihat di GET /profile).
     final userId = MockAccountState.userIdFrom(req);
-    if (userId != null) MockAccountState.markKycVerified(userId, req.body);
+    if (userId != null) MockAccountState.markKycVerified(userId, _withRegionNames(req.body));
 
     final now = DateTime.now();
     final date = '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';

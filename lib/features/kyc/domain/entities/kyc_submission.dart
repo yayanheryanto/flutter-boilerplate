@@ -18,10 +18,7 @@ class KycSubmission extends Equatable {
   final String address;
   final String rt;
   final String rw;
-  final String? province;
-  final String? city;
-  final String? district;
-  final String? village;
+  /// `id` wilayah dari endpoint `/regions/*` (nama tidak dikirim).
   final String? provinceId;
   final String? cityId;
   final String? districtId;
@@ -47,10 +44,6 @@ class KycSubmission extends Equatable {
     required this.address,
     required this.rt,
     required this.rw,
-    required this.province,
-    required this.city,
-    required this.district,
-    required this.village,
     required this.provinceId,
     required this.cityId,
     required this.districtId,
@@ -66,7 +59,7 @@ class KycSubmission extends Equatable {
   @override
   List<Object?> get props => [
         ktpPhotoPath, nik, name, gender, birthPlace, birthDate, occupation, nationality,
-        address, rt, rw, province, city, district, village,
+        address, rt, rw,
         provinceId, cityId, districtId, villageId, postalCode,
         bankCode, bankName, bankAccount, bankAccountName, bankInquiryTrxId,
       ];

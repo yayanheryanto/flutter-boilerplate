@@ -241,13 +241,9 @@ penuh). Nama & format field data KTP mengikuti respons OCR.
   "neighborhood_unit": "002",
   "community_unit": "007",
   "province_id": "31",
-  "province": "DKI JAKARTA",
   "city_id": "3171",
-  "city": "KOTA JAKARTA SELATAN",
   "district_id": "317101",
-  "district": "SETIABUDI",
   "village_id": "3171011001",
-  "village": "KARET",
   "postal_code": "12920",
   "bank_code": "009",
   "bank_name": "BANK BNI",
@@ -261,7 +257,7 @@ penuh). Nama & format field data KTP mengikuti respons OCR.
 |---|---|
 | `ktp_image_base64` | Foto KTP terakhir (base64, di-encode di isolate) |
 | `id` … `nationality` | Halaman Verifikasi KTP (`gender` LAKI-LAKI/PEREMPUAN, `dob` DD-MM-YYYY) |
-| `address` … `postal_code` | Halaman Informasi Alamat (`neighborhood_unit` = RT, `community_unit` = RW; `*_id` & nama wilayah dari `/regions/*`) |
+| `address` … `postal_code` | Halaman Informasi Alamat (`neighborhood_unit` = RT, `community_unit` = RW; `*_id` dari `/regions/*`, nama wilayah tidak dikirim) |
 | `bank_*` | Halaman Informasi Data Bank (`bank_inquiry_trxid` = `trxid` cek rekening; `null` bila cek rekening tidak diwajibkan) |
 
 Respons sukses:
