@@ -12,28 +12,19 @@ abstract final class MockAccountState {
   static final Map<String, String> _kycStatus = {
     'usr_verified': 'verified',
     'usr_verified_suspended': 'verified',
-    'usr_kyc_rejected': 'rejected',
-  };
-  static final Map<String, String> _rejectionReason = {
-    'usr_kyc_rejected': 'Foto KTP buram sehingga NIK tidak terbaca. Silakan foto ulang KTP Anda dengan pencahayaan yang cukup.',
   };
   static final Map<String, Map<String, dynamic>> _kycData = {};
 
-  /// `unverified` | `verified` | `rejected`.
+  /// `unverified` | `verified`.
   static String kycStatusOf(String userId) => _kycStatus[userId] ?? 'unverified';
 
   /// `active` | `suspended`.
   static String accountStatusOf(String userId) => _suspended.contains(userId) ? 'suspended' : 'active';
 
-  /// Alasan penolakan bila status `rejected`.
-  static String? kycRejectionReasonOf(String userId) =>
-      kycStatusOf(userId) == 'rejected' ? _rejectionReason[userId] : null;
-
-  /// Dipanggil mock submit KYC yang berhasil (termasuk verifikasi ulang
-  /// setelah ditolak): akun langsung `verified`; [data] = body submit.
+  /// Dipanggil mock submit KYC yang berhasil: akun langsung `verified`;
+  /// [data] = body submit.
   static void markKycVerified(String userId, Map<String, dynamic> data) {
     _kycStatus[userId] = 'verified';
-    _rejectionReason.remove(userId);
     _kycData[userId] = Map.of(data)..remove('ktp_image_base64');
   }
 

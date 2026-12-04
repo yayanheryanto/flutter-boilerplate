@@ -28,7 +28,6 @@ sama dengan OCR KTP dan submit verifikasi ([kyc.md](kyc.md)).
     "phone": "081222222222",
     "account_status": "active",
     "kyc_status": "verified",
-    "kyc_rejection_reason": null,
     "registered_as": "personal",
     "ktp": {
       "photo_url": null,
@@ -59,25 +58,8 @@ sama dengan OCR KTP dan submit verifikasi ([kyc.md](kyc.md)).
 }
 ```
 
-Respons 200 (verifikasi ditolak):
-
-```json
-{
-  "reff_no": "…",
-  "response": {
-    "user_id": "usr_kyc_rejected",
-    "name": "Verifikasi Ditolak",
-    "email": "ditolak@emas.id",
-    "phone": "081244444444",
-    "kyc_status": "rejected",
-    "kyc_rejection_reason": "Foto KTP buram sehingga NIK tidak terbaca. Silakan foto ulang KTP Anda dengan pencahayaan yang cukup.",
-    "registered_as": null,
-    "ktp": null,
-    "address": null,
-    "bank": null
-  }
-}
-```
+Respons 200 (belum verifikasi): `kyc_status` `unverified`, `registered_as`,
+`ktp`, `address`, `bank` bernilai `null`.
 
 ### `account_status`
 
@@ -95,7 +77,7 @@ Dicek berurutan berdasarkan status terakhir dari `GET /profile`:
 | Kondisi | Popup |
 |---|---|
 | `account_status` = `suspended` | Kesalahan: "Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat" (sama seperti login) |
-| `kyc_status` = `unverified` / `rejected` | "Anda tidak bisa menggunakan fitur ini, silahkan melakukan verifikasi terlebih dahulu" — tombol **Tutup** & **Verifikasi** (→ panduan foto KTP) |
+| `kyc_status` = `unverified` | "Anda tidak bisa menggunakan fitur ini, silahkan melakukan verifikasi terlebih dahulu" — tombol **Tutup** & **Verifikasi** (→ panduan foto KTP) |
 | Status belum termuat | Muat ulang status + popup "coba lagi" |
 | `verified` & `active` | Lanjut (Mobil/Motor → daftar lelang, Elektronik → halaman fitur belum tersedia) |
 
@@ -105,7 +87,6 @@ Dicek berurutan berdasarkan status terakhir dari `GET /profile`:
 |---|---|---|
 | `unverified` | Belum pernah submit verifikasi | "Verifikasi Akun Sekarang!" + tombol Verifikasi |
 | `verified` | Lolos verifikasi (langsung setelah submit KYC berhasil, tanpa review) | Disembunyikan |
-| `rejected` | Ditolak | "Verifikasi Ditolak" + `kyc_rejection_reason` + tombol Verifikasi Ulang |
 
 Nilai lain / tidak ada → dianggap `unverified`. Selama status pertama kali
 dimuat (belum ada cache) kartu tampil sebagai skeleton.
@@ -137,7 +118,6 @@ disimpan bersama di `MockAccountState` (memori).
 |---|---|
 | `081222222222` / `Rahasia123` | `verified`, profil lengkap (John Doe) |
 | `081234567890` / `Rahasia123` | `unverified`, hanya data akun; KTP/alamat/bank `null` |
-| `081244444444` / `Rahasia123` | `rejected` + `kyc_rejection_reason`; tombol Verifikasi Ulang → submit → `verified` |
 | `081255555555` / `Rahasia123` | `verified` + `account_status` `suspended` → menu lelang menampilkan popup akun dibekukan |
 | `081234567890` setelah submit KYC | langsung `verified`, KTP/alamat/bank dari data submit |
 | Tanpa token | 401 |

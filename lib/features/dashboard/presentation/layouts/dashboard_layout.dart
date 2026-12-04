@@ -168,36 +168,23 @@ class DashboardLayout extends StatelessWidget {
 // VERIFICATION BANNER
 // ===========================================================================
 
-/// Kartu status verifikasi akun (dari `GET /profile` → `kyc_status`) + jarak
-/// di bawahnya:
+/// Kartu ajakan verifikasi akun + jarak di bawahnya, dari `GET /profile`
+/// (`kyc_status`):
 /// - memuat & belum ada cache → skeleton
 /// - `unverified` → "Verifikasi Akun Sekarang!" + tombol Verifikasi
-/// - `rejected` → "Verifikasi ditolak" + alasan + tombol Verifikasi Ulang
 /// - `verified` / status tidak diketahui → disembunyikan
 class _VerificationBannerSlot extends StatelessWidget {
   const _VerificationBannerSlot();
 
   @override
   Widget build(BuildContext context) {
-    final (status, reason, loading) = context.select<DashboardCubit, (KycStatus?, String?, bool)>(
-      (bloc) => (bloc.state.kycStatus, bloc.state.kycRejectionReason, bloc.state.isAccountStatusLoading),
+    final (status, loading) = context.select<DashboardCubit, (KycStatus?, bool)>(
+      (bloc) => (bloc.state.kycStatus, bloc.state.isAccountStatusLoading),
     );
 
     final Widget? banner = switch (status) {
       null when loading => const SkeletonBox(width: double.infinity, height: 74, borderRadius: AppRadius.md),
-      KycStatus.unverified => const _VerificationBanner(
-          image: true,
-          title: 'Verifikasi Akun Sekarang!',
-          subtitle: 'Dapatkan banyak keuntungan',
-          actionLabel: 'Verifikasi',
-        ),
-      KycStatus.rejected => _VerificationBanner(
-          icon: Icons.error_outline_rounded,
-          iconColor: AppColors.error500,
-          title: 'Verifikasi Ditolak',
-          subtitle: (reason?.isNotEmpty ?? false) ? reason! : 'Silakan periksa data Anda dan verifikasi ulang.',
-          actionLabel: 'Verifikasi Ulang',
-        ),
+      KycStatus.unverified => const _VerificationBanner(),
       _ => null,
     };
     if (banner == null) return const SizedBox.shrink();
@@ -213,24 +200,7 @@ class _VerificationBannerSlot extends StatelessWidget {
 }
 
 class _VerificationBanner extends StatelessWidget {
-  /// Pakai ilustrasi verifikasi (bukan [icon]).
-  final bool image;
-  final IconData? icon;
-  final Color? iconColor;
-  final String title;
-  final String subtitle;
-
-  /// `null` = tanpa tombol.
-  final String? actionLabel;
-
-  const _VerificationBanner({
-    this.image = false,
-    this.icon,
-    this.iconColor,
-    required this.title,
-    required this.subtitle,
-    this.actionLabel,
-  });
+  const _VerificationBanner();
 
   @override
   Widget build(BuildContext context) {
@@ -255,20 +225,12 @@ class _VerificationBanner extends StatelessWidget {
       child: Row(
         children: [
           // ===============================================================
-          // ILLUSTRATION / ICON
+          // ILLUSTRATION
           // ===============================================================
           SizedBox(
             width: 58,
             height: 58,
-            child: image
-                ? FittedBox(child: AppImage(src: Images.verifyIcon))
-                : DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: (iconColor ?? AppColors.secondary500).withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, size: 28, color: iconColor),
-                  ),
+            child: FittedBox(child: AppImage(src: Images.verifyIcon)),
           ),
 
           const AppSpacer.sm(horizontal: true),
@@ -276,16 +238,16 @@ class _VerificationBanner extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: const [
                 AppText(
-                  title,
+                  'Verifikasi Akun Sekarang!',
                   variant: AppTextVariant.bodySmall,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
-                const AppSpacer.xs(),
+                AppSpacer.xs(),
                 AppText(
-                  subtitle,
+                  'Dapatkan banyak keuntungan',
                   variant: AppTextVariant.labelSmall,
                   fontWeight: FontWeight.w500,
                   color: Colors.black54,
@@ -295,34 +257,32 @@ class _VerificationBanner extends StatelessWidget {
             ),
           ),
 
-          if (actionLabel != null) ...[
-            const AppSpacer.sm(),
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () async {
-                // Langsung ke panduan foto KTP (akun personal).
-                await context.push(AppRoutes.idCardGuide);
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primary500,
-                  borderRadius: BorderRadius.circular(
-                    AppRadius.full,
-                  ),
-                ),
-                child: AppText(
-                  actionLabel!,
-                  variant: AppTextVariant.labelSmall,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.black,
+          const AppSpacer.sm(),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () async {
+              // Langsung ke panduan foto KTP (akun personal).
+              await context.push(AppRoutes.idCardGuide);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 8,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.primary500,
+                borderRadius: BorderRadius.circular(
+                  AppRadius.full,
                 ),
               ),
+              child: const AppText(
+                'Verifikasi',
+                variant: AppTextVariant.labelSmall,
+                fontWeight: FontWeight.w600,
+                color: AppColors.black,
+              ),
             ),
-          ],
+          ),
         ],
       ),
     );

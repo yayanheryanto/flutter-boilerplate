@@ -65,7 +65,7 @@ class _DashboardView extends StatefulWidget {
 
 class _DashboardViewState extends State<_DashboardView> {
   /// Kembali dari background → muat ulang status verifikasi (mungkin sudah
-  /// disetujui / ditolak selama aplikasi tidak aktif).
+  /// berubah selama aplikasi tidak aktif).
   late final AppLifecycleListener _lifecycle;
 
   @override

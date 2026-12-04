@@ -5,9 +5,6 @@ enum KycStatus {
 
   /// Lolos verifikasi (langsung setelah submit KYC berhasil).
   verified,
-
-  /// Ditolak; boleh verifikasi ulang (alasan di [UserProfile.kycRejectionReason]).
-  rejected,
 }
 
 /// Status akun dari `GET /profile` (`account_status`).
@@ -28,8 +25,6 @@ class UserProfile {
   final KycStatus kycStatus;
   final AccountStatus accountStatus;
 
-  /// Alasan penolakan bila [kycStatus] = [KycStatus.rejected].
-  final String? kycRejectionReason;
   final ProfileInfo? profile;
   final AddressInfo? address;
   final BankInfo? bank;
@@ -39,7 +34,6 @@ class UserProfile {
     required this.account,
     required this.kycStatus,
     this.accountStatus = AccountStatus.active,
-    this.kycRejectionReason,
     this.profile,
     this.address,
     this.bank,

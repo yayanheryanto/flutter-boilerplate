@@ -15,8 +15,6 @@ import 'package:emas/features/auth/data/datasources/auth_endpoints.dart';
 ///   [verifiedPhone] / [demoPassword] (sudah verifikasi akun — status KYC
 ///   ada di `GET /profile`, lihat `MockAccountState`); [unverifiedPhone] → 403
 ///   `ACCOUNT_NOT_VERIFIED`; [suspendedPhone] → 403 `ACCOUNT_SUSPENDED`;
-///   [kycRejectedPhone] / [demoPassword] → login berhasil, verifikasi akun
-///   ditolak (`kyc_status` rejected);
 ///   nomor belum terdaftar → 404 `PHONE_NOT_REGISTERED`; password salah →
 ///   401 `INVALID_CREDENTIALS`, 3x → 429 terkunci 1 menit
 /// - Lupa password: nomor belum terdaftar → 404; [serverErrorPhone] → 500;
@@ -47,10 +45,6 @@ class AuthMockApi {
 
   /// Akun demo yang dibekukan — login dengan [demoPassword] → 403.
   static const suspendedPhone = '081233333333';
-
-  /// Akun demo yang verifikasi akunnya ditolak (`kyc_status` rejected di
-  /// `GET /profile`) — dashboard menampilkan kartu "Verifikasi Ditolak".
-  static const kycRejectedPhone = '081244444444';
 
   /// Akun demo terverifikasi yang dibekukan setelah login: login berhasil,
   /// `account_status` suspended di `GET /profile` → menu lelang diblok.
@@ -104,14 +98,6 @@ class AuthMockApi {
       name: 'Terverifikasi Dibekukan',
       phone: suspendedVerifiedPhone,
       email: 'beku.verified@emas.id',
-      password: demoPassword,
-      createdAt: DateTime(2026),
-    )..isVerified = true,
-    kycRejectedPhone: _MockUser(
-      id: 'usr_kyc_rejected',
-      name: 'Verifikasi Ditolak',
-      phone: kycRejectedPhone,
-      email: 'ditolak@emas.id',
       password: demoPassword,
       createdAt: DateTime(2026),
     )..isVerified = true,

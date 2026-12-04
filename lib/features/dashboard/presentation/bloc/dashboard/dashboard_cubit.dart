@@ -35,7 +35,6 @@ class DashboardCubit extends Cubit<DashboardState> {
             state.copyWith(
               kycStatus: cached.kycStatus,
               accountStatus: cached.accountStatus,
-              kycRejectionReason: cached.kycRejectionReason,
             ),
           );
         }
@@ -50,7 +49,6 @@ class DashboardCubit extends Cubit<DashboardState> {
         state.copyWith(
           kycStatus: profile.kycStatus,
           accountStatus: profile.accountStatus,
-          kycRejectionReason: profile.kycRejectionReason,
           isAccountStatusLoading: false,
         ),
       ),

@@ -13,7 +13,6 @@ abstract final class UserProfileExtra {
         'user_id': p.userId,
         'kyc_status': p.kycStatus.name,
         'account_status': p.accountStatus.name,
-        'kyc_rejection_reason': p.kycRejectionReason,
         'account': {
           'name': p.account.name,
           'email': p.account.email,
@@ -67,7 +66,6 @@ abstract final class UserProfileExtra {
       userId: s(m, 'user_id'),
       kycStatus: KycStatus.values.byName(s(m, 'kyc_status')),
       accountStatus: AccountStatus.values.byName(s(m, 'account_status')),
-      kycRejectionReason: m['kyc_rejection_reason'] as String?,
       account: AccountInfo(
         name: s(account, 'name'),
         email: s(account, 'email'),

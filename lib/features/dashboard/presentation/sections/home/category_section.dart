@@ -110,7 +110,7 @@ class _CategoryItem extends StatelessWidget {
 /// Syarat memakai menu lelang (Mobil / Motor / Elektronik), dari status akun
 /// di [DashboardCubit] (`GET /profile`):
 /// 1. akun dibekukan → popup akun dibekukan (sama seperti login);
-/// 2. belum verifikasi (`unverified` / `rejected`) → popup ajakan verifikasi
+/// 2. belum verifikasi (`unverified`) → popup ajakan verifikasi
 ///    dengan tombol Tutup & Verifikasi;
 /// 3. status belum termuat → muat ulang & minta coba lagi.
 ///
@@ -131,7 +131,6 @@ Future<bool> _ensureCanUseAuction(BuildContext context) async {
     case KycStatus.verified:
       return true;
     case KycStatus.unverified:
-    case KycStatus.rejected:
       final verify = await AppConfirmDialog.show(
         context,
         title: 'Verifikasi Akun',

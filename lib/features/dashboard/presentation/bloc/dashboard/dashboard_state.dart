@@ -10,9 +10,6 @@ class DashboardState extends Equatable {
   /// Status akun (aktif / dibekukan) dari `GET /profile`.
   final AccountStatus? accountStatus;
 
-  /// Alasan penolakan bila [kycStatus] = rejected.
-  final String? kycRejectionReason;
-
   /// Sedang memuat status dari server.
   final bool isAccountStatusLoading;
 
@@ -20,7 +17,6 @@ class DashboardState extends Equatable {
     this.navigationIndex = 0,
     this.kycStatus,
     this.accountStatus,
-    this.kycRejectionReason,
     this.isAccountStatusLoading = false,
   });
 
@@ -28,17 +24,15 @@ class DashboardState extends Equatable {
     int? navigationIndex,
     KycStatus? kycStatus,
     AccountStatus? accountStatus,
-    String? kycRejectionReason,
     bool? isAccountStatusLoading,
   }) =>
       DashboardState(
         navigationIndex: navigationIndex ?? this.navigationIndex,
         kycStatus: kycStatus ?? this.kycStatus,
         accountStatus: accountStatus ?? this.accountStatus,
-        kycRejectionReason: kycStatus != null ? kycRejectionReason : this.kycRejectionReason,
         isAccountStatusLoading: isAccountStatusLoading ?? this.isAccountStatusLoading,
       );
 
   @override
-  List<Object?> get props => [navigationIndex, kycStatus, accountStatus, kycRejectionReason, isAccountStatusLoading];
+  List<Object?> get props => [navigationIndex, kycStatus, accountStatus, isAccountStatusLoading];
 }

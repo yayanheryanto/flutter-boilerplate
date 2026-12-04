@@ -9,8 +9,6 @@ import 'package:emas/features/profile/data/datasources/profile_endpoints.dart';
 /// - `usr_verified` (HP `081222222222`) → `verified`, profil lengkap
 /// - `usr_demo` (HP `081234567890`) & user lain → `unverified`, hanya data
 ///   akun (`ktp`/`address`/`bank` `null`)
-/// - `usr_kyc_rejected` (HP `081244444444`) → `rejected` + alasan; verifikasi
-///   ulang → `verified`
 /// - setelah submit KYC → langsung `verified` (KTP/alamat/bank dari data submit)
 /// - `usr_verified_suspended` (HP `081255555555`) → `verified` +
 ///   `account_status` suspended (menu lelang diblok)
@@ -23,7 +21,6 @@ class ProfileMockApi {
     'phone': '081222222222',
     'account_status': 'active',
     'kyc_status': 'verified',
-    'kyc_rejection_reason': null,
     'registered_as': 'personal',
     'ktp': {
       'photo_url': null,
@@ -57,7 +54,6 @@ class ProfileMockApi {
     'usr_demo': {'name': 'Pengguna Demo', 'email': 'demo@emas.id', 'phone': '081234567890'},
     'usr_unverified': {'name': 'Belum Verifikasi', 'email': 'belum@emas.id', 'phone': '081211111111'},
     'usr_suspended': {'name': 'Akun Dibekukan', 'email': 'beku@emas.id', 'phone': '081233333333'},
-    'usr_kyc_rejected': {'name': 'Verifikasi Ditolak', 'email': 'ditolak@emas.id', 'phone': '081244444444'},
     'usr_verified_suspended': {'name': 'Terverifikasi Dibekukan', 'email': 'beku.verified@emas.id', 'phone': '081255555555'},
   };
 
@@ -100,7 +96,6 @@ class ProfileMockApi {
         ...account,
         'account_status': MockAccountState.accountStatusOf(userId),
         'kyc_status': status,
-        'kyc_rejection_reason': MockAccountState.kycRejectionReasonOf(userId),
         'registered_as': kyc == null ? null : 'personal',
         'ktp': kyc == null
             ? null

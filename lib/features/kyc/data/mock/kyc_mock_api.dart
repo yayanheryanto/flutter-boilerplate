@@ -52,7 +52,7 @@ class KycMockApi {
   };
 
   /// NIK yang sudah berhasil di-submit (hilang saat aplikasi ditutup).
-  /// Verifikasi ulang dengan KTP yang sama → 409 `KTP_ALREADY_USED`.
+  /// Submit lagi dengan KTP yang sama → 409 `KTP_ALREADY_USED`.
   static final Set<String> _usedNiks = {};
 
   static MockResponse _ktpAlreadyUsed() => MockResponse.error(
