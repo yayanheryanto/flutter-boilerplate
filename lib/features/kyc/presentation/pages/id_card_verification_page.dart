@@ -499,11 +499,12 @@ class _KtpPhotoCard extends StatelessWidget {
           ),
           const AppSpacer.md(),
 
-          // Photo area
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.md),
+          // Photo area — sudut membulat pada foto itu sendiri (ClipRRect di
+          // dalam Center, agar tidak ikut melebar selebar kartu).
+          Center(
             child: photo != null
-                ? Center(
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     child: Image.file(
                       photo!,
                       height: 18.h,
@@ -511,14 +512,12 @@ class _KtpPhotoCard extends StatelessWidget {
                       fit: BoxFit.cover,
                     ),
                   )
-                : Center(
-                    child: SizedBox(
-                      height: 18.h,
-                      width: 58.w,
-                      child: Image.asset(
-                        Images.placeholderIdCard,
-                        fit: BoxFit.contain,
-                      ),
+                : SizedBox(
+                    height: 18.h,
+                    width: 58.w,
+                    child: Image.asset(
+                      Images.placeholderIdCard,
+                      fit: BoxFit.contain,
                     ),
                   ),
           ),
