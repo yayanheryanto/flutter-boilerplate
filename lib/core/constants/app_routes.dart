@@ -11,6 +11,9 @@ class AppRoutes {
   static const String idCardVerification = '/id-card-verification';
   static const String taxIdVerification = '/tax-id-verification';
   static const String cameraPick = '/camera-pick';
+
+  /// Kamera foto KTP dengan bingkai panduan; `pop` → `File?` hasil potongan.
+  static const String ktpCamera = '/ktp-camera';
   static const String addressVerification = '/address-verification';
   static const String bankVerification = '/bank-verification';
   static const String accountProcessed = '/account-processed';

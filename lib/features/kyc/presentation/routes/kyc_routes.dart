@@ -10,6 +10,7 @@ import 'package:emas/features/kyc/presentation/pages/camera_pick_page.dart';
 import 'package:emas/features/kyc/presentation/pages/confirmation_verification_page.dart';
 import 'package:emas/features/kyc/presentation/pages/id_card_guide_page.dart';
 import 'package:emas/features/kyc/presentation/pages/id_card_verification_page.dart';
+import 'package:emas/features/kyc/presentation/pages/ktp_camera_page.dart';
 import 'package:emas/features/kyc/presentation/pages/tax_id_verification_page.dart';
 import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 
@@ -45,6 +46,11 @@ final List<RouteBase> kycRoutes = [
     path: AppRoutes.confirmationVerification,
     name: 'confirmation-verification',
     builder: (context, state) => const ConfirmationVerificationPage(),
+  ),
+  GoRoute(
+    path: AppRoutes.ktpCamera,
+    name: 'ktp-camera',
+    builder: (context, state) => const KtpCameraPage(),
   ),
   GoRoute(
     path: AppRoutes.cameraPick,

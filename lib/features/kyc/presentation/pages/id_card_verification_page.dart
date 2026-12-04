@@ -161,9 +161,10 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
   Future<void> _capturePhoto({required bool fromCamera}) async {
     setState(() => _isLoadingPhoto = true);
     try {
-      final service = getIt<CameraService>();
-      final file =
-          fromCamera ? await service.takePhoto(imageQuality: 85, maxWidth: 1600) : await service.pickFromGallery(imageQuality: 85, maxWidth: 1600);
+      // Kamera: halaman dengan bingkai KTP, hasil sudah dipotong ke bingkai.
+      final file = fromCamera
+          ? await context.push<File>(AppRoutes.ktpCamera)
+          : await getIt<CameraService>().pickFromGallery(imageQuality: 85, maxWidth: 1600);
 
       if (file != null && mounted) {
         setState(() => _ktpPhoto = file);
