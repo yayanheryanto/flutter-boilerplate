@@ -96,7 +96,6 @@ Dicek berurutan berdasarkan status terakhir dari `GET /profile`:
 |---|---|
 | `account_status` = `suspended` | Kesalahan: "Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat" (sama seperti login) |
 | `kyc_status` = `unverified` / `rejected` | "Anda tidak bisa menggunakan fitur ini, silahkan melakukan verifikasi terlebih dahulu" — tombol **Tutup** & **Verifikasi** (→ panduan foto KTP) |
-| `kyc_status` = `pending` | "Verifikasi akun Anda sedang diproses…" — tombol Tutup |
 | Status belum termuat | Muat ulang status + popup "coba lagi" |
 | `verified` & `active` | Lanjut (Mobil/Motor → daftar lelang, Elektronik → halaman fitur belum tersedia) |
 
@@ -105,15 +104,15 @@ Dicek berurutan berdasarkan status terakhir dari `GET /profile`:
 | Nilai | Arti | Kartu di dashboard |
 |---|---|---|
 | `unverified` | Belum pernah submit verifikasi | "Verifikasi Akun Sekarang!" + tombol Verifikasi |
-| `pending` | Sudah submit, menunggu review | "Verifikasi Sedang Diproses" (tanpa tombol) |
-| `verified` | Lolos verifikasi | Disembunyikan |
+| `verified` | Lolos verifikasi (langsung setelah submit KYC berhasil, tanpa review) | Disembunyikan |
 | `rejected` | Ditolak | "Verifikasi Ditolak" + `kyc_rejection_reason` + tombol Verifikasi Ulang |
 
 Nilai lain / tidak ada → dianggap `unverified`. Selama status pertama kali
 dimuat (belum ada cache) kartu tampil sebagai skeleton.
 
-Setelah `POST /kyc/submit` berhasil, aplikasi langsung menyimpan `pending` ke
-cache sehingga dashboard menampilkan "sedang diproses" tanpa menunggu.
+Tidak ada status menunggu review: setelah `POST /kyc/submit` berhasil akun
+langsung `verified`. Aplikasi langsung menyimpan `verified` ke cache sehingga
+kartu verifikasi hilang dan menu lelang terbuka tanpa menunggu `GET /profile`.
 
 ### Pemetaan ke halaman Pengaturan Profil
 
@@ -138,9 +137,7 @@ disimpan bersama di `MockAccountState` (memori).
 |---|---|
 | `081222222222` / `Rahasia123` | `verified`, profil lengkap (John Doe) |
 | `081234567890` / `Rahasia123` | `unverified`, hanya data akun; KTP/alamat/bank `null` |
-| `081244444444` / `Rahasia123` | `rejected` + `kyc_rejection_reason`; tombol Verifikasi Ulang → submit → `pending` |
-| `081266666666` / `Rahasia123` | `pending` tetap (tidak otomatis disetujui), KTP/alamat/bank terisi; kartu "Verifikasi Sedang Diproses", menu lelang → popup sedang diproses |
+| `081244444444` / `Rahasia123` | `rejected` + `kyc_rejection_reason`; tombol Verifikasi Ulang → submit → `verified` |
 | `081255555555` / `Rahasia123` | `verified` + `account_status` `suspended` → menu lelang menampilkan popup akun dibekukan |
-| `081234567890` setelah submit KYC | `pending`, KTP/alamat/bank dari data submit |
-| … 1 menit setelah submit | otomatis `verified` (meniru admin menyetujui) |
+| `081234567890` setelah submit KYC | langsung `verified`, KTP/alamat/bank dari data submit |
 | Tanpa token | 401 |

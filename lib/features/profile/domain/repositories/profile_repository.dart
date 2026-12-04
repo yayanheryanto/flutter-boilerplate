@@ -11,7 +11,7 @@ abstract class ProfileRepository {
   /// (atau milik user lain — mis. setelah ganti akun).
   Future<Either<AppFailure, UserProfile?>> getCachedProfile({required String userId});
 
-  /// Perbarui status verifikasi di cache (mis. `pending` setelah submit KYC)
+  /// Perbarui status verifikasi di cache (mis. `verified` setelah submit KYC)
   /// agar dashboard langsung menampilkan status terbaru.
   Future<Either<AppFailure, Unit>> cacheKycStatus(KycStatus status);
 }

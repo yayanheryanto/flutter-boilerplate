@@ -25,7 +25,7 @@ import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 /// `POST /kyc/submit` — semua data verifikasi (lihat `KycSubmitRequestModel`):
 /// - field wajib kosong / format salah → 422 `errors.*`
 /// - NIK sudah dipakai → 409 `KTP_ALREADY_USED`
-/// - selain itu → 200 `{ submission_id, status: "WAITING_VERIFICATION", message }`
+/// - selain itu → 200 `{ submission_id, status: "VERIFIED", message }`
 ///   setelah jeda 2 detik
 class KycMockApi {
   static const notFoundAccount = '0000000000';
@@ -122,18 +122,17 @@ class KycMockApi {
     if (_usedNiks.contains(field('id'))) return _ktpAlreadyUsed();
     _usedNiks.add(field('id'));
 
-    // Status akun → pending (terlihat di GET /profile), lalu otomatis
-    // verified setelah MockAccountState.autoApproveAfter.
+    // Akun langsung verified (terlihat di GET /profile).
     final userId = MockAccountState.userIdFrom(req);
-    if (userId != null) MockAccountState.markKycPending(userId, req.body);
+    if (userId != null) MockAccountState.markKycVerified(userId, req.body);
 
     final now = DateTime.now();
     final date = '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
     return MockResponse.ok(
       {
         'submission_id': 'KYC-$date-${(now.millisecondsSinceEpoch % 1000000).toString().padLeft(6, '0')}',
-        'status': 'WAITING_VERIFICATION',
-        'message': 'Data verifikasi berhasil dikirim dan sedang diproses.',
+        'status': 'VERIFIED',
+        'message': 'Verifikasi akun berhasil.',
       },
       delay: const Duration(seconds: 2),
     );

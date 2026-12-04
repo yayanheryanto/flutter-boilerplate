@@ -419,7 +419,6 @@ Respons `200`
 |---|---|
 | Login `081234567890` / `Rahasia123` | Berhasil → dashboard (akun demo aktif, `kyc_status` unverified → kartu verifikasi tampil) |
 | Login `081222222222` / `Rahasia123` | Berhasil → dashboard tanpa kartu verifikasi (`kyc_status` verified); profil lengkap |
-| Login `081266666666` / `Rahasia123` | Berhasil → dashboard dengan kartu "Verifikasi Sedang Diproses" (`kyc_status` pending) |
 | Login `081255555555` / `Rahasia123` | Berhasil (dibekukan setelah login) → dashboard; menu lelang menampilkan popup akun dibekukan (`account_status` suspended di `GET /profile`) |
 | Login `081244444444` / `Rahasia123` | Berhasil → dashboard dengan kartu "Verifikasi Ditolak" + alasan (`kyc_status` rejected) |
 | Login `081211111111` / `Rahasia123` | 403 → halaman OTP (akun demo belum verifikasi) |

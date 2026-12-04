@@ -112,8 +112,7 @@ class _CategoryItem extends StatelessWidget {
 /// 1. akun dibekukan → popup akun dibekukan (sama seperti login);
 /// 2. belum verifikasi (`unverified` / `rejected`) → popup ajakan verifikasi
 ///    dengan tombol Tutup & Verifikasi;
-/// 3. verifikasi sedang diproses (`pending`) → popup informasi;
-/// 4. status belum termuat → muat ulang & minta coba lagi.
+/// 3. status belum termuat → muat ulang & minta coba lagi.
 ///
 /// `true` bila boleh lanjut.
 Future<bool> _ensureCanUseAuction(BuildContext context) async {
@@ -142,15 +141,6 @@ Future<bool> _ensureCanUseAuction(BuildContext context) async {
         type: AppDialogType.warning,
       );
       if (verify == true && context.mounted) await context.push(AppRoutes.idCardGuide);
-      return false;
-    case KycStatus.pending:
-      await AppAlertDialog.show(
-        context,
-        title: 'Verifikasi Diproses',
-        message: 'Verifikasi akun Anda sedang diproses. Fitur ini bisa digunakan setelah verifikasi disetujui.',
-        buttonLabel: 'Tutup',
-        type: AppDialogType.info,
-      );
       return false;
     case null:
       unawaited(cubit.loadAccountStatus());

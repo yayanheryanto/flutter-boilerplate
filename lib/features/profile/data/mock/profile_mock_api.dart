@@ -10,13 +10,10 @@ import 'package:emas/features/profile/data/datasources/profile_endpoints.dart';
 /// - `usr_demo` (HP `081234567890`) & user lain → `unverified`, hanya data
 ///   akun (`ktp`/`address`/`bank` `null`)
 /// - `usr_kyc_rejected` (HP `081244444444`) → `rejected` + alasan; verifikasi
-///   ulang → `pending`
-/// - setelah submit KYC → `pending` (KTP/alamat/bank dari data submit), lalu
-///   otomatis `verified` setelah [MockAccountState.autoApproveAfter]
+///   ulang → `verified`
+/// - setelah submit KYC → langsung `verified` (KTP/alamat/bank dari data submit)
 /// - `usr_verified_suspended` (HP `081255555555`) → `verified` +
 ///   `account_status` suspended (menu lelang diblok)
-/// - `usr_kyc_pending` (HP `081266666666`) → `pending` tetap (tidak disetujui
-///   otomatis), KTP/alamat/bank dari data contoh
 /// - tanpa token → 401
 class ProfileMockApi {
   static const Map<String, dynamic> verifiedProfile = {
@@ -62,7 +59,6 @@ class ProfileMockApi {
     'usr_suspended': {'name': 'Akun Dibekukan', 'email': 'beku@emas.id', 'phone': '081233333333'},
     'usr_kyc_rejected': {'name': 'Verifikasi Ditolak', 'email': 'ditolak@emas.id', 'phone': '081244444444'},
     'usr_verified_suspended': {'name': 'Terverifikasi Dibekukan', 'email': 'beku.verified@emas.id', 'phone': '081255555555'},
-    'usr_kyc_pending': {'name': 'Verifikasi Diproses', 'email': 'diproses@emas.id', 'phone': '081266666666'},
   };
 
   List<MockRoute> get routes => [

@@ -172,7 +172,6 @@ class DashboardLayout extends StatelessWidget {
 /// di bawahnya:
 /// - memuat & belum ada cache → skeleton
 /// - `unverified` → "Verifikasi Akun Sekarang!" + tombol Verifikasi
-/// - `pending` → "Verifikasi sedang diproses" (tanpa tombol)
 /// - `rejected` → "Verifikasi ditolak" + alasan + tombol Verifikasi Ulang
 /// - `verified` / status tidak diketahui → disembunyikan
 class _VerificationBannerSlot extends StatelessWidget {
@@ -191,12 +190,6 @@ class _VerificationBannerSlot extends StatelessWidget {
           title: 'Verifikasi Akun Sekarang!',
           subtitle: 'Dapatkan banyak keuntungan',
           actionLabel: 'Verifikasi',
-        ),
-      KycStatus.pending => const _VerificationBanner(
-          icon: Icons.hourglass_top_rounded,
-          iconColor: AppColors.secondary500,
-          title: 'Verifikasi Sedang Diproses',
-          subtitle: 'Kami sedang memeriksa data Anda. Hasilnya dikirim lewat notifikasi.',
         ),
       KycStatus.rejected => _VerificationBanner(
           icon: Icons.error_outline_rounded,
@@ -227,7 +220,7 @@ class _VerificationBanner extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  /// `null` = tanpa tombol (mis. sedang diproses).
+  /// `null` = tanpa tombol.
   final String? actionLabel;
 
   const _VerificationBanner({

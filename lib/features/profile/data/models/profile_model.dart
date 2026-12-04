@@ -12,7 +12,7 @@ import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 /// `account_status`: `active` | `suspended` — akun dibekukan setelah login
 /// (login akun yang sudah dibekukan ditolak `/auth/login` 403).
 ///
-/// `kyc_status`: `unverified` | `pending` | `verified` | `rejected` — satu-
+/// `kyc_status`: `unverified` | `verified` | `rejected` — satu-
 /// satunya sumber status verifikasi akun (tidak lagi ada di respons login).
 ///
 /// ```json
@@ -106,7 +106,6 @@ class ProfileModel {
       ),
       userId: _str(json, 'user_id'),
       kycStatus: switch (_str(json, 'kyc_status').toLowerCase()) {
-        'pending' => KycStatus.pending,
         'verified' => KycStatus.verified,
         'rejected' => KycStatus.rejected,
         _ => KycStatus.unverified,

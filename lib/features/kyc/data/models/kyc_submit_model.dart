@@ -75,7 +75,7 @@ class KycSubmitRequestModel {
 /// Isi `response` dari `POST KycEndpoints.submit`.
 ///
 /// ```json
-/// { "submission_id": "KYC-20261201-000123", "status": "WAITING_VERIFICATION", "message": "..." }
+/// { "submission_id": "KYC-20261201-000123", "status": "VERIFIED", "message": "..." }
 /// ```
 class KycSubmitModel {
   final String submissionId;

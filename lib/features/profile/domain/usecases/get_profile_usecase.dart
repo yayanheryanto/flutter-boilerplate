@@ -30,7 +30,7 @@ class GetCachedProfileUseCase extends UseCase<UserProfile?, String> {
   Future<Either<AppFailure, UserProfile?>> call(String params) => _repository.getCachedProfile(userId: params);
 }
 
-/// Simpan status verifikasi ke cache profil (mis. `pending` setelah submit KYC).
+/// Simpan status verifikasi ke cache profil (mis. `verified` setelah submit KYC).
 @injectable
 class CacheKycStatusUseCase extends UseCase<Unit, KycStatus> {
   final ProfileRepository _repository;

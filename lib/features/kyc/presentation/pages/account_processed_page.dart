@@ -49,15 +49,17 @@ class _AccountProcessedPageContent extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
               const AppText(
-                'Sedang Diproses',
+                'Berhasil',
                 variant: AppTextVariant.titleLarge,
               ),
               const AppSpacer.lg(),
               const AppText(
-                'Mohon menunggu maksimal 1 x 24 jam.',
+                'Akun Anda sudah terverifikasi.',
+                textAlign: TextAlign.center,
               ),
               const AppText(
-                'Kami sedang memproses verifikasi akun Anda.',
+                'Sekarang Anda bisa mengikuti lelang.',
+                textAlign: TextAlign.center,
               ),
               const Spacer(),
               AppButton(

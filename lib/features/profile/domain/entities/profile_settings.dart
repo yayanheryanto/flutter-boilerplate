@@ -3,10 +3,7 @@ enum KycStatus {
   /// Belum pernah submit verifikasi.
   unverified,
 
-  /// Sudah submit, menunggu review.
-  pending,
-
-  /// Lolos verifikasi.
+  /// Lolos verifikasi (langsung setelah submit KYC berhasil).
   verified,
 
   /// Ditolak; boleh verifikasi ulang (alasan di [UserProfile.kycRejectionReason]).

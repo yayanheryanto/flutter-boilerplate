@@ -227,13 +227,14 @@ Respons sukses:
   "reff_no": "…",
   "response": {
     "submission_id": "KYC-20261201-000123",
-    "status": "WAITING_VERIFICATION",
-    "message": "Data verifikasi berhasil dikirim dan sedang diproses."
+    "status": "VERIFIED",
+    "message": "Verifikasi akun berhasil."
   }
 }
 ```
 
-- 200 → draft dikosongkan, lalu ke halaman Akun Diproses.
+- 200 → akun langsung terverifikasi (`kyc_status` `verified`, tanpa review),
+  draft dikosongkan, lalu ke halaman "Verifikasi Akun Anda Berhasil".
 - 409 `KTP_ALREADY_USED` → popup "KTP sudah pernah digunakan…" (lihat OCR).
 - Error → popup Kesalahan berisi `message` dari server.
 - Mock: field wajib kosong / NIK bukan 16 digit / `dob` bukan DD-MM-YYYY /

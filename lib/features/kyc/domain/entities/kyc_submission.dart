@@ -66,7 +66,7 @@ class KycSubmissionResult extends Equatable {
   /// Nomor pengajuan dari server.
   final String submissionId;
 
-  /// Status pengajuan, mis. `WAITING_VERIFICATION`.
+  /// Status pengajuan, mis. `VERIFIED`.
   final String status;
 
   final String? message;

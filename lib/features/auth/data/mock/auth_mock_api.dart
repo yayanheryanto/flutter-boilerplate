@@ -56,10 +56,6 @@ class AuthMockApi {
   /// `account_status` suspended di `GET /profile` → menu lelang diblok.
   static const suspendedVerifiedPhone = '081255555555';
 
-  /// Akun demo yang verifikasinya sedang direview (`kyc_status` pending,
-  /// tidak disetujui otomatis) — kartu "Verifikasi Sedang Diproses".
-  static const kycPendingPhone = '081266666666';
-
   static const _maxLoginAttempts = 3;
   static const _lockDuration = Duration(minutes: 1);
   static const _maxResend = 3;
@@ -108,14 +104,6 @@ class AuthMockApi {
       name: 'Terverifikasi Dibekukan',
       phone: suspendedVerifiedPhone,
       email: 'beku.verified@emas.id',
-      password: demoPassword,
-      createdAt: DateTime(2026),
-    )..isVerified = true,
-    kycPendingPhone: _MockUser(
-      id: 'usr_kyc_pending',
-      name: 'Verifikasi Diproses',
-      phone: kycPendingPhone,
-      email: 'diproses@emas.id',
       password: demoPassword,
       createdAt: DateTime(2026),
     )..isVerified = true,

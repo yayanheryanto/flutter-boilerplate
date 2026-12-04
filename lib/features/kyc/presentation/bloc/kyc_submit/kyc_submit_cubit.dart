@@ -25,9 +25,9 @@ class KycSubmitCubit extends Cubit<KycSubmitState> {
     await result.fold(
       (failure) async => emit(KycSubmitFailure(failure.message)),
       (result) async {
-        // Dashboard langsung menampilkan "sedang diproses" tanpa menunggu
-        // GET /profile berikutnya.
-        await _cacheKycStatus(KycStatus.pending);
+        // Submit berhasil = langsung terverifikasi (tidak ada status review).
+        // Cache diperbarui agar dashboard tidak menunggu GET /profile.
+        await _cacheKycStatus(KycStatus.verified);
         if (!isClosed) emit(KycSubmitSuccess(result));
       },
     );
