@@ -65,6 +65,8 @@ class AuctionListBloc extends Bloc<AuctionListEvent, AuctionListState> {
           if (x == null || y == null) return x == y ? 0 : (x == null ? 1 : -1);
           return y.compareTo(x);
         });
+      case null:
+        break; // urutan asli dari API
     }
     return base.copyWith(items: items);
   }

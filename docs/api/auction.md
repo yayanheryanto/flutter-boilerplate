@@ -20,7 +20,8 @@ yang sudah dimuat:
 
 | Urutan | Dasar |
 |---|---|
-| Terbaru (default) | `created_at` terbaru → terlama |
+| (belum dipilih, default) | urutan asli dari response |
+| Terbaru | `created_at` terbaru → terlama |
 | Harga Terendah / Tertinggi | `price` |
 
 Bila nanti memakai pagination, urutan & filter perlu dipindah ke backend

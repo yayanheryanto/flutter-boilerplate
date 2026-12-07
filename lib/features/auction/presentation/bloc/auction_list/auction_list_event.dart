@@ -22,7 +22,8 @@ class AuctionListSearchChanged extends AuctionListEvent {
 }
 
 class AuctionListSortChanged extends AuctionListEvent {
-  final AuctionListSort sort;
+  /// `null` = Reset (kembali ke urutan asli).
+  final AuctionListSort? sort;
   const AuctionListSortChanged(this.sort);
   @override
   List<Object?> get props => [sort];

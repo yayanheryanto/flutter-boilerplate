@@ -41,15 +41,15 @@ class _AuctionListPageState extends State<AuctionListPage> {
     super.dispose();
   }
 
-  /// Sheet Urutkan → pilihan baru (atau [AuctionListSort.newest] bila Reset).
+  /// Sheet Urutkan → pilihan baru (`sort: null` bila Reset; `null` bila ditutup).
   Future<void> _showSortSheet(BuildContext context) async {
     final bloc = context.read<AuctionListBloc>();
-    final result = await AppCustomBottomSheet.show<AuctionListSort>(
+    final result = await AppCustomBottomSheet.show<_SortResult>(
       context,
       title: 'Urutkan',
       content: _SortSheet(initial: bloc.state.sort),
     );
-    if (result != null) bloc.add(AuctionListSortChanged(result));
+    if (result != null) bloc.add(AuctionListSortChanged(result.sort));
   }
 
   /// Sheet Filter → rentang harga baru (kosong = tanpa batas; Reset = hapus).
@@ -81,9 +81,9 @@ class _AuctionListPageState extends State<AuctionListPage> {
             body: Column(
               children: [
                 _FilterToolbar(
-                  sortActive: state.sort != AuctionListSort.newest,
+                  sortActive: state.sort != null,
                   // Urutan aktif ditampilkan di chip (mis. "Harga Terendah").
-                  sortLabel: state.sort == AuctionListSort.newest ? 'Urutkan' : _sortLabel(state.sort),
+                  sortLabel: state.sort == null ? 'Urutkan' : _sortLabel(state.sort!),
                   filterActive: state.minimumPrice != null || state.maximumPrice != null,
                   onSortTap: () async => _showSortSheet(context),
                   onFilterTap: () async => _showFilterSheet(context),
@@ -200,24 +200,28 @@ class _AuctionGridSkeleton extends StatelessWidget {
 /// Rentang harga hasil sheet Filter; `null` = tanpa batas.
 typedef _PriceRange = ({int? min, int? max});
 
+/// Hasil sheet Urutkan; `sort: null` = Reset (belum ada urutan).
+typedef _SortResult = ({AuctionListSort? sort});
+
 String _sortLabel(AuctionListSort sort) => switch (sort) {
       AuctionListSort.newest => 'Terbaru',
       AuctionListSort.lowestPrice => 'Harga Terendah',
       AuctionListSort.highestPrice => 'Harga Tertinggi',
     };
 
-/// Isi sheet Urutkan: pilih urutan, lalu Terapkan; Reset → Terbaru.
+/// Isi sheet Urutkan: awalnya tidak ada yang dicentang; pilih lalu Terapkan.
+/// Reset → hapus urutan.
 class _SortSheet extends StatefulWidget {
-  final AuctionListSort initial;
+  final AuctionListSort? initial;
 
-  const _SortSheet({required this.initial});
+  const _SortSheet({this.initial});
 
   @override
   State<_SortSheet> createState() => _SortSheetState();
 }
 
 class _SortSheetState extends State<_SortSheet> {
-  late AuctionListSort _selected = widget.initial;
+  late AuctionListSort? _selected = widget.initial;
 
   @override
   Widget build(BuildContext context) {
@@ -237,8 +241,8 @@ class _SortSheetState extends State<_SortSheet> {
           ),
         const AppSpacer.md(),
         _SheetActions(
-          onReset: () => Navigator.of(context).pop(AuctionListSort.newest),
-          onApply: () => Navigator.of(context).pop(_selected),
+          onReset: () => Navigator.of(context).pop<_SortResult>((sort: null)),
+          onApply: () => Navigator.of(context).pop<_SortResult>((sort: _selected)),
         ),
       ],
     );
