@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/images.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
@@ -30,16 +31,30 @@ class FeatureUnavailablePage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Ukuran tetap (gambar persegi) agar teks tidak bergeser saat
+                // gambar selesai dimuat.
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 280),
-                  child: Image.asset(
-                    Images.featureUnavailable,
-                    fit: BoxFit.contain,
-                    // Cadangan bila file gambar belum ada di assets.
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.construction_rounded,
-                      size: 96,
-                      color: AppColors.neutral400,
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Image.asset(
+                      Images.featureUnavailable,
+                      fit: BoxFit.contain,
+                      // Skeleton sampai frame pertama gambar siap (decode).
+                      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                        if (wasSynchronouslyLoaded || frame != null) return child;
+                        return const SkeletonBox(
+                          width: double.infinity,
+                          height: double.infinity,
+                          borderRadius: AppRadius.lg,
+                        );
+                      },
+                      // Cadangan bila file gambar belum ada di assets.
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.construction_rounded,
+                        size: 96,
+                        color: AppColors.neutral400,
+                      ),
                     ),
                   ),
                 ),
