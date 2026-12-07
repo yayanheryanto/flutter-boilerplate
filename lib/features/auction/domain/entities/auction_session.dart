@@ -9,6 +9,9 @@ enum AuctionSessionStatus { live, upcoming }
 /// acara lelang di satu cabang pada jam tertentu, berisi banyak unit.
 class AuctionSession extends Equatable {
   final String id;
+
+  /// Lelang yang dibuka saat kartu diklik (`/auction-detail/{auction_id}`).
+  final String auctionId;
   final String productId;
 
   /// Nama jenis produk untuk tampilan, mis. "Mobil".
@@ -21,6 +24,7 @@ class AuctionSession extends Equatable {
 
   const AuctionSession({
     required this.id,
+    required this.auctionId,
     required this.productId,
     required this.productName,
     required this.branchCode,
@@ -33,5 +37,5 @@ class AuctionSession extends Equatable {
   bool get isLive => status == AuctionSessionStatus.live;
 
   @override
-  List<Object?> get props => [id, productId, productName, branchCode, branchName, startAt, endAt, status];
+  List<Object?> get props => [id, auctionId, productId, productName, branchCode, branchName, startAt, endAt, status];
 }

@@ -169,6 +169,7 @@ unit), jadi memakai endpoint sendiri, bukan `GET /auctions`.
 Ikut Lelang ── pilih Mobil ──GET /auction-sessions?product_id=MM4──▶ Sedang Berlangsung + Akan Datang
             ── pilih Motor ──GET /auction-sessions?product_id=MM2──▶ …
             ── Elektronik ──▶ halaman "Fitur ini belum tersedia"
+tap kartu ──▶ /auction-detail/{auction_id}
 kartu berlangsung ── Live Auction ──▶ /live-auction
 ```
 
@@ -183,6 +184,7 @@ sudah selesai tidak dikirim):
   "response": [
     {
       "session_id": "SES-MM4-001",
+      "auction_id": "AUC-MM4-001",
       "product_id": "MM4",
       "product_name": "Mobil",
       "branch": { "code": "FTW", "name": "Mega Finance Fatmawati" },
@@ -197,6 +199,7 @@ sudah selesai tidak dikirim):
 | Field | Tipe | Keterangan |
 |---|---|---|
 | `session_id` | string | ID sesi |
+| `auction_id` | string | Lelang yang dibuka saat kartu diklik (`GET /auctions/{auction_id}`) |
 | `product_id` | string | `MM4` / `MM2` |
 | `product_name` | string | Label jenis produk di kartu |
 | `branch.code` / `branch.name` | string | Cabang penyelenggara |

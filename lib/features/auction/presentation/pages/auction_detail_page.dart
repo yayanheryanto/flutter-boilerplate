@@ -17,7 +17,7 @@ import 'package:emas/shared/widgets/design_system.dart';
 
 /// Detail lelang (`GET /auctions/{auction_id}`): foto (geser), kondisi, nama
 /// & tahun, harga dasar, grade, Info Lelang, Estimasi Biaya Admin, Detail
-/// Barang + Dokumen, Deskripsi Barang, Keterangan Tambahan, tombol Beli NPL.
+/// Barang + Dokumen, Deskripsi Barang, Keterangan Tambahan, tombol Ikut Lelang.
 class AuctionDetailPage extends StatelessWidget {
   final String auctionId;
 
@@ -150,8 +150,8 @@ class _DetailContent extends StatelessWidget {
           ),
         ),
         _BottomBar(
-          // TODO: alur Beli NPL untuk lelang ini.
-          onBuyNpl: () {},
+          // TODO: alur Ikut Lelang untuk lelang ini.
+          onJoin: () {},
         ),
       ],
     );
@@ -529,9 +529,9 @@ class _InfoRow extends StatelessWidget {
 }
 
 class _BottomBar extends StatelessWidget {
-  final VoidCallback onBuyNpl;
+  final VoidCallback onJoin;
 
-  const _BottomBar({required this.onBuyNpl});
+  const _BottomBar({required this.onJoin});
 
   @override
   Widget build(BuildContext context) {
@@ -543,7 +543,7 @@ class _BottomBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.sm, AppSpacings.md, AppSpacings.md),
       child: SafeArea(
         top: false,
-        child: AppButton(label: 'Beli NPL', borderRadius: AppRadius.full, onPressed: onBuyNpl),
+        child: AppButton(label: 'Ikut Lelang', borderRadius: AppRadius.full, onPressed: onJoin),
       ),
     );
   }

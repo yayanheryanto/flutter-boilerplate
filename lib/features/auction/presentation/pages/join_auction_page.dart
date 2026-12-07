@@ -318,50 +318,57 @@ class _AuctionListCard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppSpacings.md),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 56,
-                  height: 56,
-                  child: Center(child: Icon(icon, color: iconColor, size: 38)),
+          // Area info → detail lelang; tombol Live Auction di bawah terpisah.
+          Material(
+            color: AppColors.white,
+            child: InkWell(
+              onTap: () async => context.push(AppRoutes.auctionDetailPath(session.auctionId)),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacings.md),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 56,
+                      height: 56,
+                      child: Center(child: Icon(icon, color: iconColor, size: 38)),
+                    ),
+                    const SizedBox(width: AppSpacings.md),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText(
+                            session.productName,
+                            variant: AppTextVariant.labelMedium,
+                            color: AppColors.textPrimary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          AppText(
+                            session.branchName,
+                            variant: AppTextVariant.labelMedium,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          AppText(
+                            '${_date.format(session.startAt)}  |  '
+                            '${_time.format(session.startAt)} - ${_time.format(session.endAt)}',
+                            variant: AppTextVariant.labelMedium,
+                            color: AppColors.textPrimary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacings.md),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppText(
-                        session.productName,
-                        variant: AppTextVariant.labelMedium,
-                        color: AppColors.textPrimary,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      AppText(
-                        session.branchName,
-                        variant: AppTextVariant.labelMedium,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      AppText(
-                        '${_date.format(session.startAt)}  |  '
-                        '${_time.format(session.startAt)} - ${_time.format(session.endAt)}',
-                        variant: AppTextVariant.labelMedium,
-                        color: AppColors.textPrimary,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
 

@@ -15,6 +15,7 @@ import 'package:emas/features/auction/data/datasources/auction_endpoints.dart';
 /// - `MM4` → 2 berlangsung + 3 akan datang, `MM2` → 1 berlangsung + 2 akan datang
 /// - jam dibuat relatif terhadap sekarang agar status selalu masuk akal;
 ///   status dihitung "server" dan sesi yang sudah selesai tidak dikirim
+/// - tiap sesi membawa `auction_id` → membuka `GET /auctions/{auction_id}`
 /// - `product_id` kosong → 400; lainnya → `[]`
 class AuctionMockApi {
   /// Gambar contoh dari picsum.photos (seed per foto).
@@ -589,14 +590,14 @@ class AuctionMockApi {
 
   /// Template sesi: `live` = sedang berjalan; selain itu `(hari ke depan, jam)`.
   static const _sessionTemplates = [
-    (id: 'SES-MM4-001', productId: productCar, branchCode: 'FTW', branchName: 'Mega Finance Fatmawati', live: true, day: 0, hour: 0),
-    (id: 'SES-MM4-002', productId: productCar, branchCode: 'BKS', branchName: 'Mega Finance Bekasi', live: true, day: 0, hour: 0),
-    (id: 'SES-MM4-003', productId: productCar, branchCode: 'BGR', branchName: 'Mega Finance Bogor', live: false, day: 1, hour: 10),
-    (id: 'SES-MM4-004', productId: productCar, branchCode: 'TNG', branchName: 'Mega Finance Tangerang', live: false, day: 2, hour: 13),
-    (id: 'SES-MM4-005', productId: productCar, branchCode: 'FTW', branchName: 'Mega Finance Fatmawati', live: false, day: 4, hour: 10),
-    (id: 'SES-MM2-001', productId: productMotorcycle, branchCode: 'DPK', branchName: 'Mega Finance Depok', live: true, day: 0, hour: 0),
-    (id: 'SES-MM2-002', productId: productMotorcycle, branchCode: 'BKS', branchName: 'Mega Finance Bekasi', live: false, day: 1, hour: 13),
-    (id: 'SES-MM2-003', productId: productMotorcycle, branchCode: 'CBR', branchName: 'Mega Finance Cibubur', live: false, day: 3, hour: 10),
+    (id: 'SES-MM4-001', auctionId: 'AUC-MM4-001', productId: productCar, branchCode: 'FTW', branchName: 'Mega Finance Fatmawati', live: true, day: 0, hour: 0),
+    (id: 'SES-MM4-002', auctionId: 'AUC-MM4-002', productId: productCar, branchCode: 'BKS', branchName: 'Mega Finance Bekasi', live: true, day: 0, hour: 0),
+    (id: 'SES-MM4-003', auctionId: 'AUC-MM4-003', productId: productCar, branchCode: 'BGR', branchName: 'Mega Finance Bogor', live: false, day: 1, hour: 10),
+    (id: 'SES-MM4-004', auctionId: 'AUC-MM4-004', productId: productCar, branchCode: 'TNG', branchName: 'Mega Finance Tangerang', live: false, day: 2, hour: 13),
+    (id: 'SES-MM4-005', auctionId: 'AUC-MM4-005', productId: productCar, branchCode: 'FTW', branchName: 'Mega Finance Fatmawati', live: false, day: 4, hour: 10),
+    (id: 'SES-MM2-001', auctionId: 'AUC-MM2-001', productId: productMotorcycle, branchCode: 'DPK', branchName: 'Mega Finance Depok', live: true, day: 0, hour: 0),
+    (id: 'SES-MM2-002', auctionId: 'AUC-MM2-002', productId: productMotorcycle, branchCode: 'BKS', branchName: 'Mega Finance Bekasi', live: false, day: 1, hour: 13),
+    (id: 'SES-MM2-003', auctionId: 'AUC-MM2-003', productId: productMotorcycle, branchCode: 'CBR', branchName: 'Mega Finance Cibubur', live: false, day: 3, hour: 10),
   ];
 
   static const _productNames = {productCar: 'Mobil', productMotorcycle: 'Motor'};
@@ -625,6 +626,7 @@ class AuctionMockApi {
       if (!end.isAfter(now)) continue; // sudah selesai → tidak dikirim
       sessions.add({
         'session_id': t.id,
+        'auction_id': t.auctionId,
         'product_id': t.productId,
         'product_name': _productNames[t.productId],
         'branch': {'code': t.branchCode, 'name': t.branchName},

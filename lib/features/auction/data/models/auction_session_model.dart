@@ -4,6 +4,7 @@ import 'package:emas/features/auction/domain/entities/auction_session.dart';
 /// ```json
 /// {
 ///   "session_id": "SES-MM4-001",
+///   "auction_id": "AUC-MM4-001",
 ///   "product_id": "MM4",
 ///   "product_name": "Mobil",
 ///   "branch": { "code": "FTW", "name": "Mega Finance Fatmawati" },
@@ -25,6 +26,7 @@ class AuctionSessionModel {
     return AuctionSessionModel(
       AuctionSession(
         id: str(json['session_id']),
+        auctionId: str(json['auction_id']),
         productId: str(json['product_id']),
         productName: str(json['product_name']),
         branchCode: str(branch['code']),
