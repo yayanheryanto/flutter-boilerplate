@@ -7,7 +7,11 @@ abstract class AuctionListEvent extends Equatable {
 }
 
 class AuctionListStarted extends AuctionListEvent {
-  const AuctionListStarted();
+  /// `MM4` mobil, `MM2` motor; `null` semua.
+  final String? productId;
+  const AuctionListStarted({this.productId});
+  @override
+  List<Object?> get props => [productId];
 }
 
 class AuctionListSearchChanged extends AuctionListEvent {

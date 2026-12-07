@@ -80,6 +80,8 @@ import '../../features/inbox/data/datasources/inbox_remote_datasource.dart'
 import '../../features/inbox/data/repositories/inbox_repository_impl.dart'
     as _i987;
 import '../../features/inbox/di/inbox_module.dart' as _i876;
+import '../../features/auction/di/auction_module.dart' as _i9401;
+import '../../features/auction/data/datasources/auction_remote_datasource.dart' as _i9402;
 import '../../features/inbox/domain/repositories/inbox_repository.dart'
     as _i717;
 import '../../features/inbox/domain/usecases/inbox_usecases.dart' as _i355;
@@ -186,6 +188,7 @@ extension GetItInjectableX on _i174.GetIt {
     final articleModule = _$ArticleModule();
     final authModule = _$AuthModule();
     final inboxModule = _$InboxModule();
+    final auctionModule = _$AuctionModule();
     final kycModule = _$KycModule();
     final profileModule = _$ProfileModule();
     final promoModule = _$PromoModule();
@@ -245,7 +248,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i1015.NotificationBloc(gh<_i650.NotificationService>()),
     );
     gh.lazySingleton<_i256.AuctionRepository>(
-      () => _i350.AuctionRepositoryImpl(gh<_i595.AuctionDataSource>()),
+      () => _i350.AuctionRepositoryImpl(
+        gh<_i595.AuctionDataSource>(),
+        gh<_i9402.AuctionRemoteDataSource>(),
+      ),
     );
     gh.singleton<_i667.DioClient>(
       () => _i667.DioClient(
@@ -273,6 +279,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i94.InboxRemoteDataSource>(
       () => inboxModule.inboxRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i9402.AuctionRemoteDataSource>(
+      () => auctionModule.auctionRemoteDataSource(gh<_i667.DioClient>()),
     );
     gh.lazySingleton<_i619.KycRemoteDataSource>(
       () => kycModule.kycRemoteDataSource(gh<_i667.DioClient>()),
@@ -556,6 +565,8 @@ class _$ArticleModule extends _i1030.ArticleModule {}
 class _$AuthModule extends _i433.AuthModule {}
 
 class _$InboxModule extends _i876.InboxModule {}
+
+class _$AuctionModule extends _i9401.AuctionModule {}
 
 class _$KycModule extends _i671.KycModule {}
 

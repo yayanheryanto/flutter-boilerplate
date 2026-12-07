@@ -28,7 +28,7 @@ final List<RouteBase> auctionRoutes = [
   GoRoute(
     path: AppRoutes.auctionList,
     name: 'auction-list',
-    builder: (context, state) => const AuctionListPage(),
+    builder: (context, state) => AuctionListPage(productId: state.uri.queryParameters['product_id']),
   ),
   GoRoute(
     path: AppRoutes.auctionDetail,

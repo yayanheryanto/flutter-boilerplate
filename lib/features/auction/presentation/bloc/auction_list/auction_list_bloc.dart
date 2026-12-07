@@ -21,7 +21,7 @@ class AuctionListBloc extends Bloc<AuctionListEvent, AuctionListState> {
 
   Future<void> _onStarted(AuctionListStarted event, Emitter<AuctionListState> emit) async {
     emit(state.copyWith(status: AuctionListStatus.loading, errorMessage: null));
-    final result = await _getAuctionList();
+    final result = await _getAuctionList(event.productId);
     result.fold(
       (failure) => emit(state.copyWith(status: AuctionListStatus.failure, errorMessage: failure.message)),
       (items) {

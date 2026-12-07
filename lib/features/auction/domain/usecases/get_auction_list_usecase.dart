@@ -5,11 +5,13 @@ import 'package:emas/core/usecases/base_usecase.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/features/auction/domain/repositories/auction_repository.dart';
 
+/// Daftar lelang; params = `product_id` (`MM4` mobil, `MM2` motor, `null` semua).
 @injectable
-class GetAuctionListUseCase extends UseCaseNoParams<List<AuctionListItem>> {
+class GetAuctionListUseCase extends UseCase<List<AuctionListItem>, String?> {
   final AuctionRepository _repository;
   GetAuctionListUseCase(this._repository);
 
   @override
-  Future<Either<AppFailure, List<AuctionListItem>>> call() => _repository.getAuctionList();
+  Future<Either<AppFailure, List<AuctionListItem>>> call(String? params) =>
+      _repository.getAuctionList(productId: params);
 }

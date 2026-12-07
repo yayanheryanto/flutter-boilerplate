@@ -53,6 +53,12 @@ class _CategoryItem extends StatelessWidget {
     required this.category,
   });
 
+  /// `product_id` daftar lelang per kategori.
+  static const _productIds = {
+    AuctionCategory.mobil: 'MM4',
+    AuctionCategory.motor: 'MM2',
+  };
+
   @override
   Widget build(BuildContext context) {
     final String icon = _categoryIcons[category]!;
@@ -68,7 +74,7 @@ class _CategoryItem extends StatelessWidget {
           await context.push(AppRoutes.featureUnavailablePath(title: category.label));
           return;
         }
-        await context.push(AppRoutes.auctionList);
+        await context.push(AppRoutes.auctionListPath(productId: _productIds[category]));
       },
       child: SizedBox(
         width: 82,

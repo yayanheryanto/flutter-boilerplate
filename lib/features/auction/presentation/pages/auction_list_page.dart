@@ -20,7 +20,10 @@ import 'package:go_router/go_router.dart';
 import 'package:emas/core/utils/navigation_extension.dart';
 
 class AuctionListPage extends StatefulWidget {
-  const AuctionListPage({super.key});
+  /// Jenis produk dari dashboard: `MM4` mobil, `MM2` motor; `null` semua.
+  final String? productId;
+
+  const AuctionListPage({super.key, this.productId});
 
   @override
   State<AuctionListPage> createState() => _AuctionListPageState();
@@ -116,7 +119,7 @@ class _AuctionListPageState extends State<AuctionListPage> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<AuctionListBloc>()..add(const AuctionListStarted()),
+      create: (_) => getIt<AuctionListBloc>()..add(AuctionListStarted(productId: widget.productId)),
       child: BlocBuilder<AuctionListBloc, AuctionListState>(
         builder: (context, state) {
           return AppScaffoldWrapper(
@@ -355,15 +358,22 @@ class _AuctionGridCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Placeholder gambar unit (abu-abu) sampai data gambar tersedia.
+              // Gambar unit (skeleton saat memuat); abu-abu bila tidak ada.
               Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    color: AppColors.neutral200,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(_radius)),
-                  ),
-                ),
+                child: data.imageUrl == null
+                    ? Container(
+                        width: double.infinity,
+                        decoration: const BoxDecoration(
+                          color: AppColors.neutral200,
+                          borderRadius: BorderRadius.vertical(top: Radius.circular(_radius)),
+                        ),
+                      )
+                    : AppImage(
+                        src: data.imageUrl,
+                        width: double.infinity,
+                        height: double.infinity,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(_radius)),
+                      ),
               ),
               SizedBox(
                 height: infoHeightOf(context),
@@ -394,7 +404,10 @@ class _AuctionGridCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       _IconLine(icon: Icons.location_on_outlined, text: data.location),
                       const SizedBox(height: 4),
-                      _IconLine(icon: Icons.calendar_today_outlined, text: data.date),
+                      _IconLine(
+                        icon: Icons.calendar_today_outlined,
+                        text: data.time.isEmpty ? data.date : '${data.date}, ${data.time}',
+                      ),
                     ],
                   ),
                 ),

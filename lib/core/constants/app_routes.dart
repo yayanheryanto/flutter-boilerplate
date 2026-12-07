@@ -31,6 +31,10 @@ class AppRoutes {
   static const String profileSettings = '/profile-settings';
   static const String joinAuction = '/join-auction';
   static const String auctionList = '/auction-list';
+
+  /// Daftar lelang per jenis produk: `MM4` mobil, `MM2` motor.
+  static String auctionListPath({String? productId}) =>
+      productId == null ? auctionList : '$auctionList?product_id=${Uri.encodeQueryComponent(productId)}';
   static const String auctionDetail = '/auction-detail';
   static const String liveAuction = '/live-auction';
   static const String settings = '/settings';
