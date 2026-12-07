@@ -39,7 +39,7 @@ class AuctionDetailModel {
     Map<String, dynamic> obj(String key) =>
         json[key] is Map ? Map<String, dynamic>.from(json[key] as Map) : const <String, dynamic>{};
     List<Map<String, dynamic>> list(String key) =>
-        (json[key] as List?)?.whereType<Map>().map(Map<String, dynamic>.from).toList() ?? const [];
+        (json[key] as List?)?.whereType<Map<dynamic, dynamic>>().map(Map<String, dynamic>.from).toList() ?? const [];
     List<String> strings(String key) =>
         (json[key] as List?)?.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList() ?? const [];
     DateTime? date(String key) => DateTime.tryParse(str(json, key))?.toLocal();

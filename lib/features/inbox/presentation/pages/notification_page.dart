@@ -167,7 +167,6 @@ class _NotificationTile extends StatelessWidget {
                         Expanded(
                           child: AppText(
                             item.title,
-                            variant: AppTextVariant.bodyMedium,
                             fontWeight: item.isRead ? FontWeight.w500 : FontWeight.w700,
                             color: AppColors.textDark,
                             maxLines: 2,

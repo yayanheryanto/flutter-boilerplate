@@ -96,8 +96,8 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
   void dispose() {
     _accountNameController.dispose();
     _accountNoController.dispose();
-    _inquiryCubit.close();
-    _bankListCubit.close();
+    unawaited(_inquiryCubit.close());
+    unawaited(_bankListCubit.close());
     super.dispose();
   }
 

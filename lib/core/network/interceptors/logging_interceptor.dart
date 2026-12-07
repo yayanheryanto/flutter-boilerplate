@@ -54,7 +54,7 @@ class LoggingInterceptor extends Interceptor {
   /// Body sebagai JSON berindentasi; selain JSON pakai `toString()`.
   static String _formatBody(Object? data) {
     if (data == null || (data is String && data.isEmpty)) return '  -';
-    final Object? value = data is FormData
+    final Object value = data is FormData
         ? {
             'fields': {for (final f in data.fields) f.key: f.value},
             'files': [for (final f in data.files) '${f.key}: ${f.value.filename}'],

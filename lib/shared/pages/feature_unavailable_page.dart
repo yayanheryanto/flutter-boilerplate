@@ -35,7 +35,7 @@ class FeatureUnavailablePage extends StatelessWidget {
                 // gambar selesai dimuat.
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 280),
-                  child: AspectRatio(
+                  child: const AspectRatio(
                     aspectRatio: 1,
                     // AppImage: skeleton (shimmer) sampai gambar siap.
                     child: AppImage(
@@ -43,7 +43,7 @@ class FeatureUnavailablePage extends StatelessWidget {
                       fit: BoxFit.contain,
                       defaultRadius: AppRadius.lg,
                       // Cadangan bila file gambar belum ada di assets.
-                      errorWidget: const Icon(
+                      errorWidget: Icon(
                         Icons.construction_rounded,
                         size: 96,
                         color: AppColors.neutral400,
@@ -61,7 +61,6 @@ class FeatureUnavailablePage extends StatelessWidget {
                 const AppSpacer.xs(),
                 const AppText(
                   'Tunggu pembaharuan dari kami',
-                  variant: AppTextVariant.bodyMedium,
                   color: AppColors.neutral500,
                   textAlign: TextAlign.center,
                 ),

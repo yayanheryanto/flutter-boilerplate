@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:emas/core/constants/app_elevations.dart';
@@ -129,7 +130,7 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
     _tempatLahirController.dispose();
     _dobController.dispose();
     _pekerjaanController.dispose();
-    _ocrCubit.close();
+    unawaited(_ocrCubit.close());
     super.dispose();
   }
 

@@ -41,6 +41,13 @@ class PushDeviceRegistrar {
     if (token != null) await _send(token);
   }
 
+  /// Dipanggil get_it saat singleton dilepas.
+  @disposeMethod
+  Future<void> dispose() async {
+    await _tokenSub?.cancel();
+    _tokenSub = null;
+  }
+
   /// Kirim token hanya bila user login (token baru bisa datang saat logout).
   Future<void> _send(String token) async {
     final auth = await _getCachedAuth();

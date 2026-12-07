@@ -122,7 +122,6 @@ class ArticleCard extends StatelessWidget {
                 src: article.imageUrl,
                 width: _imageWidth,
                 height: _imageHeight,
-                fit: BoxFit.cover,
                 borderRadius: BorderRadius.circular(_imageRadius),
               ),
             ),
@@ -141,7 +140,6 @@ class ArticleCard extends StatelessWidget {
                   const AppSpacer.xxs(),
                   AppText(
                     article.title,
-                    variant: AppTextVariant.bodyMedium,
                     fontWeight: FontWeight.w700,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,

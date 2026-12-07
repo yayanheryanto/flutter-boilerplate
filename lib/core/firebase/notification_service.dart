@@ -232,6 +232,10 @@ class AppNotificationService implements NotificationService {
     if (_fcm == null) return AppConfig.useMock ? _mockToken : null;
 
     try {
+      // Masih memakai FCM registration token (backend mengirim ke token ini).
+      // Migrasi ke register()/onRegistered = Firebase Installation ID; perlu
+      // perubahan backend, jadi belum dilakukan.
+      // ignore: deprecated_member_use
       final token = await _fcm.getToken();
       AppLogger.d('FCM Token: $token', tag: 'FCM');
       return token;
@@ -313,6 +317,7 @@ class AppNotificationService implements NotificationService {
   }
 
   void _listenTokenRefresh() {
+    // ignore: deprecated_member_use
     _fcm?.onTokenRefresh.listen((token) {
       AppLogger.d('FCM token refreshed', tag: 'FCM');
       _tokenController.add(token);

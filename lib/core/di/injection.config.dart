@@ -521,6 +521,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i355.RegisterPushDeviceUseCase>(),
         gh<_i26.GetCachedAuthUseCase>(),
       ),
+      dispose: (i) => i.dispose(),
     );
     gh.factory<_i190.AuctionListBloc>(
       () => _i190.AuctionListBloc(gh<_i297.GetAuctionListUseCase>()),

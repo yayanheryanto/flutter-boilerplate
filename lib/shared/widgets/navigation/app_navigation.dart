@@ -48,7 +48,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
 
 /// Tombol back standar aplikasi (Figma: caret kiri biru `color-blue-600`).
 ///
-/// Dipakai [AppPageBar] dan app bar custom agar semua panah back seragam.
+/// Dipakai `AppPageBar` dan app bar custom agar semua panah back seragam.
 /// Default aksinya `popOrGo`: kembali bila bisa, selain itu ke dashboard.
 class AppBackButton extends StatelessWidget {
   final VoidCallback? onPressed;

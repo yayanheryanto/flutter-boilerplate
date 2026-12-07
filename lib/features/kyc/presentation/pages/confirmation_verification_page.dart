@@ -36,7 +36,7 @@ class _ConfirmationVerificationPageState extends State<ConfirmationVerificationP
 
   @override
   void dispose() {
-    _submitCubit.close();
+    unawaited(_submitCubit.close());
     super.dispose();
   }
 

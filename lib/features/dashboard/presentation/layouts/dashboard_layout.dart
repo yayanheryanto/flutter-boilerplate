@@ -235,10 +235,10 @@ class _VerificationBanner extends StatelessWidget {
 
           const AppSpacer.sm(horizontal: true),
 
-          Expanded(
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 AppText(
                   'Verifikasi Akun Sekarang!',
                   variant: AppTextVariant.bodySmall,

@@ -98,7 +98,7 @@ class _DetailContent extends StatelessWidget {
                     _PriceWithNote(price: detail.basePrice, note: ppnNote),
                     if (detail.grades.isNotEmpty) ...[
                       const AppSpacer.md(),
-                      const AppText('Grade', variant: AppTextVariant.bodyMedium, fontWeight: FontWeight.w700),
+                      const AppText('Grade', fontWeight: FontWeight.w700),
                       const AppSpacer.sm(),
                       _GradeRow(grades: detail.grades),
                     ],
@@ -118,7 +118,7 @@ class _DetailContent extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const AppText('Estimasi Biaya Admin', variant: AppTextVariant.bodyMedium, fontWeight: FontWeight.w700),
+                          const AppText('Estimasi Biaya Admin', fontWeight: FontWeight.w700),
                           const AppSpacer.xs(),
                           _PriceWithNote(price: detail.adminFee, note: ppnNote),
                         ],
@@ -447,7 +447,7 @@ class _InfoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppText(title, variant: AppTextVariant.bodyMedium, fontWeight: FontWeight.w700),
+          AppText(title, fontWeight: FontWeight.w700),
           const AppSpacer.sm(),
           for (final (label, value) in rows) _InfoRow(label: label, value: value),
           if (subTitle != null) ...[
@@ -479,7 +479,7 @@ class _TextCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppText(title, variant: AppTextVariant.bodyMedium, fontWeight: FontWeight.w700),
+          AppText(title, fontWeight: FontWeight.w700),
           const AppSpacer.sm(),
           for (final line in lines)
             Padding(

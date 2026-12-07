@@ -16,7 +16,6 @@ import 'package:emas/features/inbox/presentation/widgets/inbox_style.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
-import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 
 /// Detail notifikasi (`/notifications/:id`): ikon, judul, waktu, pesan

@@ -6,7 +6,7 @@ import 'package:emas/core/usecases/base_usecase.dart';
 import 'package:emas/features/article/domain/entities/article.dart';
 import 'package:emas/features/article/domain/repositories/article_repository.dart';
 
-/// Artikel terbaru; [params] = jumlah maksimal (`null` = semua).
+/// Artikel terbaru; `params` = jumlah maksimal (`null` = semua).
 @injectable
 class GetArticlesUseCase extends UseCase<List<Article>, int?> {
   final ArticleRepository _repository;

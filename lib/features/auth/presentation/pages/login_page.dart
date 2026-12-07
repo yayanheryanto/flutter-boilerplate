@@ -1,6 +1,5 @@
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_routes.dart';
-import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_strings.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/app_form_utils.dart';

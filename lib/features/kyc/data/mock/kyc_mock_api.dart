@@ -44,10 +44,10 @@ class KycMockApi {
     'partnerid': 'MF',
     'productid': '002',
     'customerid': '34040764',
-    'extendinfo': '{\\\"orderid\\\" => 5537592,\\\"bankCode\\\" => \\\"002\\\",'
-        '\\\"bankAccount\\\" => \\\"111\\\",\\\"amountTransfer\\\" => \\\"12000\\\",'
-        '\\\"purpose\\\" => \\\"CEK REKENING\\\",\\\"senderId\\\" => \\\"34040764\\\",'
-        '\\\"senderName\\\" => \\\"BLINK\\\"}',
+    'extendinfo': '{\\"orderid\\" => 5537592,\\"bankCode\\" => \\"002\\",'
+        '\\"bankAccount\\" => \\"111\\",\\"amountTransfer\\" => \\"12000\\",'
+        '\\"purpose\\" => \\"CEK REKENING\\",\\"senderId\\" => \\"34040764\\",'
+        '\\"senderName\\" => \\"BLINK\\"}',
     'customername': 'Jane Doe',
     'totalamount': '',
     'additionaldata_new': '',
