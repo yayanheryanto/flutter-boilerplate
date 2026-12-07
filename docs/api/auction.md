@@ -76,7 +76,7 @@ Halaman "Live Auction", dari atas:
 - **Estimasi Biaya Admin** (+ catatan PPN)
 - **Detail Barang** (`specs`) + sub-bagian **Dokumen** (`documents`, Ada / Tidak Ada)
 - **Deskripsi Barang**, **Keterangan Tambahan** (poin-poin)
-- Tombol **Beli NPL**
+- Tombol **Ikut Lelang**
 
 Loading → skeleton; gagal → pesan + "Coba lagi". Bagian yang datanya kosong
 tidak ditampilkan.
