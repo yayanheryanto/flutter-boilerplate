@@ -77,7 +77,7 @@ Halaman "Live Auction", dari atas:
 - **Detail Barang** (`specs`) + sub-bagian **Dokumen** (`documents`, Ada / Tidak Ada)
 - **Deskripsi Barang**, **Keterangan Tambahan** (poin-poin)
 - Tombol **Ikut Lelang** → halaman Live Auction (`/live-auction`); aktif hanya bila `status` = `live`
-  (`upcoming` → nonaktif, `ended` → nonaktif "Lelang Selesai")
+  (`upcoming` → nonaktif "Belum Dimulai", `ended` → nonaktif "Lelang Selesai")
 
 Loading → skeleton; gagal → pesan + "Coba lagi". Bagian yang datanya kosong
 tidak ditampilkan.

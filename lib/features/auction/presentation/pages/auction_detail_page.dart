@@ -549,7 +549,11 @@ class _BottomBar extends StatelessWidget {
         top: false,
         child: AppButton(
           // Hanya bisa ikut saat lelang berlangsung.
-          label: status == AuctionStatus.ended ? 'Lelang Selesai' : 'Ikut Lelang',
+          label: switch (status) {
+            AuctionStatus.live => 'Ikut Lelang',
+            AuctionStatus.upcoming => 'Belum Dimulai',
+            AuctionStatus.ended => 'Lelang Selesai',
+          },
           borderRadius: AppRadius.full,
           onPressed: status == AuctionStatus.live ? onJoin : null,
         ),
