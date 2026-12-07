@@ -15,9 +15,9 @@ import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 
-/// Detail lelang (`GET /auctions/{auction_id}`): gambar, nama & tahun, harga
-/// dasar, grade, Info Lelang, Estimasi Biaya Admin, Detail Barang, tombol
-/// Beli NPL.
+/// Detail lelang (`GET /auctions/{auction_id}`): foto (geser), kondisi, nama
+/// & tahun, harga dasar, grade, Info Lelang, Estimasi Biaya Admin, Detail
+/// Barang + Dokumen, Deskripsi Barang, Keterangan Tambahan, tombol Beli NPL.
 class AuctionDetailPage extends StatelessWidget {
   final String auctionId;
 
@@ -56,12 +56,24 @@ class _DetailContent extends StatelessWidget {
 
   const _DetailContent({required this.detail});
 
-  static final _scheduleFormat = DateFormat('d MMMM yyyy, HH.mm', 'id_ID');
+  static final _dateFormat = DateFormat('d MMMM yyyy', 'id_ID');
+  static final _timeFormat = DateFormat('HH.mm', 'id_ID');
+
+  /// "12 Desember 2026, 10.00 - 13.00 WIB" (jam selesai bila ada).
+  String? get _schedule {
+    final start = detail.auctionStart;
+    if (start == null) return null;
+    final end = detail.auctionEnd;
+    final time = end == null ? _timeFormat.format(start) : '${_timeFormat.format(start)} - ${_timeFormat.format(end)}';
+    return '${_dateFormat.format(start)}, $time WIB';
+  }
+
+  String get _branch => [detail.branchCode, detail.branchName].where((e) => e.isNotEmpty).join(' - ');
 
   @override
   Widget build(BuildContext context) {
     final ppnNote = detail.ppnPercent > 0 ? '*Terdapat biaya PPN ${detail.ppnPercent}%' : null;
-    final at = detail.auctionAt;
+    final schedule = _schedule;
 
     return Column(
       children: [
@@ -69,12 +81,9 @@ class _DetailContent extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.only(bottom: AppSpacings.lg),
             children: [
-              // Foto unit (skeleton saat memuat; abu-abu bila tidak ada).
-              detail.imageUrl == null
-                  ? Container(height: _imageHeight, color: AppColors.neutral200)
-                  : AppImage(src: detail.imageUrl, width: double.infinity, height: _imageHeight),
+              _ImageCarousel(imageUrls: detail.imageUrls, conditionPercent: detail.conditionPercent),
               Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.md, AppSpacings.md, 0),
+                padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.sm, AppSpacings.md, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -97,8 +106,9 @@ class _DetailContent extends StatelessWidget {
                     _InfoCard(
                       title: 'Info Lelang',
                       rows: [
-                        if (at != null) ('Jadwal Lelang', '${_scheduleFormat.format(at)} WIB'),
+                        if (schedule != null) ('Jadwal Lelang', schedule),
                         ('Lokasi Lelang', detail.location),
+                        if (_branch.isNotEmpty) ('Cabang MF', _branch),
                         ('Blok Unit', detail.unitBlock),
                         ('Nomor PIC', '${detail.picName} ${detail.picPhone}'.trim()),
                       ],
@@ -114,12 +124,24 @@ class _DetailContent extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (detail.specs.isNotEmpty) ...[
+                    if (detail.specs.isNotEmpty || detail.documents.isNotEmpty) ...[
                       const AppSpacer.md(),
                       _InfoCard(
                         title: 'Detail Barang',
                         rows: [for (final s in detail.specs) (s.label, s.value)],
+                        subTitle: detail.documents.isEmpty ? null : 'Dokumen',
+                        subRows: [
+                          for (final d in detail.documents) (d.name, d.available ? 'Ada' : 'Tidak Ada'),
+                        ],
                       ),
+                    ],
+                    if (detail.description.isNotEmpty) ...[
+                      const AppSpacer.md(),
+                      _TextCard(title: 'Deskripsi Barang', lines: [detail.description]),
+                    ],
+                    if (detail.notes.isNotEmpty) ...[
+                      const AppSpacer.md(),
+                      _TextCard(title: 'Keterangan Tambahan', lines: detail.notes, bullet: true),
                     ],
                   ],
                 ),
@@ -137,6 +159,117 @@ class _DetailContent extends StatelessWidget {
 }
 
 const double _imageHeight = 200;
+
+/// Foto unit yang bisa digeser (panah kiri/kanan), lalu baris "Kondisi 85%"
+/// dan penanda foto "3/12".
+class _ImageCarousel extends StatefulWidget {
+  final List<String> imageUrls;
+  final int? conditionPercent;
+
+  const _ImageCarousel({required this.imageUrls, this.conditionPercent});
+
+  @override
+  State<_ImageCarousel> createState() => _ImageCarouselState();
+}
+
+class _ImageCarouselState extends State<_ImageCarousel> {
+  final _controller = PageController();
+  int _index = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _go(int delta) {
+    final target = (_index + delta).clamp(0, widget.imageUrls.length - 1);
+    unawaited(_controller.animateToPage(target, duration: const Duration(milliseconds: 250), curve: Curves.easeOut));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final urls = widget.imageUrls;
+    final condition = widget.conditionPercent;
+
+    return Column(
+      children: [
+        SizedBox(
+          height: _imageHeight,
+          child: urls.isEmpty
+              ? const ColoredBox(color: AppColors.neutral200, child: SizedBox.expand())
+              : Stack(
+                  children: [
+                    PageView.builder(
+                      controller: _controller,
+                      itemCount: urls.length,
+                      onPageChanged: (i) => setState(() => _index = i),
+                      itemBuilder: (_, i) => AppImage(src: urls[i], width: double.infinity, height: _imageHeight),
+                    ),
+                    if (_index > 0)
+                      Positioned(
+                        left: AppSpacings.sm,
+                        top: 0,
+                        bottom: 0,
+                        child: Center(child: _ArrowButton(icon: Icons.chevron_left_rounded, onTap: () => _go(-1))),
+                      ),
+                    if (_index < urls.length - 1)
+                      Positioned(
+                        right: AppSpacings.sm,
+                        top: 0,
+                        bottom: 0,
+                        child: Center(child: _ArrowButton(icon: Icons.chevron_right_rounded, onTap: () => _go(1))),
+                      ),
+                  ],
+                ),
+        ),
+        if (condition != null || urls.length > 1)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.sm, AppSpacings.md, 0),
+            child: Row(
+              children: [
+                if (condition != null)
+                  Text(
+                    'Kondisi $condition%',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontStyle: FontStyle.italic,
+                          color: AppColors.textPrimary,
+                        ),
+                  ),
+                const Spacer(),
+                if (urls.length > 1)
+                  AppText('${_index + 1}/${urls.length}', variant: AppTextVariant.bodySmall, color: AppColors.textSecondary),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ArrowButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _ArrowButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.black.withValues(alpha: 0.45),
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Icon(icon, color: AppColors.white, size: 22),
+        ),
+      ),
+    );
+  }
+}
 
 /// Harga tebal + catatan kecil (PPN) di sampingnya.
 class _PriceWithNote extends StatelessWidget {
@@ -230,7 +363,11 @@ class _InfoCard extends StatelessWidget {
   final String title;
   final List<(String, String)> rows;
 
-  const _InfoCard({required this.title, required this.rows});
+  /// Sub-bagian opsional di kartu yang sama (mis. "Dokumen").
+  final String? subTitle;
+  final List<(String, String)> subRows;
+
+  const _InfoCard({required this.title, required this.rows, this.subTitle, this.subRows = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -241,6 +378,50 @@ class _InfoCard extends StatelessWidget {
           AppText(title, variant: AppTextVariant.bodyMedium, fontWeight: FontWeight.w700),
           const AppSpacer.sm(),
           for (final (label, value) in rows) _InfoRow(label: label, value: value),
+          if (subTitle != null) ...[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacings.sm),
+              child: Divider(height: 1, color: AppColors.neutral200),
+            ),
+            AppText(subTitle!, variant: AppTextVariant.bodySmall, fontWeight: FontWeight.w700),
+            const AppSpacer.xs(),
+            for (final (label, value) in subRows) _InfoRow(label: label, value: value),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Kartu berjudul berisi paragraf, atau poin-poin bila [bullet].
+class _TextCard extends StatelessWidget {
+  final String title;
+  final List<String> lines;
+  final bool bullet;
+
+  const _TextCard({required this.title, required this.lines, this.bullet = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return _CardBox(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppText(title, variant: AppTextVariant.bodyMedium, fontWeight: FontWeight.w700),
+          const AppSpacer.sm(),
+          for (final line in lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: bullet
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const AppText('•  ', variant: AppTextVariant.bodySmall),
+                        Expanded(child: AppText(line, variant: AppTextVariant.bodySmall, height: 1.4)),
+                      ],
+                    )
+                  : AppText(line, variant: AppTextVariant.bodySmall, height: 1.4),
+            ),
         ],
       ),
     );
@@ -322,10 +503,12 @@ class _DetailSkeleton extends StatelessWidget {
         children: [
           const SkeletonBox(width: double.infinity, height: _imageHeight, borderRadius: 0),
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.md, AppSpacings.md, 0),
+            padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.sm, AppSpacings.md, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SkeletonLines(widthFactors: [0.25], fontSize: 12),
+                const AppSpacer.sm(),
                 const SkeletonLines(widthFactors: [0.7], fontSize: 16),
                 const SkeletonLines(widthFactors: [0.2], fontSize: 12),
                 const AppSpacer.md(),
@@ -344,11 +527,13 @@ class _DetailSkeleton extends StatelessWidget {
                   ],
                 ),
                 const AppSpacer.md(),
-                card(4),
+                card(5),
                 const AppSpacer.md(),
                 card(1),
                 const AppSpacer.md(),
-                card(7),
+                card(10),
+                const AppSpacer.md(),
+                card(2),
               ],
             ),
           ),

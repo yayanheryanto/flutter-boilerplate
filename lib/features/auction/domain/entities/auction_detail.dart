@@ -22,6 +22,17 @@ class AuctionSpec extends Equatable {
   List<Object?> get props => [label, value];
 }
 
+/// Kelengkapan dokumen (BPKB Fisik, STNK Fisik, Faktur, …).
+class AuctionDocument extends Equatable {
+  final String name;
+  final bool available;
+
+  const AuctionDocument({required this.name, required this.available});
+
+  @override
+  List<Object?> get props => [name, available];
+}
+
 /// Detail satu lelang (`GET /auctions/{auction_id}`).
 class AuctionDetail extends Equatable {
   final String id;
@@ -32,17 +43,30 @@ class AuctionDetail extends Equatable {
 
   /// PPN dalam persen (mis. 10) untuk catatan "*Terdapat biaya PPN 10%".
   final int ppnPercent;
-  final String? imageUrl;
+
+  /// Kondisi unit dalam persen (mis. 85); `null` bila tidak dikirim.
+  final int? conditionPercent;
+  final List<String> imageUrls;
   final List<AuctionGrade> grades;
 
-  /// Jadwal lelang; `null` bila tidak dikirim.
-  final DateTime? auctionAt;
+  /// Jadwal lelang (mulai–selesai); `null` bila tidak dikirim.
+  final DateTime? auctionStart;
+  final DateTime? auctionEnd;
   final String location;
+
+  /// Cabang Mega Finance (mis. `MKS` - Makasar).
+  final String branchCode;
+  final String branchName;
   final String unitBlock;
   final String picName;
   final String picPhone;
   final int adminFee;
   final List<AuctionSpec> specs;
+  final List<AuctionDocument> documents;
+  final String description;
+
+  /// Keterangan tambahan, satu poin per item.
+  final List<String> notes;
 
   const AuctionDetail({
     required this.id,
@@ -51,20 +75,28 @@ class AuctionDetail extends Equatable {
     required this.year,
     required this.basePrice,
     required this.ppnPercent,
-    required this.imageUrl,
+    required this.conditionPercent,
+    required this.imageUrls,
     required this.grades,
-    required this.auctionAt,
+    required this.auctionStart,
+    required this.auctionEnd,
     required this.location,
+    required this.branchCode,
+    required this.branchName,
     required this.unitBlock,
     required this.picName,
     required this.picPhone,
     required this.adminFee,
     required this.specs,
+    required this.documents,
+    required this.description,
+    required this.notes,
   });
 
   @override
   List<Object?> get props => [
-        id, productId, name, year, basePrice, ppnPercent, imageUrl, grades,
-        auctionAt, location, unitBlock, picName, picPhone, adminFee, specs,
+        id, productId, name, year, basePrice, ppnPercent, conditionPercent, imageUrls, grades,
+        auctionStart, auctionEnd, location, branchCode, branchName, unitBlock, picName, picPhone,
+        adminFee, specs, documents, description, notes,
       ];
 }

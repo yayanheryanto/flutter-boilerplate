@@ -58,9 +58,17 @@ Response 200:
 
 ## `GET /auctions/{auction_id}`
 
-Halaman "Live Auction": foto, nama & tahun, Harga Dasar (+ catatan PPN),
-Grade, kartu **Info Lelang**, **Estimasi Biaya Admin**, **Detail Barang**,
-tombol **Beli NPL**. Loading → skeleton; gagal → pesan + "Coba lagi".
+Halaman "Live Auction", dari atas:
+- Foto unit (geser / panah kiri-kanan), baris **Kondisi 85%** dan penanda foto **3/12**
+- Nama, "Tahun 2021", **Harga Dasar** (+ catatan PPN), **Grade**
+- **Info Lelang**: Jadwal Lelang (mulai–selesai), Lokasi Lelang, Cabang MF, Blok Unit, Nomor PIC
+- **Estimasi Biaya Admin** (+ catatan PPN)
+- **Detail Barang** (`specs`) + sub-bagian **Dokumen** (`documents`, Ada / Tidak Ada)
+- **Deskripsi Barang**, **Keterangan Tambahan** (poin-poin)
+- Tombol **Beli NPL**
+
+Loading → skeleton; gagal → pesan + "Coba lagi". Bagian yang datanya kosong
+tidak ditampilkan.
 
 ```json
 {
@@ -72,26 +80,48 @@ tombol **Beli NPL**. Loading → skeleton; gagal → pesan + "Coba lagi".
     "year": "2021",
     "base_price": 106000000,
     "ppn_percent": 10,
-    "image_url": "https://…",
+    "condition_percent": 80,
+    "image_urls": ["https://…/1.jpg", "https://…/2.jpg"],
     "grades": [
       { "name": "Interior", "grade": "A" },
       { "name": "Eksterior", "grade": "D" },
       { "name": "Rangka", "grade": "B" },
       { "name": "Mesin", "grade": "C" }
     ],
-    "auction_date": "2026-12-12T10:00:00+07:00",
+    "auction_start": "2026-12-12T10:00:00+07:00",
+    "auction_end": "2026-12-12T13:00:00+07:00",
     "location": "Fatmawati",
+    "branch": { "code": "JKS", "name": "Jakarta Selatan" },
     "unit_block": "A",
     "pic": { "name": "Dinda", "phone": "0817637826372" },
     "admin_fee": 2500000,
     "specs": [
-      { "label": "Tahun", "value": "2021" },
+      { "label": "Merk", "value": "Daihatsu" },
+      { "label": "Series", "value": "Grand Max" },
+      { "label": "Tipe", "value": "BV 1.3" },
+      { "label": "Tahun Kendaraan", "value": "2021" },
       { "label": "Transmisi", "value": "MT" },
-      { "label": "Kapasitas Mesin", "value": "1.5" },
-      { "label": "Kilometer", "value": "80.000 km" },
-      { "label": "Nomor Polisi", "value": "B4811BBC" },
-      { "label": "STNK", "value": "2026-12-01" },
-      { "label": "BPKB", "value": "14 Hari Kerja" }
+      { "label": "Kapasitas Mesin", "value": "1.3" },
+      { "label": "No Polisi", "value": "B 4811 BBC" },
+      { "label": "No Rangka", "value": "MHKV1AA2JMK012345" },
+      { "label": "No Mesin", "value": "3SZ-B123456" },
+      { "label": "Warna", "value": "Silver" },
+      { "label": "Kilometer", "value": "80.000" },
+      { "label": "Bahan Bakar", "value": "Bensin" },
+      { "label": "Kondisi", "value": "80%" },
+      { "label": "Tanggal STNK", "value": "01-12-2026" }
+    ],
+    "documents": [
+      { "name": "BPKB Fisik", "available": true },
+      { "name": "STNK Fisik", "available": true },
+      { "name": "Faktur", "available": true },
+      { "name": "Kuitansi", "available": true },
+      { "name": "KTP Pemilik", "available": false }
+    ],
+    "description": "Unit operasional, mesin halus. Cat bagian pintu belakang kusam.",
+    "notes": [
+      "Terdapat pengenaan biaya admin sebesar 1% dari harga yang disepakati.",
+      "Terdapat biaya kirim jika barang ingin dikirim."
     ]
   }
 }
@@ -102,12 +132,19 @@ tombol **Beli NPL**. Loading → skeleton; gagal → pesan + "Coba lagi".
 | `year` | string | "Tahun 2021" di bawah nama |
 | `base_price` | number | Harga Dasar |
 | `ppn_percent` | number | Catatan "*Terdapat biaya PPN 10%" (harga dasar & biaya admin); 0 → tanpa catatan |
+| `condition_percent` | number \| null | "Kondisi 80%" di bawah foto |
+| `image_urls` | string[] | Foto unit (urutan tampil); penanda "1/12" |
 | `grades` | array | `{ name, grade }`, ditampilkan berurutan |
-| `auction_date` | string | ISO 8601; tampil "12 Desember 2026, 10.00 WIB" |
-| `location`, `unit_block` | string | Lokasi Lelang, Blok Unit |
+| `auction_start`, `auction_end` | string | ISO 8601; tampil "12 Desember 2026, 10.00 - 13.00 WIB" |
+| `location` | string | Lokasi Lelang |
+| `branch` | object | Cabang MF: "JKS - Jakarta Selatan" |
+| `unit_block` | string | Blok Unit |
 | `pic` | object | Nomor PIC: "Dinda 0817637826372" |
 | `admin_fee` | number | Estimasi Biaya Admin |
 | `specs` | array | `{ label, value }` Detail Barang, urutan dari backend |
+| `documents` | array | `{ name, available }` → "Ada" / "Tidak Ada" |
+| `description` | string | Deskripsi Barang |
+| `notes` | string[] | Keterangan Tambahan, satu poin per item |
 
 `404` bila lelang tidak ditemukan.
 
