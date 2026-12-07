@@ -40,12 +40,13 @@ class _AppBottomSheetShell extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final bottomPad = MediaQuery.of(context).viewInsets.bottom;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppRadius.xl),
-        ),
+    // Material (bukan Container berwarna) agar ListTile/InkWell di dalam
+    // sheet bisa menggambar efek tap; DecoratedBox berwarna menutupinya.
+    return Material(
+      color: scheme.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
