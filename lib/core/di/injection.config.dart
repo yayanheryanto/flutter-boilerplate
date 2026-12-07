@@ -31,10 +31,15 @@ import '../../features/article/presentation/bloc/article_list/article_list_cubit
     as _i642;
 import '../../features/auction/data/datasources/auction_datasource.dart'
     as _i595;
+import '../../features/auction/data/datasources/auction_remote_datasource.dart'
+    as _i605;
 import '../../features/auction/data/repositories/auction_repository_impl.dart'
     as _i350;
+import '../../features/auction/di/auction_module.dart' as _i271;
 import '../../features/auction/domain/repositories/auction_repository.dart'
     as _i256;
+import '../../features/auction/domain/usecases/get_auction_detail_usecase.dart'
+    as _i1051;
 import '../../features/auction/domain/usecases/get_auction_list_usecase.dart'
     as _i297;
 import '../../features/auction/domain/usecases/get_auctions_by_category_usecase.dart'
@@ -42,7 +47,7 @@ import '../../features/auction/domain/usecases/get_auctions_by_category_usecase.
 import '../../features/auction/presentation/bloc/auction_detail/auction_detail_cubit.dart'
     as _i906;
 import '../../features/auction/presentation/bloc/auction_list/auction_list_bloc.dart'
-    as _i189;
+    as _i190;
 import '../../features/auction/presentation/bloc/category/category_bloc.dart'
     as _i423;
 import '../../features/auction/presentation/bloc/join_auction/join_auction_cubit.dart'
@@ -80,13 +85,10 @@ import '../../features/inbox/data/datasources/inbox_remote_datasource.dart'
 import '../../features/inbox/data/repositories/inbox_repository_impl.dart'
     as _i987;
 import '../../features/inbox/di/inbox_module.dart' as _i876;
-import '../../features/auction/di/auction_module.dart' as _i9401;
-import '../../features/auction/domain/usecases/get_auction_detail_usecase.dart' as _i9403;
-import '../../features/auction/data/datasources/auction_remote_datasource.dart' as _i9402;
 import '../../features/inbox/domain/repositories/inbox_repository.dart'
     as _i717;
 import '../../features/inbox/domain/usecases/inbox_usecases.dart' as _i355;
-import '../../features/inbox/presentation/bloc/inbox_cubit.dart' as _i190;
+import '../../features/inbox/presentation/bloc/inbox_cubit.dart' as _i189;
 import '../../features/inbox/presentation/bloc/inbox_detail_cubit.dart'
     as _i662;
 import '../../features/inbox/presentation/bloc/inbox_unread_cubit.dart'
@@ -135,7 +137,7 @@ import '../../features/profile/data/datasources/profile_remote_datasource.dart'
     as _i327;
 import '../../features/profile/data/repositories/profile_repository_impl.dart'
     as _i334;
-import '../../features/profile/di/profile_module.dart' as _i1051;
+import '../../features/profile/di/profile_module.dart' as _i1052;
 import '../../features/profile/domain/repositories/profile_repository.dart'
     as _i894;
 import '../../features/profile/domain/usecases/get_profile_usecase.dart'
@@ -187,9 +189,9 @@ extension GetItInjectableX on _i174.GetIt {
     final mockModule = _$MockModule();
     final appModule = _$AppModule();
     final articleModule = _$ArticleModule();
+    final auctionModule = _$AuctionModule();
     final authModule = _$AuthModule();
     final inboxModule = _$InboxModule();
-    final auctionModule = _$AuctionModule();
     final kycModule = _$KycModule();
     final profileModule = _$ProfileModule();
     final promoModule = _$PromoModule();
@@ -247,12 +249,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1015.NotificationBloc>(
       () => _i1015.NotificationBloc(gh<_i650.NotificationService>()),
     );
-    gh.lazySingleton<_i256.AuctionRepository>(
-      () => _i350.AuctionRepositoryImpl(
-        gh<_i595.AuctionDataSource>(),
-        gh<_i9402.AuctionRemoteDataSource>(),
-      ),
-    );
     gh.singleton<_i667.DioClient>(
       () => _i667.DioClient(
         gh<_i745.AuthInterceptor>(),
@@ -262,32 +258,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1053.ApiEnvelopeInterceptor>(),
       ),
     );
-    gh.factory<_i297.GetAuctionListUseCase>(
-      () => _i297.GetAuctionListUseCase(gh<_i256.AuctionRepository>()),
-    );
-    gh.factory<_i9403.GetAuctionDetailUseCase>(
-      () => _i9403.GetAuctionDetailUseCase(gh<_i256.AuctionRepository>()),
-    );
-    gh.factory<_i906.AuctionDetailCubit>(
-      () => _i906.AuctionDetailCubit(gh<_i9403.GetAuctionDetailUseCase>()),
-    );
-    gh.factory<_i687.GetAuctionsByCategoryUseCase>(
-      () => _i687.GetAuctionsByCategoryUseCase(gh<_i256.AuctionRepository>()),
-    );
     gh.lazySingleton<_i860.CameraService>(
       () => _i860.CameraServiceImpl(gh<_i183.ImagePicker>()),
     );
     gh.lazySingleton<_i787.ArticleRemoteDataSource>(
       () => articleModule.articleRemoteDataSource(gh<_i667.DioClient>()),
     );
+    gh.lazySingleton<_i605.AuctionRemoteDataSource>(
+      () => auctionModule.auctionRemoteDataSource(gh<_i667.DioClient>()),
+    );
     gh.lazySingleton<_i161.AuthRemoteDataSource>(
       () => authModule.authRemoteDataSource(gh<_i667.DioClient>()),
     );
     gh.lazySingleton<_i94.InboxRemoteDataSource>(
       () => inboxModule.inboxRemoteDataSource(gh<_i667.DioClient>()),
-    );
-    gh.lazySingleton<_i9402.AuctionRemoteDataSource>(
-      () => auctionModule.auctionRemoteDataSource(gh<_i667.DioClient>()),
     );
     gh.lazySingleton<_i619.KycRemoteDataSource>(
       () => kycModule.kycRemoteDataSource(gh<_i667.DioClient>()),
@@ -352,12 +336,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i148.DeviceIdService>(),
       ),
     );
-    gh.factory<_i423.CategoryBloc>(
-      () => _i423.CategoryBloc(gh<_i687.GetAuctionsByCategoryUseCase>()),
-    );
-    gh.factory<_i189.AuctionListBloc>(
-      () => _i189.AuctionListBloc(gh<_i297.GetAuctionListUseCase>()),
-    );
     gh.factory<_i57.LiveAuctionRepository>(
       () => _i439.LiveAuctionRepositoryImpl(
         gh<_i302.LiveAuctionSocketDataSource>(),
@@ -397,14 +375,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i965.CacheKycStatusUseCase>(),
       ),
     );
+    gh.lazySingleton<_i256.AuctionRepository>(
+      () => _i350.AuctionRepositoryImpl(
+        gh<_i595.AuctionDataSource>(),
+        gh<_i605.AuctionRemoteDataSource>(),
+      ),
+    );
     gh.factory<_i999.GetPromosUseCase>(
       () => _i999.GetPromosUseCase(gh<_i536.PromoRepository>()),
     );
     gh.factory<_i999.GetPromoDetailUseCase>(
       () => _i999.GetPromoDetailUseCase(gh<_i536.PromoRepository>()),
     );
-    gh.factory<_i190.InboxCubit>(
-      () => _i190.InboxCubit(
+    gh.factory<_i189.InboxCubit>(
+      () => _i189.InboxCubit(
         gh<_i355.GetNotificationsUseCase>(),
         gh<_i355.MarkNotificationReadUseCase>(),
         gh<_i355.MarkAllNotificationsReadUseCase>(),
@@ -413,8 +397,20 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i775.AddressRegionCubit>(
       () => _i775.AddressRegionCubit(gh<_i623.GetRegionsUseCase>()),
     );
+    gh.factory<_i1051.GetAuctionDetailUseCase>(
+      () => _i1051.GetAuctionDetailUseCase(gh<_i256.AuctionRepository>()),
+    );
+    gh.factory<_i297.GetAuctionListUseCase>(
+      () => _i297.GetAuctionListUseCase(gh<_i256.AuctionRepository>()),
+    );
+    gh.factory<_i687.GetAuctionsByCategoryUseCase>(
+      () => _i687.GetAuctionsByCategoryUseCase(gh<_i256.AuctionRepository>()),
+    );
     gh.lazySingleton<_i904.ArticleRepository>(
       () => _i473.ArticleRepositoryImpl(gh<_i787.ArticleRemoteDataSource>()),
+    );
+    gh.factory<_i906.AuctionDetailCubit>(
+      () => _i906.AuctionDetailCubit(gh<_i1051.GetAuctionDetailUseCase>()),
     );
     gh.factory<_i821.BankListCubit>(
       () => _i821.BankListCubit(gh<_i369.GetBanksUseCase>()),
@@ -491,6 +487,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i117.BankInquiryCubit>(
       () => _i117.BankInquiryCubit(gh<_i838.InquireBankAccountUseCase>()),
     );
+    gh.factory<_i423.CategoryBloc>(
+      () => _i423.CategoryBloc(gh<_i687.GetAuctionsByCategoryUseCase>()),
+    );
     gh.singleton<_i180.AppRouter>(
       () => _i180.AppRouter(gh<_i26.GetCachedAuthUseCase>()),
     );
@@ -522,6 +521,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i355.RegisterPushDeviceUseCase>(),
         gh<_i26.GetCachedAuthUseCase>(),
       ),
+    );
+    gh.factory<_i190.AuctionListBloc>(
+      () => _i190.AuctionListBloc(gh<_i297.GetAuctionListUseCase>()),
     );
     gh.factory<_i830.ArticleDetailCubit>(
       () => _i830.ArticleDetailCubit(gh<_i200.GetArticleDetailUseCase>()),
@@ -568,14 +570,14 @@ class _$AppModule extends _i460.AppModule {}
 
 class _$ArticleModule extends _i1030.ArticleModule {}
 
+class _$AuctionModule extends _i271.AuctionModule {}
+
 class _$AuthModule extends _i433.AuthModule {}
 
 class _$InboxModule extends _i876.InboxModule {}
 
-class _$AuctionModule extends _i9401.AuctionModule {}
-
 class _$KycModule extends _i671.KycModule {}
 
-class _$ProfileModule extends _i1051.ProfileModule {}
+class _$ProfileModule extends _i1052.ProfileModule {}
 
 class _$PromoModule extends _i840.PromoModule {}
