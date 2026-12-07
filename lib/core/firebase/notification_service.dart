@@ -180,6 +180,8 @@ class AppNotificationService implements NotificationService {
   final _foregroundController = StreamController<AppNotificationPayload>.broadcast();
   final _tokenController = StreamController<String>.broadcast();
 
+  static const _mockToken = 'mock-fcm-token';
+
   AppNotificationPayload? _launchNotification;
 
   AppNotificationService()
@@ -225,7 +227,9 @@ class AppNotificationService implements NotificationService {
 
   @override
   Future<String?> getToken() async {
-    if (_fcm == null) return null;
+    // Firebase nonaktif (dev) tapi memakai mock → token palsu agar alur
+    // `POST /devices` tetap bisa dicoba. Tidak pernah dipakai ke backend asli.
+    if (_fcm == null) return AppConfig.useMock ? _mockToken : null;
 
     try {
       final token = await _fcm.getToken();
