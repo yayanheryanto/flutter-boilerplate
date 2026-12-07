@@ -76,7 +76,7 @@ Halaman "Live Auction", dari atas:
 - **Estimasi Biaya Admin** (+ catatan PPN)
 - **Detail Barang** (`specs`) + sub-bagian **Dokumen** (`documents`, Ada / Tidak Ada)
 - **Deskripsi Barang**, **Keterangan Tambahan** (poin-poin)
-- Tombol **Ikut Lelang**
+- Tombol **Ikut Lelang** → halaman Live Auction (`/live-auction`)
 
 Loading → skeleton; gagal → pesan + "Coba lagi". Bagian yang datanya kosong
 tidak ditampilkan.
@@ -170,7 +170,7 @@ Ikut Lelang ── pilih Mobil ──GET /auction-sessions?product_id=MM4──�
             ── pilih Motor ──GET /auction-sessions?product_id=MM2──▶ …
             ── Elektronik ──▶ halaman "Fitur ini belum tersedia"
 tap kartu ──▶ /auction-detail/{auction_id}
-kartu berlangsung ── Live Auction ──▶ /live-auction
+kartu berlangsung ── Ikut Lelang ──▶ /live-auction
 ```
 
 Query: `product_id` (wajib) — `MM4` mobil, `MM2` motor.
@@ -208,7 +208,7 @@ sudah selesai tidak dikirim):
 | `image_url` | string \| null | Thumbnail kartu (foto utama lelang); `null` → ikon kategori |
 | `status` | string | `live` (Sedang Berlangsung) / `upcoming` (Akan Datang); dihitung dari jam server |
 
-Tombol Live Auction aktif hanya untuk `live`; `upcoming` tampil "Belum Dimulai".
+Tombol Ikut Lelang (→ Live Auction) aktif hanya untuk `live`; `upcoming` tampil "Belum Dimulai".
 `400` bila `product_id` kosong.
 
 ## Data mock

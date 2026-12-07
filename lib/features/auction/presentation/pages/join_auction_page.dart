@@ -318,7 +318,7 @@ class _AuctionListCard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Area info → detail lelang; tombol Live Auction di bawah terpisah.
+          // Area info → detail lelang; tombol Ikut Lelang di bawah terpisah.
           Material(
             color: AppColors.white,
             child: InkWell(
@@ -375,7 +375,7 @@ class _AuctionListCard extends StatelessWidget {
             ),
           ),
 
-          // Live Auction: aktif hanya untuk sesi yang sedang berlangsung.
+          // Ikut Lelang (→ Live Auction): aktif hanya untuk sesi yang sedang berlangsung.
           Material(
             color: isLive ? AppColors.primary500 : AppColors.neutral200,
             child: InkWell(
@@ -386,7 +386,7 @@ class _AuctionListCard extends StatelessWidget {
                 height: 34,
                 child: Center(
                   child: AppText(
-                    isLive ? 'Live Auction' : 'Belum Dimulai',
+                    isLive ? 'Ikut Lelang' : 'Belum Dimulai',
                     variant: AppTextVariant.labelMedium,
                     fontWeight: FontWeight.w600,
                     color: isLive ? AppColors.textPrimary : AppColors.textSecondary,

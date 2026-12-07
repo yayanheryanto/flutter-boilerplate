@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:emas/core/constants/app_radius.dart';
+import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
@@ -150,8 +152,8 @@ class _DetailContent extends StatelessWidget {
           ),
         ),
         _BottomBar(
-          // TODO: alur Ikut Lelang untuk lelang ini.
-          onJoin: () {},
+          // TODO(api): kirim `detail.id` ke Live Auction bila sudah per lelang.
+          onJoin: () => unawaited(context.push(AppRoutes.liveAuction)),
         ),
       ],
     );
