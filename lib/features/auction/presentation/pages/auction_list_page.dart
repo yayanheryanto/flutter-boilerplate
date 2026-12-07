@@ -173,7 +173,7 @@ class _AuctionListPageState extends State<AuctionListPage> {
           itemCount: state.items.length,
           itemBuilder: (context, index) => _AuctionGridCard(
             data: state.items[index],
-            onTap: () async => context.push(AppRoutes.auctionDetail),
+            onTap: () async => context.push(AppRoutes.auctionDetailPath(state.items[index].id)),
           ),
         );
       },

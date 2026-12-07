@@ -1,325 +1,273 @@
-import 'package:emas/core/constants/app_spacings.dart';
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:emas/core/constants/app_radius.dart';
+import 'package:emas/core/constants/app_spacings.dart';
+import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
+import 'package:emas/features/auction/domain/entities/auction_detail.dart';
+import 'package:emas/features/auction/presentation/bloc/auction_detail/auction_detail_cubit.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
-import 'package:emas/shared/widgets/buttons/app_button.dart';
-import 'package:emas/shared/widgets/typography/app_text.dart';
-import 'package:emas/core/di/injection.dart';
-import 'package:emas/features/auction/presentation/bloc/auction_detail/auction_detail_cubit.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:emas/shared/widgets/design_system.dart';
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
-
+/// Detail lelang (`GET /auctions/{auction_id}`): gambar, nama & tahun, harga
+/// dasar, grade, Info Lelang, Estimasi Biaya Admin, Detail Barang, tombol
+/// Beli NPL.
 class AuctionDetailPage extends StatelessWidget {
-  const AuctionDetailPage({super.key});
+  final String auctionId;
+
+  const AuctionDetailPage({super.key, required this.auctionId});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<AuctionDetailCubit>()..start(),
-      child: BlocBuilder<AuctionDetailCubit, AuctionDetailState>(
-        builder: (context, state) => AppScaffoldWrapper(
-          backgroundColor: AppColors.neutral50,
-          appBar: const AppPageBar(title: 'Live Auction'),
-          body: Column(
+      create: (_) {
+        final cubit = getIt<AuctionDetailCubit>();
+        unawaited(cubit.load(auctionId));
+        return cubit;
+      },
+      child: AppScaffoldWrapper(
+        backgroundColor: AppColors.white,
+        appBar: const AppPageBar(title: 'Live Auction'),
+        body: BlocBuilder<AuctionDetailCubit, AuctionDetailState>(
+          builder: (context, state) => switch (state) {
+            AuctionDetailLoading() => const _DetailSkeleton(),
+            AuctionDetailFailure(:final message) => ErrorStateWidget(
+                message: message,
+                onRetry: () => unawaited(context.read<AuctionDetailCubit>().load(auctionId)),
+              ),
+            AuctionDetailLoaded(:final detail) => _DetailContent(detail: detail),
+          },
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Konten ───────────────────────────────────────────────────────────────────
+
+class _DetailContent extends StatelessWidget {
+  final AuctionDetail detail;
+
+  const _DetailContent({required this.detail});
+
+  static final _scheduleFormat = DateFormat('d MMMM yyyy, HH.mm', 'id_ID');
+
+  @override
+  Widget build(BuildContext context) {
+    final ppnNote = detail.ppnPercent > 0 ? '*Terdapat biaya PPN ${detail.ppnPercent}%' : null;
+    final at = detail.auctionAt;
+
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: AppSpacings.lg),
             children: [
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.zero,
+              // Foto unit (skeleton saat memuat; abu-abu bila tidak ada).
+              detail.imageUrl == null
+                  ? Container(height: _imageHeight, color: AppColors.neutral200)
+                  : AppImage(src: detail.imageUrl, width: double.infinity, height: _imageHeight),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.md, AppSpacings.md, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // ── Preview Video/Gambar ─────────────────────
-                    Container(
-                      height: 220,
-                      width: double.infinity,
-                      color: AppColors.neutral300,
-                      child: const Center(
-                        child: Icon(
-                          Icons.directions_car_rounded,
-                          size: 64,
-                          color: AppColors.neutral500,
-                        ),
-                      ),
+                    AppText(detail.name, variant: AppTextVariant.titleMedium, fontWeight: FontWeight.w700),
+                    if (detail.year.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      AppText('Tahun ${detail.year}', variant: AppTextVariant.bodySmall, fontWeight: FontWeight.w600),
+                    ],
+                    const AppSpacer.md(),
+                    const AppText('Harga Dasar', variant: AppTextVariant.bodySmall, fontWeight: FontWeight.w600),
+                    const SizedBox(height: 2),
+                    _PriceWithNote(price: detail.basePrice, note: ppnNote),
+                    if (detail.grades.isNotEmpty) ...[
+                      const AppSpacer.md(),
+                      const AppText('Grade', variant: AppTextVariant.bodyMedium, fontWeight: FontWeight.w700),
+                      const AppSpacer.sm(),
+                      _GradeRow(grades: detail.grades),
+                    ],
+                    const AppSpacer.md(),
+                    _InfoCard(
+                      title: 'Info Lelang',
+                      rows: [
+                        if (at != null) ('Jadwal Lelang', '${_scheduleFormat.format(at)} WIB'),
+                        ('Lokasi Lelang', detail.location),
+                        ('Blok Unit', detail.unitBlock),
+                        ('Nomor PIC', '${detail.picName} ${detail.picPhone}'.trim()),
+                      ],
                     ),
-
-                    const SizedBox(height: AppSpacings.md),
-
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacings.md),
+                    const AppSpacer.md(),
+                    _CardBox(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // ── Judul & Tahun ────────────────────────
-                          const AppText(
-                            'DAIHATSU GRAND MAX BV - 1.3',
-                            variant: AppTextVariant.titleMedium,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          const SizedBox(height: 2),
-                          const AppText(
-                            'Tahun 2021',
-                            variant: AppTextVariant.bodySmall,
-                            color: AppColors.textPrimary,
-                          ),
-
-                          const SizedBox(height: AppSpacings.md),
-
-                          // ── Harga Dasar + Info PPN ───────────────
-                          const AppText(
-                            'Harga Dasar',
-                            variant: AppTextVariant.labelSmall,
-                            color: AppColors.textPrimary,
-                          ),
-                          const SizedBox(height: 2),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              AppText(
-                                CurrencyFormatter.rupiah(106000000),
-                                variant: AppTextVariant.titleMedium,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              const SizedBox(width: 8),
-                              const AppText(
-                                '*Terdapat biaya PPN 10%',
-                                variant: AppTextVariant.labelSmall,
-                                color: AppColors.textPrimary,
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: AppSpacings.lg),
-
-                          // ── Card Grade & Spesifikasi ────────────
-                          const _GradeAndSpecCard(),
-
-                          const SizedBox(height: AppSpacings.lg),
-
-                          // ── Section Penawaran Saat Ini ──────────
-                          const AppText(
-                            'Penawaran Saat Ini',
-                            variant: AppTextVariant.titleSmall,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          const SizedBox(height: AppSpacings.sm),
-
-                          // Ringkasan Tertinggi & COUNT
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  padding: const EdgeInsets.all(AppSpacings.sm),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.white,
-                                    borderRadius: BorderRadius.circular(AppRadius.md),
-                                    border: Border.all(color: AppColors.neutral200),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const AppText(
-                                        'Penawaran Tertinggi',
-                                        variant: AppTextVariant.labelSmall,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                      const SizedBox(height: 2),
-                                      AppText(
-                                        CurrencyFormatter.rupiah(106000000),
-                                        variant: AppTextVariant.titleSmall,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacings.sm),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacings.md,
-                                  vertical: AppSpacings.xs,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFFF9E6),
-                                  borderRadius: BorderRadius.circular(AppRadius.md),
-                                  border: Border.all(color: AppColors.primary500),
-                                ),
-                                child: const Column(
-                                  children: [
-                                    AppText(
-                                      'COUNT',
-                                      variant: AppTextVariant.labelSmall,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                    AppText(
-                                      '1',
-                                      variant: AppTextVariant.titleMedium,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: AppSpacings.sm),
-
-                          // Daftar Riwayat Nominal Penawaran
-                          const _BidsHistoryList(
-                            bids: [106000000, 105500000, 105000000],
-                          ),
+                          const AppText('Estimasi Biaya Admin', variant: AppTextVariant.bodyMedium, fontWeight: FontWeight.w700),
+                          const AppSpacer.xs(),
+                          _PriceWithNote(price: detail.adminFee, note: ppnNote),
                         ],
                       ),
                     ),
-
-                    const SizedBox(height: AppSpacings.xl),
+                    if (detail.specs.isNotEmpty) ...[
+                      const AppSpacer.md(),
+                      _InfoCard(
+                        title: 'Detail Barang',
+                        rows: [for (final s in detail.specs) (s.label, s.value)],
+                      ),
+                    ],
                   ],
                 ),
               ),
-
-              // ── Bottom CTA ──────────────────────────────────────
-              Container(
-                color: AppColors.white,
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacings.md,
-                  AppSpacings.sm,
-                  AppSpacings.md,
-                  AppSpacings.lg,
-                ),
-                child: AppButton(
-                  label: 'Beli NPL',
-                  borderRadius: AppRadius.full,
-                  onPressed: () {},
-                ),
-              ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-// ─── Card Grade & Spesifikasi ─────────────────────────────────────────────────
-
-class _GradeAndSpecCard extends StatelessWidget {
-  const _GradeAndSpecCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacings.md),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.neutral200),
-      ),
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Sub-Section Grade ──
-          AppText(
-            'Grade',
-            fontWeight: FontWeight.bold,
-          ),
-          SizedBox(height: AppSpacings.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _GradeItem(label: 'Interior', value: 'A'),
-              _GradeItem(label: 'Eksterior', value: 'D'),
-              _GradeItem(label: 'Rangka', value: 'B'),
-              _GradeItem(label: 'Mesin', value: 'C'),
-            ],
-          ),
-
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacings.sm),
-            child: Divider(color: AppColors.neutral200),
-          ),
-
-          // ── Sub-Section Spesifikasi ──
-          AppText(
-            'Spesifikasi',
-            fontWeight: FontWeight.bold,
-          ),
-          SizedBox(height: AppSpacings.xs),
-          _SpecRow(label: 'Nomor Polisi', value: 'BK8769ET'),
-          _SpecRow(label: 'Kilometer', value: '142.524 KM'),
-          _SpecRow(label: 'STNK', value: '27 Mei 2026'),
-          _SpecRow(label: 'BPKB', value: '14 Hari Kerja'),
-        ],
-      ),
-    );
-  }
-}
-
-// ─── Component Grade Badge ────────────────────────────────────────────────────
-
-class _GradeItem extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _GradeItem({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        AppText(
-          label,
-          variant: AppTextVariant.labelSmall,
-          color: AppColors.textPrimary,
-        ),
-        const SizedBox(height: 4),
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF9E6),
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: AppColors.primary500.withValues(alpha: 0.6)),
-          ),
-          child: Center(
-            child: AppText(
-              value,
-              variant: AppTextVariant.titleMedium,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+        _BottomBar(
+          // TODO: alur Beli NPL untuk lelang ini.
+          onBuyNpl: () {},
         ),
       ],
     );
   }
 }
 
-// ─── Component Spesifikasi Row ────────────────────────────────────────────────
+const double _imageHeight = 200;
 
-class _SpecRow extends StatelessWidget {
+/// Harga tebal + catatan kecil (PPN) di sampingnya.
+class _PriceWithNote extends StatelessWidget {
+  final int price;
+  final String? note;
+
+  const _PriceWithNote({required this.price, this.note});
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.end,
+      spacing: AppSpacings.xs,
+      children: [
+        AppText(CurrencyFormatter.rupiah(price), variant: AppTextVariant.titleMedium, fontWeight: FontWeight.w700),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: AppText(note!, fontSize: 10, color: AppColors.textSecondary),
+          ),
+      ],
+    );
+  }
+}
+
+class _GradeRow extends StatelessWidget {
+  final List<AuctionGrade> grades;
+
+  const _GradeRow({required this.grades});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [for (final g in grades) _GradeItem(grade: g)],
+    );
+  }
+}
+
+/// Label di atas, huruf grade di kotak kuning muda berbingkai kuning.
+class _GradeItem extends StatelessWidget {
+  final AuctionGrade grade;
+
+  const _GradeItem({required this.grade});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        AppText(grade.name, fontSize: 10, color: AppColors.textPrimary),
+        const SizedBox(height: 4),
+        Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF9E6),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.primary500),
+          ),
+          child: AppText(grade.grade, variant: AppTextVariant.titleMedium, fontWeight: FontWeight.w700),
+        ),
+      ],
+    );
+  }
+}
+
+/// Kartu putih berbingkai abu tipis.
+class _CardBox extends StatelessWidget {
+  final Widget child;
+
+  const _CardBox({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacings.sm + 4),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.neutral200),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Kartu berjudul berisi baris "label : nilai".
+class _InfoCard extends StatelessWidget {
+  final String title;
+  final List<(String, String)> rows;
+
+  const _InfoCard({required this.title, required this.rows});
+
+  @override
+  Widget build(BuildContext context) {
+    return _CardBox(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppText(title, variant: AppTextVariant.bodyMedium, fontWeight: FontWeight.w700),
+          const AppSpacer.sm(),
+          for (final (label, value) in rows) _InfoRow(label: label, value: value),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _SpecRow({required this.label, required this.value});
+  const _InfoRow({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppText(
-            label,
-            variant: AppTextVariant.bodySmall,
-            color: AppColors.textPrimary,
-          ),
-          AppText(
-            value,
-            variant: AppTextVariant.bodySmall,
-            fontWeight: FontWeight.bold,
+          Expanded(flex: 2, child: AppText(label, variant: AppTextVariant.bodySmall)),
+          Expanded(
+            flex: 3,
+            child: AppText(
+              ': ${value.isEmpty ? '-' : value}',
+              variant: AppTextVariant.bodySmall,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -327,43 +275,84 @@ class _SpecRow extends StatelessWidget {
   }
 }
 
-// ─── Component List Riwayat Penawaran ─────────────────────────────────────────
+class _BottomBar extends StatelessWidget {
+  final VoidCallback onBuyNpl;
 
-class _BidsHistoryList extends StatelessWidget {
-  final List<int> bids;
-
-  const _BidsHistoryList({required this.bids});
+  const _BottomBar({required this.onBuyNpl});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.neutral200),
+        border: Border(top: BorderSide(color: AppColors.neutral200)),
       ),
-      child: Column(
-        children: List.generate(bids.length, (index) {
-          final isLast = index == bids.length - 1;
-          return Column(
+      padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.sm, AppSpacings.md, AppSpacings.md),
+      child: SafeArea(
+        top: false,
+        child: AppButton(label: 'Beli NPL', borderRadius: AppRadius.full, onPressed: onBuyNpl),
+      ),
+    );
+  }
+}
+
+// ─── Skeleton ─────────────────────────────────────────────────────────────────
+
+/// Urutan & jarak sama dengan [_DetailContent].
+class _DetailSkeleton extends StatelessWidget {
+  const _DetailSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget card(int rows) => _CardBox(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacings.md,
-                  vertical: AppSpacings.sm + 2,
-                ),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: AppText(
-                    CurrencyFormatter.rupiah(bids[index]),
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              if (!isLast) const Divider(height: 1, color: AppColors.neutral200),
+              const SkeletonLines(widthFactors: [0.35]),
+              const AppSpacer.sm(),
+              for (var i = 0; i < rows; i++) const SkeletonLines(widthFactors: [0.85], fontSize: 12, lineHeight: 1.7),
             ],
-          );
-        }),
+          ),
+        );
+
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SkeletonBox(width: double.infinity, height: _imageHeight, borderRadius: 0),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.md, AppSpacings.md, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SkeletonLines(widthFactors: [0.7], fontSize: 16),
+                const SkeletonLines(widthFactors: [0.2], fontSize: 12),
+                const AppSpacer.md(),
+                const SkeletonLines(widthFactors: [0.22], fontSize: 12),
+                const SkeletonLines(widthFactors: [0.45], fontSize: 16),
+                const AppSpacer.md(),
+                const SkeletonLines(widthFactors: [0.15]),
+                const AppSpacer.sm(),
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    SkeletonBox(width: 40, height: 54, borderRadius: AppRadius.md),
+                    SkeletonBox(width: 40, height: 54, borderRadius: AppRadius.md),
+                    SkeletonBox(width: 40, height: 54, borderRadius: AppRadius.md),
+                    SkeletonBox(width: 40, height: 54, borderRadius: AppRadius.md),
+                  ],
+                ),
+                const AppSpacer.md(),
+                card(4),
+                const AppSpacer.md(),
+                card(1),
+                const AppSpacer.md(),
+                card(7),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

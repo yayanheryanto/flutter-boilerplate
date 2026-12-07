@@ -2,12 +2,24 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import 'package:emas/features/auction/domain/entities/auction_detail.dart';
+import 'package:emas/features/auction/domain/usecases/get_auction_detail_usecase.dart';
+
 part 'auction_detail_state.dart';
 
 @injectable
 class AuctionDetailCubit extends Cubit<AuctionDetailState> {
-  AuctionDetailCubit() : super(const AuctionDetailState());
+  final GetAuctionDetailUseCase _getDetail;
 
-  /// Tandai detail siap ditampilkan (data masih statis).
-  void start() => emit(state.copyWith(status: AuctionDetailStatus.loaded));
+  AuctionDetailCubit(this._getDetail) : super(const AuctionDetailLoading());
+
+  Future<void> load(String auctionId) async {
+    emit(const AuctionDetailLoading());
+    final result = await _getDetail(auctionId);
+    if (isClosed) return;
+    emit(result.fold(
+      (failure) => AuctionDetailFailure(failure.message),
+      AuctionDetailLoaded.new,
+    ));
+  }
 }

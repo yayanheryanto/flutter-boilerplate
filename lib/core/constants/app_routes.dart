@@ -35,7 +35,10 @@ class AppRoutes {
   /// Daftar lelang per jenis produk: `MM4` mobil, `MM2` motor.
   static String auctionListPath({String? productId}) =>
       productId == null ? auctionList : '$auctionList?product_id=${Uri.encodeQueryComponent(productId)}';
-  static const String auctionDetail = '/auction-detail';
+  /// Detail lelang. Pakai [auctionDetailPath] untuk navigasi.
+  static const String auctionDetail = '/auction-detail/:auctionId';
+
+  static String auctionDetailPath(String auctionId) => '/auction-detail/${Uri.encodeComponent(auctionId)}';
   static const String liveAuction = '/live-auction';
   static const String settings = '/settings';
   static const String buyNplDetail = '/buy-npl-detail';

@@ -1,12 +1,30 @@
 part of 'auction_detail_cubit.dart';
 
-enum AuctionDetailStatus { initial, loaded }
+sealed class AuctionDetailState extends Equatable {
+  const AuctionDetailState();
 
-class AuctionDetailState extends Equatable {
-  final AuctionDetailStatus status;
-  const AuctionDetailState({this.status = AuctionDetailStatus.initial});
-
-  AuctionDetailState copyWith({AuctionDetailStatus? status}) => AuctionDetailState(status: status ?? this.status);
   @override
-  List<Object?> get props => [status];
+  List<Object?> get props => [];
+}
+
+class AuctionDetailLoading extends AuctionDetailState {
+  const AuctionDetailLoading();
+}
+
+class AuctionDetailLoaded extends AuctionDetailState {
+  final AuctionDetail detail;
+
+  const AuctionDetailLoaded(this.detail);
+
+  @override
+  List<Object?> get props => [detail];
+}
+
+class AuctionDetailFailure extends AuctionDetailState {
+  final String message;
+
+  const AuctionDetailFailure(this.message);
+
+  @override
+  List<Object?> get props => [message];
 }

@@ -33,6 +33,6 @@ final List<RouteBase> auctionRoutes = [
   GoRoute(
     path: AppRoutes.auctionDetail,
     name: 'auction-detail',
-    builder: (context, state) => const AuctionDetailPage(),
+    builder: (context, state) => AuctionDetailPage(auctionId: state.pathParameters['auctionId']!),
   ),
 ];
