@@ -21,8 +21,9 @@ Dashboard ── ikon lonceng ──▶ /notifications ──GET /notifications�
 - Belum dibaca: latar kuning muda, judul tebal, titik merah.
 - Badge angka di ikon lonceng dashboard = `unread_count` dari
   `GET /notifications`. Dimuat saat dashboard tampil, saat kembali dari halaman
-  Notifikasi, dan saat push notification baru diterima; ikut berkurang saat
-  item ditandai dibaca.
+  Notifikasi, saat aplikasi kembali dari background, dan saat push baru
+  diterima (pakai `unread_count` dari push bila ada); ikut berkurang saat item
+  ditandai dibaca.
 - Tandai dibaca bersifat optimis (UI langsung berubah).
 - Pull-to-refresh memuat ulang; kosong → "Belum ada notifikasi".
 
@@ -114,6 +115,68 @@ Tanpa body. Respons `200`:
 ```json
 { "reff_no": "…", "response": { "message": "Semua notifikasi ditandai dibaca" } }
 ```
+
+## Push notification (FCM)
+
+Daftar notifikasi & status dibaca **selalu dari server**. Push hanya "bel"
+(memberi tahu ada notifikasi baru) dan jalan pintas ke detailnya.
+
+```
+Backend: event (mis. menang lelang)
+  1. simpan ke tabel notifications → dapat id
+  2. kirim FCM ke semua token milik user
+App:
+  foreground  → local notification + badge diperbarui (+ daftar dimuat ulang
+                bila halaman Notifikasi sedang terbuka)
+  background  → tray sistem; badge dimuat ulang saat aplikasi dibuka lagi
+  tap         → /notifications/{notification_id} → GET detail (otomatis
+                ditandai dibaca) → badge diperbarui
+  terminated  → setelah login/dashboard tampil, langsung ke detail
+```
+
+### Payload FCM
+
+```json
+{
+  "notification": { "title": "Selamat! Anda memenangkan lelang", "body": "HONDA BEAT 2022 …" },
+  "data": { "notification_id": "notif-2", "type": "auction_won", "unread_count": "3" }
+}
+```
+
+| `data` | Wajib | Keterangan |
+|---|---|---|
+| `notification_id` | Ya | `id` notifikasi inbox → halaman detail |
+| `type` | Ya | Jenis notifikasi (channel Android `Lelang` untuk semua jenis lelang/deposit) |
+| `unread_count` | Tidak | Jumlah belum dibaca terbaru (string); ada → badge diperbarui tanpa request |
+
+Rute halaman ditentukan aplikasi, backend tidak mengirim `route`.
+
+### `POST /devices`
+
+Dipanggil saat dashboard tampil (setelah login / buka aplikasi dengan sesi)
+bila token berubah, dan saat Firebase memperbarui token (hanya bila login).
+Satu user bisa punya banyak perangkat; backend mengirim push ke semua token.
+
+```json
+{ "device_id": "8f14e45f-ceea-467f-a0e6-3f1c2f5a8b21", "fcm_token": "dXk3…", "platform": "android" }
+```
+
+| Field | Keterangan |
+|---|---|
+| `device_id` | ID instalasi aplikasi (sama dengan `device_id` saat login) |
+| `fcm_token` | Token FCM |
+| `platform` | `android` \| `ios` |
+
+Respons `200`. Field kosong / platform lain → `422`. Mendaftar ulang dengan
+`device_id` yang sama **mengganti** token lama (upsert).
+
+### `DELETE /devices/{device_id}`
+
+Dipanggil sebelum `POST /auth/logout` agar akun yang keluar tidak menerima push
+di perangkat ini. Gagal / >5 detik tidak menahan logout. Respons `200`.
+
+Backend juga sebaiknya menghapus token yang ditolak FCM (`UNREGISTERED`),
+mis. saat sesi berakhir paksa tanpa logout.
 
 ## Data mock
 

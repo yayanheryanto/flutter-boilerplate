@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:emas/core/firebase/notification_service.dart';
-import 'package:emas/core/utils/app_logger.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+
+import 'package:emas/core/firebase/notification_service.dart';
+import 'package:emas/core/utils/app_logger.dart';
 
 // ─── Events ───────────────────────────────────────────────────────────────────
 
@@ -23,43 +24,22 @@ class NotificationTapped extends NotificationEvent {
   NotificationTapped(this.payload);
 }
 
-class NotificationClearAll extends NotificationEvent {}
+// ─── State ────────────────────────────────────────────────────────────────────
 
-class NotificationMarkRead extends NotificationEvent {
-  final String? entityId;
-
-  NotificationMarkRead(this.entityId);
-}
-
+/// Event push terakhir. Sengaja **tidak** menyimpan daftar / jumlah belum
+/// dibaca: sumbernya server (`GET /notifications`). Widget memakai
+/// [receivedCount] untuk tahu ada push baru, lalu memuat ulang dari server.
 class NotificationState {
-  final List<AppNotificationPayload> notifications;
-
-  final int unreadCount;
-
+  /// Bertambah setiap push diterima saat aplikasi terbuka.
+  final int receivedCount;
+  final AppNotificationPayload? lastReceived;
   final AppNotificationPayload? lastTapped;
 
-  const NotificationState({
-    this.notifications = const [],
-    this.unreadCount = 0,
-    this.lastTapped,
-  });
-
-  NotificationState copyWith({
-    List<AppNotificationPayload>? notifications,
-    int? unreadCount,
-    AppNotificationPayload? lastTapped,
-    bool clearLastTapped = false,
-  }) {
-    return NotificationState(
-      notifications: notifications ?? this.notifications,
-      unreadCount: unreadCount ?? this.unreadCount,
-      lastTapped: clearLastTapped ? null : (lastTapped ?? this.lastTapped),
-    );
-  }
-
-  bool get hasUnread => unreadCount > 0;
+  const NotificationState({this.receivedCount = 0, this.lastReceived, this.lastTapped});
 }
 
+/// Meneruskan event push (masuk saat foreground / di-tap) dari
+/// [NotificationService] ke widget. Bloc karena subscribe ke stream.
 @injectable
 class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
   final NotificationService _notificationService;
@@ -69,16 +49,23 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
 
   NotificationBloc(this._notificationService) : super(const NotificationState()) {
     on<NotificationStartListening>(_onStartListening);
-    on<NotificationReceived>(_onReceived);
-    on<NotificationTapped>(_onTapped);
-    on<NotificationClearAll>(_onClearAll);
-    on<NotificationMarkRead>(_onMarkRead);
+    on<NotificationReceived>(
+      (event, emit) => emit(NotificationState(
+        receivedCount: state.receivedCount + 1,
+        lastReceived: event.payload,
+        lastTapped: state.lastTapped,
+      )),
+    );
+    on<NotificationTapped>(
+      (event, emit) => emit(NotificationState(
+        receivedCount: state.receivedCount,
+        lastReceived: state.lastReceived,
+        lastTapped: event.payload,
+      )),
+    );
   }
 
-  Future<void> _onStartListening(
-    NotificationStartListening event,
-    Emitter<NotificationState> emit,
-  ) async {
+  Future<void> _onStartListening(NotificationStartListening event, Emitter<NotificationState> emit) async {
     await _foregroundSub?.cancel();
     await _tapSub?.cancel();
 
@@ -86,55 +73,10 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
       AppLogger.d('NotificationBloc: foreground received: $payload', tag: 'NotifBloc');
       add(NotificationReceived(payload));
     });
-
     _tapSub = _notificationService.onNotificationTap.listen((payload) {
       AppLogger.d('NotificationBloc: notification tapped: $payload', tag: 'NotifBloc');
       add(NotificationTapped(payload));
     });
-
-    AppLogger.i('NotificationBloc: listening started', tag: 'NotifBloc');
-  }
-
-  void _onReceived(
-    NotificationReceived event,
-    Emitter<NotificationState> emit,
-  ) {
-    final updated = [event.payload, ...state.notifications];
-    emit(
-      state.copyWith(
-        notifications: updated,
-        unreadCount: state.unreadCount + 1,
-      ),
-    );
-  }
-
-  void _onTapped(
-    NotificationTapped event,
-    Emitter<NotificationState> emit,
-  ) {
-    emit(state.copyWith(lastTapped: event.payload));
-  }
-
-  void _onClearAll(
-    NotificationClearAll event,
-    Emitter<NotificationState> emit,
-  ) {
-    emit(
-      state.copyWith(
-        notifications: [],
-        unreadCount: 0,
-        clearLastTapped: true,
-      ),
-    );
-  }
-
-  void _onMarkRead(
-    NotificationMarkRead event,
-    Emitter<NotificationState> emit,
-  ) {
-    if (state.unreadCount > 0) {
-      emit(state.copyWith(unreadCount: state.unreadCount - 1));
-    }
   }
 
   @override

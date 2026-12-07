@@ -7,6 +7,9 @@ import 'package:emas/features/inbox/data/datasources/inbox_endpoints.dart';
 /// - `GET /notifications/{id}` → satu notifikasi; id tidak dikenal → 404
 /// - `POST /notifications/{id}/read` → tandai dibaca; id tidak dikenal → 404
 /// - `POST /notifications/read-all` → tandai semua dibaca
+/// - `POST /devices` → simpan token push (`device_id`, `fcm_token`, `platform`);
+///   field kosong / platform lain → 422
+/// - `DELETE /devices/{device_id}` → hapus token push (selalu 200)
 ///
 /// Waktu dibuat relatif terhadap saat aplikasi dibuka (hari ini, kemarin,
 /// beberapa hari lalu) agar pengelompokan di halaman terlihat. Status dibaca
@@ -78,7 +81,30 @@ class InboxMockApi {
         MockRoute.get(InboxEndpoints.detail, _detail),
         MockRoute.post(InboxEndpoints.markRead, _markRead),
         MockRoute.post(InboxEndpoints.markAllRead, _markAllRead),
+        MockRoute.post(InboxEndpoints.devices, _registerDevice),
+        MockRoute.delete(InboxEndpoints.device, _unregisterDevice),
       ];
+
+  /// Token push terdaftar per device id (memori).
+  static final Map<String, Map<String, dynamic>> _devices = {};
+
+  MockResponse _registerDevice(MockRequest req) {
+    final body = req.body;
+    String field(String key) => body[key]?.toString().trim() ?? '';
+    final errors = <String, List<String>>{
+      if (field('device_id').isEmpty) 'device_id': ['device_id wajib diisi'],
+      if (field('fcm_token').isEmpty) 'fcm_token': ['fcm_token wajib diisi'],
+      if (!const {'android', 'ios'}.contains(field('platform'))) 'platform': ['platform harus android atau ios'],
+    };
+    if (errors.isNotEmpty) return MockResponse.error(422, errors.values.first.first, errors: errors);
+    _devices[field('device_id')] = Map.of(body);
+    return const MockResponse.ok(null);
+  }
+
+  MockResponse _unregisterDevice(MockRequest req) {
+    _devices.remove(req.pathParams['device_id']);
+    return const MockResponse.ok(null);
+  }
 
   MockResponse _list(MockRequest req) {
     final items = [..._items]

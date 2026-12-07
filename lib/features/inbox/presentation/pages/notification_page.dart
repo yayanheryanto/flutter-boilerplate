@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:emas/core/bloc/notification_bloc.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/di/injection.dart';
@@ -29,7 +30,11 @@ class NotificationPage extends StatelessWidget {
         unawaited(cubit.load());
         return cubit;
       },
-      child: BlocConsumer<InboxCubit, InboxState>(
+      child: BlocListener<NotificationBloc, NotificationState>(
+        // Push baru saat halaman terbuka → muat ulang daftar dari server.
+        listenWhen: (prev, curr) => curr.receivedCount != prev.receivedCount,
+        listener: (context, _) => unawaited(context.read<InboxCubit>().load()),
+        child: BlocConsumer<InboxCubit, InboxState>(
         // Samakan badge lonceng dengan jumlah belum dibaca di halaman ini.
         listener: (context, state) {
           if (state is InboxLoaded) context.read<InboxUnreadCubit>().setCount(state.unreadCount);
@@ -66,6 +71,7 @@ class NotificationPage extends StatelessWidget {
             },
           );
         },
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:retrofit/retrofit.dart';
 
 import 'package:emas/features/inbox/data/datasources/inbox_endpoints.dart';
 import 'package:emas/features/inbox/data/models/inbox_notification_model.dart';
+import 'package:emas/features/inbox/data/models/push_device_request_model.dart';
 
 part 'inbox_remote_datasource.g.dart';
 
@@ -23,4 +24,10 @@ abstract class InboxRemoteDataSource {
 
   @POST(InboxEndpoints.markAllRead)
   Future<void> markAllRead();
+
+  @POST(InboxEndpoints.devices)
+  Future<void> registerDevice(@Body() PushDeviceRequestModel body);
+
+  @DELETE(InboxEndpoints.device)
+  Future<void> unregisterDevice(@Path('device_id') String deviceId);
 }

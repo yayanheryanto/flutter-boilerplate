@@ -11,6 +11,7 @@ import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
 import 'package:emas/features/inbox/domain/entities/inbox_notification.dart';
 import 'package:emas/features/inbox/presentation/bloc/inbox_detail_cubit.dart';
+import 'package:emas/features/inbox/presentation/bloc/inbox_unread_cubit.dart';
 import 'package:emas/features/inbox/presentation/widgets/inbox_style.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
@@ -31,9 +32,12 @@ class NotificationDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<InboxDetailCubit>(
-      create: (_) {
+      create: (context) {
         final cubit = getIt<InboxDetailCubit>();
-        unawaited(cubit.load(notificationId));
+        final unread = context.read<InboxUnreadCubit>();
+        // Detail menandai dibaca di server → perbarui badge lonceng (juga saat
+        // dibuka dari push notification, bukan dari halaman Notifikasi).
+        unawaited(cubit.load(notificationId).then((_) => unread.refresh()));
         return cubit;
       },
       child: AppScaffoldWrapper(

@@ -7,7 +7,9 @@ import 'package:emas/core/errors/app_failure.dart';
 import 'package:emas/core/errors/error_mapper.dart';
 import 'package:emas/core/utils/app_logger.dart';
 import 'package:emas/features/inbox/data/datasources/inbox_remote_datasource.dart';
+import 'package:emas/features/inbox/data/models/push_device_request_model.dart';
 import 'package:emas/features/inbox/domain/entities/inbox_notification.dart';
+import 'package:emas/features/inbox/domain/entities/push_device.dart';
 import 'package:emas/features/inbox/domain/repositories/inbox_repository.dart';
 
 @LazySingleton(as: InboxRepository)
@@ -48,6 +50,22 @@ class InboxRepositoryImpl implements InboxRepository {
   Future<Either<AppFailure, Unit>> markAllRead() {
     return _guard(() async {
       await _remote.markAllRead();
+      return unit;
+    });
+  }
+
+  @override
+  Future<Either<AppFailure, Unit>> registerDevice(PushDevice device) {
+    return _guard(() async {
+      await _remote.registerDevice(PushDeviceRequestModel(device));
+      return unit;
+    });
+  }
+
+  @override
+  Future<Either<AppFailure, Unit>> unregisterDevice(String deviceId) {
+    return _guard(() async {
+      await _remote.unregisterDevice(deviceId);
       return unit;
     });
   }

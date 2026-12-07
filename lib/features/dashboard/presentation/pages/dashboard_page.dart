@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:emas/core/constants/images.dart';
 import 'package:emas/core/constants/app_radius.dart';
+import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/di/injection.dart';
+import 'package:emas/core/firebase/notification_service.dart';
+import 'package:emas/features/inbox/presentation/push/push_device_registrar.dart';
 import 'package:emas/features/npl/presentation/layouts/buy_npl_layout.dart';
 import 'package:emas/features/profile/presentation/layouts/profile_layout.dart';
 import 'package:emas/features/transaction/presentation/layouts/transaction_layout.dart';
@@ -17,6 +20,7 @@ import 'package:emas/shared/widgets/design_system.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sizer/sizer.dart';
 
@@ -74,6 +78,18 @@ class _DashboardViewState extends State<_DashboardView> {
     _lifecycle = AppLifecycleListener(
       onResume: () => unawaited(context.read<DashboardCubit>().loadAccountStatus()),
     );
+    // Dashboard = halaman pertama setelah login / buka aplikasi dengan sesi:
+    // sambungkan token push ke akun, lalu buka notifikasi yang meluncurkan
+    // aplikasi (bila ada).
+    unawaited(getIt<PushDeviceRegistrar>().register());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openLaunchNotification());
+  }
+
+  void _openLaunchNotification() {
+    final payload = getIt<NotificationService>().takeLaunchNotification();
+    if (payload == null || !mounted) return;
+    final id = payload.notificationId;
+    unawaited(context.push(id == null ? AppRoutes.notifications : AppRoutes.notificationDetailPath(id)));
   }
 
   @override

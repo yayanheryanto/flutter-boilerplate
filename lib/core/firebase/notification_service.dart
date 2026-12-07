@@ -3,59 +3,79 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:emas/core/config/app_config.dart';
+import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/utils/app_logger.dart';
 import 'package:emas/core/utils/navigator_key.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:injectable/injectable.dart';
 
 // ignore_for_file: unreachable_from_main
 
 // ─── Notification Payload Model ───────────────────────────────────────────────
+
+/// Isi push notification (FCM). Daftar notifikasi tetap diambil dari
+/// `GET /notifications`; push hanya "bel" + jalan pintas ke detailnya.
+///
+/// `data` dari backend:
+/// ```json
+/// { "notification_id": "notif-2", "type": "auction_won", "unread_count": "3" }
+/// ```
 class AppNotificationPayload {
   final String? title;
   final String? body;
   final String? imageUrl;
 
-  /// Route tujuan untuk deep link, e.g. '/notifications/detail'
-  final String? route;
+  /// Id notifikasi inbox (`notification_id`) → halaman detail notifikasi.
+  final String? notificationId;
 
-  /// ID entitas untuk deep link, e.g. notificationId, orderId, dll.
-  final String? entityId;
-
-  /// Tipe notifikasi untuk menentukan cara navigasi, e.g. 'order', 'chat', 'promo'
+  /// `auction_schedule` | `auction_won` | `auction_lost` | `deposit_refund`.
   final String? type;
 
-  /// Semua data mentah dari FCM [RemoteMessage.data]
+  /// Jumlah belum dibaca terbaru (`unread_count`), opsional.
+  final int? unreadCount;
+
+  /// Semua data mentah dari FCM [RemoteMessage.data].
   final Map<String, dynamic> rawData;
 
   const AppNotificationPayload({
     this.title,
     this.body,
     this.imageUrl,
-    this.route,
-    this.entityId,
+    this.notificationId,
     this.type,
+    this.unreadCount,
     required this.rawData,
   });
 
-  factory AppNotificationPayload.fromMessage(RemoteMessage message) {
-    final data = message.data;
+  /// Dari `data` FCM (juga dipakai untuk payload local notification).
+  factory AppNotificationPayload.fromData(Map<String, dynamic> data, {String? title, String? body, String? imageUrl}) {
+    String? str(String key) {
+      final v = data[key]?.toString().trim();
+      return v == null || v.isEmpty ? null : v;
+    }
+
     return AppNotificationPayload(
-      title: message.notification?.title ?? data['title'] as String?,
-      body: message.notification?.body ?? data['body'] as String?,
-      imageUrl: message.notification?.android?.imageUrl ?? message.notification?.apple?.imageUrl ?? data['image'] as String?,
-      route: data['route'] as String?,
-      entityId: data['entity_id'] as String?,
-      type: data['type'] as String?,
+      title: title ?? str('title'),
+      body: body ?? str('body'),
+      imageUrl: imageUrl ?? str('image'),
+      notificationId: str('notification_id'),
+      type: str('type'),
+      unreadCount: int.tryParse(str('unread_count') ?? ''),
       rawData: data,
     );
   }
 
+  factory AppNotificationPayload.fromMessage(RemoteMessage message) => AppNotificationPayload.fromData(
+        message.data,
+        title: message.notification?.title,
+        body: message.notification?.body,
+        imageUrl: message.notification?.android?.imageUrl ?? message.notification?.apple?.imageUrl,
+      );
+
   @override
   String toString() =>
-      'AppNotificationPayload(title: $title, type: $type, route: $route, entityId: $entityId, imageUrl: $imageUrl, rawData: $rawData)';
+      'AppNotificationPayload(title: $title, type: $type, notificationId: $notificationId, unreadCount: $unreadCount)';
 }
 
 class NotificationChannels {
@@ -63,50 +83,23 @@ class NotificationChannels {
 
   static const general = AndroidNotificationChannel(
     'general_channel',
-    'General',
+    'Umum',
     description: 'Notifikasi umum dari aplikasi',
   );
 
-  static const order = AndroidNotificationChannel(
-    'order_channel',
-    'Order Updates',
-    description: 'Update status pesanan kamu',
+  static const auction = AndroidNotificationChannel(
+    'auction_channel',
+    'Lelang',
+    description: 'Jadwal, hasil lelang, dan pengembalian deposit',
     importance: Importance.high,
   );
 
-  static const chat = AndroidNotificationChannel(
-    'chat_channel',
-    'Messages',
-    description: 'Pesan baru dari chat',
-    importance: Importance.high,
-  );
+  static List<AndroidNotificationChannel> get all => [general, auction];
 
-  static const promo = AndroidNotificationChannel(
-    'promo_channel',
-    'Promotions',
-    description: 'Promo dan penawaran spesial',
-    importance: Importance.low,
-  );
-
-  static List<AndroidNotificationChannel> get all => [
-        general,
-        order,
-        chat,
-        promo,
-      ];
-
-  static AndroidNotificationChannel fromType(String? type) {
-    switch (type) {
-      case 'order':
-        return order;
-      case 'chat':
-        return chat;
-      case 'promo':
-        return promo;
-      default:
-        return general;
-    }
-  }
+  static AndroidNotificationChannel fromType(String? type) => switch (type) {
+        'auction_schedule' || 'auction_won' || 'auction_lost' || 'deposit_refund' => auction,
+        _ => general,
+      };
 }
 
 // ─── Abstract Interface ────────────────────────────────────────────────────────
@@ -123,6 +116,14 @@ abstract class NotificationService {
   Stream<AppNotificationPayload> get onNotificationTap;
 
   Stream<AppNotificationPayload> get onForegroundMessage;
+
+  /// Token FCM baru (Firebase memperbarui token) → kirim ulang ke backend.
+  Stream<String> get onTokenRefresh;
+
+  /// Notifikasi yang membuka aplikasi dari kondisi tertutup (terminated).
+  /// Tidak langsung dinavigasi karena sesi/login belum tentu siap; diambil
+  /// sekali oleh halaman pertama setelah login (dashboard).
+  AppNotificationPayload? takeLaunchNotification();
 
   void close();
 }
@@ -177,6 +178,9 @@ class AppNotificationService implements NotificationService {
   // Stream controllers
   final _tapController = StreamController<AppNotificationPayload>.broadcast();
   final _foregroundController = StreamController<AppNotificationPayload>.broadcast();
+  final _tokenController = StreamController<String>.broadcast();
+
+  AppNotificationPayload? _launchNotification;
 
   AppNotificationService()
       : _fcm = AppConfig.isFirebaseEnabled ? FirebaseMessaging.instance : null,
@@ -187,6 +191,16 @@ class AppNotificationService implements NotificationService {
 
   @override
   Stream<AppNotificationPayload> get onForegroundMessage => _foregroundController.stream;
+
+  @override
+  Stream<String> get onTokenRefresh => _tokenController.stream;
+
+  @override
+  AppNotificationPayload? takeLaunchNotification() {
+    final payload = _launchNotification;
+    _launchNotification = null;
+    return payload;
+  }
 
   @override
   Future<void> initialize() async {
@@ -203,6 +217,7 @@ class AppNotificationService implements NotificationService {
     _registerBackgroundHandler();
     _listenForeground();
     _listenNotificationTap();
+    _listenTokenRefresh();
     await _checkInitialMessage();
 
     AppLogger.i('NotificationService initialized', tag: 'FCM');
@@ -215,13 +230,6 @@ class AppNotificationService implements NotificationService {
     try {
       final token = await _fcm.getToken();
       AppLogger.d('FCM Token: $token', tag: 'FCM');
-
-      // Daftarkan listener jika token di-refresh oleh Firebase
-      _fcm.onTokenRefresh.listen((newToken) {
-        AppLogger.d('FCM Token refreshed: $newToken', tag: 'FCM');
-        _onTokenRefreshed(newToken);
-      });
-
       return token;
     } catch (e, st) {
       AppLogger.e('Failed to get FCM token', tag: 'FCM', error: e, stackTrace: st);
@@ -300,6 +308,13 @@ class AppNotificationService implements NotificationService {
     });
   }
 
+  void _listenTokenRefresh() {
+    _fcm?.onTokenRefresh.listen((token) {
+      AppLogger.d('FCM token refreshed', tag: 'FCM');
+      _tokenController.add(token);
+    });
+  }
+
   void _listenNotificationTap() {
     FirebaseMessaging.onMessageOpenedApp.listen((message) async {
       AppLogger.d(
@@ -320,12 +335,7 @@ class AppNotificationService implements NotificationService {
         'App launched from notification: ${initialMessage.messageId}',
         tag: 'FCM-Launch',
       );
-      final payload = AppNotificationPayload.fromMessage(initialMessage);
-      _tapController.add(payload);
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(_navigateFromPayload(payload));
-      });
+      _launchNotification = AppNotificationPayload.fromMessage(initialMessage);
     }
   }
 
@@ -375,12 +385,7 @@ class AppNotificationService implements NotificationService {
 
     try {
       final data = jsonDecode(response.payload!) as Map<String, dynamic>;
-      final payload = AppNotificationPayload(
-        route: data['route'] as String?,
-        entityId: data['entity_id'] as String?,
-        type: data['type'] as String?,
-        rawData: data,
-      );
+      final payload = AppNotificationPayload.fromData(data);
       _tapController.add(payload);
       await _navigateFromPayload(payload);
     } catch (e) {
@@ -388,28 +393,20 @@ class AppNotificationService implements NotificationService {
     }
   }
 
-  /// Navigate berdasarkan payload.route atau payload.type
+  /// Tap notifikasi → detail notifikasi (atau daftar bila tanpa id). Detail
+  /// memuat `GET /notifications/{id}` dan menandai notifikasi dibaca.
   Future<void> _navigateFromPayload(AppNotificationPayload payload) async {
-    final route = payload.route;
-    if (route == null) {
-      AppLogger.d('No route in payload, skipping navigation', tag: 'FCM');
-      return;
-    }
-
-    AppLogger.i('Navigating to: $route (entityId: ${payload.entityId})', tag: 'FCM');
-
-    await AppNavigator.push<void>(route, extra: payload.entityId);
-  }
-
-  void _onTokenRefreshed(String token) {
-    // getIt<AuthRepository>().updateFcmToken(token);
-    AppLogger.i('FCM token refreshed, update backend: $token', tag: 'FCM');
+    final id = payload.notificationId;
+    final route = id == null ? AppRoutes.notifications : AppRoutes.notificationDetailPath(id);
+    AppLogger.i('Navigating to: $route', tag: 'FCM');
+    await AppNavigator.push<void>(route);
   }
 
   @override
   Future<void> close() async {
     await _tapController.close();
     await _foregroundController.close();
+    await _tokenController.close();
   }
 }
 

@@ -88,6 +88,7 @@ import '../../features/inbox/presentation/bloc/inbox_detail_cubit.dart'
     as _i662;
 import '../../features/inbox/presentation/bloc/inbox_unread_cubit.dart'
     as _i827;
+import '../../features/inbox/presentation/push/push_device_registrar.dart' as _i9301;
 import '../../features/kyc/data/datasources/kyc_remote_datasource.dart'
     as _i619;
 import '../../features/kyc/data/repositories/kyc_repository_impl.dart' as _i832;
@@ -321,6 +322,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i355.MarkAllNotificationsReadUseCase>(
       () => _i355.MarkAllNotificationsReadUseCase(gh<_i717.InboxRepository>()),
     );
+    gh.factory<_i355.RegisterPushDeviceUseCase>(
+      () => _i355.RegisterPushDeviceUseCase(gh<_i717.InboxRepository>()),
+    );
+    gh.factory<_i355.UnregisterPushDeviceUseCase>(
+      () => _i355.UnregisterPushDeviceUseCase(gh<_i717.InboxRepository>()),
+    );
     gh.lazySingleton<_i536.PromoRepository>(
       () => _i1008.PromoRepositoryImpl(gh<_i560.PromoRemoteDataSource>()),
     );
@@ -514,9 +521,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i454.CrashlyticsService>(),
       ),
     );
+    gh.lazySingleton<_i9301.PushDeviceRegistrar>(
+      () => _i9301.PushDeviceRegistrar(
+        gh<_i650.NotificationService>(),
+        gh<_i148.DeviceIdService>(),
+        gh<_i355.RegisterPushDeviceUseCase>(),
+        gh<_i26.GetCachedAuthUseCase>(),
+      ),
+    );
     gh.factory<_i837.LogoutCubit>(
       () => _i837.LogoutCubit(
         gh<_i726.LogoutUseCase>(),
+        gh<_i355.UnregisterPushDeviceUseCase>(),
+        gh<_i148.DeviceIdService>(),
         gh<_i454.AnalyticsService>(),
         gh<_i454.CrashlyticsService>(),
       ),
