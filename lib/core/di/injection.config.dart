@@ -43,7 +43,7 @@ import '../../features/auction/domain/usecases/get_auction_detail_usecase.dart'
 import '../../features/auction/domain/usecases/get_auction_list_usecase.dart'
     as _i297;
 import '../../features/auction/domain/usecases/get_auction_sessions_usecase.dart'
-    as _i9501;
+    as _i1016;
 import '../../features/auction/domain/usecases/get_auctions_by_category_usecase.dart'
     as _i687;
 import '../../features/auction/presentation/bloc/auction_detail/auction_detail_cubit.dart'
@@ -404,11 +404,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i297.GetAuctionListUseCase>(
       () => _i297.GetAuctionListUseCase(gh<_i256.AuctionRepository>()),
     );
-    gh.factory<_i9501.GetAuctionSessionsUseCase>(
-      () => _i9501.GetAuctionSessionsUseCase(gh<_i256.AuctionRepository>()),
-    );
-    gh.factory<_i332.JoinAuctionCubit>(
-      () => _i332.JoinAuctionCubit(gh<_i9501.GetAuctionSessionsUseCase>()),
+    gh.factory<_i1016.GetAuctionSessionsUseCase>(
+      () => _i1016.GetAuctionSessionsUseCase(gh<_i256.AuctionRepository>()),
     );
     gh.factory<_i687.GetAuctionsByCategoryUseCase>(
       () => _i687.GetAuctionsByCategoryUseCase(gh<_i256.AuctionRepository>()),
@@ -496,6 +493,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i423.CategoryBloc>(
       () => _i423.CategoryBloc(gh<_i687.GetAuctionsByCategoryUseCase>()),
+    );
+    gh.factory<_i332.JoinAuctionCubit>(
+      () => _i332.JoinAuctionCubit(gh<_i1016.GetAuctionSessionsUseCase>()),
     );
     gh.singleton<_i180.AppRouter>(
       () => _i180.AppRouter(gh<_i26.GetCachedAuthUseCase>()),
