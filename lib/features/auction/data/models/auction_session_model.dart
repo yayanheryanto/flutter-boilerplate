@@ -10,7 +10,8 @@ import 'package:emas/features/auction/domain/entities/auction_session.dart';
 ///   "branch": { "code": "FTW", "name": "Mega Finance Fatmawati" },
 ///   "start_at": "2026-12-07T15:00:00+07:00",
 ///   "end_at": "2026-12-07T18:00:00+07:00",
-///   "status": "live"
+///   "status": "live",
+///   "image_url": "https://…"
 /// }
 /// ```
 class AuctionSessionModel {
@@ -34,6 +35,7 @@ class AuctionSessionModel {
         startAt: date('start_at'),
         endAt: date('end_at'),
         status: str(json['status']) == 'live' ? AuctionSessionStatus.live : AuctionSessionStatus.upcoming,
+        imageUrl: str(json['image_url']).isEmpty ? null : str(json['image_url']),
       ),
     );
   }

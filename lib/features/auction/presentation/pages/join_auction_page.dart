@@ -327,10 +327,13 @@ class _AuctionListCard extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacings.md),
                 child: Row(
                   children: [
-                    SizedBox(
+                    // Foto lelang (skeleton saat dimuat); tanpa foto / gagal → ikon kategori.
+                    AppImage(
+                      src: session.imageUrl,
                       width: 56,
                       height: 56,
-                      child: Center(child: Icon(icon, color: iconColor, size: 38)),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      errorWidget: Center(child: Icon(icon, color: iconColor, size: 38)),
                     ),
                     const SizedBox(width: AppSpacings.md),
                     Expanded(

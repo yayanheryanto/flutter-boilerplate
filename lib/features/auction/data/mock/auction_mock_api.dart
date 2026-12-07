@@ -15,7 +15,8 @@ import 'package:emas/features/auction/data/datasources/auction_endpoints.dart';
 /// - `MM4` → 2 berlangsung + 3 akan datang, `MM2` → 1 berlangsung + 2 akan datang
 /// - jam dibuat relatif terhadap sekarang agar status selalu masuk akal;
 ///   status dihitung "server" dan sesi yang sudah selesai tidak dikirim
-/// - tiap sesi membawa `auction_id` → membuka `GET /auctions/{auction_id}`
+/// - tiap sesi membawa `auction_id` & `image_url` (foto utama lelang itu)
+///   → membuka `GET /auctions/{auction_id}`
 /// - `product_id` kosong → 400; lainnya → `[]`
 class AuctionMockApi {
   /// Gambar contoh dari picsum.photos (seed per foto).
@@ -633,6 +634,8 @@ class AuctionMockApi {
         'start_at': _iso(start),
         'end_at': _iso(end),
         'status': start.isAfter(now) ? 'upcoming' : 'live',
+        // Foto utama lelang yang dibuka kartu ini.
+        'image_url': (_auctions.firstWhere((a) => a['auction_id'] == t.auctionId)['image_urls'] as List).first,
       });
     }
     // Berlangsung dulu, lalu yang paling dekat waktunya.

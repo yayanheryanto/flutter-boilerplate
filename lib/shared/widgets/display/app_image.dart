@@ -162,7 +162,7 @@ class AppImage extends StatelessWidget {
       case _ImageSourceType.localAsset:
         child = _buildLocalAsset(context);
       case _ImageSourceType.unknown:
-        child = _buildError(context);
+        child = errorWidget ?? _buildError(context);
     }
 
     return ClipRRect(borderRadius: clip, child: child);

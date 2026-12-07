@@ -190,7 +190,8 @@ sudah selesai tidak dikirim):
       "branch": { "code": "FTW", "name": "Mega Finance Fatmawati" },
       "start_at": "2026-12-07T15:00:00+07:00",
       "end_at": "2026-12-07T18:00:00+07:00",
-      "status": "live"
+      "status": "live",
+      "image_url": "https://…"
     }
   ]
 }
@@ -204,6 +205,7 @@ sudah selesai tidak dikirim):
 | `product_name` | string | Label jenis produk di kartu |
 | `branch.code` / `branch.name` | string | Cabang penyelenggara |
 | `start_at` / `end_at` | string | ISO 8601; kartu menampilkan tanggal + jam mulai–selesai |
+| `image_url` | string \| null | Thumbnail kartu (foto utama lelang); `null` → ikon kategori |
 | `status` | string | `live` (Sedang Berlangsung) / `upcoming` (Akan Datang); dihitung dari jam server |
 
 Tombol Live Auction aktif hanya untuk `live`; `upcoming` tampil "Belum Dimulai".

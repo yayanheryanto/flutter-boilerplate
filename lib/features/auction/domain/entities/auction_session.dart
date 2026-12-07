@@ -22,6 +22,9 @@ class AuctionSession extends Equatable {
   final DateTime endAt;
   final AuctionSessionStatus status;
 
+  /// Thumbnail kartu; `null` → ikon kategori.
+  final String? imageUrl;
+
   const AuctionSession({
     required this.id,
     required this.auctionId,
@@ -32,10 +35,11 @@ class AuctionSession extends Equatable {
     required this.startAt,
     required this.endAt,
     required this.status,
+    this.imageUrl,
   });
 
   bool get isLive => status == AuctionSessionStatus.live;
 
   @override
-  List<Object?> get props => [id, auctionId, productId, productName, branchCode, branchName, startAt, endAt, status];
+  List<Object?> get props => [id, auctionId, productId, productName, branchCode, branchName, startAt, endAt, status, imageUrl];
 }
