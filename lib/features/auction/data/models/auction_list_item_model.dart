@@ -12,7 +12,8 @@ import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 ///   "price": 125000000,
 ///   "location": "Fatmawati",
 ///   "auction_date": "2026-12-12T10:00:00+07:00",
-///   "image_url": "https://…"
+///   "image_url": "https://…",
+///   "created_at": "2026-12-01T09:15:00+07:00"
 /// }
 /// ```
 class AuctionListItemModel {
@@ -37,6 +38,7 @@ class AuctionListItemModel {
       date: at == null ? '' : _date.format(at),
       time: at == null ? '' : _time.format(at),
       imageUrl: image.isEmpty ? null : image,
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
     );
   }
 }

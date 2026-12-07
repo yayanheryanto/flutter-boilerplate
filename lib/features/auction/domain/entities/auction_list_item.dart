@@ -14,6 +14,9 @@ class AuctionListItem extends Equatable {
   final String time;
   final String? imageUrl;
 
+  /// Waktu lelang ditayangkan (`created_at`); dasar urutan "Terbaru".
+  final DateTime? createdAt;
+
   const AuctionListItem({
     this.id = '',
     this.productId = '',
@@ -23,8 +26,9 @@ class AuctionListItem extends Equatable {
     required this.date,
     required this.time,
     this.imageUrl,
+    this.createdAt,
   });
 
   @override
-  List<Object?> get props => [id, productId, name, price, location, date, time, imageUrl];
+  List<Object?> get props => [id, productId, name, price, location, date, time, imageUrl, createdAt];
 }

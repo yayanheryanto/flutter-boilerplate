@@ -29,6 +29,7 @@ class AuctionMockApi {
   static final List<Map<String, dynamic>> _auctions = [
     {
       'auction_id': 'AUC-MM4-001',
+      'created_at': '2026-11-28T09:15:00+07:00',
       'product_id': 'MM4',
       'name': 'DAIHATSU GRAND MAX BV - 1.3',
       'year': '2021',
@@ -74,6 +75,7 @@ class AuctionMockApi {
     },
     {
       'auction_id': 'AUC-MM4-002',
+      'created_at': '2026-12-03T14:20:00+07:00',
       'product_id': 'MM4',
       'name': 'TOYOTA AVANZA 1.5 G MT',
       'year': '2020',
@@ -119,6 +121,7 @@ class AuctionMockApi {
     },
     {
       'auction_id': 'AUC-MM4-003',
+      'created_at': '2026-11-30T10:05:00+07:00',
       'product_id': 'MM4',
       'name': 'HONDA BRIO SATYA E CVT',
       'year': '2021',
@@ -164,6 +167,7 @@ class AuctionMockApi {
     },
     {
       'auction_id': 'AUC-MM4-004',
+      'created_at': '2026-12-05T08:45:00+07:00',
       'product_id': 'MM4',
       'name': 'MITSUBISHI XPANDER ULTIMATE',
       'year': '2022',
@@ -209,6 +213,7 @@ class AuctionMockApi {
     },
     {
       'auction_id': 'AUC-MM4-005',
+      'created_at': '2026-11-25T16:30:00+07:00',
       'product_id': 'MM4',
       'name': 'SUZUKI XL7 BETA AT',
       'year': '2021',
@@ -254,6 +259,7 @@ class AuctionMockApi {
     },
     {
       'auction_id': 'AUC-MM4-006',
+      'created_at': '2026-12-01T11:10:00+07:00',
       'product_id': 'MM4',
       'name': 'DAIHATSU TERIOS R MT',
       'year': '2019',
@@ -299,6 +305,7 @@ class AuctionMockApi {
     },
     {
       'auction_id': 'AUC-MM2-001',
+      'created_at': '2026-12-04T09:00:00+07:00',
       'product_id': 'MM2',
       'name': 'HONDA BEAT CBS 2022',
       'year': '2022',
@@ -344,6 +351,7 @@ class AuctionMockApi {
     },
     {
       'auction_id': 'AUC-MM2-002',
+      'created_at': '2026-11-27T13:40:00+07:00',
       'product_id': 'MM2',
       'name': 'YAMAHA NMAX 155 ABS 2021',
       'year': '2021',
@@ -389,6 +397,7 @@ class AuctionMockApi {
     },
     {
       'auction_id': 'AUC-MM2-003',
+      'created_at': '2026-12-06T10:25:00+07:00',
       'product_id': 'MM2',
       'name': 'HONDA VARIO 125 CBS 2022',
       'year': '2022',
@@ -434,6 +443,7 @@ class AuctionMockApi {
     },
     {
       'auction_id': 'AUC-MM2-004',
+      'created_at': '2026-11-29T15:55:00+07:00',
       'product_id': 'MM2',
       'name': 'YAMAHA AEROX 155 VVA 2021',
       'year': '2021',
@@ -479,6 +489,7 @@ class AuctionMockApi {
     },
     {
       'auction_id': 'AUC-MM2-005',
+      'created_at': '2026-12-02T08:30:00+07:00',
       'product_id': 'MM2',
       'name': 'HONDA PCX 160 ABS 2022',
       'year': '2022',
@@ -524,6 +535,7 @@ class AuctionMockApi {
     },
     {
       'auction_id': 'AUC-MM2-006',
+      'created_at': '2026-11-24T12:00:00+07:00',
       'product_id': 'MM2',
       'name': 'SUZUKI NEX II 2020',
       'year': '2020',
@@ -588,6 +600,7 @@ class AuctionMockApi {
             'location': a['location'],
             'auction_date': a['auction_start'],
             'image_url': (a['image_urls'] as List).first,
+            'created_at': a['created_at'],
           },
       ],
       delay: _delay,

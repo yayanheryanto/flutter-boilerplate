@@ -15,8 +15,16 @@ tap kartu ──▶ /auction-detail/{auction_id} ──GET /auctions/{auction_id
 
 Elektronik belum tersedia (halaman "Fitur ini belum tersedia").
 
-Pencarian, urutan (Terbaru / Harga Terendah / Harga Tertinggi), dan filter
-harga masih dilakukan di aplikasi terhadap data yang sudah dimuat.
+Pencarian, urutan, dan filter harga masih dilakukan di aplikasi terhadap data
+yang sudah dimuat:
+
+| Urutan | Dasar |
+|---|---|
+| Terbaru (default) | `created_at` terbaru → terlama |
+| Harga Terendah / Tertinggi | `price` |
+
+Bila nanti memakai pagination, urutan & filter perlu dipindah ke backend
+(mis. `?sort=newest&min_price=&max_price=`).
 
 ## `GET /auctions`
 
@@ -40,7 +48,8 @@ Response 200:
       "price": 125000000,
       "location": "Fatmawati",
       "auction_date": "2026-12-12T10:00:00+07:00",
-      "image_url": "https://…"
+      "image_url": "https://…",
+      "created_at": "2026-11-28T09:15:00+07:00"
     }
   ]
 }
@@ -55,6 +64,7 @@ Response 200:
 | `location` | string | Lokasi lelang |
 | `auction_date` | string | Waktu lelang, ISO 8601 dengan zona waktu; tampil "12 Des 2026, 10.00" |
 | `image_url` | string \| null | Foto unit; `null` → kotak abu-abu |
+| `created_at` | string | Waktu lelang ditayangkan (ISO 8601); urutan **Terbaru** = `created_at` terbaru di atas |
 
 ## `GET /auctions/{auction_id}`
 

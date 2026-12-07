@@ -58,7 +58,13 @@ class AuctionListBloc extends Bloc<AuctionListEvent, AuctionListState> {
       case AuctionListSort.highestPrice:
         items.sort((a, b) => b.price.compareTo(a.price));
       case AuctionListSort.newest:
-        break;
+        // Paling baru ditayangkan (`created_at`) di atas; tanpa tanggal di akhir.
+        items.sort((a, b) {
+          final x = a.createdAt;
+          final y = b.createdAt;
+          if (x == null || y == null) return x == y ? 0 : (x == null ? 1 : -1);
+          return y.compareTo(x);
+        });
     }
     return base.copyWith(items: items);
   }
