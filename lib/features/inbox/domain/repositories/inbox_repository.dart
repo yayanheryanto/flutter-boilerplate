@@ -20,7 +20,4 @@ abstract class InboxRepository {
 
   /// Daftarkan / perbarui token push perangkat ini untuk user yang login.
   Future<Either<AppFailure, Unit>> registerDevice(PushDevice device);
-
-  /// Hapus token push perangkat ini (sebelum logout).
-  Future<Either<AppFailure, Unit>> unregisterDevice(String deviceId);
 }

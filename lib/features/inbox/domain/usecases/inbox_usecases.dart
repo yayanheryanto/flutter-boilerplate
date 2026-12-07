@@ -70,16 +70,3 @@ class RegisterPushDeviceUseCase extends UseCase<Unit, PushDevice> {
   @override
   Future<Either<AppFailure, Unit>> call(PushDevice params) => _repository.registerDevice(params);
 }
-
-/// Hapus token push perangkat (sebelum logout) agar akun yang sudah keluar
-/// tidak menerima notifikasi di perangkat ini.
-@injectable
-class UnregisterPushDeviceUseCase extends UseCase<Unit, String> {
-  final InboxRepository _repository;
-
-  UnregisterPushDeviceUseCase(this._repository);
-
-  /// [params] = device id.
-  @override
-  Future<Either<AppFailure, Unit>> call(String params) => _repository.unregisterDevice(params);
-}

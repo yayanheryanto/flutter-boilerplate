@@ -273,7 +273,15 @@ Respons `200` — bentuk sama dengan respons `/auth/otp/request`.
 
 ### `POST /auth/logout`
 
-Tanpa body; token dikirim lewat header `Authorization: Bearer …`.
+Token dikirim lewat header `Authorization: Bearer …`.
+
+```json
+{ "device_id": "8f14e45f-ceea-467f-a0e6-3f1c2f5a8b21" }
+```
+
+| Field | Keterangan |
+|---|---|
+| `device_id` | ID instalasi aplikasi (sama dengan saat login). Server mencabut sesi **dan** menghapus token push perangkat ini (`POST /devices`), agar akun yang keluar tidak menerima notifikasi di perangkat ini |
 
 Respons `200`
 

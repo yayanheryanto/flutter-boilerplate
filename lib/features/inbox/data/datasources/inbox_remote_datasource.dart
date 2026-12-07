@@ -27,7 +27,4 @@ abstract class InboxRemoteDataSource {
 
   @POST(InboxEndpoints.devices)
   Future<void> registerDevice(@Body() PushDeviceRequestModel body);
-
-  @DELETE(InboxEndpoints.device)
-  Future<void> unregisterDevice(@Path('device_id') String deviceId);
 }

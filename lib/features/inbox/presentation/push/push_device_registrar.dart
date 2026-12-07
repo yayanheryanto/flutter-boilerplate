@@ -15,8 +15,8 @@ import 'package:emas/features/inbox/domain/usecases/inbox_usecases.dart';
 /// - [register] dipanggil saat masuk dashboard (setelah login / buka aplikasi
 ///   dengan sesi tersimpan): kirim `POST /devices`.
 /// - Token diperbarui Firebase → kirim ulang, hanya bila masih login.
-/// - Logout menghapus token lewat `UnregisterPushDeviceUseCase` (lihat
-///   `LogoutCubit`).
+/// - Logout: server menghapus token perangkat ini di `POST /auth/logout`
+///   (body berisi `device_id`).
 ///
 /// Gagal mendaftar tidak mengganggu user (dicoba lagi saat dashboard dibuka
 /// berikutnya). Firebase nonaktif → tidak ada token, tidak ada request.
@@ -29,30 +29,24 @@ class PushDeviceRegistrar {
 
   StreamSubscription<String>? _tokenSub;
 
-  /// Token terakhir yang berhasil dikirim, agar tidak mengirim ulang token
-  /// yang sama setiap dashboard dibuka.
-  String? _sentToken;
-
   PushDeviceRegistrar(this._notifications, this._deviceId, this._register, this._getCachedAuth);
 
+  /// Dikirim setiap dashboard dibuat (sekali per sesi / buka aplikasi), tanpa
+  /// cek "sudah pernah": logout menghapus token di server, jadi login
+  /// berikutnya (user sama atau lain, token sama) harus mendaftar ulang.
+  /// `POST /devices` bersifat upsert, aman dikirim berulang.
   Future<void> register() async {
-    _tokenSub ??= _notifications.onTokenRefresh.listen((token) => unawaited(_onTokenRefresh(token)));
+    _tokenSub ??= _notifications.onTokenRefresh.listen((token) => unawaited(_send(token)));
     final token = await _notifications.getToken();
-    if (token == null || token == _sentToken) return;
-    await _send(token);
+    if (token != null) await _send(token);
   }
 
-  /// Dipanggil setelah token dihapus di server (logout), agar login
-  /// berikutnya mendaftarkan ulang.
-  void reset() => _sentToken = null;
-
-  Future<void> _onTokenRefresh(String token) async {
+  /// Kirim token hanya bila user login (token baru bisa datang saat logout).
+  Future<void> _send(String token) async {
     final auth = await _getCachedAuth();
     final loggedIn = auth.fold((_) => false, (a) => a != null);
-    if (loggedIn) await _send(token);
-  }
+    if (!loggedIn) return;
 
-  Future<void> _send(String token) async {
     final device = PushDevice(
       deviceId: await _deviceId.getDeviceId(),
       fcmToken: token,
@@ -61,7 +55,7 @@ class PushDeviceRegistrar {
     final result = await _register(device);
     result.fold(
       (failure) => AppLogger.w('Gagal mendaftarkan token push: ${failure.message}', tag: 'Push'),
-      (_) => _sentToken = token,
+      (_) {},
     );
   }
 }

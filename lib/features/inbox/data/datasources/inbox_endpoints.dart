@@ -7,7 +7,4 @@ abstract final class InboxEndpoints {
 
   /// Daftarkan / perbarui token push perangkat (setelah login & token baru).
   static const String devices = '/devices';
-
-  /// Hapus token push perangkat (sebelum logout).
-  static const String device = '/devices/{device_id}';
 }

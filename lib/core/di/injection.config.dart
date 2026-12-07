@@ -325,9 +325,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i355.RegisterPushDeviceUseCase>(
       () => _i355.RegisterPushDeviceUseCase(gh<_i717.InboxRepository>()),
     );
-    gh.factory<_i355.UnregisterPushDeviceUseCase>(
-      () => _i355.UnregisterPushDeviceUseCase(gh<_i717.InboxRepository>()),
-    );
     gh.lazySingleton<_i536.PromoRepository>(
       () => _i1008.PromoRepositoryImpl(gh<_i560.PromoRemoteDataSource>()),
     );
@@ -532,8 +529,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i837.LogoutCubit>(
       () => _i837.LogoutCubit(
         gh<_i726.LogoutUseCase>(),
-        gh<_i355.UnregisterPushDeviceUseCase>(),
-        gh<_i148.DeviceIdService>(),
         gh<_i454.AnalyticsService>(),
         gh<_i454.CrashlyticsService>(),
       ),

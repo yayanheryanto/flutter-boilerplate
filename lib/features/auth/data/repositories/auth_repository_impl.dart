@@ -116,7 +116,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<AppFailure, Unit>> logout() async {
     // Sesi lokal selalu dibersihkan, apa pun hasil request ke server.
     final result = await _guard(() async {
-      await _remoteDataSource.logout();
+      await _remoteDataSource.logout({'device_id': await _deviceIdService.getDeviceId()});
       return unit;
     });
     await _clearAuth();

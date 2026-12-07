@@ -355,8 +355,8 @@ class AuthMockApi {
 
   // ── POST /auth/logout ──────────────────────────────────────────────────────
 
-  // Selalu sukses: login saat ini masih di-bypass (tanpa token), dan sesi
-  // lokal tetap dihapus aplikasi apa pun respons server.
+  // Selalu sukses: sesi lokal tetap dihapus aplikasi apa pun respons server.
+  // Backend asli juga menghapus token push untuk `device_id` di body.
   MockResponse _logout(MockRequest req) => const MockResponse.ok({'message': 'Berhasil keluar'});
 
   // ── POST /auth/password/forgot ─────────────────────────────────────────────

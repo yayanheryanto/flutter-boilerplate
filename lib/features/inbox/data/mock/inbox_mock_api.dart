@@ -9,7 +9,6 @@ import 'package:emas/features/inbox/data/datasources/inbox_endpoints.dart';
 /// - `POST /notifications/read-all` → tandai semua dibaca
 /// - `POST /devices` → simpan token push (`device_id`, `fcm_token`, `platform`);
 ///   field kosong / platform lain → 422
-/// - `DELETE /devices/{device_id}` → hapus token push (selalu 200)
 ///
 /// Waktu dibuat relatif terhadap saat aplikasi dibuka (hari ini, kemarin,
 /// beberapa hari lalu) agar pengelompokan di halaman terlihat. Status dibaca
@@ -82,7 +81,6 @@ class InboxMockApi {
         MockRoute.post(InboxEndpoints.markRead, _markRead),
         MockRoute.post(InboxEndpoints.markAllRead, _markAllRead),
         MockRoute.post(InboxEndpoints.devices, _registerDevice),
-        MockRoute.delete(InboxEndpoints.device, _unregisterDevice),
       ];
 
   /// Token push terdaftar per device id (memori).
@@ -98,11 +96,6 @@ class InboxMockApi {
     };
     if (errors.isNotEmpty) return MockResponse.error(422, errors.values.first.first, errors: errors);
     _devices[field('device_id')] = Map.of(body);
-    return const MockResponse.ok(null);
-  }
-
-  MockResponse _unregisterDevice(MockRequest req) {
-    _devices.remove(req.pathParams['device_id']);
     return const MockResponse.ok(null);
   }
 

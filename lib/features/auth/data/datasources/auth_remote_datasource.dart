@@ -37,8 +37,9 @@ abstract class AuthRemoteDataSource {
   @POST(AuthEndpoints.resendOtp)
   Future<OtpChallengeModel> resendOtp(@Body() ResendOtpRequestModel body);
 
+  /// Body `{ "device_id": … }`: server mencabut sesi & token push perangkat ini.
   @POST(AuthEndpoints.logout)
-  Future<void> logout();
+  Future<void> logout(@Body() Map<String, dynamic> body);
 
   @POST(AuthEndpoints.refresh)
   Future<AuthModel> refreshToken(@Body() Map<String, dynamic> body);

@@ -153,8 +153,9 @@ Rute halaman ditentukan aplikasi, backend tidak mengirim `route`.
 
 ### `POST /devices`
 
-Dipanggil saat dashboard tampil (setelah login / buka aplikasi dengan sesi)
-bila token berubah, dan saat Firebase memperbarui token (hanya bila login).
+Dipanggil setiap dashboard tampil (setelah login / buka aplikasi dengan sesi)
+dan saat Firebase memperbarui token (hanya bila login). Dikirim ulang walau
+token sama karena logout menghapus token di server.
 Satu user bisa punya banyak perangkat; backend mengirim push ke semua token.
 
 ```json
@@ -170,13 +171,16 @@ Satu user bisa punya banyak perangkat; backend mengirim push ke semua token.
 Respons `200`. Field kosong / platform lain → `422`. Mendaftar ulang dengan
 `device_id` yang sama **mengganti** token lama (upsert).
 
-### `DELETE /devices/{device_id}`
+### Logout
 
-Dipanggil sebelum `POST /auth/logout` agar akun yang keluar tidak menerima push
-di perangkat ini. Gagal / >5 detik tidak menahan logout. Respons `200`.
+Tidak ada endpoint hapus token terpisah: `POST /auth/logout` mengirim
+`device_id`, lalu server mencabut sesi **dan** menghapus token push perangkat
+itu dalam satu proses (lihat `auth.md`).
 
-Backend juga sebaiknya menghapus token yang ditolak FCM (`UNREGISTERED`),
-mis. saat sesi berakhir paksa tanpa logout.
+Backend juga sebaiknya:
+- menghapus token perangkat saat sesi dicabut paksa (refresh token
+  kedaluwarsa, akun dibekukan, logout dari semua perangkat);
+- menghapus token yang ditolak FCM (`UNREGISTERED`).
 
 ## Data mock
 

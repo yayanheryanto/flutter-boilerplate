@@ -62,14 +62,6 @@ class InboxRepositoryImpl implements InboxRepository {
     });
   }
 
-  @override
-  Future<Either<AppFailure, Unit>> unregisterDevice(String deviceId) {
-    return _guard(() async {
-      await _remote.unregisterDevice(deviceId);
-      return unit;
-    });
-  }
-
   Future<Either<AppFailure, T>> _guard<T>(Future<T> Function() action) async {
     try {
       return Right(await action());
