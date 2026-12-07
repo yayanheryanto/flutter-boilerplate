@@ -189,6 +189,17 @@ class AppInputFormatters {
         FilteringTextInputFormatter.digitsOnly,
       ];
 
+  /// Angka dengan pemisah ribuan titik: "125000000" → "125.000.000".
+  /// Baca nilainya dengan [parseThousands].
+  static List<TextInputFormatter> thousands() => [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(15),
+        _ThousandsFormatter(),
+      ];
+
+  /// Nilai dari field [thousands] ("125.000.000" → 125000000); kosong → null.
+  static int? parseThousands(String text) => int.tryParse(text.replaceAll(RegExp(r'\D'), ''));
+
   /// Allows digits and common phone chars: +, -, (, ), space
   static List<TextInputFormatter> phone() => [
         FilteringTextInputFormatter.allow(RegExp(r'[\d\+\-\(\)\s]')),
@@ -234,6 +245,24 @@ class AppInputFormatters {
           return newVal;
         }),
       ];
+}
+
+class _ThousandsFormatter extends TextInputFormatter {
+  static String format(String digits) {
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write('.');
+      buffer.write(digits[i]);
+    }
+    return buffer.toString();
+  }
+
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    final digits = newValue.text.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    final text = format(digits);
+    return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+  }
 }
 
 class _CreditCardFormatter extends TextInputFormatter {

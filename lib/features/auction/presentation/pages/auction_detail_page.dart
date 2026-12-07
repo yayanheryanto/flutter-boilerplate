@@ -160,8 +160,9 @@ class _DetailContent extends StatelessWidget {
 
 const double _imageHeight = 200;
 
-/// Foto unit yang bisa digeser (panah kiri/kanan), lalu baris "Kondisi 85%"
-/// dan penanda foto "3/12".
+/// Carousel foto unit: geser otomatis tiap 4 detik (berhenti saat disentuh),
+/// bisa digeser manual atau lewat panah kiri/kanan (berputar di ujung), titik
+/// penanda di bawah foto. Di bawahnya baris "Kondisi 85%" dan penanda "3/12".
 class _ImageCarousel extends StatefulWidget {
   final List<String> imageUrls;
   final int? conditionPercent;
@@ -173,18 +174,45 @@ class _ImageCarousel extends StatefulWidget {
 }
 
 class _ImageCarouselState extends State<_ImageCarousel> {
+  static const _autoSlideInterval = Duration(seconds: 4);
+  static const _slideDuration = Duration(milliseconds: 400);
+
   final _controller = PageController();
+  Timer? _timer;
   int _index = 0;
+
+  int get _count => widget.imageUrls.length;
+
+  @override
+  void initState() {
+    super.initState();
+    _startAutoSlide();
+  }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
+  void _startAutoSlide() {
+    _timer?.cancel();
+    if (_count < 2) return;
+    _timer = Timer.periodic(_autoSlideInterval, (_) => _go(1));
+  }
+
+  /// Pindah [delta] foto; berputar ke awal/akhir di ujung.
   void _go(int delta) {
-    final target = (_index + delta).clamp(0, widget.imageUrls.length - 1);
-    unawaited(_controller.animateToPage(target, duration: const Duration(milliseconds: 250), curve: Curves.easeOut));
+    if (!_controller.hasClients || _count < 2) return;
+    final target = (_index + delta) % _count;
+    unawaited(_controller.animateToPage(target < 0 ? target + _count : target, duration: _slideDuration, curve: Curves.easeInOut));
+  }
+
+  /// Interaksi manual → ulangi hitungan auto-slide dari awal.
+  void _onUserNavigate(int delta) {
+    _go(delta);
+    _startAutoSlide();
   }
 
   @override
@@ -198,29 +226,45 @@ class _ImageCarouselState extends State<_ImageCarousel> {
           height: _imageHeight,
           child: urls.isEmpty
               ? const ColoredBox(color: AppColors.neutral200, child: SizedBox.expand())
-              : Stack(
-                  children: [
-                    PageView.builder(
-                      controller: _controller,
-                      itemCount: urls.length,
-                      onPageChanged: (i) => setState(() => _index = i),
-                      itemBuilder: (_, i) => AppImage(src: urls[i], width: double.infinity, height: _imageHeight),
-                    ),
-                    if (_index > 0)
-                      Positioned(
-                        left: AppSpacings.sm,
-                        top: 0,
-                        bottom: 0,
-                        child: Center(child: _ArrowButton(icon: Icons.chevron_left_rounded, onTap: () => _go(-1))),
+              : Listener(
+                  // Jeda auto-slide selama jari menyentuh carousel.
+                  onPointerDown: (_) => _timer?.cancel(),
+                  onPointerUp: (_) => _startAutoSlide(),
+                  onPointerCancel: (_) => _startAutoSlide(),
+                  child: Stack(
+                    children: [
+                      PageView.builder(
+                        controller: _controller,
+                        itemCount: urls.length,
+                        onPageChanged: (i) => setState(() => _index = i),
+                        itemBuilder: (_, i) => AppImage(src: urls[i], width: double.infinity, height: _imageHeight),
                       ),
-                    if (_index < urls.length - 1)
-                      Positioned(
-                        right: AppSpacings.sm,
-                        top: 0,
-                        bottom: 0,
-                        child: Center(child: _ArrowButton(icon: Icons.chevron_right_rounded, onTap: () => _go(1))),
-                      ),
-                  ],
+                      if (urls.length > 1) ...[
+                        Positioned(
+                          left: AppSpacings.sm,
+                          top: 0,
+                          bottom: 0,
+                          child: Center(
+                            child: _ArrowButton(icon: Icons.chevron_left_rounded, onTap: () => _onUserNavigate(-1)),
+                          ),
+                        ),
+                        Positioned(
+                          right: AppSpacings.sm,
+                          top: 0,
+                          bottom: 0,
+                          child: Center(
+                            child: _ArrowButton(icon: Icons.chevron_right_rounded, onTap: () => _onUserNavigate(1)),
+                          ),
+                        ),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: AppSpacings.sm,
+                          child: _Dots(count: urls.length, index: _index),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
         ),
         if (condition != null || urls.length > 1)
@@ -241,6 +285,34 @@ class _ImageCarouselState extends State<_ImageCarousel> {
                 if (urls.length > 1)
                   AppText('${_index + 1}/${urls.length}', variant: AppTextVariant.bodySmall, color: AppColors.textSecondary),
               ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Titik penanda foto aktif (lebar) di atas foto.
+class _Dots extends StatelessWidget {
+  final int count;
+  final int index;
+
+  const _Dots({required this.count, required this.index});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < count; i++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            width: i == index ? 16 : 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: i == index ? AppColors.white : AppColors.white.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(AppRadius.full),
             ),
           ),
       ],

@@ -3,6 +3,7 @@ import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/di/injection.dart';
+import 'package:emas/core/utils/app_form_utils.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/features/auction/presentation/bloc/auction_list/auction_list_bloc.dart';
@@ -13,6 +14,8 @@ import 'package:emas/shared/widgets/bottomsheets/app_bottom_sheet.dart';
 import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/display/app_display.dart';
 import 'package:emas/shared/widgets/input/app_text_field.dart';
+import 'package:emas/shared/widgets/skeleton/skeleton_atoms.dart';
+import 'package:emas/shared/widgets/skeleton/skeleton_molecules.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,81 +41,27 @@ class _AuctionListPageState extends State<AuctionListPage> {
     super.dispose();
   }
 
+  /// Sheet Urutkan → pilihan baru (atau [AuctionListSort.newest] bila Reset).
   Future<void> _showSortSheet(BuildContext context) async {
     final bloc = context.read<AuctionListBloc>();
-    await AppCustomBottomSheet.show<void>(
+    final result = await AppCustomBottomSheet.show<AuctionListSort>(
       context,
       title: 'Urutkan',
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: AuctionListSort.values.map((sort) {
-          final selected = bloc.state.sort == sort;
-          final label = switch (sort) {
-            AuctionListSort.newest => 'Terbaru',
-            AuctionListSort.lowestPrice => 'Harga Terendah',
-            AuctionListSort.highestPrice => 'Harga Tertinggi',
-          };
-          return ListTile(
-            onTap: () {
-              bloc.add(AuctionListSortChanged(sort));
-              Navigator.pop(context);
-            },
-            title: AppText(
-              label,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              color: selected ? AppColors.primary500 : AppColors.textPrimary,
-            ),
-            trailing: selected ? const Icon(Icons.check_rounded, color: AppColors.primary500) : null,
-          );
-        }).toList(),
-      ),
+      content: _SortSheet(initial: bloc.state.sort),
     );
+    if (result != null) bloc.add(AuctionListSortChanged(result));
   }
 
+  /// Sheet Filter → rentang harga baru (kosong = tanpa batas; Reset = hapus).
   Future<void> _showFilterSheet(BuildContext context) async {
     final bloc = context.read<AuctionListBloc>();
-    final minController = TextEditingController(text: bloc.state.minimumPrice?.toString());
-    final maxController = TextEditingController(text: bloc.state.maximumPrice?.toString());
-
-    try {
-      await AppCustomBottomSheet.show<void>(
-        context,
-        title: 'Filter',
-        content: Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacings.md),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const AppText('Harga', variant: AppTextVariant.labelMedium, fontWeight: FontWeight.w600),
-              const AppSpacer.sm(),
-              Row(
-                children: [
-                  Expanded(child: AppTextField(controller: minController, hint: 'Min', keyboardType: TextInputType.number)),
-                  const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacings.sm), child: AppText('–')),
-                  Expanded(child: AppTextField(controller: maxController, hint: 'Maks', keyboardType: TextInputType.number)),
-                ],
-              ),
-              const AppSpacer.lg(),
-              AppButton(
-                label: 'Terapkan Filter',
-                onPressed: () {
-                  bloc.add(
-                    AuctionListFilterChanged(
-                      minimumPrice: int.tryParse(minController.text),
-                      maximumPrice: int.tryParse(maxController.text),
-                    ),
-                  );
-                  context.pop();
-                },
-              ),
-            ],
-          ),
-        ),
-      );
-    } finally {
-      minController.dispose();
-      maxController.dispose();
+    final result = await AppCustomBottomSheet.show<_PriceRange>(
+      context,
+      title: 'Filter',
+      content: _FilterSheet(initialMin: bloc.state.minimumPrice, initialMax: bloc.state.maximumPrice),
+    );
+    if (result != null) {
+      bloc.add(AuctionListFilterChanged(minimumPrice: result.min, maximumPrice: result.max));
     }
   }
 
@@ -133,6 +82,8 @@ class _AuctionListPageState extends State<AuctionListPage> {
               children: [
                 _FilterToolbar(
                   sortActive: state.sort != AuctionListSort.newest,
+                  // Urutan aktif ditampilkan di chip (mis. "Harga Terendah").
+                  sortLabel: state.sort == AuctionListSort.newest ? 'Urutkan' : _sortLabel(state.sort),
                   filterActive: state.minimumPrice != null || state.maximumPrice != null,
                   onSortTap: () async => _showSortSheet(context),
                   onFilterTap: () async => _showFilterSheet(context),
@@ -147,36 +98,250 @@ class _AuctionListPageState extends State<AuctionListPage> {
   }
 
   Widget _buildContent(BuildContext context, AuctionListState state) {
-    if (state.status == AuctionListStatus.loading) {
-      return const Center(child: CircularProgressIndicator());
+    if (state.status == AuctionListStatus.loading || state.status == AuctionListStatus.initial) {
+      return const _AuctionGridSkeleton();
     }
     if (state.status == AuctionListStatus.failure) {
       return Center(child: AppText(state.errorMessage ?? 'Gagal memuat data'));
     }
     if (state.items.isEmpty) return const _EmptyState();
 
+    return _AuctionGrid(
+      itemCount: state.items.length,
+      itemBuilder: (context, index) => _AuctionGridCard(
+        data: state.items[index],
+        onTap: () async => context.push(AppRoutes.auctionDetailPath(state.items[index].id)),
+      ),
+    );
+  }
+}
+
+/// Grid 2 kolom dengan ukuran kartu yang sama dengan [_AuctionGridCard].
+class _AuctionGrid extends StatelessWidget {
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+  final ScrollPhysics? physics;
+
+  const _AuctionGrid({required this.itemCount, required this.itemBuilder, this.physics});
+
+  static const double _spacing = 12;
+
+  @override
+  Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        const crossSpacing = 12.0;
-        final cardWidth = (constraints.maxWidth - AppSpacings.md * 2 - crossSpacing) / 2;
-        // Tinggi kartu seragam: gambar (rasio desain) + area teks tetap,
-        // judul selalu memakan 2 baris.
+        final cardWidth = (constraints.maxWidth - AppSpacings.md * 2 - _spacing) / 2;
+        // Tinggi kartu seragam: gambar (rasio desain) + area teks tetap.
         final cardHeight = cardWidth / _AuctionGridCard.imageAspectRatio + _AuctionGridCard.infoHeightOf(context);
         return GridView.builder(
+          physics: physics,
           padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.xs, AppSpacings.md, AppSpacings.md),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            crossAxisSpacing: crossSpacing,
-            mainAxisSpacing: crossSpacing,
+            crossAxisSpacing: _spacing,
+            mainAxisSpacing: _spacing,
             mainAxisExtent: cardHeight,
           ),
-          itemCount: state.items.length,
-          itemBuilder: (context, index) => _AuctionGridCard(
-            data: state.items[index],
-            onTap: () async => context.push(AppRoutes.auctionDetailPath(state.items[index].id)),
-          ),
+          itemCount: itemCount,
+          itemBuilder: itemBuilder,
         );
       },
+    );
+  }
+}
+
+/// Skeleton grid saat daftar lelang dimuat.
+class _AuctionGridSkeleton extends StatelessWidget {
+  const _AuctionGridSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return _AuctionGrid(
+      itemCount: 6,
+      physics: const NeverScrollableScrollPhysics(),
+      itemBuilder: (_, _) => Container(
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 2))],
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: SkeletonBox(
+                width: double.infinity,
+                height: double.infinity,
+                borderRadius: 12,
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(10, 10, 10, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SkeletonLines(widthFactors: [1, 0.6], fontSize: 12, lineHeight: 1.33),
+                  SizedBox(height: 4),
+                  SkeletonLines(widthFactors: [0.55], fontSize: 12),
+                  SizedBox(height: 4),
+                  SkeletonLines(widthFactors: [0.7], fontSize: 12),
+                  SizedBox(height: 4),
+                  SkeletonLines(widthFactors: [0.8], fontSize: 12),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Rentang harga hasil sheet Filter; `null` = tanpa batas.
+typedef _PriceRange = ({int? min, int? max});
+
+String _sortLabel(AuctionListSort sort) => switch (sort) {
+      AuctionListSort.newest => 'Terbaru',
+      AuctionListSort.lowestPrice => 'Harga Terendah',
+      AuctionListSort.highestPrice => 'Harga Tertinggi',
+    };
+
+/// Isi sheet Urutkan: pilih urutan, lalu Terapkan; Reset → Terbaru.
+class _SortSheet extends StatefulWidget {
+  final AuctionListSort initial;
+
+  const _SortSheet({required this.initial});
+
+  @override
+  State<_SortSheet> createState() => _SortSheetState();
+}
+
+class _SortSheetState extends State<_SortSheet> {
+  late AuctionListSort _selected = widget.initial;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final sort in AuctionListSort.values)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            onTap: () => setState(() => _selected = sort),
+            title: AppText(
+              _sortLabel(sort),
+              fontWeight: sort == _selected ? FontWeight.w600 : FontWeight.w400,
+              color: sort == _selected ? AppColors.primary500 : AppColors.textPrimary,
+            ),
+            trailing: sort == _selected ? const Icon(Icons.check_rounded, color: AppColors.primary500) : null,
+          ),
+        const AppSpacer.md(),
+        _SheetActions(
+          onReset: () => Navigator.of(context).pop(AuctionListSort.newest),
+          onApply: () => Navigator.of(context).pop(_selected),
+        ),
+      ],
+    );
+  }
+}
+
+/// Isi sheet Filter: harga min–maks (pemisah ribuan). Reset → hapus filter.
+class _FilterSheet extends StatefulWidget {
+  final int? initialMin;
+  final int? initialMax;
+
+  const _FilterSheet({this.initialMin, this.initialMax});
+
+  @override
+  State<_FilterSheet> createState() => _FilterSheetState();
+}
+
+class _FilterSheetState extends State<_FilterSheet> {
+  late final _minController = TextEditingController(text: _format(widget.initialMin));
+  late final _maxController = TextEditingController(text: _format(widget.initialMax));
+  String? _error;
+
+  static String _format(int? value) => value == null ? '' : CurrencyFormatter.rupiah(value).replaceAll(RegExp(r'[^\d.]'), '');
+
+  // Controller milik state sheet → dibuang setelah animasi tutup selesai.
+  @override
+  void dispose() {
+    _minController.dispose();
+    _maxController.dispose();
+    super.dispose();
+  }
+
+  void _apply() {
+    final min = AppInputFormatters.parseThousands(_minController.text);
+    final max = AppInputFormatters.parseThousands(_maxController.text);
+    if (min != null && max != null && min > max) {
+      setState(() => _error = 'Harga minimum tidak boleh lebih besar dari harga maksimum');
+      return;
+    }
+    Navigator.of(context).pop<_PriceRange>((min: min, max: max));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const AppText('Harga', variant: AppTextVariant.labelMedium, fontWeight: FontWeight.w600),
+        const AppSpacer.sm(),
+        Row(
+          children: [
+            Expanded(
+              child: AppTextField(
+                controller: _minController,
+                hint: 'Rp Min',
+                keyboardType: TextInputType.number,
+                inputFormatters: AppInputFormatters.thousands(),
+                onChanged: (_) => setState(() => _error = null),
+              ),
+            ),
+            const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacings.sm), child: AppText('–')),
+            Expanded(
+              child: AppTextField(
+                controller: _maxController,
+                hint: 'Rp Maks',
+                keyboardType: TextInputType.number,
+                inputFormatters: AppInputFormatters.thousands(),
+                onChanged: (_) => setState(() => _error = null),
+              ),
+            ),
+          ],
+        ),
+        if (_error != null) ...[
+          const AppSpacer.xs(),
+          AppText(_error!, variant: AppTextVariant.bodySmall, color: AppColors.error500),
+        ],
+        const AppSpacer.lg(),
+        _SheetActions(
+          onReset: () => Navigator.of(context).pop<_PriceRange>((min: null, max: null)),
+          onApply: _apply,
+        ),
+        const AppSpacer.md(),
+      ],
+    );
+  }
+}
+
+/// Tombol Reset (outline) + Terapkan di bawah sheet Urutkan / Filter.
+class _SheetActions extends StatelessWidget {
+  final VoidCallback onReset;
+  final VoidCallback onApply;
+
+  const _SheetActions({required this.onReset, required this.onApply});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: AppButton(label: 'Reset', variant: AppButtonVariant.outlined, onPressed: onReset)),
+        const SizedBox(width: AppSpacings.sm),
+        Expanded(child: AppButton(label: 'Terapkan', onPressed: onApply)),
+      ],
     );
   }
 }
@@ -258,12 +423,14 @@ class _SearchBox extends StatelessWidget {
 
 class _FilterToolbar extends StatelessWidget {
   final bool sortActive;
+  final String sortLabel;
   final bool filterActive;
   final VoidCallback onSortTap;
   final VoidCallback onFilterTap;
 
   const _FilterToolbar({
     required this.sortActive,
+    required this.sortLabel,
     required this.filterActive,
     required this.onSortTap,
     required this.onFilterTap,
@@ -274,7 +441,7 @@ class _FilterToolbar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.xs, AppSpacings.md, AppSpacings.sm),
         child: Row(
           children: [
-            _ToolbarChip(label: 'Urutkan', active: sortActive, onTap: onSortTap),
+            _ToolbarChip(label: sortLabel, active: sortActive, onTap: onSortTap),
             const SizedBox(width: AppSpacings.sm),
             _ToolbarChip(label: 'Filter', active: filterActive, onTap: onFilterTap),
           ],
