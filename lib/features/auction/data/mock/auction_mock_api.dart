@@ -10,6 +10,12 @@ import 'package:emas/features/auction/data/datasources/auction_endpoints.dart';
 /// `GET /auctions/{auction_id}` → detail lengkap (foto, kondisi, info lelang,
 /// grade, detail barang, dokumen, deskripsi, keterangan tambahan); id tidak
 /// dikenal → 404.
+///
+/// `GET /auction-sessions?product_id=` (halaman Ikut Lelang):
+/// - `MM4` → 2 berlangsung + 3 akan datang, `MM2` → 1 berlangsung + 2 akan datang
+/// - jam dibuat relatif terhadap sekarang agar status selalu masuk akal;
+///   status dihitung "server" dan sesi yang sudah selesai tidak dikirim
+/// - `product_id` kosong → 400; lainnya → `[]`
 class AuctionMockApi {
   /// Gambar contoh dari picsum.photos (seed per foto).
   static String _image(String seed) => 'https://picsum.photos/seed/$seed/600/420';
@@ -581,10 +587,69 @@ class AuctionMockApi {
     },
   ];
 
+  /// Template sesi: `live` = sedang berjalan; selain itu `(hari ke depan, jam)`.
+  static const _sessionTemplates = [
+    (id: 'SES-MM4-001', productId: productCar, branchCode: 'FTW', branchName: 'Mega Finance Fatmawati', live: true, day: 0, hour: 0),
+    (id: 'SES-MM4-002', productId: productCar, branchCode: 'BKS', branchName: 'Mega Finance Bekasi', live: true, day: 0, hour: 0),
+    (id: 'SES-MM4-003', productId: productCar, branchCode: 'BGR', branchName: 'Mega Finance Bogor', live: false, day: 1, hour: 10),
+    (id: 'SES-MM4-004', productId: productCar, branchCode: 'TNG', branchName: 'Mega Finance Tangerang', live: false, day: 2, hour: 13),
+    (id: 'SES-MM4-005', productId: productCar, branchCode: 'FTW', branchName: 'Mega Finance Fatmawati', live: false, day: 4, hour: 10),
+    (id: 'SES-MM2-001', productId: productMotorcycle, branchCode: 'DPK', branchName: 'Mega Finance Depok', live: true, day: 0, hour: 0),
+    (id: 'SES-MM2-002', productId: productMotorcycle, branchCode: 'BKS', branchName: 'Mega Finance Bekasi', live: false, day: 1, hour: 13),
+    (id: 'SES-MM2-003', productId: productMotorcycle, branchCode: 'CBR', branchName: 'Mega Finance Cibubur', live: false, day: 3, hour: 10),
+  ];
+
+  static const _productNames = {productCar: 'Mobil', productMotorcycle: 'Motor'};
+
   List<MockRoute> get routes => [
         MockRoute.get(AuctionEndpoints.auctions, _list),
         MockRoute.get(AuctionEndpoints.auctionDetail, _detail),
+        MockRoute.get(AuctionEndpoints.auctionSessions, _sessions),
       ];
+
+  MockResponse _sessions(MockRequest req) {
+    final productId = req.query['product_id']?.toString().trim() ?? '';
+    if (productId.isEmpty) {
+      return MockResponse.error(400, 'product_id wajib diisi', delay: _delay);
+    }
+
+    final now = DateTime.now();
+    final thisHour = DateTime(now.year, now.month, now.day, now.hour);
+    final today = DateTime(now.year, now.month, now.day);
+
+    final sessions = <Map<String, dynamic>>[];
+    for (final t in _sessionTemplates.where((t) => t.productId == productId)) {
+      // Berlangsung: mulai 1 jam lalu, durasi 3 jam. Akan datang: hari+N jam H.
+      final start = t.live ? thisHour.subtract(const Duration(hours: 1)) : today.add(Duration(days: t.day, hours: t.hour));
+      final end = start.add(const Duration(hours: 3));
+      if (!end.isAfter(now)) continue; // sudah selesai → tidak dikirim
+      sessions.add({
+        'session_id': t.id,
+        'product_id': t.productId,
+        'product_name': _productNames[t.productId],
+        'branch': {'code': t.branchCode, 'name': t.branchName},
+        'start_at': _iso(start),
+        'end_at': _iso(end),
+        'status': start.isAfter(now) ? 'upcoming' : 'live',
+      });
+    }
+    // Berlangsung dulu, lalu yang paling dekat waktunya.
+    sessions.sort((a, b) {
+      final byStatus = (a['status'] == 'live' ? 0 : 1).compareTo(b['status'] == 'live' ? 0 : 1);
+      return byStatus != 0 ? byStatus : (a['start_at'] as String).compareTo(b['start_at'] as String);
+    });
+    return MockResponse.ok(sessions, delay: _delay);
+  }
+
+  /// ISO 8601 dengan offset zona lokal, mis. `2026-12-07T15:00:00+07:00`.
+  static String _iso(DateTime t) {
+    String two(int v) => v.toString().padLeft(2, '0');
+    final offset = t.timeZoneOffset;
+    final sign = offset.isNegative ? '-' : '+';
+    final abs = offset.abs();
+    return '${t.year}-${two(t.month)}-${two(t.day)}T${two(t.hour)}:${two(t.minute)}:00'
+        '$sign${two(abs.inHours)}:${two(abs.inMinutes % 60)}';
+  }
 
   MockResponse _list(MockRequest req) {
     final productId = req.query['product_id']?.toString().trim() ?? '';

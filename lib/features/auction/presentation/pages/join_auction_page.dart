@@ -1,75 +1,26 @@
+import 'dart:async';
+
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/auction/presentation/bloc/join_auction/join_auction_cubit.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
+import 'package:emas/features/auction/domain/entities/auction_session.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
+import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/display/app_display.dart';
+import 'package:emas/shared/widgets/skeleton/skeleton_atoms.dart';
+import 'package:emas/shared/widgets/skeleton/skeleton_molecules.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-// ─── Dummy data lokal ─────────────────────────────────────────────────────────
-
-class _AuctionItem {
-  final String categoryLabel;
-  final String institutionName;
-  final String date;
-  final String jam;
-  final AuctionCategory category;
-  final bool isLive;
-
-  const _AuctionItem({
-    required this.categoryLabel,
-    required this.institutionName,
-    required this.date,
-    required this.jam,
-    required this.category,
-    this.isLive = false,
-  });
-}
-
-const _dummySedangBerlangsung = [
-  _AuctionItem(
-    categoryLabel: 'Mobil',
-    institutionName: 'Mega Finance Fatmawati',
-    date: '12 Jun 2026',
-    jam: '10.00',
-    category: AuctionCategory.mobil,
-    isLive: true,
-  ),
-  _AuctionItem(
-    categoryLabel: 'Mobil',
-    institutionName: 'Mega Finance Fatmawati',
-    date: '12 Jun 2026',
-    jam: '10.00',
-    category: AuctionCategory.mobil,
-    isLive: true,
-  ),
-];
-
-const _dummyAkanDatang = [
-  _AuctionItem(
-    categoryLabel: 'Mobil',
-    institutionName: 'Mega Finance Fatmawati',
-    date: '12 Jun 2026',
-    jam: '10.00',
-    category: AuctionCategory.mobil,
-  ),
-  _AuctionItem(
-    categoryLabel: 'Mobil',
-    institutionName: 'Mega Finance Fatmawati',
-    date: '12 Jun 2026',
-    jam: '10.00',
-    category: AuctionCategory.mobil,
-  ),
-];
-
-// ─── Icons & warna per categoryLabel ───────────────────────────────────────────────
+// ─── Icons & warna per kategori ───────────────────────────────────────────────
 
 const _categoryIcons = {
   AuctionCategory.mobil: Icons.directions_car_rounded,
@@ -83,136 +34,170 @@ const _categoryIconColors = {
   AuctionCategory.elektronik: Color(0xFF7B9FD4),
 };
 
-// const _categoryIconBg = {
-//   AuctionCategory.mobil: Color(0xFFFFF8DC),
-//   AuctionCategory.motor: Color(0xFFFFF0E6),
-//   AuctionCategory.elektronik: Color(0xFFEEF2FB),
-// };
-
 const _auctionCategories = [
   AuctionCategory.mobil,
   AuctionCategory.motor,
   AuctionCategory.elektronik,
 ];
 
+/// `product_id` → kategori, untuk ikon kartu sesi.
+AuctionCategory _categoryOf(AuctionSession session) =>
+    JoinAuctionCubit.productIds.entries
+        .where((e) => e.value == session.productId)
+        .map((e) => e.key)
+        .firstOrNull ??
+    AuctionCategory.lainnya;
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-class JoinAuctionPage extends StatefulWidget {
+/// Tab Ikut Lelang: pilih objek lelang, lalu jadwal sesinya dari
+/// `GET /auction-sessions?product_id=` dibagi Sedang Berlangsung / Akan Datang.
+class JoinAuctionPage extends StatelessWidget {
   const JoinAuctionPage({super.key});
-
-  @override
-  State<JoinAuctionPage> createState() => _JoinAuctionPageState();
-}
-
-class _JoinAuctionPageState extends State<JoinAuctionPage> {
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<JoinAuctionCubit>(),
+      create: (_) {
+        final cubit = getIt<JoinAuctionCubit>();
+        unawaited(cubit.load());
+        return cubit;
+      },
       child: BlocBuilder<JoinAuctionCubit, JoinAuctionState>(
         builder: (context, state) {
-          final selectedCategory = state.selectedCategory;
+          final cubit = context.read<JoinAuctionCubit>();
           return AppScaffoldWrapper(
-      backgroundColor: AppColors.neutral50,
-      appBar: const AppPageBar(
-        title: 'Ikut Lelang',
-        showBackButton: false,
-        titleSpacing: AppSpacings.md,
-        titleVariant: AppPageBarTitleVariant.withIcon,
-        titleIcon: Icons.gavel_rounded,
-      ),
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          // ── Objek Lelang ──────────────────────────────────────────────
-          _SectionContainer(
-            color: AppColors.white,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacings.md,
-              AppSpacings.md,
-              AppSpacings.md,
-              AppSpacings.lg,
+            backgroundColor: AppColors.neutral50,
+            appBar: const AppPageBar(
+              title: 'Ikut Lelang',
+              showBackButton: false,
+              titleSpacing: AppSpacings.md,
+              titleVariant: AppPageBarTitleVariant.withIcon,
+              titleIcon: Icons.gavel_rounded,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const AppText(
-                  'Objek Lelang',
-                  variant: AppTextVariant.titleSmall,
-                  fontWeight: FontWeight.w600,
-                ),
-                const AppSpacer.md(),
-                _CategorySelector(
-                  selected: selectedCategory,
-                  onSelected: (cat) => context.read<JoinAuctionCubit>().selectCategory(cat),
-                ),
-              ],
-            ),
-          ),
-
-          const AppSpacer.sm(),
-
-          // ── Sedang Berlangsung ────────────────────────────────────────
-          _SectionContainer(
-            color: AppColors.white,
-            padding: const EdgeInsets.all(AppSpacings.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const AppText(
-                  'Sedang Berlangsung',
-                  variant: AppTextVariant.titleSmall,
-                  fontWeight: FontWeight.w600,
-                ),
-                const AppSpacer.md(),
-                ..._dummySedangBerlangsung.map(
-                  (item) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacings.sm),
-                    child: _AuctionListCard(item: item),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const AppSpacer.sm(),
-
-          // ── Akan Datang ───────────────────────────────────────────────
-          _SectionContainer(
-            color: AppColors.white,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacings.md,
-              AppSpacings.md,
-              AppSpacings.md,
-              AppSpacings.lg,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const AppText(
-                  'Akan Datang',
-                  variant: AppTextVariant.titleSmall,
-                  fontWeight: FontWeight.w600,
-                ),
-                const AppSpacer.md(),
-                ..._dummyAkanDatang
-                    .map(
-                      (item) => Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacings.sm),
-                        child: _AuctionListCard(item: item),
-                      ),
+            body: RefreshIndicator(
+              onRefresh: cubit.refresh,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                children: [
+                  // ── Objek Lelang ──────────────────────────────────────
+                  _SectionContainer(
+                    padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.md, AppSpacings.md, AppSpacings.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const AppText('Objek Lelang', variant: AppTextVariant.titleSmall, fontWeight: FontWeight.w600),
+                        const AppSpacer.md(),
+                        _CategorySelector(
+                          selected: state.selectedCategory,
+                          onSelected: (category) async {
+                            // Elektronik belum punya jadwal lelang (sama seperti di dashboard).
+                            if (!JoinAuctionCubit.productIds.containsKey(category)) {
+                              await context.push(AppRoutes.featureUnavailablePath(title: category.label));
+                              return;
+                            }
+                            await cubit.selectCategory(category);
+                          },
+                        ),
+                      ],
                     ),
-              ],
+                  ),
+                  const AppSpacer.sm(),
+                  if (state.status == JoinAuctionStatus.failure)
+                    _SectionContainer(
+                      padding: const EdgeInsets.all(AppSpacings.lg),
+                      child: _ErrorView(message: state.errorMessage, onRetry: cubit.load),
+                    )
+                  else ...[
+                    _SessionSection(
+                      title: 'Sedang Berlangsung',
+                      loading: state.status == JoinAuctionStatus.loading,
+                      sessions: state.live,
+                      emptyText: 'Belum ada lelang yang sedang berlangsung.',
+                    ),
+                    const AppSpacer.sm(),
+                    _SessionSection(
+                      title: 'Akan Datang',
+                      loading: state.status == JoinAuctionStatus.loading,
+                      sessions: state.upcoming,
+                      emptyText: 'Belum ada jadwal lelang berikutnya.',
+                    ),
+                  ],
+                  const AppSpacer.lg(),
+                ],
+              ),
             ),
-          ),
-
-          const AppSpacer.lg(),
-        ],
-      ),
           );
         },
       ),
+    );
+  }
+}
+
+// ─── Section sesi ─────────────────────────────────────────────────────────────
+
+class _SessionSection extends StatelessWidget {
+  final String title;
+  final bool loading;
+  final List<AuctionSession> sessions;
+  final String emptyText;
+
+  const _SessionSection({
+    required this.title,
+    required this.loading,
+    required this.sessions,
+    required this.emptyText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _SectionContainer(
+      padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.md, AppSpacings.md, AppSpacings.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppText(title, variant: AppTextVariant.titleSmall, fontWeight: FontWeight.w600),
+          const AppSpacer.md(),
+          if (loading)
+            for (var i = 0; i < 2; i++)
+              const Padding(padding: EdgeInsets.only(bottom: AppSpacings.sm), child: _SessionCardSkeleton())
+          else if (sessions.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacings.md),
+              child: AppText(emptyText, variant: AppTextVariant.labelMedium, color: AppColors.textSecondary),
+            )
+          else
+            for (final session in sessions)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacings.sm),
+                child: _AuctionListCard(session: session),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorView extends StatelessWidget {
+  final String? message;
+  final Future<void> Function() onRetry;
+
+  const _ErrorView({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        AppText(
+          message ?? 'Gagal memuat jadwal lelang',
+          variant: AppTextVariant.bodyMedium,
+          textAlign: TextAlign.center,
+          color: AppColors.textSecondary,
+        ),
+        const AppSpacer.md(),
+        AppButton(label: 'Coba Lagi', variant: AppButtonVariant.outlined, onPressed: () async => onRetry()),
+      ],
     );
   }
 }
@@ -306,114 +291,72 @@ class _CategoryChip extends StatelessWidget {
   }
 }
 
-// ─── Lelang List Card ─────────────────────────────────────────────────────────
-class _AuctionListCard extends StatelessWidget {
-  final _AuctionItem item;
+// ─── Kartu sesi ───────────────────────────────────────────────────────────────
 
-  const _AuctionListCard({
-    required this.item,
-  });
+class _AuctionListCard extends StatelessWidget {
+  final AuctionSession session;
+
+  const _AuctionListCard({required this.session});
+
+  static final _date = DateFormat('d MMM yyyy', 'id_ID');
+  static final _time = DateFormat('HH.mm', 'id_ID');
 
   @override
   Widget build(BuildContext context) {
-    final icon =
-        _categoryIcons[item.category] ?? Icons.category_rounded;
-
-    final iconColor =
-        _categoryIconColors[item.category] ?? AppColors.primary500;
+    final category = _categoryOf(session);
+    final icon = _categoryIcons[category] ?? Icons.category_rounded;
+    final iconColor = _categoryIconColors[category] ?? AppColors.primary500;
+    final isLive = session.isLive;
 
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: AppColors.neutral200,
-        ),
+        border: Border.all(color: AppColors.neutral200),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // ===============================================================
-          // CARD CONTENT
-          // ===============================================================
           Padding(
             padding: const EdgeInsets.all(AppSpacings.md),
             child: Row(
               children: [
-                // =========================================================
-                // THUMBNAIL
-                // =========================================================
                 SizedBox(
                   width: 56,
                   height: 56,
-                  child: Center(
-                    child: Icon(
-                      icon,
-                      color: iconColor,
-                      size: 38,
-                    ),
-                  ),
+                  child: Center(child: Icon(icon, color: iconColor, size: 38)),
                 ),
-
-                const SizedBox(
-                  width: AppSpacings.md,
-                ),
-
-                // =========================================================
-                // INFORMATION
-                // =========================================================
+                const SizedBox(width: AppSpacings.md),
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AppText(
-                        item.categoryLabel,
+                        session.productName,
                         variant: AppTextVariant.labelMedium,
                         color: AppColors.textPrimary,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-
                       const SizedBox(height: 2),
-
                       AppText(
-                        item.institutionName,
+                        session.branchName,
                         variant: AppTextVariant.labelMedium,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-
                       const SizedBox(height: 4),
-
-                      Row(
-                        children: [
-                          Flexible(
-                            child: AppText(
-                              item.date,
-                              variant: AppTextVariant.labelMedium,
-                              color: AppColors.textPrimary,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-
-                          const AppText(
-                            '  |  ',
-                            variant: AppTextVariant.labelMedium,
-                            color: AppColors.textPrimary,
-                          ),
-
-                          AppText(
-                            item.jam,
-                            variant: AppTextVariant.labelMedium,
-                            color: AppColors.textPrimary,
-                            maxLines: 1,
-                          ),
-                        ],
+                      AppText(
+                        '${_date.format(session.startAt)}  |  '
+                        '${_time.format(session.startAt)} - ${_time.format(session.endAt)}',
+                        variant: AppTextVariant.labelMedium,
+                        color: AppColors.textPrimary,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
@@ -422,26 +365,21 @@ class _AuctionListCard extends StatelessWidget {
             ),
           ),
 
-          // ===============================================================
-          // LIVE AUCTION
-          // ===============================================================
+          // Live Auction: aktif hanya untuk sesi yang sedang berlangsung.
           Material(
-            color: AppColors.primary500,
+            color: isLive ? AppColors.primary500 : AppColors.neutral200,
             child: InkWell(
-              onTap: () async {
-                await context.push(
-                  AppRoutes.liveAuction,
-                );
-              },
-              child: const SizedBox(
+              // TODO(api): kirim `session.id` ke Live Auction bila sudah per sesi.
+              onTap: isLive ? () async => context.push(AppRoutes.liveAuction) : null,
+              child: SizedBox(
                 width: double.infinity,
                 height: 34,
                 child: Center(
                   child: AppText(
-                    'Live Auction',
+                    isLive ? 'Live Auction' : 'Belum Dimulai',
                     variant: AppTextVariant.labelMedium,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: isLive ? AppColors.textPrimary : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -453,16 +391,46 @@ class _AuctionListCard extends StatelessWidget {
   }
 }
 
+/// Skeleton seukuran [_AuctionListCard].
+class _SessionCardSkeleton extends StatelessWidget {
+  const _SessionCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.neutral200),
+      ),
+      child: const Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.all(AppSpacings.md),
+            child: Row(
+              children: [
+                SkeletonBox(width: 56, height: 56, borderRadius: AppRadius.md),
+                SizedBox(width: AppSpacings.md),
+                Expanded(child: SkeletonLines(widthFactors: [0.3, 0.75, 0.6], fontSize: 12)),
+              ],
+            ),
+          ),
+          SkeletonBox(width: double.infinity, height: 34, borderRadius: 0),
+        ],
+      ),
+    );
+  }
+}
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 class _SectionContainer extends StatelessWidget {
   final Widget child;
-  final Color color;
   final EdgeInsetsGeometry padding;
 
   const _SectionContainer({
     required this.child,
-    required this.color,
     required this.padding,
   });
 
@@ -470,7 +438,7 @@ class _SectionContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: color,
+      color: AppColors.white,
       padding: padding,
       child: child,
     );

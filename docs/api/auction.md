@@ -159,8 +159,58 @@ tidak ditampilkan.
 
 `404` bila lelang tidak ditemukan.
 
+## `GET /auction-sessions` (Ikut Lelang)
+
+Tab **Ikut Lelang** menampilkan **jadwal sesi lelang**, bukan unit barang.
+Satu sesi = satu acara lelang di satu cabang pada jam tertentu (berisi banyak
+unit), jadi memakai endpoint sendiri, bukan `GET /auctions`.
+
+```
+Ikut Lelang ── pilih Mobil ──GET /auction-sessions?product_id=MM4──▶ Sedang Berlangsung + Akan Datang
+            ── pilih Motor ──GET /auction-sessions?product_id=MM2──▶ …
+            ── Elektronik ──▶ halaman "Fitur ini belum tersedia"
+kartu berlangsung ── Live Auction ──▶ /live-auction
+```
+
+Query: `product_id` (wajib) — `MM4` mobil, `MM2` motor.
+
+Response (diurutkan server: `live` dulu, lalu `start_at` terdekat; sesi yang
+sudah selesai tidak dikirim):
+
+```json
+{
+  "reff_no": "…",
+  "response": [
+    {
+      "session_id": "SES-MM4-001",
+      "product_id": "MM4",
+      "product_name": "Mobil",
+      "branch": { "code": "FTW", "name": "Mega Finance Fatmawati" },
+      "start_at": "2026-12-07T15:00:00+07:00",
+      "end_at": "2026-12-07T18:00:00+07:00",
+      "status": "live"
+    }
+  ]
+}
+```
+
+| Field | Tipe | Keterangan |
+|---|---|---|
+| `session_id` | string | ID sesi |
+| `product_id` | string | `MM4` / `MM2` |
+| `product_name` | string | Label jenis produk di kartu |
+| `branch.code` / `branch.name` | string | Cabang penyelenggara |
+| `start_at` / `end_at` | string | ISO 8601; kartu menampilkan tanggal + jam mulai–selesai |
+| `status` | string | `live` (Sedang Berlangsung) / `upcoming` (Akan Datang); dihitung dari jam server |
+
+Tombol Live Auction aktif hanya untuk `live`; `upcoming` tampil "Belum Dimulai".
+`400` bila `product_id` kosong.
+
 ## Data mock
 
 - `MM4` → 6 lelang mobil, `MM2` → 6 lelang motor (`auction_mock_api.dart`).
 - Tanpa `product_id` → semua; `product_id` lain → `[]`.
 - Detail tersedia untuk ke-12 lelang; id lain → 404.
+- `GET /auction-sessions`: `MM4` → 2 berlangsung + 3 akan datang, `MM2` → 1 + 2.
+  Jam dibuat relatif terhadap waktu sekarang (sesi berlangsung mulai 1 jam lalu,
+  durasi 3 jam), jadi status selalu sesuai.
