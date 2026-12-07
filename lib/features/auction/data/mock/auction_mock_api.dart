@@ -15,6 +15,8 @@ import 'package:emas/features/auction/data/datasources/auction_endpoints.dart';
 /// - `MM4` → 2 berlangsung + 3 akan datang, `MM2` → 1 berlangsung + 2 akan datang
 /// - jam dibuat relatif terhadap sekarang agar status selalu masuk akal;
 ///   status dihitung "server" dan sesi yang sudah selesai tidak dikirim
+/// - `GET /auctions/{auction_id}` menyertakan `status`; lelang yang terhubung
+///   ke sesi memakai jadwal sesi tersebut
 /// - tiap sesi membawa `auction_id` & `image_url` (foto utama lelang itu)
 ///   → membuka `GET /auctions/{auction_id}`
 /// - `product_id` kosong → 400; lainnya → `[]`
@@ -616,14 +618,9 @@ class AuctionMockApi {
     }
 
     final now = DateTime.now();
-    final thisHour = DateTime(now.year, now.month, now.day, now.hour);
-    final today = DateTime(now.year, now.month, now.day);
-
     final sessions = <Map<String, dynamic>>[];
     for (final t in _sessionTemplates.where((t) => t.productId == productId)) {
-      // Berlangsung: mulai 1 jam lalu, durasi 3 jam. Akan datang: hari+N jam H.
-      final start = t.live ? thisHour.subtract(const Duration(hours: 1)) : today.add(Duration(days: t.day, hours: t.hour));
-      final end = start.add(const Duration(hours: 3));
+      final (start, end) = _sessionSchedule(t, now);
       if (!end.isAfter(now)) continue; // sudah selesai → tidak dikirim
       sessions.add({
         'session_id': t.id,
@@ -633,7 +630,7 @@ class AuctionMockApi {
         'branch': {'code': t.branchCode, 'name': t.branchName},
         'start_at': _iso(start),
         'end_at': _iso(end),
-        'status': start.isAfter(now) ? 'upcoming' : 'live',
+        'status': _statusAt(start, end, now),
         // Foto utama lelang yang dibuka kartu ini.
         'image_url': (_auctions.firstWhere((a) => a['auction_id'] == t.auctionId)['image_urls'] as List).first,
       });
@@ -645,6 +642,21 @@ class AuctionMockApi {
     });
     return MockResponse.ok(sessions, delay: _delay);
   }
+
+  /// Jadwal sesi relatif terhadap [now]: berlangsung = mulai 1 jam lalu;
+  /// akan datang = hari+N jam H. Durasi 3 jam.
+  static (DateTime, DateTime) _sessionSchedule(
+    ({String id, String auctionId, String productId, String branchCode, String branchName, bool live, int day, int hour}) t,
+    DateTime now,
+  ) {
+    final start = t.live
+        ? DateTime(now.year, now.month, now.day, now.hour).subtract(const Duration(hours: 1))
+        : DateTime(now.year, now.month, now.day).add(Duration(days: t.day, hours: t.hour));
+    return (start, start.add(const Duration(hours: 3)));
+  }
+
+  static String _statusAt(DateTime start, DateTime end, DateTime now) =>
+      now.isBefore(start) ? 'upcoming' : (now.isBefore(end) ? 'live' : 'ended');
 
   /// ISO 8601 dengan offset zona lokal, mis. `2026-12-07T15:00:00+07:00`.
   static String _iso(DateTime t) {
@@ -680,9 +692,24 @@ class AuctionMockApi {
   MockResponse _detail(MockRequest req) {
     final item = _auctions.where((a) => a['auction_id'] == req.pathParams['auction_id']).firstOrNull;
     if (item == null) return MockResponse.error(404, 'Lelang tidak ditemukan', delay: _delay);
+
+    // Lelang yang terhubung ke sesi Ikut Lelang memakai jadwal sesi itu agar
+    // jadwal & status sama dengan kartunya; lainnya pakai jadwal tetap.
+    final now = DateTime.now();
+    final session = _sessionTemplates.where((t) => t.auctionId == item['auction_id']).firstOrNull;
+    final (start, end) = session != null
+        ? _sessionSchedule(session, now)
+        : (
+            DateTime.parse(item['auction_start'] as String).toLocal(),
+            DateTime.parse(item['auction_end'] as String).toLocal(),
+          );
+
     return MockResponse.ok(
       {
         ...item,
+        'auction_start': _iso(start),
+        'auction_end': _iso(end),
+        'status': _statusAt(start, end, now),
         'base_price': item['price'],
         'ppn_percent': 10,
         'admin_fee': _adminFee,

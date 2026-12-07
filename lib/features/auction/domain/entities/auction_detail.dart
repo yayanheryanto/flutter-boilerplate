@@ -33,6 +33,9 @@ class AuctionDocument extends Equatable {
   List<Object?> get props => [name, available];
 }
 
+/// Status lelang dari server (jam server): menentukan tombol Ikut Lelang.
+enum AuctionStatus { live, upcoming, ended }
+
 /// Detail satu lelang (`GET /auctions/{auction_id}`).
 class AuctionDetail extends Equatable {
   final String id;
@@ -52,6 +55,9 @@ class AuctionDetail extends Equatable {
   /// Jadwal lelang (mulai–selesai); `null` bila tidak dikirim.
   final DateTime? auctionStart;
   final DateTime? auctionEnd;
+
+  /// `live` → tombol Ikut Lelang aktif; `upcoming` / `ended` → nonaktif.
+  final AuctionStatus status;
   final String location;
 
   /// Cabang Mega Finance (mis. `MKS` - Makasar).
@@ -80,6 +86,7 @@ class AuctionDetail extends Equatable {
     required this.grades,
     required this.auctionStart,
     required this.auctionEnd,
+    required this.status,
     required this.location,
     required this.branchCode,
     required this.branchName,
@@ -96,7 +103,7 @@ class AuctionDetail extends Equatable {
   @override
   List<Object?> get props => [
         id, productId, name, year, basePrice, ppnPercent, conditionPercent, imageUrls, grades,
-        auctionStart, auctionEnd, location, branchCode, branchName, unitBlock, picName, picPhone,
+        auctionStart, auctionEnd, status, location, branchCode, branchName, unitBlock, picName, picPhone,
         adminFee, specs, documents, description, notes,
       ];
 }

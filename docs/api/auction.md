@@ -76,7 +76,8 @@ Halaman "Live Auction", dari atas:
 - **Estimasi Biaya Admin** (+ catatan PPN)
 - **Detail Barang** (`specs`) + sub-bagian **Dokumen** (`documents`, Ada / Tidak Ada)
 - **Deskripsi Barang**, **Keterangan Tambahan** (poin-poin)
-- Tombol **Ikut Lelang** → halaman Live Auction (`/live-auction`)
+- Tombol **Ikut Lelang** → halaman Live Auction (`/live-auction`); aktif hanya bila `status` = `live`
+  (`upcoming` → nonaktif, `ended` → nonaktif "Lelang Selesai")
 
 Loading → skeleton; gagal → pesan + "Coba lagi". Bagian yang datanya kosong
 tidak ditampilkan.
@@ -101,6 +102,7 @@ tidak ditampilkan.
     ],
     "auction_start": "2026-12-12T10:00:00+07:00",
     "auction_end": "2026-12-12T13:00:00+07:00",
+    "status": "upcoming",
     "location": "Fatmawati",
     "branch": { "code": "JKS", "name": "Jakarta Selatan" },
     "unit_block": "A",
@@ -147,6 +149,7 @@ tidak ditampilkan.
 | `image_urls` | string[] | Foto unit (urutan tampil); penanda "1/12" |
 | `grades` | array | `{ name, grade }`, ditampilkan berurutan |
 | `auction_start`, `auction_end` | string | ISO 8601; tampil "12 Desember 2026, 10.00 - 13.00 WIB" |
+| `status` | string | `live` / `upcoming` / `ended` (jam server); tombol Ikut Lelang aktif hanya saat `live` |
 | `location` | string | Lokasi Lelang |
 | `branch` | object | Cabang MF: "JKS - Jakarta Selatan" |
 | `unit_block` | string | Blok Unit |

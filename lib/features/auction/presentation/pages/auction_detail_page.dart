@@ -152,6 +152,7 @@ class _DetailContent extends StatelessWidget {
           ),
         ),
         _BottomBar(
+          status: detail.status,
           // TODO(api): kirim `detail.id` ke Live Auction bila sudah per lelang.
           onJoin: () => unawaited(context.push(AppRoutes.liveAuction)),
         ),
@@ -531,9 +532,10 @@ class _InfoRow extends StatelessWidget {
 }
 
 class _BottomBar extends StatelessWidget {
+  final AuctionStatus status;
   final VoidCallback onJoin;
 
-  const _BottomBar({required this.onJoin});
+  const _BottomBar({required this.status, required this.onJoin});
 
   @override
   Widget build(BuildContext context) {
@@ -545,7 +547,12 @@ class _BottomBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.sm, AppSpacings.md, AppSpacings.md),
       child: SafeArea(
         top: false,
-        child: AppButton(label: 'Ikut Lelang', borderRadius: AppRadius.full, onPressed: onJoin),
+        child: AppButton(
+          // Hanya bisa ikut saat lelang berlangsung.
+          label: status == AuctionStatus.ended ? 'Lelang Selesai' : 'Ikut Lelang',
+          borderRadius: AppRadius.full,
+          onPressed: status == AuctionStatus.live ? onJoin : null,
+        ),
       ),
     );
   }
