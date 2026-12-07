@@ -439,7 +439,7 @@ class _KtpPhotoField extends StatelessWidget {
                     src: photoUrl ?? Images.placeholderIdCard,
                     width: 200,
                     height: 120,
-                    errorWidget: const AppImage(src: Images.placeholderIdCard, width: 200, height: 120),
+                    errorWidget: AppImage(src: Images.placeholderIdCard, width: 200, height: 120),
                   ),
                 ),
               ),

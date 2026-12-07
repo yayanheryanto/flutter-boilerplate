@@ -166,7 +166,8 @@ class _BuyNplConfirmationPageState extends State<BuyNplConfirmationPage> {
                 ),
               ],
             ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -347,21 +348,20 @@ class _BankLogo extends StatelessWidget {
         height: size,
         fit: BoxFit.contain,
         errorWidget: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              color: AppColors.neutral100,
-              borderRadius: BorderRadius.circular(
-                AppRadius.xs,
-              ),
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: AppColors.neutral100,
+            borderRadius: BorderRadius.circular(
+              AppRadius.xs,
             ),
-            child: const Icon(
-              Icons.account_balance_rounded,
-              size: 20,
-              color: AppColors.neutral400,
-            ),
-          );
-        },
+          ),
+          child: const Icon(
+            Icons.account_balance_rounded,
+            size: 20,
+            color: AppColors.neutral400,
+          ),
+        ),
       ),
     );
   }
