@@ -512,11 +512,12 @@ class _BankLogo extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: Image.asset(
-        logoAsset,
+      child: AppImage(
+        src: logoAsset,
+        width: size,
+        height: size,
         fit: BoxFit.contain,
-        errorBuilder: (_, _, _) {
-          return Container(
+        errorWidget: Container(
             width: size,
             height: size,
             decoration: BoxDecoration(
@@ -530,8 +531,7 @@ class _BankLogo extends StatelessWidget {
               size: 20,
               color: AppColors.neutral400,
             ),
-          );
-        },
+        ),
       ),
     );
   }

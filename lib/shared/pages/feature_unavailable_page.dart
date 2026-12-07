@@ -37,20 +37,13 @@ class FeatureUnavailablePage extends StatelessWidget {
                   constraints: const BoxConstraints(maxWidth: 280),
                   child: AspectRatio(
                     aspectRatio: 1,
-                    child: Image.asset(
-                      Images.featureUnavailable,
+                    // AppImage: skeleton (shimmer) sampai gambar siap.
+                    child: AppImage(
+                      src: Images.featureUnavailable,
                       fit: BoxFit.contain,
-                      // Skeleton sampai frame pertama gambar siap (decode).
-                      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                        if (wasSynchronouslyLoaded || frame != null) return child;
-                        return const SkeletonBox(
-                          width: double.infinity,
-                          height: double.infinity,
-                          borderRadius: AppRadius.lg,
-                        );
-                      },
+                      defaultRadius: AppRadius.lg,
                       // Cadangan bila file gambar belum ada di assets.
-                      errorBuilder: (_, _, _) => const Icon(
+                      errorWidget: const Icon(
                         Icons.construction_rounded,
                         size: 96,
                         color: AppColors.neutral400,

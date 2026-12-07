@@ -435,13 +435,12 @@ class _KtpPhotoField extends StatelessWidget {
                 child: SizedBox(
                   width: 200,
                   height: 120,
-                  child: photoUrl == null
-                      ? Image.asset(Images.placeholderIdCard, fit: BoxFit.cover)
-                      : Image.network(
-                          photoUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Image.asset(Images.placeholderIdCard, fit: BoxFit.cover),
-                        ),
+                  child: AppImage(
+                    src: photoUrl ?? Images.placeholderIdCard,
+                    width: 200,
+                    height: 120,
+                    errorWidget: const AppImage(src: Images.placeholderIdCard, width: 200, height: 120),
+                  ),
                 ),
               ),
               const AppSpacer.md(),

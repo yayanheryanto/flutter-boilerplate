@@ -226,10 +226,7 @@ class _KtpCameraPageState extends State<KtpCameraPage> with WidgetsBindingObserv
       return Padding(
         padding: const EdgeInsets.all(AppSpacings.md),
         child: Center(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            child: Image.file(photo, fit: BoxFit.contain),
-          ),
+          child: AppImage(file: photo, fit: BoxFit.contain, defaultRadius: AppRadius.md),
         ),
       );
     }

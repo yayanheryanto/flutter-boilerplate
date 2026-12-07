@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/shared/theme/app_colors.dart';
@@ -27,6 +29,8 @@ _ImageSourceType _detectSource(String? src) {
 /// - **Network SVG** (http/https + .svg) via `flutter_svg`
 /// - **Local asset image** (png/jpg/webp/gif)
 /// - **Local asset SVG** (.svg)
+/// - **File** di perangkat ([file], mis. hasil kamera) — diprioritaskan di atas
+///   [src]
 ///
 /// Semua tipe menampilkan **shimmer skeleton** saat loading dan
 /// **error placeholder** saat gagal.
@@ -62,6 +66,9 @@ _ImageSourceType _detectSource(String? src) {
 class AppImage extends StatelessWidget {
   final String? src;
 
+  /// File lokal (hasil kamera / galeri). Bila diisi, [src] diabaikan.
+  final File? file;
+
   final double? width;
   final double? height;
   final BoxFit fit;
@@ -84,6 +91,7 @@ class AppImage extends StatelessWidget {
   const AppImage({
     super.key,
     this.src,
+    this.file,
     this.width,
     this.height,
     this.fit = BoxFit.cover,
@@ -101,6 +109,7 @@ class AppImage extends StatelessWidget {
   const AppImage.circle({
     super.key,
     this.src,
+    this.file,
     required double size,
     this.fit = BoxFit.cover,
     this.loadingWidget,
@@ -119,6 +128,7 @@ class AppImage extends StatelessWidget {
     super.key,
     required this.src,
     required double size,
+    this.file,
     this.svgColorFilter,
     this.loadingWidget,
     this.errorWidget,
@@ -135,6 +145,9 @@ class AppImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final clip = _resolveClip();
+    final file = this.file;
+    if (file != null) return ClipRRect(borderRadius: clip, child: _buildFile(context, file));
+
     final type = _detectSource(src);
 
     Widget child;
@@ -194,6 +207,20 @@ class AppImage extends StatelessWidget {
   Widget _buildLocalAsset(BuildContext context) {
     return Image.asset(
       src!,
+      width: width,
+      height: height,
+      fit: fit,
+      errorBuilder: (_, _, _) => errorWidget ?? _buildError(context),
+      frameBuilder: (_, child, frame, wasSynced) {
+        if (wasSynced || frame != null) return child;
+        return loadingWidget ?? _buildShimmer(context);
+      },
+    );
+  }
+
+  Widget _buildFile(BuildContext context, File file) {
+    return Image.file(
+      file,
       width: width,
       height: height,
       fit: fit,

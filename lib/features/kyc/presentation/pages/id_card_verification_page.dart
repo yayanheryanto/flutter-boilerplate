@@ -499,26 +499,20 @@ class _KtpPhotoCard extends StatelessWidget {
           ),
           const AppSpacer.md(),
 
-          // Photo area — sudut membulat pada foto itu sendiri (ClipRRect di
-          // dalam Center, agar tidak ikut melebar selebar kartu).
+          // Photo area — AppImage: skeleton saat memuat, sudut membulat di foto.
           Center(
             child: photo != null
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    child: Image.file(
-                      photo!,
-                      height: 18.h,
-                      width: 58.w,
-                      fit: BoxFit.cover,
-                    ),
-                  )
-                : SizedBox(
+                ? AppImage(
+                    file: photo,
                     height: 18.h,
                     width: 58.w,
-                    child: Image.asset(
-                      Images.placeholderIdCard,
-                      fit: BoxFit.contain,
-                    ),
+                    defaultRadius: AppRadius.md,
+                  )
+                : AppImage(
+                    src: Images.placeholderIdCard,
+                    height: 18.h,
+                    width: 58.w,
+                    fit: BoxFit.contain,
                   ),
           ),
           const AppSpacer.md(),
@@ -554,7 +548,7 @@ class _KtpPhotoReadOnlyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = Image.asset(Images.placeholderIdCard, fit: BoxFit.contain);
+    final placeholder = AppImage(src: Images.placeholderIdCard, height: 18.h, width: 58.w, fit: BoxFit.contain);
 
     return Container(
       width: double.infinity,
@@ -581,11 +575,7 @@ class _KtpPhotoReadOnlyCard extends StatelessWidget {
                 width: 58.w,
                 child: photoUrl == null
                     ? placeholder
-                    : Image.network(
-                        photoUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => placeholder,
-                      ),
+                    : AppImage(src: photoUrl, height: 18.h, width: 58.w, errorWidget: placeholder),
               ),
             ),
           ),

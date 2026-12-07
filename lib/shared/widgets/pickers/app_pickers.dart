@@ -6,6 +6,7 @@ import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:emas/shared/widgets/bottomsheets/app_bottom_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:emas/shared/widgets/display/app_image.dart';
 
 // ─── AppColorPicker ───────────────────────────────────────────────────────────
 
@@ -439,19 +440,17 @@ class _AppImagePickerFieldState extends State<AppImagePickerField> {
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
                     child: _file != null
-                        ? Image.file(
-                            _file!,
+                        ? AppImage(
                             key: ValueKey(_file!.path),
+                            file: _file,
                             width: widget.size,
                             height: widget.size,
-                            fit: BoxFit.cover,
                           )
                         : widget.initialNetworkUrl != null
-                            ? Image.network(
-                                widget.initialNetworkUrl!,
+                            ? AppImage(
+                                src: widget.initialNetworkUrl,
                                 width: widget.size,
                                 height: widget.size,
-                                fit: BoxFit.cover,
                               )
                             : Container(
                                 width: widget.size,

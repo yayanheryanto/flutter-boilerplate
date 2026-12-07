@@ -14,6 +14,7 @@ import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:emas/shared/widgets/display/app_image.dart';
 
 const _paymentMethods = [
   PaymentMethod(
@@ -165,8 +166,7 @@ class _BuyNplConfirmationPageState extends State<BuyNplConfirmationPage> {
                 ),
               ],
             ),
-          );
-        },
+        ),
       ),
     );
   }
@@ -341,11 +341,12 @@ class _BankLogo extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: Image.asset(
-        logoAsset,
+      child: AppImage(
+        src: logoAsset,
+        width: size,
+        height: size,
         fit: BoxFit.contain,
-        errorBuilder: (_, _, _) {
-          return Container(
+        errorWidget: Container(
             width: size,
             height: size,
             decoration: BoxDecoration(

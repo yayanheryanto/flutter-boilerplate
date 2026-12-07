@@ -9,6 +9,7 @@ import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:emas/core/utils/navigation_extension.dart';
+import 'package:emas/shared/widgets/display/app_image.dart';
 
 class CameraPickPage extends StatefulWidget {
   const CameraPickPage({super.key});
@@ -153,7 +154,7 @@ class _CameraPickPageState extends State<CameraPickPage> with WidgetsBindingObse
 
   Widget _buildCameraView() {
     if (_photo != null) {
-      return Image.file(_photo!, fit: BoxFit.cover);
+      return AppImage(file: _photo, width: double.infinity, height: double.infinity);
     }
 
     if (_isInitializing || _controller == null || !_controller!.value.isInitialized) {
