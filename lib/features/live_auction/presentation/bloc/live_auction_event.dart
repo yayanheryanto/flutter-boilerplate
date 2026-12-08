@@ -7,15 +7,14 @@ abstract class LiveAuctionEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Mulai konek ke room lelang untuk [lot] tertentu. Dispatch sekali saat
-/// halaman dibuka.
+/// Masuk ke room lelang [auctionId]. Dispatch sekali saat halaman dibuka.
 class LiveAuctionStarted extends LiveAuctionEvent {
-  final int lot;
+  final String auctionId;
 
-  const LiveAuctionStarted({required this.lot});
+  const LiveAuctionStarted({required this.auctionId});
 
   @override
-  List<Object?> get props => [lot];
+  List<Object?> get props => [auctionId];
 }
 
 /// User menekan tombol tawar.
@@ -28,7 +27,17 @@ class LiveAuctionBidPlaced extends LiveAuctionEvent {
   List<Object?> get props => [amount];
 }
 
-/// Internal — dipicu tiap kali ada pesan baru dari socket.
+/// Aplikasi ke background → putus koneksi (hemat baterai & kuota).
+class LiveAuctionPaused extends LiveAuctionEvent {
+  const LiveAuctionPaused();
+}
+
+/// Aplikasi kembali ke foreground → sambung lagi (server kirim snapshot).
+class LiveAuctionResumed extends LiveAuctionEvent {
+  const LiveAuctionResumed();
+}
+
+/// Internal — pesan baru dari socket.
 class LiveAuctionSocketEventReceived extends LiveAuctionEvent {
   final LiveAuctionSocketEvent event;
 
@@ -38,7 +47,7 @@ class LiveAuctionSocketEventReceived extends LiveAuctionEvent {
   List<Object?> get props => [event];
 }
 
-/// Internal — dipicu tiap kali status koneksi socket berubah.
+/// Internal — status koneksi socket berubah.
 class LiveAuctionConnectionStatusChanged extends LiveAuctionEvent {
   final SocketConnectionStatus status;
 
@@ -48,7 +57,12 @@ class LiveAuctionConnectionStatusChanged extends LiveAuctionEvent {
   List<Object?> get props => [status];
 }
 
-/// Dispatch saat halaman ditutup, memutus koneksi socket.
-class LiveAuctionStopped extends LiveAuctionEvent {
-  const LiveAuctionStopped();
+/// Internal — penawaran [requestId] tidak dibalas server dalam batas waktu.
+class LiveAuctionBidTimedOut extends LiveAuctionEvent {
+  final String requestId;
+
+  const LiveAuctionBidTimedOut(this.requestId);
+
+  @override
+  List<Object?> get props => [requestId];
 }

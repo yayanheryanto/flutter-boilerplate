@@ -18,10 +18,14 @@ class LiveAuctionRepositoryImpl implements LiveAuctionRepository {
   Stream<SocketConnectionStatus> get connectionStatus => _dataSource.connectionStatus;
 
   @override
-  Future<void> connect(int lot) => _dataSource.connect(lot);
+  Future<void> connect(String auctionId) => _dataSource.connect(auctionId);
 
   @override
-  void placeBid(int amount) => _dataSource.placeBid(amount);
+  bool placeBid({required String requestId, required int amount}) =>
+      _dataSource.placeBid(requestId: requestId, amount: amount);
+
+  @override
+  bool requestSnapshot() => _dataSource.requestSnapshot();
 
   @override
   Future<void> disconnect() => _dataSource.disconnect();

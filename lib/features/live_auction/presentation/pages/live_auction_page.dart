@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/di/injection.dart';
@@ -16,20 +18,19 @@ import 'package:emas/core/utils/navigation_extension.dart';
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 //
-// Live bidding didukung oleh [LiveAuctionBloc] + dummy WebSocket
-// ([DummySocketService]) — lihat lib/core/services/socket/. Tinggal ganti
-// binding AppSocketService di DI kalau backend real-time sudah siap, tidak
-// ada perubahan lain yang dibutuhkan di halaman ini.
+// Live bidding: [LiveAuctionBloc] + `AppSocketService` (mock saat
+// `AppConfig.useMock`, WebSocket sungguhan selain itu). Protokol:
+// docs/api/live_auction.md.
 
 class LiveAuctionPage extends StatelessWidget {
-  final int lot;
+  final String auctionId;
 
-  const LiveAuctionPage({super.key, this.lot = 15});
+  const LiveAuctionPage({super.key, required this.auctionId});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<LiveAuctionBloc>(
-      create: (_) => getIt<LiveAuctionBloc>()..add(LiveAuctionStarted(lot: lot)),
+      create: (_) => getIt<LiveAuctionBloc>()..add(LiveAuctionStarted(auctionId: auctionId)),
       child: const _LiveAuctionView(),
     );
   }
@@ -42,16 +43,44 @@ class _LiveAuctionView extends StatefulWidget {
   State<_LiveAuctionView> createState() => _LiveAuctionViewState();
 }
 
-class _LiveAuctionViewState extends State<_LiveAuctionView> {
+class _LiveAuctionViewState extends State<_LiveAuctionView> with WidgetsBindingObserver {
   int _lastBidCount = 0;
+  int _lastNoticeId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void dispose() {
-    // context.read<LiveAuctionBloc>().add(const LiveAuctionStopped());
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
+  /// Background → putus koneksi; kembali → sambung lagi (snapshot baru).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState lifecycle) {
+    final bloc = context.read<LiveAuctionBloc>();
+    switch (lifecycle) {
+      case AppLifecycleState.paused:
+        bloc.add(const LiveAuctionPaused());
+      case AppLifecycleState.resumed:
+        bloc.add(const LiveAuctionResumed());
+      default:
+        break;
+    }
+  }
+
   void _handleSideEffects(BuildContext context, LiveAuctionState state) {
+    // Pesan penolakan / timeout / koneksi dari bloc.
+    if (state.noticeId != _lastNoticeId) {
+      _lastNoticeId = state.noticeId;
+      final notice = state.notice;
+      if (notice != null) AppToast.show(notice, type: AppToastType.error);
+    }
+
     // Toast ketika ada bid baru yang menyalip tawaran kita.
     if (state.bids.length > _lastBidCount) {
       final newest = state.bids.first;
@@ -99,15 +128,15 @@ class _LiveAuctionViewState extends State<_LiveAuctionView> {
                   children: [
                     // ── Lokasi + viewer count ────────────────────
                     _LocationBar(
-                      location: 'Mega Finance Fatmawati',
+                      location: state.location.isEmpty ? '-' : state.location,
                       viewerCount: state.viewerCount,
                     ),
 
                     // ── Lot + nama ──────────────────────────────
-                    const _LotHeader(
-                      lot: 15,
-                      itemName: 'DAIHATSU GRAND MAX BV - 1.3',
-                      year: 'Tahun 2021',
+                    _LotHeader(
+                      lot: state.lotNumber.isEmpty ? '-' : state.lotNumber,
+                      itemName: state.auctionName.isEmpty ? '-' : state.auctionName,
+                      year: state.year.isEmpty ? '' : 'Tahun ${state.year}',
                     ),
 
                     const SizedBox(height: AppSpacings.xs),
@@ -139,9 +168,16 @@ class _LiveAuctionViewState extends State<_LiveAuctionView> {
                           ),
                           const SizedBox(height: AppSpacings.sm),
                           state.status == LiveAuctionStatus.connecting ? const _BidTableSkeleton() : _BidTable(bids: state.bids),
-                          if (state.status == LiveAuctionStatus.endingSoon && state.endingInSeconds != null) ...[
+                          if (state.status == LiveAuctionStatus.endingSoon && state.endsAt != null) ...[
                             const SizedBox(height: AppSpacings.sm),
-                            _EndingSoonBanner(secondsLeft: state.endingInSeconds!),
+                            _EndingSoonBanner(state: state),
+                          ],
+                          if (state.status == LiveAuctionStatus.error) ...[
+                            const SizedBox(height: AppSpacings.sm),
+                            AppText(
+                              state.errorMessage ?? 'Tidak dapat masuk ke room lelang.',
+                              color: AppColors.error500,
+                            ),
                           ],
                         ],
                       ),
@@ -151,7 +187,7 @@ class _LiveAuctionViewState extends State<_LiveAuctionView> {
                   ],
                 ),
               ),
-              _BottomCTA(lot: state.lot == 0 ? 15 : state.lot, state: state),
+              _BottomCTA(state: state),
             ],
           ),
         );
@@ -197,13 +233,34 @@ class _ConnectionStatusChip extends StatelessWidget {
 
 // ─── Ending soon banner ──────────────────────────────────────────────────────
 
-class _EndingSoonBanner extends StatelessWidget {
-  final int secondsLeft;
+/// Hitung mundur dari `ends_at` (jam server, dikoreksi selisih jam HP).
+class _EndingSoonBanner extends StatefulWidget {
+  final LiveAuctionState state;
 
-  const _EndingSoonBanner({required this.secondsLeft});
+  const _EndingSoonBanner({required this.state});
+
+  @override
+  State<_EndingSoonBanner> createState() => _EndingSoonBannerState();
+}
+
+class _EndingSoonBannerState extends State<_EndingSoonBanner> {
+  late final Timer _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _ticker.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final secondsLeft = widget.state.remainingAt(DateTime.now())?.inSeconds ?? 0;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
@@ -286,7 +343,7 @@ class _LocationBar extends StatelessWidget {
 // ─── Lot header ───────────────────────────────────────────────────────────────
 
 class _LotHeader extends StatelessWidget {
-  final int lot;
+  final String lot;
   final String itemName;
   final String year;
 
@@ -926,19 +983,20 @@ class _BidRow extends StatelessWidget {
 // ─── Bottom CTA ───────────────────────────────────────────────────────────────
 
 class _BottomCTA extends StatelessWidget {
-  final int lot;
   final LiveAuctionState state;
 
-  const _BottomCTA({required this.lot, required this.state});
+  const _BottomCTA({required this.state});
 
   @override
   Widget build(BuildContext context) {
-    final canBid = state.isLive && !state.isPlacingBid;
-    final label = state.status == LiveAuctionStatus.ended
-        ? 'Lelang Berakhir'
-        : state.status == LiveAuctionStatus.connecting
-            ? 'Menghubungkan…'
-            : 'Tawar ${CurrencyFormatter.rupiah(state.nextBidAmount)}';
+    final canBid = state.canBid;
+    final label = switch (state.status) {
+      LiveAuctionStatus.ended => 'Lelang Berakhir',
+      LiveAuctionStatus.connecting => 'Menghubungkan…',
+      LiveAuctionStatus.error => 'Tidak Dapat Menawar',
+      _ when state.connectionStatus != SocketConnectionStatus.connected => 'Menunggu koneksi…',
+      _ => 'Tawar ${CurrencyFormatter.rupiah(state.nextBidAmount)}',
+    };
 
     return Container(
       color: AppColors.white,

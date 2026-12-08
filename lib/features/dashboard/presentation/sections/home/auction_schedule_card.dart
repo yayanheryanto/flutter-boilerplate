@@ -241,8 +241,7 @@ class AuctionScheduleCard extends StatelessWidget {
             child: Material(
               color: isLive ? AppColors.primary500 : AppColors.neutral200,
               child: InkWell(
-                // TODO(api): kirim `auction.id` ke Live Auction bila sudah per lelang.
-                onTap: isLive ? () => unawaited(context.push(AppRoutes.liveAuction)) : null,
+                onTap: isLive ? () => unawaited(context.push(AppRoutes.liveAuctionPath(auction.id))) : null,
                 child: Center(
                   child: AppText(
                     isLive ? 'Ikut Lelang' : 'Belum Dimulai',

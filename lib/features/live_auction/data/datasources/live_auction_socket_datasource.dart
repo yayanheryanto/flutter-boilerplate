@@ -9,9 +9,13 @@ abstract class LiveAuctionSocketDataSource {
 
   Stream<SocketConnectionStatus> get connectionStatus;
 
-  Future<void> connect(int lot);
+  Future<void> connect(String auctionId);
 
-  void placeBid(int amount);
+  /// `false` bila sedang tidak terhubung.
+  bool placeBid({required String requestId, required int amount});
+
+  /// Minta snapshot ulang (mis. ada celah `seq`).
+  bool requestSnapshot();
 
   Future<void> disconnect();
 }
@@ -22,6 +26,9 @@ class LiveAuctionSocketDataSourceImpl implements LiveAuctionSocketDataSource {
 
   LiveAuctionSocketDataSourceImpl(this._socket);
 
+  /// Channel room lelang live.
+  static String channelOf(String auctionId) => 'live-auction:$auctionId';
+
   @override
   Stream<LiveAuctionSocketEvent> get events => _socket.messages.map(LiveAuctionEventMapper.fromJson);
 
@@ -29,10 +36,14 @@ class LiveAuctionSocketDataSourceImpl implements LiveAuctionSocketDataSource {
   Stream<SocketConnectionStatus> get connectionStatus => _socket.connectionStatus;
 
   @override
-  Future<void> connect(int lot) => _socket.connect('live-auction:$lot');
+  Future<void> connect(String auctionId) => _socket.connect(channelOf(auctionId));
 
   @override
-  void placeBid(int amount) => _socket.send({'type': 'place_bid', 'amount': amount});
+  bool placeBid({required String requestId, required int amount}) =>
+      _socket.send({'type': 'place_bid', 'request_id': requestId, 'amount': amount});
+
+  @override
+  bool requestSnapshot() => _socket.send(const {'type': 'resync'});
 
   @override
   Future<void> disconnect() => _socket.disconnect();

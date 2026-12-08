@@ -153,8 +153,7 @@ class _DetailContent extends StatelessWidget {
         ),
         _BottomBar(
           status: detail.status,
-          // TODO(api): kirim `detail.id` ke Live Auction bila sudah per lelang.
-          onJoin: () => unawaited(context.push(AppRoutes.liveAuction)),
+          onJoin: () => unawaited(context.push(AppRoutes.liveAuctionPath(detail.id))),
         ),
       ],
     );

@@ -179,7 +179,8 @@ import '../services/device_id_service.dart' as _i148;
 import '../services/file_picker_service.dart' as _i108;
 import '../services/permission_service.dart' as _i165;
 import '../services/socket/app_socket_service.dart' as _i145;
-import '../services/socket/dummy_socket_service.dart' as _i436;
+import '../services/socket/mock_socket.dart' as _i9701;
+import '../services/socket/socket_module.dart' as _i9702;
 import '../services/token_service.dart' as _i227;
 import 'app_module.dart' as _i460;
 
@@ -192,6 +193,7 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final mockModule = _$MockModule();
     final appModule = _$AppModule();
+    final socketModule = _$SocketModule();
     final articleModule = _$ArticleModule();
     final auctionModule = _$AuctionModule();
     final authModule = _$AuthModule();
@@ -204,6 +206,7 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i688.BuyNplDetailCubit>(() => _i688.BuyNplDetailCubit());
     gh.singleton<_i1005.MockRegistry>(() => mockModule.mockRegistry);
+    gh.singleton<_i9701.MockSocketRegistry>(() => mockModule.mockSocketRegistry);
     gh.singleton<_i1053.ApiEnvelopeInterceptor>(
       () => _i1053.ApiEnvelopeInterceptor(),
     );
@@ -232,7 +235,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i130.RemoteConfigService>(
       () => _i130.FirebaseRemoteConfigService(),
     );
-    gh.lazySingleton<_i145.AppSocketService>(() => _i436.DummySocketService());
+    gh.lazySingleton<_i145.AppSocketService>(
+      () => socketModule.socketService(
+        gh<_i9701.MockSocketRegistry>(),
+        gh<_i227.TokenService>(),
+      ),
+    );
     gh.lazySingleton<_i227.TokenService>(() => _i227.HiveTokenService());
     gh.lazySingleton<_i650.NotificationService>(
       () => _i650.AppNotificationService(),
@@ -520,6 +528,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i891.LeaveLiveAuctionUseCase>(
       () => _i891.LeaveLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()),
     );
+    gh.factory<_i891.ResyncLiveAuctionUseCase>(
+      () => _i891.ResyncLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()),
+    );
     gh.factory<_i831.AuctionScheduleCubit>(
       () => _i831.AuctionScheduleCubit(gh<_i694.GetAuctionScheduleUseCase>()),
     );
@@ -570,6 +581,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i891.WatchLiveAuctionConnectionUseCase>(),
         gh<_i891.JoinLiveAuctionUseCase>(),
         gh<_i891.PlaceLiveBidUseCase>(),
+        gh<_i891.ResyncLiveAuctionUseCase>(),
         gh<_i891.LeaveLiveAuctionUseCase>(),
       ),
     );
@@ -578,6 +590,8 @@ extension GetItInjectableX on _i174.GetIt {
 }
 
 class _$MockModule extends _i53.MockModule {}
+
+class _$SocketModule extends _i9702.SocketModule {}
 
 class _$AppModule extends _i460.AppModule {}
 

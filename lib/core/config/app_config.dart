@@ -53,6 +53,12 @@ class AppConfig {
   /// [defaultBaseUrl] per environment.
   static String get baseUrl => _baseUrl;
 
+  /// URL WebSocket, diturunkan dari [baseUrl]: `https://host` → `wss://host/ws`.
+  static String get socketUrl {
+    final base = Uri.parse(_baseUrl);
+    return base.replace(scheme: base.scheme == 'http' ? 'ws' : 'wss', path: '/ws').toString();
+  }
+
   /// Base URL bawaan environment (default Remote Config `base_url`).
   static String get defaultBaseUrl => _defaultBaseUrl;
   static String get appName => _appName;

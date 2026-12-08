@@ -31,7 +31,7 @@ class JoinLiveAuctionUseCase {
 
   JoinLiveAuctionUseCase(this._repository);
 
-  Future<void> call(int lot) => _repository.connect(lot);
+  Future<void> call(String auctionId) => _repository.connect(auctionId);
 }
 
 @injectable
@@ -40,7 +40,18 @@ class PlaceLiveBidUseCase {
 
   PlaceLiveBidUseCase(this._repository);
 
-  void call(int amount) => _repository.placeBid(amount);
+  bool call({required String requestId, required int amount}) =>
+      _repository.placeBid(requestId: requestId, amount: amount);
+}
+
+/// Minta snapshot ulang room (celah `seq`).
+@injectable
+class ResyncLiveAuctionUseCase {
+  final LiveAuctionRepository _repository;
+
+  ResyncLiveAuctionUseCase(this._repository);
+
+  bool call() => _repository.requestSnapshot();
 }
 
 @injectable

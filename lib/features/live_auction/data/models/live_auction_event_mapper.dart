@@ -1,32 +1,87 @@
 import 'package:emas/features/live_auction/domain/entities/live_auction_event.dart';
 
-/// Mengubah pesan mentah socket (Map hasil decode JSON) menjadi entity domain.
+/// Mengubah pesan socket (JSON snake_case) menjadi entity domain.
+/// Format rusak tidak melempar error: menjadi [LiveAuctionUnknownEvent].
 class LiveAuctionEventMapper {
   const LiveAuctionEventMapper._();
 
   static LiveAuctionSocketEvent fromJson(Map<String, dynamic> json) {
+    try {
+      return _parse(json);
+    } on Object {
+      return const LiveAuctionUnknownEvent();
+    }
+  }
+
+  static LiveAuctionSocketEvent _parse(Map<String, dynamic> json) {
+    final seq = (json['seq'] as num?)?.toInt();
+    final serverTime = _date(json['server_time']);
     switch (json['type'] as String?) {
       case 'snapshot':
-        final rawBids = (json['bids'] as List?) ?? const [];
+        final auction = _map(json['auction']);
+        final winning = json['winning_bid'];
         return LiveAuctionSnapshotEvent(
-          lot: _int(json['lot']),
-          basePrice: _int(json['basePrice']),
-          currentPrice: _int(json['currentPrice']),
-          viewerCount: _int(json['viewerCount']),
-          bids: rawBids.map((e) => bidFromJson(e as Map<String, dynamic>)).toList(),
+          seq: seq,
+          serverTime: serverTime,
+          auctionId: _str(auction['auction_id']),
+          lotNumber: _str(auction['lot_number']),
+          auctionName: _str(auction['name']),
+          year: _str(auction['year']),
+          location: _str(auction['location']),
+          status: _roomStatus(json['status']),
+          basePrice: _int(json['base_price']),
+          currentPrice: _int(json['current_price']),
+          minIncrement: _int(json['min_increment']),
+          minNextBid: _int(json['min_next_bid']),
+          viewerCount: _int(json['viewer_count']),
+          endsAt: _date(json['ends_at']),
+          myBidderId: _str(json['my_bidder_id']),
+          bids: ((json['bids'] as List?) ?? const []).map((e) => bidFromJson(_map(e))).toList(),
+          winningBid: winning is Map ? bidFromJson(_map(winning)) : null,
         );
       case 'new_bid':
         return LiveAuctionNewBidEvent(
-          bid: bidFromJson(json['bid'] as Map<String, dynamic>),
-          currentPrice: _int(json['currentPrice']),
+          seq: seq,
+          serverTime: serverTime,
+          bid: bidFromJson(_map(json['bid'])),
+          currentPrice: _int(json['current_price']),
+          minNextBid: _int(json['min_next_bid']),
+        );
+      case 'bid_accepted':
+        return LiveAuctionBidAcceptedEvent(
+          serverTime: serverTime,
+          requestId: _str(json['request_id']),
+          bidId: _str(json['bid_id']),
+        );
+      case 'bid_rejected':
+        return LiveAuctionBidRejectedEvent(
+          serverTime: serverTime,
+          requestId: _str(json['request_id']),
+          reason: switch (json['reason']) {
+            'bid_too_low' => BidRejectReason.bidTooLow,
+            'auction_ended' => BidRejectReason.auctionEnded,
+            'not_eligible' => BidRejectReason.notEligible,
+            'rate_limited' => BidRejectReason.rateLimited,
+            _ => BidRejectReason.unknown,
+          },
+          message: _str(json['message']),
+          minNextBid: (json['min_next_bid'] as num?)?.toInt(),
         );
       case 'viewer_count':
-        return LiveAuctionViewerCountEvent(count: _int(json['count']));
+        return LiveAuctionViewerCountEvent(seq: seq, serverTime: serverTime, count: _int(json['count']));
       case 'ending_soon':
-        return LiveAuctionEndingSoonEvent(secondsLeft: _int(json['secondsLeft']));
+        final endsAt = _date(json['ends_at']);
+        if (endsAt == null) return const LiveAuctionUnknownEvent();
+        return LiveAuctionEndingSoonEvent(seq: seq, serverTime: serverTime, endsAt: endsAt);
       case 'auction_ended':
-        final raw = json['winningBid'] as Map<String, dynamic>?;
-        return LiveAuctionEndedEvent(winningBid: raw != null ? bidFromJson(raw) : null);
+        final winning = json['winning_bid'];
+        return LiveAuctionEndedEvent(
+          seq: seq,
+          serverTime: serverTime,
+          winningBid: winning is Map ? bidFromJson(_map(winning)) : null,
+        );
+      case 'error':
+        return LiveAuctionErrorEvent(code: _str(json['code']), message: _str(json['message']));
       default:
         return const LiveAuctionUnknownEvent();
     }
@@ -34,25 +89,24 @@ class LiveAuctionEventMapper {
 
   static BidEntry bidFromJson(Map<String, dynamic> json) {
     return BidEntry(
-      id: json['id'] as String? ?? '',
+      id: _str(json['bid_id']),
       amount: _int(json['amount']),
-      type: bidderTypeFromJson(json['bidderType'] as String?),
-      bidderName: json['bidderName'] as String? ?? '-',
-      timestamp: DateTime.tryParse(json['timestamp'] as String? ?? '') ?? DateTime.now(),
+      bidderId: _str(json['bidder_id']),
+      type: json['bidder_type'] == 'floor' ? BidderType.floorBidder : BidderType.onlineBidder,
+      bidderName: json['bidder_name'] as String? ?? '-',
+      timestamp: _date(json['created_at']) ?? DateTime.now(),
     );
   }
 
-  static BidderType bidderTypeFromJson(String? value) {
-    switch (value) {
-      case 'floor_bidder':
-        return BidderType.floorBidder;
-      case 'your_bid':
-        return BidderType.yourBid;
-      case 'online_bidder':
-      default:
-        return BidderType.onlineBidder;
-    }
-  }
+  static LiveRoomStatus _roomStatus(Object? value) => switch (value) {
+        'ending_soon' => LiveRoomStatus.endingSoon,
+        'ended' => LiveRoomStatus.ended,
+        _ => LiveRoomStatus.live,
+      };
 
+  static Map<String, dynamic> _map(Object? value) =>
+      value is Map ? Map<String, dynamic>.from(value) : const <String, dynamic>{};
+  static String _str(Object? value) => value?.toString() ?? '';
   static int _int(Object? value) => (value as num?)?.toInt() ?? 0;
+  static DateTime? _date(Object? value) => value == null ? null : DateTime.tryParse(value.toString())?.toLocal();
 }

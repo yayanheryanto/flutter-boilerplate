@@ -1,0 +1,163 @@
+# Live Auction — Protokol WebSocket
+
+Satu room per lelang. JSON snake_case (sama dengan REST).
+
+```
+Kartu / detail lelang (status live) ── Ikut Lelang ──▶ /live-auction/{auction_id}
+  └─ connect wss://<host>/ws?channel=live-auction:{auction_id}&token=<access_token>
+       ◀── snapshot (state penuh)
+       ◀── new_bid / viewer_count / ending_soon / auction_ended   (broadcast, ber-seq)
+       ──▶ place_bid {request_id, amount}
+       ◀── bid_accepted / bid_rejected {request_id}             (khusus client ini)
+       ──▶ ping  ◀── pong                                        (heartbeat)
+       ──▶ resync ◀── snapshot                                   (celah seq)
+```
+
+## Koneksi
+
+| Hal | Aturan |
+|---|---|
+| URL | `AppConfig.socketUrl` = `base_url` dengan skema `wss` + path `/ws` (`https://api.example.com` → `wss://api.example.com/ws`) |
+| Channel | `live-auction:{auction_id}` (query `channel`) |
+| Auth | Access token di query `token` saat handshake. Tanpa / token salah → pesan `error` `unauthorized` lalu ditutup |
+| Heartbeat | Client kirim `{"type":"ping"}` tiap 20 detik; server balas `{"type":"pong"}`. Tanpa pong 10 detik → client anggap putus |
+| Reconnect | Otomatis, jeda 1 · 2 · 4 · 8 · 16 · 30 detik (±20% acak). Setiap tersambung (ulang) server **wajib** mengirim `snapshot` |
+| Background | Aplikasi ke background → client menutup koneksi; kembali ke foreground → connect lagi |
+| Selesai | Halaman ditutup → client menutup koneksi |
+
+## Urutan event (`seq`)
+
+- Semua event **broadcast** room membawa `seq` (naik 1 per event dalam room) dan `server_time`.
+- Client menyimpan `seq` terakhir dari `snapshot`:
+  - `seq` ≤ terakhir → duplikat, diabaikan
+  - `seq` = terakhir + 1 → diterapkan
+  - `seq` > terakhir + 1 → ada yang terlewat → client kirim `resync`, server balas `snapshot`
+- Pesan khusus client (`bid_accepted`, `bid_rejected`, `error`) **tidak** memakai `seq`.
+
+## Server → Client
+
+### `snapshot`
+Dikirim saat connect, reconnect, dan setelah `resync`.
+```json
+{
+  "type": "snapshot",
+  "seq": 12,
+  "server_time": "2026-12-08T13:40:05+07:00",
+  "auction": {
+    "auction_id": "AUC-MM4-001",
+    "lot_number": "001",
+    "name": "DAIHATSU GRAND MAX BV - 1.3",
+    "year": "2021",
+    "location": "Mega Finance Fatmawati"
+  },
+  "status": "live",
+  "base_price": 106000000,
+  "current_price": 107000000,
+  "min_increment": 250000,
+  "min_next_bid": 107250000,
+  "viewer_count": 31,
+  "ends_at": "2026-12-08T13:41:50+07:00",
+  "my_bidder_id": "bdr_usr_verified",
+  "bids": [
+    {
+      "bid_id": "bid-AUC-MM4-001-3",
+      "amount": 107000000,
+      "bidder_id": "bdr_bp",
+      "bidder_name": "BP.",
+      "bidder_type": "online",
+      "created_at": "2026-12-08T13:40:01+07:00"
+    }
+  ],
+  "winning_bid": null
+}
+```
+
+| Field | Keterangan |
+|---|---|
+| `status` | `live` / `ending_soon` / `ended` |
+| `min_increment` | Kelipatan kenaikan penawaran |
+| `min_next_bid` | Penawaran minimum berikutnya (tombol "Tawar" memakai nilai ini) |
+| `ends_at` | Waktu berakhir (jam server). Client menghitung mundur dengan koreksi `server_time` − jam HP |
+| `my_bidder_id` | `bidder_id` user yang login (dari token). Bid dengan `bidder_id` ini tampil sebagai **Your Bid** |
+| `bids` | Terbaru di depan (maks. 50) |
+| `bidder_type` | `online` / `floor` |
+| `winning_bid` | Terisi bila `status` = `ended` |
+
+### `new_bid`
+```json
+{
+  "type": "new_bid", "seq": 13, "server_time": "…",
+  "bid": { "bid_id": "…", "amount": 107500000, "bidder_id": "bdr_cw", "bidder_name": "CW.", "bidder_type": "floor", "created_at": "…" },
+  "current_price": 107500000,
+  "min_next_bid": 107750000
+}
+```
+Dikirim ke semua peserta, termasuk untuk bid milik sendiri.
+
+### `bid_accepted` / `bid_rejected` (khusus pengirim)
+```json
+{ "type": "bid_accepted", "server_time": "…", "request_id": "1733640005123456-1", "bid_id": "bid-AUC-MM4-001-4" }
+```
+```json
+{ "type": "bid_rejected", "server_time": "…", "request_id": "1733640005123456-1",
+  "reason": "bid_too_low", "message": "Penawaran minimal Rp107.750.000.", "min_next_bid": 107750000 }
+```
+
+| `reason` | Arti |
+|---|---|
+| `bid_too_low` | Di bawah `min_next_bid` (sudah disalip) |
+| `auction_ended` | Lelang sudah berakhir |
+| `not_eligible` | User tidak boleh menawar (belum KYC / belum beli NPL) |
+| `rate_limited` | Terlalu cepat (< 1 detik dari tawaran sebelumnya) |
+
+### `viewer_count`
+```json
+{ "type": "viewer_count", "seq": 14, "server_time": "…", "count": 33 }
+```
+
+### `ending_soon`
+```json
+{ "type": "ending_soon", "seq": 15, "server_time": "…", "ends_at": "2026-12-08T13:41:50+07:00" }
+```
+
+### `auction_ended`
+```json
+{ "type": "auction_ended", "seq": 16, "server_time": "…", "winning_bid": { "bid_id": "…", "amount": 108000000, "bidder_id": "bdr_usr_verified", "bidder_name": "ANDA", "bidder_type": "online", "created_at": "…" } }
+```
+`winning_bid` `null` bila tidak ada penawaran.
+
+### `error`
+```json
+{ "type": "error", "code": "unauthorized", "message": "Sesi berakhir, silakan masuk kembali." }
+```
+`code`: `unauthorized`, `channel_not_found`.
+
+### `pong`
+Balasan `ping`; tidak diteruskan ke fitur.
+
+## Client → Server
+
+| Pesan | Keterangan |
+|---|---|
+| `{"type":"place_bid","request_id":"…","amount":107750000}` | `request_id` unik per tawaran; dibalas `bid_accepted` / `bid_rejected` dengan `request_id` sama |
+| `{"type":"resync"}` | Minta `snapshot` ulang |
+| `{"type":"ping"}` | Heartbeat |
+
+## Perilaku Aplikasi
+- Tombol "Tawar {min_next_bid}" aktif hanya saat room `live` / `ending_soon`, koneksi tersambung, dan tidak sedang menunggu balasan tawaran.
+- Setelah menawar, tombol loading sampai `bid_accepted` / `bid_rejected`. Tanpa balasan 10 detik, atau koneksi putus saat menunggu → toast "Periksa riwayat penawaran sebelum menawar lagi" (tawaran mungkin sudah masuk).
+- `bid_rejected` → toast berisi `message`; `min_next_bid` diperbarui.
+- Chip koneksi di app bar: Menghubungkan… / Terhubung / Menghubungkan ulang… / Terputus / Berakhir.
+- Banner hitung mundur saat `ending_soon`, dihitung dari `ends_at` dengan koreksi jam server.
+- `error` → pesan merah di halaman, tombol "Tidak Dapat Menawar".
+
+## Mock (`AppConfig.useMock`)
+- `MockSocketService` (core) + room `LiveAuctionMockSocket` (fitur), didaftarkan di `lib/app/di/mock_module.dart`.
+- Room tersedia untuk lelang yang sedang berlangsung di mock lelang: `AUC-MM4-001`, `AUC-MM4-002`, `AUC-MM2-001` (id lain tetap bisa dibuka dengan data generik).
+- Lelang berlangsung 105 detik; `ending_soon` 15 detik sebelum `ends_at`.
+- Bidder lain menawar tiap 4–8 detik; setelah user menawar, 70% kemungkinan disalip dalam 2–5 detik.
+- Kenaikan: Rp250.000 (harga ≥ Rp50 juta), Rp50.000 (di bawahnya).
+- Validasi: `bid_too_low`, `auction_ended`, `rate_limited`.
+- Koneksi sengaja diputus sekali 40 detik setelah masuk → reconnect otomatis → `snapshot` baru (pesan selama terputus hilang, `seq` tetap naik).
+- Tanpa token login → `error` `unauthorized`.
+- `bidder_id` user = `bdr_<user_id>` (user_id dibaca dari token mock).

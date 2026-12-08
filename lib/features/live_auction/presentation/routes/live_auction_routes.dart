@@ -8,6 +8,6 @@ final List<RouteBase> liveAuctionRoutes = [
   GoRoute(
     path: AppRoutes.liveAuction,
     name: 'live-auction',
-    builder: (context, state) => const LiveAuctionPage(),
+    builder: (context, state) => LiveAuctionPage(auctionId: state.pathParameters['auctionId']!),
   ),
 ];

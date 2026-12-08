@@ -416,8 +416,7 @@ class _AuctionListCard extends StatelessWidget {
           Material(
             color: isLive ? AppColors.primary500 : AppColors.neutral200,
             child: InkWell(
-              // TODO(api): kirim `auction.id` ke Live Auction bila sudah per lelang.
-              onTap: isLive ? () async => context.push(AppRoutes.liveAuction) : null,
+              onTap: isLive ? () async => context.push(AppRoutes.liveAuctionPath(auction.id)) : null,
               child: SizedBox(
                 width: double.infinity,
                 height: 34,

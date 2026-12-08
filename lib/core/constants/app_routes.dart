@@ -45,7 +45,9 @@ class AppRoutes {
   static const String auctionDetail = '/auction-detail/:auctionId';
 
   static String auctionDetailPath(String auctionId) => '/auction-detail/${Uri.encodeComponent(auctionId)}';
-  static const String liveAuction = '/live-auction';
+  /// Room lelang live. Pakai [liveAuctionPath] untuk navigasi.
+  static const String liveAuction = '/live-auction/:auctionId';
+  static String liveAuctionPath(String auctionId) => '/live-auction/${Uri.encodeComponent(auctionId)}';
   static const String settings = '/settings';
   static const String buyNplDetail = '/buy-npl-detail';
   static const String buyNplConfirmation = '/buy-npl-confirmation';

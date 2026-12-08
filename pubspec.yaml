@@ -28,6 +28,7 @@ dependencies:
   dio: ^5.4.3
   retrofit: ^4.10.0
   connectivity_plus: ^7.3.2
+  web_socket_channel: ^3.0.3
 
   # Serialization
   freezed_annotation: ^3.1.0
