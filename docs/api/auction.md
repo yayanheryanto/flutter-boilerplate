@@ -10,7 +10,9 @@ Dashboard ── tap Mobil ──▶ /auction-list?product_id=MM4 ──GET /auc
           ── tap Motor ──▶ /auction-list?product_id=MM2 ──GET /auctions?product_id=MM2──▶ daftar lelang motor
           ── Jadwal Lelang ──GET /auctions?product_id=all&page=1&per_page=5──▶ 5 kartu terdekat
                          ── Lihat Semua ──▶ /auction-list?product_id=all ──GET /auctions?product_id=all──▶ semua kategori
-Ikut Lelang ── pilih Mobil/Motor ──GET /auctions?product_id=…──▶ dibagi Sedang Berlangsung (live) / Akan Datang (upcoming)
+Ikut Lelang ── pilih Mobil/Motor ──GET /auctions?product_id=…&status=live&per_page=5──▶ Sedang Berlangsung
+                                 ──GET /auctions?product_id=…&status=upcoming&per_page=5──▶ Akan Datang
+            ── Lihat Semua (bila has_more) ──▶ /auction-list?product_id=…&status=live|upcoming
             ── Elektronik ──▶ halaman "Fitur ini belum tersedia"
 tap kartu (daftar / Ikut Lelang) ──▶ /auction-detail/{auction_id} ──GET /auctions/{auction_id}──▶ detail lelang
 tombol Ikut Lelang (kartu live / detail live) ──▶ /live-auction
@@ -47,7 +49,7 @@ dengan pencarian/filter → "Tidak ada lelang yang cocok…".
 | `product_id` | Tidak | `MM4` mobil, `MM2` motor; `all` / kosong = semua |
 | `status` | Tidak | `live` / `upcoming`; kosong = keduanya |
 | `page` | Tidak | Halaman, mulai `1` (default `1`) |
-| `per_page` | Tidak | Item per halaman (default `10`, maks. `50`). Jadwal Lelang `5`; daftar lelang `10`; Ikut Lelang `50` |
+| `per_page` | Tidak | Item per halaman (default `10`, maks. `50`). Jadwal Lelang `5`; daftar lelang `10`; Ikut Lelang `5` per section |
 | `q` | Tidak | Cari di nama unit / lokasi |
 | `sort` | Tidak | `newest` / `lowest_price` / `highest_price`; kosong = `start_at` terdekat |
 | `min_price` / `max_price` | Tidak | Rentang harga (Rupiah) |
@@ -59,7 +61,9 @@ Urutan default response: `start_at` terdekat dulu (yang berlangsung di atas).
 
 Hanya mengirim lelang yang **akan datang** atau **sedang berlangsung** (sama
 seperti Ikut Lelang); lelang yang sudah selesai tidak dikirim. Ikut Lelang
-memanggil sekali tanpa `status` lalu membaginya di aplikasi (urut `start_at`).
+memanggil dua kali paralel (`status=live` & `status=upcoming`, `per_page=5`);
+"Lihat Semua" muncul di section yang `has_more` dan membuka daftar lelang
+dengan filter `status` tersebut (10 per halaman + infinite scroll).
 Response kosong → aplikasi menampilkan ilustrasi
 "Belum ada lelang saat ini" (berbeda dengan hasil pencarian/filter kosong).
 

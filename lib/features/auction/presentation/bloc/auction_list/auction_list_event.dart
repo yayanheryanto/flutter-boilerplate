@@ -9,9 +9,12 @@ abstract class AuctionListEvent extends Equatable {
 class AuctionListStarted extends AuctionListEvent {
   /// `MM4` mobil, `MM2` motor; `all` / `null` semua.
   final String? productId;
-  const AuctionListStarted({this.productId});
+
+  /// `live` / `upcoming`; `null` = keduanya.
+  final String? status;
+  const AuctionListStarted({this.productId, this.status});
   @override
-  List<Object?> get props => [productId];
+  List<Object?> get props => [productId, status];
 }
 
 /// Pull-to-refresh: muat ulang halaman 1 dengan pencarian/urutan/filter aktif.

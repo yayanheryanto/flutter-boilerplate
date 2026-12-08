@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
+import 'package:emas/features/auction/domain/entities/auction_status.dart';
 
 /// Urutan daftar lelang (query `sort`); `null` = default server (jadwal terdekat).
 enum AuctionListSort {
@@ -25,6 +26,9 @@ class AuctionListParams extends Equatable {
   final int? minPrice;
   final int? maxPrice;
 
+  /// Hanya `live` / `upcoming`; `null` = keduanya.
+  final AuctionStatus? status;
+
   const AuctionListParams({
     this.productId,
     this.page = 1,
@@ -33,10 +37,11 @@ class AuctionListParams extends Equatable {
     this.sort,
     this.minPrice,
     this.maxPrice,
+    this.status,
   });
 
   @override
-  List<Object?> get props => [productId, page, perPage, query, sort, minPrice, maxPrice];
+  List<Object?> get props => [productId, page, perPage, query, sort, minPrice, maxPrice, status];
 }
 
 /// Satu halaman hasil `GET /auctions`.

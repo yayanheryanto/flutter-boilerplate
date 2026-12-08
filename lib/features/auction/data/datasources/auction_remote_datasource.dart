@@ -23,6 +23,7 @@ abstract class AuctionRemoteDataSource {
     @Query('sort') String? sort,
     @Query('min_price') int? minPrice,
     @Query('max_price') int? maxPrice,
+    @Query('status') String? status,
   });
 
   @GET(AuctionEndpoints.auctionDetail)

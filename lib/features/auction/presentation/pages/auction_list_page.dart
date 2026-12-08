@@ -29,7 +29,10 @@ class AuctionListPage extends StatefulWidget {
   /// Jenis produk dari dashboard: `MM4` mobil, `MM2` motor; `null` semua.
   final String? productId;
 
-  const AuctionListPage({super.key, this.productId});
+  /// `live` / `upcoming` dari "Lihat Semua" di Ikut Lelang; `null` = keduanya.
+  final String? status;
+
+  const AuctionListPage({super.key, this.productId, this.status});
 
   @override
   State<AuctionListPage> createState() => _AuctionListPageState();
@@ -94,7 +97,7 @@ class _AuctionListPageState extends State<AuctionListPage> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<AuctionListBloc>()..add(AuctionListStarted(productId: widget.productId)),
+      create: (_) => getIt<AuctionListBloc>()..add(AuctionListStarted(productId: widget.productId, status: widget.status)),
       child: BlocBuilder<AuctionListBloc, AuctionListState>(
         builder: (context, state) {
           return AppScaffoldWrapper(

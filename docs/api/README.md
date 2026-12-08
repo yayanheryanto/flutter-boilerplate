@@ -30,4 +30,4 @@ Response:
 |---|---|
 | `GET /articles` | Dashboard `per_page=5`; halaman semua artikel `per_page=10` + infinite scroll ([article.md](article.md)) |
 | `GET /notifications` | `per_page=10` + infinite scroll; badge lonceng `per_page=1` (hanya `unread_count`) ([notification.md](notification.md)) |
-| `GET /auctions` | Jadwal Lelang `per_page=5`; daftar lelang `per_page=10` + infinite scroll; Ikut Lelang `per_page=50` ([auction.md](auction.md)) |
+| `GET /auctions` | Jadwal Lelang `per_page=5`; daftar lelang `per_page=10` + infinite scroll; Ikut Lelang `per_page=5` per status + Lihat Semua ([auction.md](auction.md)) |

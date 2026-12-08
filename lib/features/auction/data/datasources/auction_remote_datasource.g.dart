@@ -29,6 +29,7 @@ class _AuctionRemoteDataSource implements AuctionRemoteDataSource {
     String? sort,
     int? minPrice,
     int? maxPrice,
+    String? status,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
@@ -39,6 +40,7 @@ class _AuctionRemoteDataSource implements AuctionRemoteDataSource {
       r'sort': sort,
       r'min_price': minPrice,
       r'max_price': maxPrice,
+      r'status': status,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};

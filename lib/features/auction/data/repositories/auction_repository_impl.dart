@@ -30,6 +30,7 @@ class AuctionRepositoryImpl implements AuctionRepository {
           sort: params.sort?.apiValue,
           minPrice: params.minPrice,
           maxPrice: params.maxPrice,
+          status: params.status?.name,
         );
         return model.toEntity();
       });

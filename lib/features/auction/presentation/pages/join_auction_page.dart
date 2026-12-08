@@ -55,6 +55,12 @@ AuctionCategory _categoryOf(AuctionListItem auction) =>
 class JoinAuctionPage extends StatelessWidget {
   const JoinAuctionPage({super.key});
 
+  /// "Lihat Semua" → daftar lelang kategori ini dengan status [status].
+  static void _seeAll(BuildContext context, JoinAuctionState state, String status) {
+    final productId = JoinAuctionCubit.productIds[state.selectedCategory];
+    unawaited(context.push(AppRoutes.auctionListPath(productId: productId, status: status)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -115,6 +121,7 @@ class JoinAuctionPage extends StatelessWidget {
                       loading: state.status == JoinAuctionStatus.loading,
                       auctions: state.live,
                       emptyText: 'Belum ada lelang yang sedang berlangsung.',
+                      onSeeAll: state.liveHasMore ? () => _seeAll(context, state, 'live') : null,
                     ),
                     const AppSpacer.sm(),
                     _AuctionSection(
@@ -122,6 +129,7 @@ class JoinAuctionPage extends StatelessWidget {
                       loading: state.status == JoinAuctionStatus.loading,
                       auctions: state.upcoming,
                       emptyText: 'Belum ada jadwal lelang berikutnya.',
+                      onSeeAll: state.upcomingHasMore ? () => _seeAll(context, state, 'upcoming') : null,
                     ),
                   ],
                   const AppSpacer.lg(),
@@ -143,11 +151,15 @@ class _AuctionSection extends StatelessWidget {
   final List<AuctionListItem> auctions;
   final String emptyText;
 
+  /// "Lihat Semua" di kanan judul; `null` = disembunyikan (tidak ada data lain).
+  final VoidCallback? onSeeAll;
+
   const _AuctionSection({
     required this.title,
     required this.loading,
     required this.auctions,
     required this.emptyText,
+    this.onSeeAll,
   });
 
   @override
@@ -157,7 +169,25 @@ class _AuctionSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppText(title, variant: AppTextVariant.titleSmall, fontWeight: FontWeight.w600),
+          Row(
+            children: [
+              Expanded(child: AppText(title, variant: AppTextVariant.titleSmall, fontWeight: FontWeight.w600)),
+              if (onSeeAll != null && !loading)
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onSeeAll,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 4),
+                    child: AppText(
+                      'Lihat Semua',
+                      variant: AppTextVariant.bodySmall,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.info500,
+                    ),
+                  ),
+                ),
+            ],
+          ),
           const AppSpacer.md(),
           if (loading)
             for (var i = 0; i < 2; i++)

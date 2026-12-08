@@ -32,9 +32,15 @@ class AppRoutes {
   static const String joinAuction = '/join-auction';
   static const String auctionList = '/auction-list';
 
-  /// Daftar lelang per jenis produk: `MM4` mobil, `MM2` motor.
-  static String auctionListPath({String? productId}) =>
-      productId == null ? auctionList : '$auctionList?product_id=${Uri.encodeQueryComponent(productId)}';
+  /// Daftar lelang per jenis produk (`MM4` mobil, `MM2` motor, `all`) dan
+  /// opsional per status (`live` / `upcoming`, dari "Lihat Semua" Ikut Lelang).
+  static String auctionListPath({String? productId, String? status}) => Uri(
+        path: auctionList,
+        queryParameters: {
+          if (productId != null) 'product_id': productId,
+          if (status != null) 'status': status,
+        },
+      ).toString().replaceFirst(RegExp(r'\?$'), '');
   /// Detail lelang. Pakai [auctionDetailPath] untuk navigasi.
   static const String auctionDetail = '/auction-detail/:auctionId';
 

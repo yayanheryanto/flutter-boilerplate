@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_query.dart';
+import 'package:emas/features/auction/domain/entities/auction_status.dart';
 import 'package:emas/features/auction/domain/usecases/get_auction_list_usecase.dart';
 
 export 'package:emas/features/auction/domain/entities/auction_list_query.dart' show AuctionListSort;
@@ -19,6 +20,7 @@ class AuctionListBloc extends Bloc<AuctionListEvent, AuctionListState> {
 
   final GetAuctionListUseCase _getAuctionList;
   String? _productId;
+  AuctionStatus? _status;
 
   /// Penanda permintaan halaman 1 terakhir; respons lama diabaikan.
   int _requestId = 0;
@@ -34,6 +36,11 @@ class AuctionListBloc extends Bloc<AuctionListEvent, AuctionListState> {
 
   Future<void> _onStarted(AuctionListStarted event, Emitter<AuctionListState> emit) async {
     _productId = event.productId;
+    _status = switch (event.status) {
+      'live' => AuctionStatus.live,
+      'upcoming' => AuctionStatus.upcoming,
+      _ => null,
+    };
     await _loadFirstPage(emit, state, showSkeleton: true);
   }
 
@@ -63,6 +70,7 @@ class AuctionListBloc extends Bloc<AuctionListEvent, AuctionListState> {
         sort: s.sort,
         minPrice: s.minimumPrice,
         maxPrice: s.maximumPrice,
+        status: _status,
       );
 
   Future<void> _loadFirstPage(
