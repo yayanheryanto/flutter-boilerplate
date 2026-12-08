@@ -35,7 +35,7 @@ class AuctionDetailPage extends StatelessWidget {
       },
       child: AppScaffoldWrapper(
         backgroundColor: AppColors.white,
-        appBar: const AppPageBar(title: 'Live Auction'),
+        appBar: const AppPageBar(title: 'Ikut Lelangg'),
         body: BlocBuilder<AuctionDetailCubit, AuctionDetailState>(
           builder: (context, state) => switch (state) {
             AuctionDetailLoading() => const _DetailSkeleton(),
