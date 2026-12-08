@@ -409,8 +409,16 @@ class _KtpPhotoField extends StatelessWidget {
 
   const _KtpPhotoField({this.photoUrl});
 
+  /// Buka foto KTP layar penuh (bisa di-zoom). Tanpa foto → tidak bisa dibuka.
+  VoidCallback? _viewPhoto(BuildContext context) {
+    final url = photoUrl;
+    if (url == null || url.isEmpty) return null;
+    return () => unawaited(AppPhotoViewer.show(context, src: url, title: 'Foto KTP'));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final onView = _viewPhoto(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -430,16 +438,19 @@ class _KtpPhotoField extends StatelessWidget {
           ),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: SizedBox(
-                  width: 200,
-                  height: 120,
-                  child: AppImage(
-                    src: photoUrl ?? Images.placeholderIdCard,
+              GestureDetector(
+                onTap: onView,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  child: SizedBox(
                     width: 200,
                     height: 120,
-                    errorWidget: AppImage(src: Images.placeholderIdCard, width: 200, height: 120),
+                    child: AppImage(
+                      src: photoUrl ?? Images.placeholderIdCard,
+                      width: 200,
+                      height: 120,
+                      errorWidget: AppImage(src: Images.placeholderIdCard, width: 200, height: 120),
+                    ),
                   ),
                 ),
               ),
@@ -448,18 +459,16 @@ class _KtpPhotoField extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
-                    onPressed: () {
-                      // TODO: buka preview foto KTP
-                    },
-                    icon: const Icon(
-                      Icons.search_off_outlined,
+                    onPressed: onView,
+                    icon: Icon(
+                      Icons.zoom_in_rounded,
                       size: 16,
-                      color: AppColors.blue200,
+                      color: onView == null ? AppColors.neutral400 : AppColors.blue200,
                     ),
-                    label: const AppText(
+                    label: AppText(
                       'Lihat Foto',
                       variant: AppTextVariant.labelMedium,
-                      color: AppColors.blue200,
+                      color: onView == null ? AppColors.neutral400 : AppColors.blue200,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

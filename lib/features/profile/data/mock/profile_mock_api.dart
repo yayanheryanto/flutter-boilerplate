@@ -14,6 +14,9 @@ import 'package:emas/features/profile/data/datasources/profile_endpoints.dart';
 ///   `account_status` suspended (menu lelang diblok)
 /// - tanpa token → 401
 class ProfileMockApi {
+  /// Contoh foto KTP (rasio kartu) untuk "Lihat Foto" di Pengaturan Profil.
+  static const ktpPhotoUrl = 'https://picsum.photos/seed/emas-ktp/856/540';
+
   static const Map<String, dynamic> verifiedProfile = {
     'user_id': 'usr_verified',
     'name': 'John Doe',
@@ -23,7 +26,7 @@ class ProfileMockApi {
     'kyc_status': 'verified',
     'registered_as': 'personal',
     'ktp': {
-      'photo_url': null,
+      'photo_url': ktpPhotoUrl,
       'id': '3174015503950001',
       'name': 'JOHN DOE',
       'gender': 'LAKI-LAKI',
@@ -101,7 +104,7 @@ class ProfileMockApi {
         'ktp': kyc == null
             ? null
             : {
-                'photo_url': null,
+                'photo_url': ktpPhotoUrl,
                 for (final k in ['id', 'name', 'gender', 'pob', 'dob', 'work', 'nationality']) k: kyc[k],
               },
         'address': kyc == null
