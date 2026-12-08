@@ -55,6 +55,12 @@ class _AuctionListPageState extends State<AuctionListPage> {
     _searchDebounce = Timer(_searchDelay, () => bloc.add(AuctionListSearchChanged(value)));
   }
 
+  /// Ikon × : batalkan debounce dan langsung kembali ke daftar tanpa pencarian.
+  void _clearSearch(BuildContext context) {
+    _searchDebounce?.cancel();
+    context.read<AuctionListBloc>().add(const AuctionListSearchChanged(''));
+  }
+
   /// Pull-to-refresh: selesai saat bloc tidak lagi memuat ulang.
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<AuctionListBloc>()..add(const AuctionListRefreshed());
@@ -96,6 +102,7 @@ class _AuctionListPageState extends State<AuctionListPage> {
             appBar: _SearchAppBar(
               controller: _searchController,
               onChanged: (value) => _onSearchChanged(context, value),
+              onClear: () => _clearSearch(context),
               onBack: () => context.popOrGo(),
             ),
             body: Column(
@@ -469,9 +476,15 @@ class _SheetActions extends StatelessWidget {
 class _SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
   final VoidCallback onBack;
 
-  const _SearchAppBar({required this.controller, required this.onChanged, required this.onBack});
+  const _SearchAppBar({
+    required this.controller,
+    required this.onChanged,
+    required this.onClear,
+    required this.onBack,
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -493,7 +506,7 @@ class _SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(right: AppSpacings.md),
-              child: _SearchBox(controller: controller, onChanged: onChanged),
+              child: _SearchBox(controller: controller, onChanged: onChanged, onClear: onClear),
             ),
           ),
         ],
@@ -503,11 +516,13 @@ class _SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 /// Kolom cari sesuai desain: putih, border abu tipis, radius 8, tinggi 40.
+/// Ikon × muncul setelah ada teks → hapus teks & reset pencarian.
 class _SearchBox extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
 
-  const _SearchBox({required this.controller, required this.onChanged});
+  const _SearchBox({required this.controller, required this.onChanged, required this.onClear});
 
   static OutlineInputBorder _border(Color color) => OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -528,6 +543,20 @@ class _SearchBox extends StatelessWidget {
           hintStyle: const TextStyle(fontSize: 14, color: AppColors.neutral400),
           prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.neutral400),
           prefixIconConstraints: const BoxConstraints(minWidth: 40),
+          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, _) => value.text.isEmpty
+                ? const SizedBox.shrink()
+                : IconButton(
+                    tooltip: 'Hapus pencarian',
+                    icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.neutral500),
+                    onPressed: () {
+                      controller.clear();
+                      onClear();
+                    },
+                  ),
+          ),
+          suffixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 40),
           filled: true,
           fillColor: AppColors.white,
           isDense: true,
@@ -790,13 +819,25 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacings.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.search_off_rounded, size: 56, color: AppColors.neutral300),
-          AppSpacer.sm(),
-          AppText('Tidak ada lelang yang cocok dengan pencarian atau filter', color: AppColors.textSecondary, textAlign: TextAlign.center),
+          AppSpacer.md(),
+          AppText(
+            'Lelang tidak ditemukan',
+            variant: AppTextVariant.titleSmall,
+            fontWeight: FontWeight.w600,
+            textAlign: TextAlign.center,
+          ),
+          AppSpacer.xs(),
+          AppText(
+            'Coba kata kunci lain atau ubah filter.',
+            color: AppColors.textSecondary,
+            textAlign: TextAlign.center,
+          ),
         ],
       ),
     );
