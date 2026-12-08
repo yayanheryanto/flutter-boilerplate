@@ -166,6 +166,8 @@ class _LiveAuctionViewState extends State<_LiveAuctionView> with WidgetsBindingO
                               if (state.isLive) const LiveBadge(),
                             ],
                           ),
+                          const SizedBox(height: AppSpacings.xs),
+                          _IncrementInfo(state: state),
                           const SizedBox(height: AppSpacings.sm),
                           state.status == LiveAuctionStatus.connecting ? const _BidTableSkeleton() : _BidTable(bids: state.bids),
                           if (state.status == LiveAuctionStatus.endingSoon && state.endsAt != null) ...[
@@ -769,12 +771,43 @@ class _BidTableSkeleton extends StatelessWidget {
 
 // ─── Bid table ────────────────────────────────────────────────────────────────
 
+/// "Tawar dengan kelipatan Rp500.000 dari nilai top bidder" (`min_increment`).
+class _IncrementInfo extends StatelessWidget {
+  final LiveAuctionState state;
+
+  const _IncrementInfo({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.minIncrement <= 0) return const SkeletonLines(widthFactors: [0.7], fontSize: 12);
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textPrimary);
+    return Text.rich(
+      TextSpan(
+        style: style,
+        children: [
+          const TextSpan(text: 'Tawar dengan kelipatan '),
+          TextSpan(
+            text: CurrencyFormatter.rupiah(state.minIncrement),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const TextSpan(text: ' dari nilai top bidder'),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tabel 5 penawaran teratas: kolom kiri label (COUNT, Floor Bidder,
+/// Online Bidder), kolom kanan nominal + jenis penawar; baris "Your Bid"
+/// diberi latar krem.
 class _BidTable extends StatelessWidget {
   final List<BidEntry> bids;
 
   const _BidTable({
     required this.bids,
   });
+
+  static const _labels = ['COUNT', 'Floor Bidder', 'Online Bidder'];
 
   @override
   Widget build(BuildContext context) {
@@ -785,46 +818,61 @@ class _BidTable extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppColors.neutral200,
-          ),
+          border: Border.all(color: AppColors.neutral200),
         ),
         child: const Center(
-          child: AppText(
-            'Belum ada penawaran',
-            color: AppColors.textPrimary,
-          ),
+          child: AppText('Belum ada penawaran', color: AppColors.textPrimary),
         ),
       );
     }
 
+    final top = bids.take(5).toList();
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.neutral200,
-        ),
+        border: Border.all(color: AppColors.neutral200),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: Column(
-          children: [
-            // Semua bid menggunakan row yang sama
-            ...bids.take(5).toList().asMap().entries.map(
-              (entry) {
-                final index = entry.key;
-                final bid = entry.value;
-
-                return _BidRow(
-                  bid: bid,
-                  isFirst: index == 0,
-                  isLast: index == bids.take(5).length - 1,
-                );
-              },
-            ),
-          ],
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Kolom label (tanpa garis antar baris).
+              Expanded(
+                flex: 2,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final (i, label) in _labels.indexed)
+                        Padding(
+                          padding: EdgeInsets.only(top: i == 0 ? 0 : (i == 1 ? 10 : 6)),
+                          child: AppText(
+                            label,
+                            variant: i == 0 ? AppTextVariant.labelMedium : AppTextVariant.labelSmall,
+                            fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              // Kolom penawaran.
+              Expanded(
+                flex: 5,
+                child: Column(
+                  children: [
+                    for (final (i, bid) in top.indexed)
+                      _BidRow(bid: bid, isFirst: i == 0, isLast: i == top.length - 1),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -845,76 +893,31 @@ class _BidRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isYourBid = bid.type == BidderType.yourBid;
-
     return Container(
       width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       decoration: BoxDecoration(
-        border: !isLast
-            ? const Border(
-                bottom: BorderSide(
-                  color: AppColors.neutral200,
-                ),
-              )
-            : null,
+        color: isYourBid ? const Color(0xFFF8F1E9) : AppColors.white,
+        border: isLast ? null : const Border(bottom: BorderSide(color: AppColors.neutral200)),
       ),
       child: Row(
         children: [
-          // ============================================================
-          // COUNT
-          // Tetap putih, tidak ikut background Your Bid
-          // ============================================================
           Expanded(
-            flex: 2,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 10,
-              ),
-              child: AppText(
-                isFirst ? 'COUNT' : '',
-                variant: AppTextVariant.labelMedium,
-                fontWeight: FontWeight.w700,
-              ),
+            flex: 3,
+            child: AppText(
+              CurrencyFormatter.rupiah(bid.amount),
+              variant: isFirst ? AppTextVariant.titleSmall : AppTextVariant.labelLarge,
+              fontWeight: isFirst ? FontWeight.w800 : FontWeight.w700,
             ),
           ),
-
-          // ============================================================
-          // BID + BIDDER
-          // Background Your Bid hanya di area ini
-          // ============================================================
           Expanded(
-            flex: 5,
-            child: Container(
-              color: isYourBid ? const Color(0xFFF8F1E9) : AppColors.white,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 10,
-              ),
-              child: Row(
-                children: [
-                  // NOMINAL
-                  Expanded(
-                    flex: 3,
-                    child: AppText(
-                      CurrencyFormatter.rupiah(bid.amount),
-                      variant: AppTextVariant.labelLarge,
-                      fontWeight: isFirst ? FontWeight.w800 : FontWeight.w700,
-                    ),
-                  ),
-
-                  // BIDDER
-                  Expanded(
-                    flex: 2,
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: AppText(
-                        isYourBid ? 'Your Bid' : 'Online Bidder',
-                        variant: AppTextVariant.bodySmall,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
+            flex: 2,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: AppText(
+                bid.type.label,
+                variant: AppTextVariant.bodySmall,
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -1003,7 +1006,8 @@ class _BottomCTA extends StatelessWidget {
       LiveAuctionStatus.connecting => 'Menghubungkan…',
       LiveAuctionStatus.error => 'Tidak Dapat Menawar',
       _ when state.connectionStatus != SocketConnectionStatus.connected => 'Menunggu koneksi…',
-      _ => 'Tawar ${CurrencyFormatter.rupiah(state.nextBidAmount)}',
+      // Nominal = top bidder + kelipatan (`min_next_bid`), lihat info di atas tabel.
+      _ => state.lotNumber.isEmpty ? 'Tawar' : 'Tawar Lot ${state.lotNumber}',
     };
 
     return Container(

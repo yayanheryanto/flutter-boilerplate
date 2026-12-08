@@ -45,7 +45,7 @@ Dikirim saat connect, reconnect, dan setelah `resync`.
   "server_time": "2026-12-08T13:40:05+07:00",
   "auction": {
     "auction_id": "AUC-MM4-001",
-    "lot_number": "001",
+    "lot_number": "15",
     "name": "DAIHATSU GRAND MAX BV - 1.3",
     "year": "2021",
     "location": "Mega Finance Fatmawati"
@@ -53,8 +53,8 @@ Dikirim saat connect, reconnect, dan setelah `resync`.
   "status": "live",
   "base_price": 106000000,
   "current_price": 107000000,
-  "min_increment": 250000,
-  "min_next_bid": 107250000,
+  "min_increment": 500000,
+  "min_next_bid": 107500000,
   "viewer_count": 31,
   "ends_at": "2026-12-08T13:41:50+07:00",
   "my_bidder_id": "bdr_usr_verified",
@@ -75,8 +75,8 @@ Dikirim saat connect, reconnect, dan setelah `resync`.
 | Field | Keterangan |
 |---|---|
 | `status` | `live` / `ending_soon` / `ended` |
-| `min_increment` | Kelipatan kenaikan penawaran |
-| `min_next_bid` | Penawaran minimum berikutnya (tombol "Tawar" memakai nilai ini) |
+| `min_increment` | Kelipatan kenaikan penawaran; tampil "Tawar dengan kelipatan Rp500.000 dari nilai top bidder" |
+| `min_next_bid` | Penawaran minimum berikutnya = top bidder + `min_increment`; nominal yang dikirim tombol "Tawar Lot …" |
 | `ends_at` | Waktu berakhir (jam server). Client menghitung mundur dengan koreksi `server_time` − jam HP |
 | `my_bidder_id` | `bidder_id` user yang login (dari token). Bid dengan `bidder_id` ini tampil sebagai **Your Bid** |
 | `bids` | Terbaru di depan (maks. 50) |
@@ -89,7 +89,7 @@ Dikirim saat connect, reconnect, dan setelah `resync`.
   "type": "new_bid", "seq": 13, "server_time": "…",
   "bid": { "bid_id": "…", "amount": 107500000, "bidder_id": "bdr_cw", "bidder_name": "CW.", "bidder_type": "floor", "created_at": "…" },
   "current_price": 107500000,
-  "min_next_bid": 107750000
+  "min_next_bid": 108000000
 }
 ```
 Dikirim ke semua peserta, termasuk untuk bid milik sendiri.
@@ -100,7 +100,7 @@ Dikirim ke semua peserta, termasuk untuk bid milik sendiri.
 ```
 ```json
 { "type": "bid_rejected", "server_time": "…", "request_id": "1733640005123456-1",
-  "reason": "bid_too_low", "message": "Penawaran minimal Rp107.750.000.", "min_next_bid": 107750000 }
+  "reason": "bid_too_low", "message": "Penawaran minimal Rp108.000.000.", "min_next_bid": 108000000 }
 ```
 
 | `reason` | Arti |
@@ -139,13 +139,14 @@ Balasan `ping`; tidak diteruskan ke fitur.
 
 | Pesan | Keterangan |
 |---|---|
-| `{"type":"place_bid","request_id":"…","amount":107750000}` | `request_id` unik per tawaran; dibalas `bid_accepted` / `bid_rejected` dengan `request_id` sama |
+| `{"type":"place_bid","request_id":"…","amount":108000000}` | `request_id` unik per tawaran; dibalas `bid_accepted` / `bid_rejected` dengan `request_id` sama |
 | `{"type":"resync"}` | Minta `snapshot` ulang |
 | `{"type":"ping"}` | Heartbeat |
 
 ## Perilaku Aplikasi
+- Di atas tabel penawaran: "Tawar dengan kelipatan {min_increment} dari nilai top bidder". Tabel 5 penawaran teratas: kolom kiri COUNT · Floor Bidder · Online Bidder, kolom kanan nominal + jenis penawar (Your Bid berlatar krem).
 - Saat halaman dibuka, aplikasi juga memanggil `GET /auctions/{auction_id}` (REST, paralel dengan socket) untuk kartu info: foto utama (tap → layar penuh), spesifikasi ringkas (`No Polisi`, `Kilometer`, `Tanggal STNK` → "Masa Berlaku STNK"; bila tidak ada, 3 spesifikasi pertama) dan grade. Selama dimuat tampil skeleton; gagal → placeholder.
-- Tombol "Tawar {min_next_bid}" aktif hanya saat room `live` / `ending_soon`, koneksi tersambung, dan tidak sedang menunggu balasan tawaran.
+- Tombol "Tawar Lot {lot_number}" (mengirim `min_next_bid`) aktif hanya saat room `live` / `ending_soon`, koneksi tersambung, dan tidak sedang menunggu balasan tawaran.
 - Setelah menawar, tombol loading sampai `bid_accepted` / `bid_rejected`. Tanpa balasan 10 detik, atau koneksi putus saat menunggu → toast "Periksa riwayat penawaran sebelum menawar lagi" (tawaran mungkin sudah masuk).
 - `bid_rejected` → toast berisi `message`; `min_next_bid` diperbarui.
 - Chip koneksi di app bar: Menghubungkan… / Terhubung / Menghubungkan ulang… / Terputus / Berakhir.
@@ -157,7 +158,8 @@ Balasan `ping`; tidak diteruskan ke fitur.
 - Room tersedia untuk lelang yang sedang berlangsung di mock lelang: `AUC-MM4-001`, `AUC-MM4-002`, `AUC-MM2-001` (id lain tetap bisa dibuka dengan data generik).
 - Lelang berlangsung 105 detik; `ending_soon` 15 detik sebelum `ends_at`.
 - Bidder lain menawar tiap 4–8 detik; setelah user menawar, 70% kemungkinan disalip dalam 2–5 detik.
-- Kenaikan: Rp250.000 (harga ≥ Rp50 juta), Rp50.000 (di bawahnya).
+- Kelipatan: Rp500.000 (harga ≥ Rp50 juta), Rp100.000 (di bawahnya).
+- Nomor lot: `AUC-MM4-001` → 15, `AUC-MM4-002` → 16, `AUC-MM2-001` → 8.
 - Validasi: `bid_too_low`, `auction_ended`, `rate_limited`.
 - Koneksi sengaja diputus sekali 40 detik setelah masuk → reconnect otomatis → `snapshot` baru (pesan selama terputus hilang, `seq` tetap naik).
 - Tanpa token login → `error` `unauthorized`.

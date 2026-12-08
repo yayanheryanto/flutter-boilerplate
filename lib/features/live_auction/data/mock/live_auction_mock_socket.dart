@@ -20,21 +20,27 @@ class LiveAuctionMockSocket {
 
 /// Info unit untuk lelang yang sedang berlangsung di mock lelang.
 const _units = {
-  'AUC-MM4-001': (name: 'DAIHATSU GRAND MAX BV - 1.3', year: '2021', price: 106000000, location: 'Mega Finance Fatmawati'),
-  'AUC-MM4-002': (name: 'TOYOTA AVANZA 1.5 G MT', year: '2020', price: 145000000, location: 'Mega Finance Fatmawati'),
-  'AUC-MM2-001': (name: 'HONDA BEAT CBS 2022', year: '2022', price: 12500000, location: 'Mega Finance Fatmawati'),
+  'AUC-MM4-001': (lot: '15', name: 'DAIHATSU GRAND MAX BV - 1.3', year: '2021', price: 106000000, location: 'Mega Finance Fatmawati'),
+  'AUC-MM4-002': (lot: '16', name: 'TOYOTA AVANZA 1.5 G MT', year: '2020', price: 145000000, location: 'Mega Finance Fatmawati'),
+  'AUC-MM2-001': (lot: '8', name: 'HONDA BEAT CBS 2022', year: '2022', price: 12500000, location: 'Mega Finance Fatmawati'),
 };
 
 class _LiveAuctionRoom implements MockSocketRoom {
   _LiveAuctionRoom(this.auctionId, this.client, this._send)
       : _unit = _units[auctionId] ??
-            (name: 'UNIT LELANG $auctionId', year: '-', price: 100000000, location: 'Mega Finance'),
+            (
+              lot: '${int.tryParse(auctionId.split('-').last) ?? 1}',
+              name: 'UNIT LELANG $auctionId',
+              year: '-',
+              price: 100000000,
+              location: 'Mega Finance',
+            ),
         _bidderId = 'bdr_${client.userId}';
 
   final String auctionId;
   final MockSocketClient client;
   final MockSocketEmit _send;
-  final ({String name, String year, int price, String location}) _unit;
+  final ({String lot, String name, String year, int price, String location}) _unit;
   final String _bidderId;
 
   static const _duration = Duration(seconds: 105);
@@ -52,7 +58,8 @@ class _LiveAuctionRoom implements MockSocketRoom {
   final _timers = <Timer>{};
 
   late int _currentPrice = _unit.price;
-  late final int _minIncrement = _unit.price >= 50000000 ? 250000 : 50000;
+  /// Kelipatan tawaran: Rp500.000 (harga ≥ Rp50 juta), Rp100.000 (di bawahnya).
+  late final int _minIncrement = _unit.price >= 50000000 ? 500000 : 100000;
   late DateTime _endsAt;
   int _viewerCount = 30;
   int _seq = 0;
@@ -155,7 +162,7 @@ class _LiveAuctionRoom implements MockSocketRoom {
       'type': 'snapshot',
       'auction': {
         'auction_id': auctionId,
-        'lot_number': auctionId.split('-').last,
+        'lot_number': _unit.lot,
         'name': _unit.name,
         'year': _unit.year,
         'location': _unit.location,
