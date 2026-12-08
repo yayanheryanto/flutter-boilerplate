@@ -45,7 +45,7 @@ Dikirim saat connect, reconnect, dan setelah `resync`.
   "server_time": "2026-12-08T13:40:05+07:00",
   "auction": {
     "auction_id": "AUC-MM4-001",
-    "lot_number": "15",
+    "lot_number": "1",
     "name": "DAIHATSU GRAND MAX BV - 1.3",
     "year": "2021",
     "location": "Mega Finance Fatmawati"
@@ -159,7 +159,7 @@ Balasan `ping`; tidak diteruskan ke fitur.
 - Lelang berlangsung 105 detik; `ending_soon` 15 detik sebelum `ends_at`.
 - Bidder lain menawar tiap 4–8 detik; setelah user menawar, 70% kemungkinan disalip dalam 2–5 detik.
 - Kelipatan: Rp500.000 (harga ≥ Rp50 juta), Rp100.000 (di bawahnya).
-- Nomor lot: `AUC-MM4-001` → 15, `AUC-MM4-002` → 16, `AUC-MM2-001` → 8.
+- Nomor lot = angka di akhir `auction_id` (`AUC-MM4-001` → Lot 1, `AUC-MM4-012` → Lot 12).
 - Validasi: `bid_too_low`, `auction_ended`, `rate_limited`.
 - Koneksi sengaja diputus sekali 40 detik setelah masuk → reconnect otomatis → `snapshot` baru (pesan selama terputus hilang, `seq` tetap naik).
 - Tanpa token login → `error` `unauthorized`.

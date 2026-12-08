@@ -20,27 +20,21 @@ class LiveAuctionMockSocket {
 
 /// Info unit untuk lelang yang sedang berlangsung di mock lelang.
 const _units = {
-  'AUC-MM4-001': (lot: '15', name: 'DAIHATSU GRAND MAX BV - 1.3', year: '2021', price: 106000000, location: 'Mega Finance Fatmawati'),
-  'AUC-MM4-002': (lot: '16', name: 'TOYOTA AVANZA 1.5 G MT', year: '2020', price: 145000000, location: 'Mega Finance Fatmawati'),
-  'AUC-MM2-001': (lot: '8', name: 'HONDA BEAT CBS 2022', year: '2022', price: 12500000, location: 'Mega Finance Fatmawati'),
+  'AUC-MM4-001': (name: 'DAIHATSU GRAND MAX BV - 1.3', year: '2021', price: 106000000, location: 'Mega Finance Fatmawati'),
+  'AUC-MM4-002': (name: 'TOYOTA AVANZA 1.5 G MT', year: '2020', price: 145000000, location: 'Mega Finance Fatmawati'),
+  'AUC-MM2-001': (name: 'HONDA BEAT CBS 2022', year: '2022', price: 12500000, location: 'Mega Finance Fatmawati'),
 };
 
 class _LiveAuctionRoom implements MockSocketRoom {
   _LiveAuctionRoom(this.auctionId, this.client, this._send)
       : _unit = _units[auctionId] ??
-            (
-              lot: '${int.tryParse(auctionId.split('-').last) ?? 1}',
-              name: 'UNIT LELANG $auctionId',
-              year: '-',
-              price: 100000000,
-              location: 'Mega Finance',
-            ),
+            (name: 'UNIT LELANG $auctionId', year: '-', price: 100000000, location: 'Mega Finance'),
         _bidderId = 'bdr_${client.userId}';
 
   final String auctionId;
   final MockSocketClient client;
   final MockSocketEmit _send;
-  final ({String lot, String name, String year, int price, String location}) _unit;
+  final ({String name, String year, int price, String location}) _unit;
   final String _bidderId;
 
   static const _duration = Duration(seconds: 105);
@@ -67,6 +61,12 @@ class _LiveAuctionRoom implements MockSocketRoom {
   DateTime? _lastOwnBidAt;
   String _status = 'live';
   bool _stopped = false;
+
+  /// Nomor lot = angka di akhir `auction_id` (`AUC-MM4-007` → `7`).
+  String get _lotNumber {
+    final digits = RegExp(r'(\d+)$').firstMatch(auctionId)?.group(1);
+    return digits == null ? auctionId : '${int.parse(digits)}';
+  }
 
   int get _minNextBid => _bids.isEmpty ? _currentPrice : _currentPrice + _minIncrement;
 
@@ -162,7 +162,7 @@ class _LiveAuctionRoom implements MockSocketRoom {
       'type': 'snapshot',
       'auction': {
         'auction_id': auctionId,
-        'lot_number': _unit.lot,
+        'lot_number': _lotNumber,
         'name': _unit.name,
         'year': _unit.year,
         'location': _unit.location,
