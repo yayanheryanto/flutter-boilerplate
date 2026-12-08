@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import 'package:emas/core/network/models/pagination_model.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/features/auction/domain/entities/auction_status.dart';
 
@@ -49,6 +50,24 @@ class AuctionListItemModel {
       status: AuctionStatus.parse(json['status']),
       imageUrl: image.isEmpty ? null : image,
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+    );
+  }
+}
+
+/// `response` dari `GET /auctions?page=&per_page=`:
+/// `{ "items": [...], "pagination": { "page": 1, "per_page": 50, "total": 11, "has_more": false } }`.
+class AuctionListModel {
+  final List<AuctionListItemModel> items;
+  final PaginationModel pagination;
+
+  const AuctionListModel({required this.items, required this.pagination});
+
+  factory AuctionListModel.fromJson(Map<String, dynamic> json) {
+    final raw = (json['items'] as List<dynamic>?) ?? const [];
+    final items = raw.map((e) => AuctionListItemModel.fromJson(e as Map<String, dynamic>)).toList();
+    return AuctionListModel(
+      items: items,
+      pagination: PaginationModel.fromJson(json['pagination'], itemCount: items.length),
     );
   }
 }

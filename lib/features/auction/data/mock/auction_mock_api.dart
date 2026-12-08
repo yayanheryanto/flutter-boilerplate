@@ -1,15 +1,17 @@
 import 'package:emas/core/network/mock/mock_api.dart';
+import 'package:emas/core/network/models/pagination_model.dart';
 import 'package:emas/features/auction/data/datasources/auction_endpoints.dart';
 
 /// Mock lelang (satu lelang = satu unit).
 ///
-/// `GET /auctions?product_id=&status=&limit=` — dipakai daftar dari dashboard,
-/// Jadwal Lelang (`product_id=all&limit=5`) dan tab Ikut Lelang:
+/// `GET /auctions?product_id=&status=&page=&per_page=` — dipakai daftar dari
+/// dashboard & Ikut Lelang (`per_page=50`) dan Jadwal Lelang (`product_id=all&per_page=5`):
+/// - response `{items, pagination}`; `per_page` default 10, maks. 50
 /// - urut `start_at` terdekat; `product_id=all` / kosong = semua kategori
 /// - hanya lelang akan datang / sedang berlangsung (yang selesai tidak dikirim)
 /// - `MM4` → 6 mobil (2 berlangsung), `MM2` → 5 motor (1 berlangsung;
 ///   AUC-MM2-006 sudah selesai)
-/// - `status=live|upcoming` opsional; tanpa `product_id` → semua;
+/// - `status=live|upcoming` opsional; `product_id=all` / kosong → semua;
 ///   `product_id` lain → `[]` ("Belum ada lelang saat ini")
 /// - jadwal sebagian lelang relatif terhadap sekarang agar status masuk akal
 ///
@@ -637,7 +639,8 @@ class AuctionMockApi {
   MockResponse _list(MockRequest req) {
     var productId = req.query['product_id']?.toString().trim() ?? '';
     if (productId == 'all') productId = '';
-    final limit = int.tryParse(req.query['limit']?.toString() ?? '');
+    final page = (int.tryParse(req.query['page']?.toString() ?? '') ?? 1).clamp(1, 1 << 20);
+    final perPage = (int.tryParse(req.query['per_page']?.toString() ?? '') ?? 10).clamp(1, 50);
     final statusFilter = req.query['status']?.toString().trim() ?? '';
     final now = DateTime.now();
     final items = <Map<String, dynamic>>[];
@@ -664,7 +667,13 @@ class AuctionMockApi {
     }
     // Jadwal terdekat dulu (yang berlangsung otomatis di atas).
     items.sort((a, b) => (a['start_at'] as String).compareTo(b['start_at'] as String));
-    return MockResponse.ok(limit == null ? items : items.take(limit).toList(), delay: _delay);
+    return MockResponse.ok(
+      {
+        'items': items.skip((page - 1) * perPage).take(perPage).toList(),
+        'pagination': PaginationModel.toJsonFor(page: page, perPage: perPage, total: items.length),
+      },
+      delay: _delay,
+    );
   }
 
   MockResponse _detail(MockRequest req) {

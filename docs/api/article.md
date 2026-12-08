@@ -56,10 +56,7 @@ Respons `200` — urut dari yang terbaru, **tanpa** `content`:
         "read_minutes": 5
       }
     ],
-    "page": 1,
-    "per_page": 10,
-    "total": 25,
-    "has_more": true
+    "pagination": { "page": 1, "per_page": 10, "total": 25, "has_more": true }
   }
 }
 ```
@@ -71,9 +68,9 @@ Respons `200` — urut dari yang terbaru, **tanpa** `content`:
 | `published_at` | ISO 8601 → "28 November 2026" |
 | `read_minutes` | → "baca 5 menit" |
 | `summary` | Ringkasan (belum ditampilkan di kartu) |
-| `page` / `per_page` | Halaman & ukuran halaman yang dikembalikan |
-| `total` | Jumlah semua artikel |
-| `has_more` | Masih ada halaman berikutnya (aplikasi berhenti memuat bila `false`) |
+| `pagination.page` / `pagination.per_page` | Halaman & ukuran halaman yang dikembalikan |
+| `pagination.total` | Jumlah semua artikel |
+| `pagination.has_more` | Masih ada halaman berikutnya (aplikasi berhenti memuat bila `false`) |
 
 ## `GET /articles/{id}`
 

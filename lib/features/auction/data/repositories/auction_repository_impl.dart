@@ -20,10 +20,14 @@ class AuctionRepositoryImpl implements AuctionRepository {
   AuctionRepositoryImpl(this._dataSource, this._remote);
 
   @override
-  Future<Either<AppFailure, List<AuctionListItem>>> getAuctionList({String? productId, int? limit}) =>
+  Future<Either<AppFailure, List<AuctionListItem>>> getAuctionList({
+    String? productId,
+    int page = 1,
+    required int perPage,
+  }) =>
       _guard(() async {
-        final models = await _remote.getAuctions(productId, limit);
-        return models.map((m) => m.toEntity()).toList(growable: false);
+        final model = await _remote.getAuctions(productId, page, perPage);
+        return model.items.map((m) => m.toEntity()).toList(growable: false);
       });
 
   @override

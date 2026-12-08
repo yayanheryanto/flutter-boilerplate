@@ -7,7 +7,7 @@ import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/features/auction/domain/repositories/auction_repository.dart';
 
 /// Jadwal Lelang di dashboard: lelang terdekat dari semua kategori
-/// (`GET /auctions?product_id=all&limit=`); params = jumlah item.
+/// (`GET /auctions?product_id=all&page=1&per_page=`); params = jumlah item.
 @injectable
 class GetAuctionScheduleUseCase extends UseCase<List<AuctionListItem>, int> {
   /// `product_id` untuk semua kategori.
@@ -18,5 +18,5 @@ class GetAuctionScheduleUseCase extends UseCase<List<AuctionListItem>, int> {
 
   @override
   Future<Either<AppFailure, List<AuctionListItem>>> call(int params) =>
-      _repository.getAuctionList(productId: allProducts, limit: params);
+      _repository.getAuctionList(productId: allProducts, perPage: params);
 }

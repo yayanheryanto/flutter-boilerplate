@@ -12,12 +12,13 @@ abstract class AuctionRemoteDataSource {
   factory AuctionRemoteDataSource(Dio dio, {String? baseUrl}) = _AuctionRemoteDataSource;
 
   /// [productId] menyaring jenis produk (`MM4` mobil, `MM2` motor, `all` / `null`
-  /// = semua); [limit] membatasi jumlah item (mis. 5 untuk Jadwal Lelang dashboard).
+  /// = semua); [page] mulai 1, [perPage] item per halaman.
   @GET(AuctionEndpoints.auctions)
-  Future<List<AuctionListItemModel>> getAuctions(
-    @Query('product_id') String? productId, [
-    @Query('limit') int? limit,
-  ]);
+  Future<AuctionListModel> getAuctions(
+    @Query('product_id') String? productId,
+    @Query('page') int page,
+    @Query('per_page') int perPage,
+  );
 
   @GET(AuctionEndpoints.auctionDetail)
   Future<AuctionDetailModel> getAuctionDetail(@Path('auction_id') String auctionId);

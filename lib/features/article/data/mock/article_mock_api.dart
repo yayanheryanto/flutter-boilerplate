@@ -1,10 +1,11 @@
 import 'package:emas/core/network/mock/mock_api.dart';
+import 'package:emas/core/network/models/pagination_model.dart';
 import 'package:emas/features/article/data/datasources/article_endpoints.dart';
 
 /// Backend palsu untuk artikel. Dipakai selama `AppConfig.useMock`.
 ///
 /// - `GET /articles?page=1&per_page=10` → artikel terbaru tanpa `content` (urut
-///   `published_at` terbaru) + `page`, `per_page`, `total`, `has_more`;
+///   `published_at` terbaru) + `pagination` {page, per_page, total, has_more};
 ///   25 artikel (8 lengkap + 17 tambahan untuk mencoba pagination)
 /// - `GET /articles/{id}` → artikel lengkap; id tidak dikenal → 404
 ///   `ARTICLE_NOT_FOUND`
@@ -183,10 +184,7 @@ class ArticleMockApi {
     ];
     return MockResponse.ok({
       'items': items,
-      'page': page,
-      'per_page': perPage,
-      'total': sorted.length,
-      'has_more': page * perPage < sorted.length,
+      'pagination': PaginationModel.toJsonFor(page: page, perPage: perPage, total: sorted.length),
     });
   }
 

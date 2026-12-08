@@ -8,7 +8,7 @@ endpoint yang sama, `GET /auctions`.
 ```
 Dashboard ── tap Mobil ──▶ /auction-list?product_id=MM4 ──GET /auctions?product_id=MM4──▶ daftar lelang mobil
           ── tap Motor ──▶ /auction-list?product_id=MM2 ──GET /auctions?product_id=MM2──▶ daftar lelang motor
-          ── Jadwal Lelang ──GET /auctions?product_id=all&limit=5──▶ 5 kartu terdekat
+          ── Jadwal Lelang ──GET /auctions?product_id=all&page=1&per_page=5──▶ 5 kartu terdekat
                          ── Lihat Semua ──▶ /auction-list?product_id=all ──GET /auctions?product_id=all──▶ semua kategori
 Ikut Lelang ── pilih Mobil/Motor ──GET /auctions?product_id=…──▶ dibagi Sedang Berlangsung (live) / Akan Datang (upcoming)
             ── Elektronik ──▶ halaman "Fitur ini belum tersedia"
@@ -32,8 +32,10 @@ yang sudah dimuat:
 | Terbaru | `created_at` terbaru → terlama |
 | Harga Terendah / Tertinggi | `price` |
 
-Bila nanti memakai pagination, urutan & filter perlu dipindah ke backend
-(mis. `?sort=newest&min_price=&max_price=`).
+Response sudah memakai pagination standar (`page`, `per_page`, `pagination`),
+tapi aplikasi masih memuat satu halaman `per_page=50` karena urutan & filter
+masih di aplikasi. Untuk infinite scroll, urutan & filter perlu dipindah ke
+backend dulu (mis. `?sort=newest&min_price=&max_price=&q=`).
 
 ## `GET /auctions`
 
@@ -41,7 +43,8 @@ Bila nanti memakai pagination, urutan & filter perlu dipindah ke backend
 |---|---|---|
 | `product_id` | Tidak | `MM4` mobil, `MM2` motor; `all` / kosong = semua |
 | `status` | Tidak | `live` / `upcoming`; kosong = keduanya |
-| `limit` | Tidak | Jumlah maksimum item (Jadwal Lelang dashboard: `5`) |
+| `page` | Tidak | Halaman, mulai `1` (default `1`) |
+| `per_page` | Tidak | Item per halaman (default `10`, maks. `50`). Jadwal Lelang `5`; daftar lelang & Ikut Lelang `50` |
 
 Urutan default response: `start_at` terdekat dulu (yang berlangsung di atas).
 
@@ -59,21 +62,24 @@ Response 200:
 ```json
 {
   "reff_no": "23112121044510651700575485295",
-  "response": [
-    {
-      "auction_id": "AUC-MM4-001",
-      "product_id": "MM4",
-      "name": "DAIHATSU GRAND MAX BV - 1.3",
-      "price": 125000000,
-      "location": "Fatmawati",
-      "branch": { "code": "JKS", "name": "Jakarta Selatan" },
-      "start_at": "2026-12-12T10:00:00+07:00",
-      "end_at": "2026-12-12T13:00:00+07:00",
-      "status": "upcoming",
-      "image_url": "https://…",
-      "created_at": "2026-11-28T09:15:00+07:00"
-    }
-  ]
+  "response": {
+    "items": [
+      {
+        "auction_id": "AUC-MM4-001",
+        "product_id": "MM4",
+        "name": "DAIHATSU GRAND MAX BV - 1.3",
+        "price": 125000000,
+        "location": "Fatmawati",
+        "branch": { "code": "JKS", "name": "Jakarta Selatan" },
+        "start_at": "2026-12-12T10:00:00+07:00",
+        "end_at": "2026-12-12T13:00:00+07:00",
+        "status": "upcoming",
+        "image_url": "https://…",
+        "created_at": "2026-11-28T09:15:00+07:00"
+      }
+    ],
+    "pagination": { "page": 1, "per_page": 50, "total": 11, "has_more": false }
+  }
 }
 ```
 
@@ -192,6 +198,6 @@ tidak ditampilkan.
   dikirim di daftar (detailnya tampil "Lelang Selesai").
 - Jadwal sebagian lelang relatif terhadap waktu sekarang (berlangsung = mulai
   1 jam lalu, durasi 3 jam), jadi status selalu sesuai.
-- `product_id=all` / tanpa `product_id` → semua (urut `start_at`); `limit` memotong hasil;
+- `product_id=all` / tanpa `product_id` → semua (urut `start_at`); `page`/`per_page` memotong hasil;
   `product_id` lain → `[]`.
 - Detail tersedia untuk ke-12 lelang; id lain → 404.

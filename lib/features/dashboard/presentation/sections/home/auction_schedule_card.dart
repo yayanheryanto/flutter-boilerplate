@@ -19,7 +19,7 @@ import 'package:emas/shared/widgets/typography/app_text.dart';
 const double _cardHeight = 110;
 
 /// Bagian "Jadwal Lelang" di Beranda: 5 lelang terdekat dari semua kategori
-/// (`GET /auctions?product_id=all&limit=5`). "Lihat Semua" →
+/// (`GET /auctions?product_id=all&page=1&per_page=5`). "Lihat Semua" →
 /// `/auction-list?product_id=all`.
 ///
 /// Butuh [AuctionScheduleCubit] di atasnya (disediakan `DashboardPage`).

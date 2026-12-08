@@ -1,3 +1,4 @@
+import 'package:emas/core/network/models/pagination_model.dart';
 import 'package:emas/features/article/domain/entities/article.dart';
 
 /// Isi `response` endpoint artikel (amplop `{reff_no, response}` sudah dibuka
@@ -80,42 +81,27 @@ class ArticleModel {
 /// Isi `response` dari `GET ArticleEndpoints.list`:
 /// `{ "items": [ {…artikel tanpa content…}, … ] }`.
 /// `response` dari `GET /articles?page=&per_page=`:
-/// `{ "items": [...], "page": 1, "per_page": 10, "total": 25, "has_more": true }`.
+/// `{ "items": [...], "pagination": { "page": 1, "per_page": 10, "total": 25, "has_more": true } }`.
 class ArticleListModel {
   final List<ArticleModel> items;
-  final int page;
-  final int perPage;
-  final int total;
-  final bool hasMore;
+  final PaginationModel pagination;
 
-  const ArticleListModel({
-    required this.items,
-    required this.page,
-    required this.perPage,
-    required this.total,
-    required this.hasMore,
-  });
+  const ArticleListModel({required this.items, required this.pagination});
 
   factory ArticleListModel.fromJson(Map<String, dynamic> json) {
     final raw = (json['items'] as List<dynamic>?) ?? const [];
     final items = raw.map((e) => ArticleModel.fromJson(e as Map<String, dynamic>)).toList();
-    final page = (json['page'] as num?)?.toInt() ?? 1;
-    final perPage = (json['per_page'] as num?)?.toInt() ?? items.length;
-    final total = (json['total'] as num?)?.toInt() ?? items.length;
     return ArticleListModel(
       items: items,
-      page: page,
-      perPage: perPage,
-      total: total,
-      hasMore: json['has_more'] as bool? ?? page * perPage < total,
+      pagination: PaginationModel.fromJson(json['pagination'], itemCount: items.length),
     );
   }
 
   ArticlePage toEntity() => ArticlePage(
         items: items.map((e) => e.toEntity()).toList(growable: false),
-        page: page,
-        perPage: perPage,
-        total: total,
-        hasMore: hasMore,
+        page: pagination.page,
+        perPage: pagination.perPage,
+        total: pagination.total,
+        hasMore: pagination.hasMore,
       );
 }
