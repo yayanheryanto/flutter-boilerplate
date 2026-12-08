@@ -3,8 +3,9 @@ import 'package:emas/features/auction/data/datasources/auction_endpoints.dart';
 
 /// Mock lelang (satu lelang = satu unit).
 ///
-/// `GET /auctions?product_id=&status=` — dipakai daftar dari dashboard dan tab
-/// Ikut Lelang:
+/// `GET /auctions?product_id=&status=&limit=` — dipakai daftar dari dashboard,
+/// Jadwal Lelang (`product_id=all&limit=5`) dan tab Ikut Lelang:
+/// - urut `start_at` terdekat; `product_id=all` / kosong = semua kategori
 /// - hanya lelang akan datang / sedang berlangsung (yang selesai tidak dikirim)
 /// - `MM4` → 6 mobil (2 berlangsung), `MM2` → 5 motor (1 berlangsung;
 ///   AUC-MM2-006 sudah selesai)
@@ -634,7 +635,9 @@ class AuctionMockApi {
   }
 
   MockResponse _list(MockRequest req) {
-    final productId = req.query['product_id']?.toString().trim() ?? '';
+    var productId = req.query['product_id']?.toString().trim() ?? '';
+    if (productId == 'all') productId = '';
+    final limit = int.tryParse(req.query['limit']?.toString() ?? '');
     final statusFilter = req.query['status']?.toString().trim() ?? '';
     final now = DateTime.now();
     final items = <Map<String, dynamic>>[];
@@ -659,7 +662,9 @@ class AuctionMockApi {
         'created_at': a['created_at'],
       });
     }
-    return MockResponse.ok(items, delay: _delay);
+    // Jadwal terdekat dulu (yang berlangsung otomatis di atas).
+    items.sort((a, b) => (a['start_at'] as String).compareTo(b['start_at'] as String));
+    return MockResponse.ok(limit == null ? items : items.take(limit).toList(), delay: _delay);
   }
 
   MockResponse _detail(MockRequest req) {

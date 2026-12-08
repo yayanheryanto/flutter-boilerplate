@@ -1,166 +1,292 @@
-import 'package:emas/core/constants/app_spacings.dart';
-import 'package:emas/shared/theme/app_colors.dart';
-import 'package:emas/shared/widgets/typography/app_text.dart';
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AuctionScheduleData {
-  final String itemName;
-  final String locationName;
-  final String dateLabel;
-  final String timeLabel;
-  final String image;
-  final Color tint;
-  final bool isLive;
+import 'package:emas/core/constants/app_radius.dart';
+import 'package:emas/core/constants/app_routes.dart';
+import 'package:emas/core/constants/app_spacings.dart';
+import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
+import 'package:emas/features/auction/domain/usecases/get_auction_schedule_usecase.dart';
+import 'package:emas/features/dashboard/presentation/bloc/auction_schedule/auction_schedule_cubit.dart';
+import 'package:emas/shared/theme/app_colors.dart';
+import 'package:emas/shared/widgets/display/app_display.dart';
+import 'package:emas/shared/widgets/skeleton/skeleton_atoms.dart';
+import 'package:emas/shared/widgets/skeleton/skeleton_molecules.dart';
+import 'package:emas/shared/widgets/typography/app_text.dart';
 
-  const AuctionScheduleData({
-    required this.itemName,
-    required this.locationName,
-    required this.dateLabel,
-    required this.timeLabel,
-    required this.image,
-    this.tint = const Color(0xFFFFE0B2),
-    this.isLive = true,
-  });
-}
+const double _cardHeight = 110;
 
-class AuctionScheduleCard extends StatelessWidget {
-  final AuctionScheduleData data;
-
-  const AuctionScheduleCard({
-    super.key,
-    required this.data,
-  });
+/// Bagian "Jadwal Lelang" di Beranda: 5 lelang terdekat dari semua kategori
+/// (`GET /auctions?product_id=all&limit=5`). "Lihat Semua" →
+/// `/auction-list?product_id=all`.
+///
+/// Butuh [AuctionScheduleCubit] di atasnya (disediakan `DashboardPage`).
+class AuctionScheduleSection extends StatelessWidget {
+  const AuctionScheduleSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: MediaQuery.of(context).size.width * 0.65,
-      height: 110,
-      margin: const EdgeInsets.only(right: 8),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppSpacings.md),
-        border: Border.all(
-          color: Colors.black.withValues(alpha: 0.3),
-          width: 0.5,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _Header(),
+        const AppSpacer.sm(),
+        SizedBox(
+          height: _cardHeight,
+          child: BlocBuilder<AuctionScheduleCubit, AuctionScheduleState>(
+            builder: (context, state) => switch (state.status) {
+              AuctionScheduleStatus.loading => _HorizontalList(
+                  itemCount: 3,
+                  itemBuilder: (_, _) => const _AuctionScheduleCardSkeleton(),
+                ),
+              AuctionScheduleStatus.failure => _Message(
+                  text: state.errorMessage ?? 'Gagal memuat jadwal lelang',
+                  onRetry: () => unawaited(context.read<AuctionScheduleCubit>().load()),
+                ),
+              AuctionScheduleStatus.loaded when state.auctions.isEmpty =>
+                const _Message(text: 'Belum ada lelang saat ini'),
+              AuctionScheduleStatus.loaded => _HorizontalList(
+                  itemCount: state.auctions.length,
+                  itemBuilder: (_, index) => AuctionScheduleCard(auction: state.auctions[index]),
+                ),
+            },
+          ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(1, 1),
+        const AppSpacer.lg(),
+      ],
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacings.md),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: AppColors.primary500.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: const Icon(Icons.calendar_month_rounded, size: 18, color: AppColors.primary500),
+          ),
+          const AppSpacer.sm(horizontal: true),
+          const AppText('Jadwal Lelang', variant: AppTextVariant.titleSmall, fontWeight: FontWeight.bold),
+          const Spacer(),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => unawaited(
+              context.push(AppRoutes.auctionListPath(productId: GetAuctionScheduleUseCase.allProducts)),
+            ),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: AppText(
+                'Lihat Semua',
+                variant: AppTextVariant.bodySmall,
+                fontWeight: FontWeight.w500,
+                color: AppColors.info500,
+              ),
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _HorizontalList extends StatelessWidget {
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+
+  const _HorizontalList({required this.itemCount, required this.itemBuilder});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacings.md),
+      itemCount: itemCount,
+      itemBuilder: itemBuilder,
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  final String text;
+  final VoidCallback? onRetry;
+
+  const _Message({required this.text, this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacings.md),
+      child: Container(
+        width: double.infinity,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.neutral50,
+          borderRadius: BorderRadius.circular(AppSpacings.md),
+          border: Border.all(color: AppColors.neutral200),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppText(text, variant: AppTextVariant.labelMedium, color: AppColors.textSecondary),
+            if (onRetry != null)
+              TextButton(
+                onPressed: onRetry,
+                child: const AppText('Coba lagi', variant: AppTextVariant.labelMedium, color: AppColors.info500),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+BoxDecoration _cardDecoration() => BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(AppSpacings.md),
+      border: Border.all(color: Colors.black.withValues(alpha: 0.3), width: 0.5),
+      boxShadow: [
+        BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(1, 1)),
+      ],
+    );
+
+/// Kartu satu lelang: tap → detail lelang; tombol bawah "Ikut Lelang"
+/// (berlangsung → Live Auction) atau "Belum Dimulai" (akan datang).
+class AuctionScheduleCard extends StatelessWidget {
+  final AuctionListItem auction;
+
+  const AuctionScheduleCard({super.key, required this.auction});
+
+  @override
+  Widget build(BuildContext context) {
+    final isLive = auction.isLive;
+    return Container(
+      width: MediaQuery.sizeOf(context).width * 0.65,
+      height: _cardHeight,
+      margin: const EdgeInsets.only(right: 8),
+      clipBehavior: Clip.antiAlias,
+      decoration: _cardDecoration(),
       child: Column(
         children: [
           SizedBox(
             height: 80,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 7,
-              ),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: FittedBox(
-                      child: Text(
-                        data.image,
-                        style: const TextStyle(
-                          fontSize: 38,
-                          height: 1,
-                        ),
+            child: Material(
+              color: Colors.white,
+              child: InkWell(
+                onTap: () => unawaited(context.push(AppRoutes.auctionDetailPath(auction.id))),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                  child: Row(
+                    children: [
+                      AppImage(
+                        src: auction.imageUrl,
+                        width: 56,
+                        height: 56,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
-                    ),
-                  ),
-
-                  const SizedBox(width: 7),
-
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText(
-                          data.itemName,
-                          variant: AppTextVariant.labelMedium,
-                          fontWeight: FontWeight.w600,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          color: AppColors.textPrimary,
-                        ),
-
-                        const SizedBox(height: 1),
-
-                        AppText(
-                          data.locationName,
-                          variant: AppTextVariant.labelSmall,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textPrimary,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-
-                        const SizedBox(height: 2),
-
-                        Row(
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Flexible(
-                              child: AppText(
-                                data.dateLabel,
-                                variant: AppTextVariant.labelSmall,
-                                color: AppColors.textPrimary,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-
-                            const AppText(
-                              ' | ',
-                              variant: AppTextVariant.labelSmall,
+                            AppText(
+                              auction.name,
+                              variant: AppTextVariant.labelMedium,
+                              fontWeight: FontWeight.w600,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               color: AppColors.textPrimary,
                             ),
-
+                            const SizedBox(height: 1),
                             AppText(
-                              data.timeLabel,
+                              'Mega Finance ${auction.branchName}',
+                              variant: AppTextVariant.labelSmall,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textPrimary,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            AppText(
+                              auction.time.isEmpty ? auction.date : '${auction.date} | ${auction.time}',
                               variant: AppTextVariant.labelSmall,
                               color: AppColors.textPrimary,
                               maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Material(
+              color: isLive ? AppColors.primary500 : AppColors.neutral200,
+              child: InkWell(
+                // TODO(api): kirim `auction.id` ke Live Auction bila sudah per lelang.
+                onTap: isLive ? () => unawaited(context.push(AppRoutes.liveAuction)) : null,
+                child: Center(
+                  child: AppText(
+                    isLive ? 'Ikut Lelang' : 'Belum Dimulai',
+                    variant: AppTextVariant.labelSmall,
+                    fontWeight: FontWeight.w600,
+                    color: isLive ? Colors.black : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AuctionScheduleCardSkeleton extends StatelessWidget {
+  const _AuctionScheduleCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: MediaQuery.sizeOf(context).width * 0.65,
+      height: _cardHeight,
+      margin: const EdgeInsets.only(right: 8),
+      clipBehavior: Clip.antiAlias,
+      decoration: _cardDecoration(),
+      child: const Column(
+        children: [
+          SizedBox(
+            height: 80,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+              child: Row(
+                children: [
+                  SkeletonBox(width: 56, height: 56, borderRadius: AppRadius.md),
+                  SizedBox(width: 8),
+                  Expanded(child: SkeletonLines(widthFactors: [0.8, 0.6, 0.5], fontSize: 11)),
                 ],
               ),
             ),
           ),
-
-          if (data.isLive)
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary500,
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(7),
-                    bottomRight: Radius.circular(7),
-                  ),
-                ),
-                child: const AppText(
-                  'Live Auction',
-                  variant: AppTextVariant.labelSmall,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                ),
-              ),
-            ),
+          Expanded(child: SkeletonBox(width: double.infinity, height: double.infinity, borderRadius: 0)),
         ],
       ),
     );

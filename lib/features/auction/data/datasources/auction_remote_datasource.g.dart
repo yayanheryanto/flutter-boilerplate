@@ -21,9 +21,15 @@ class _AuctionRemoteDataSource implements AuctionRemoteDataSource {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<List<AuctionListItemModel>> getAuctions(String? productId) async {
+  Future<List<AuctionListItemModel>> getAuctions(
+    String? productId, [
+    int? limit,
+  ]) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'product_id': productId};
+    final queryParameters = <String, dynamic>{
+      r'product_id': productId,
+      r'limit': limit,
+    };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;

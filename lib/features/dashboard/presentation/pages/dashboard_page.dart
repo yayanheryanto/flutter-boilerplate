@@ -11,6 +11,7 @@ import 'package:emas/features/profile/presentation/layouts/profile_layout.dart';
 import 'package:emas/features/transaction/presentation/layouts/transaction_layout.dart';
 import 'package:emas/features/auction/presentation/pages/join_auction_page.dart';
 import 'package:emas/features/dashboard/presentation/layouts/dashboard_layout.dart';
+import 'package:emas/features/dashboard/presentation/bloc/auction_schedule/auction_schedule_cubit.dart';
 import 'package:emas/features/dashboard/presentation/bloc/dashboard/dashboard_cubit.dart';
 import 'package:emas/features/promo/presentation/bloc/promo_list/promo_list_cubit.dart';
 import 'package:emas/features/article/presentation/bloc/article_list/article_list_cubit.dart';
@@ -51,6 +52,13 @@ class DashboardPage extends StatelessWidget {
           create: (_) {
             final cubit = getIt<ArticleListCubit>();
             unawaited(cubit.load(limit: ArticleSection.dashboardLimit));
+            return cubit;
+          },
+        ),
+        BlocProvider<AuctionScheduleCubit>(
+          create: (_) {
+            final cubit = getIt<AuctionScheduleCubit>();
+            unawaited(cubit.load());
             return cubit;
           },
         ),
@@ -98,13 +106,14 @@ class _DashboardViewState extends State<_DashboardView> {
     super.dispose();
   }
 
-  /// Pull-to-refresh tab Beranda: muat ulang status akun, promo & artikel
+  /// Pull-to-refresh tab Beranda: muat ulang status akun, promo, artikel & jadwal lelang
   /// dan tunggu semuanya selesai agar indikator refresh berhenti tepat waktu.
   Future<void> _refreshHome() async {
     await Future.wait([
       context.read<DashboardCubit>().loadAccountStatus(),
       context.read<PromoListCubit>().load(),
       context.read<ArticleListCubit>().load(limit: ArticleSection.dashboardLimit),
+      context.read<AuctionScheduleCubit>().load(),
     ]);
   }
 

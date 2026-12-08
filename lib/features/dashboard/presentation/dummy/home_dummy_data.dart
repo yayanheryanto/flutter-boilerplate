@@ -1,6 +1,3 @@
-import 'package:emas/features/dashboard/presentation/sections/home/auction_schedule_card.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
 
 // TODO(api): data dummy tab beranda — ganti dengan data dari BLoC/repository.
@@ -30,29 +27,3 @@ const List<AuctionItem> dummyRecommended = [
   AuctionItem(title: 'iPad Pro 12.9" M2 WiFi',  image: '📱', bid: 13900000,  secs: 86400, wishlisted: true, tint: 0xFF6A1B9A, category: AuctionCategory.elektronik),
 ];
 
-// ── Jadwal Lelang ─────────────────────────────────────────────────────────────
-
-const List<AuctionScheduleData> dummyAuctionSchedule = [
-  AuctionScheduleData(
-    itemName: 'Motor',
-    locationName: 'Mega Finance Fatmawati',
-    dateLabel: '12 Jun 2026',
-    timeLabel: '10.00',
-    image: '🏍️',
-  ),
-  AuctionScheduleData(
-    itemName: 'Motor',
-    locationName: 'Mega Finance Depok',
-    dateLabel: '13 Jun 2026',
-    timeLabel: '09.00',
-    image: '🏍️',
-  ),
-  AuctionScheduleData(
-    itemName: 'Mobil',
-    locationName: 'Mega Finance Bekasi',
-    dateLabel: '14 Jun 2026',
-    timeLabel: '13.00',
-    image: '🚗',
-    tint: Color(0xFFBBDEFB),
-  ),
-];

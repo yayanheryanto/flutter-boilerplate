@@ -8,6 +8,8 @@ endpoint yang sama, `GET /auctions`.
 ```
 Dashboard ── tap Mobil ──▶ /auction-list?product_id=MM4 ──GET /auctions?product_id=MM4──▶ daftar lelang mobil
           ── tap Motor ──▶ /auction-list?product_id=MM2 ──GET /auctions?product_id=MM2──▶ daftar lelang motor
+          ── Jadwal Lelang ──GET /auctions?product_id=all&limit=5──▶ 5 kartu terdekat
+                         ── Lihat Semua ──▶ /auction-list?product_id=all ──GET /auctions?product_id=all──▶ semua kategori
 Ikut Lelang ── pilih Mobil/Motor ──GET /auctions?product_id=…──▶ dibagi Sedang Berlangsung (live) / Akan Datang (upcoming)
             ── Elektronik ──▶ halaman "Fitur ini belum tersedia"
 tap kartu (daftar / Ikut Lelang) ──▶ /auction-detail/{auction_id} ──GET /auctions/{auction_id}──▶ detail lelang
@@ -37,8 +39,11 @@ Bila nanti memakai pagination, urutan & filter perlu dipindah ke backend
 
 | Query | Wajib | Keterangan |
 |---|---|---|
-| `product_id` | Tidak | `MM4` mobil, `MM2` motor; kosong = semua |
+| `product_id` | Tidak | `MM4` mobil, `MM2` motor; `all` / kosong = semua |
 | `status` | Tidak | `live` / `upcoming`; kosong = keduanya |
+| `limit` | Tidak | Jumlah maksimum item (Jadwal Lelang dashboard: `5`) |
+
+Urutan default response: `start_at` terdekat dulu (yang berlangsung di atas).
 
 `product_id` di query karena menyaring koleksi lelang (sama seperti nanti
 `search`, `sort`, `page`).
@@ -187,5 +192,6 @@ tidak ditampilkan.
   dikirim di daftar (detailnya tampil "Lelang Selesai").
 - Jadwal sebagian lelang relatif terhadap waktu sekarang (berlangsung = mulai
   1 jam lalu, durasi 3 jam), jadi status selalu sesuai.
-- Tanpa `product_id` → semua; `product_id` lain → `[]`.
+- `product_id=all` / tanpa `product_id` → semua (urut `start_at`); `limit` memotong hasil;
+  `product_id` lain → `[]`.
 - Detail tersedia untuk ke-12 lelang; id lain → 404.

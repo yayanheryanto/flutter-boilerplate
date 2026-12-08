@@ -42,6 +42,8 @@ import '../../features/auction/domain/usecases/get_auction_detail_usecase.dart'
     as _i1051;
 import '../../features/auction/domain/usecases/get_auction_list_usecase.dart'
     as _i297;
+import '../../features/auction/domain/usecases/get_auction_schedule_usecase.dart'
+    as _i9601;
 import '../../features/auction/domain/usecases/get_auctions_by_category_usecase.dart'
     as _i687;
 import '../../features/auction/presentation/bloc/auction_detail/auction_detail_cubit.dart'
@@ -78,6 +80,8 @@ import '../../features/auth/presentation/bloc/register/register_bloc.dart'
     as _i210;
 import '../../features/auth/presentation/bloc/reset_password/reset_password_cubit.dart'
     as _i56;
+import '../../features/dashboard/presentation/bloc/auction_schedule/auction_schedule_cubit.dart'
+    as _i9602;
 import '../../features/dashboard/presentation/bloc/dashboard/dashboard_cubit.dart'
     as _i112;
 import '../../features/inbox/data/datasources/inbox_remote_datasource.dart'
@@ -401,6 +405,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i297.GetAuctionListUseCase>(
       () => _i297.GetAuctionListUseCase(gh<_i256.AuctionRepository>()),
+    );
+    gh.factory<_i9601.GetAuctionScheduleUseCase>(
+      () => _i9601.GetAuctionScheduleUseCase(gh<_i256.AuctionRepository>()),
+    );
+    gh.factory<_i9602.AuctionScheduleCubit>(
+      () => _i9602.AuctionScheduleCubit(gh<_i9601.GetAuctionScheduleUseCase>()),
     );
     gh.factory<_i687.GetAuctionsByCategoryUseCase>(
       () => _i687.GetAuctionsByCategoryUseCase(gh<_i256.AuctionRepository>()),

@@ -11,9 +11,13 @@ part 'auction_remote_datasource.g.dart';
 abstract class AuctionRemoteDataSource {
   factory AuctionRemoteDataSource(Dio dio, {String? baseUrl}) = _AuctionRemoteDataSource;
 
-  /// [productId] menyaring jenis produk (`MM4` mobil, `MM2` motor); `null` = semua.
+  /// [productId] menyaring jenis produk (`MM4` mobil, `MM2` motor, `all` / `null`
+  /// = semua); [limit] membatasi jumlah item (mis. 5 untuk Jadwal Lelang dashboard).
   @GET(AuctionEndpoints.auctions)
-  Future<List<AuctionListItemModel>> getAuctions(@Query('product_id') String? productId);
+  Future<List<AuctionListItemModel>> getAuctions(
+    @Query('product_id') String? productId, [
+    @Query('limit') int? limit,
+  ]);
 
   @GET(AuctionEndpoints.auctionDetail)
   Future<AuctionDetailModel> getAuctionDetail(@Path('auction_id') String auctionId);

@@ -18,8 +18,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:emas/features/dashboard/presentation/bloc/dashboard/dashboard_cubit.dart';
 import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 
-import 'package:emas/features/dashboard/presentation/dummy/home_dummy_data.dart';
-
 class DashboardLayout extends StatelessWidget {
   final Future<void> Function() onRefresh;
 
@@ -68,91 +66,9 @@ class DashboardLayout extends StatelessWidget {
           ),
 
           // ===============================================================
-          // JADWAL LELANG HEADER
+          // JADWAL LELANG
           // ===============================================================
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacings.md,
-              ),
-              child: Row(
-                children: [
-                  // Calendar icon
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary500.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    child: const Icon(
-                      Icons.calendar_month_rounded,
-                      size: 18,
-                      color: AppColors.primary500,
-                    ),
-                  ),
-
-                  const AppSpacer.sm(horizontal: true),
-
-                  // Title
-                  const AppText(
-                    'Jadwal Lelang',
-                    variant: AppTextVariant.titleSmall,
-                    fontWeight: FontWeight.bold,
-                  ),
-
-                  const Spacer(),
-
-                  // See all
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      // TODO: Navigate to all auction schedules.
-                    },
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 8,
-                      ),
-                      child: AppText(
-                        'Lihat Semua',
-                        variant: AppTextVariant.bodySmall,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.info500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // ===============================================================
-          // JADWAL LELANG CARDS
-          // ===============================================================
-          SliverToBoxAdapter(
-            child: Column(
-              children: [
-                const AppSpacer.sm(),
-                SizedBox(
-                  height: 110, // tetap sebagai tinggi area ListView
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacings.md,
-                    ),
-                    itemCount: dummyAuctionSchedule.length,
-                    itemBuilder: (_, index) {
-                      return AuctionScheduleCard(
-                        data: dummyAuctionSchedule[index],
-                      );
-                    },
-                  ),
-                ),
-                const AppSpacer.lg(),
-              ],
-            ),
-          ),
+          const SliverToBoxAdapter(child: AuctionScheduleSection()),
 
           // ===============================================================
           // ARTIKEL
