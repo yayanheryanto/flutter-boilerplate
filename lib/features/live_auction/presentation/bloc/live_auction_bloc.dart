@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import 'package:emas/core/services/socket/app_socket_service.dart';
+import 'package:emas/features/auction/domain/entities/auction_detail.dart';
+import 'package:emas/features/auction/domain/usecases/get_auction_detail_usecase.dart';
 import 'package:emas/features/live_auction/domain/usecases/live_auction_usecases.dart';
 import 'package:emas/features/live_auction/domain/entities/live_auction_event.dart';
 
@@ -28,6 +30,9 @@ class LiveAuctionBloc extends Bloc<LiveAuctionEvent, LiveAuctionState> {
   final ResyncLiveAuctionUseCase _resync;
   final LeaveLiveAuctionUseCase _leaveAuction;
 
+  /// Foto, spesifikasi & grade unit dari `GET /auctions/{auction_id}`.
+  final GetAuctionDetailUseCase _getAuctionDetail;
+
   static const _bidTimeout = Duration(seconds: 10);
 
   StreamSubscription<LiveAuctionSocketEvent>? _eventsSub;
@@ -42,6 +47,7 @@ class LiveAuctionBloc extends Bloc<LiveAuctionEvent, LiveAuctionState> {
     this._placeBid,
     this._resync,
     this._leaveAuction,
+    this._getAuctionDetail,
   ) : super(const LiveAuctionState.initial(auctionId: '')) {
     on<LiveAuctionStarted>(_onStarted);
     on<LiveAuctionBidPlaced>(_onBidPlaced);
@@ -50,10 +56,18 @@ class LiveAuctionBloc extends Bloc<LiveAuctionEvent, LiveAuctionState> {
     on<LiveAuctionResumed>(_onResumed);
     on<LiveAuctionSocketEventReceived>(_onSocketEventReceived);
     on<LiveAuctionConnectionStatusChanged>(_onConnectionStatusChanged);
+    on<LiveAuctionDetailLoaded>(_onDetailLoaded);
   }
 
   Future<void> _onStarted(LiveAuctionStarted event, Emitter<LiveAuctionState> emit) async {
     emit(LiveAuctionState.initial(auctionId: event.auctionId));
+
+    // Info unit (REST) dimuat paralel dengan masuk room (socket).
+    unawaited(
+      _getAuctionDetail(event.auctionId).then((result) {
+        if (!isClosed) add(LiveAuctionDetailLoaded(result.toNullable()));
+      }),
+    );
 
     await _eventsSub?.cancel();
     await _statusSub?.cancel();
@@ -69,6 +83,9 @@ class LiveAuctionBloc extends Bloc<LiveAuctionEvent, LiveAuctionState> {
 
     await _joinAuction(event.auctionId);
   }
+
+  void _onDetailLoaded(LiveAuctionDetailLoaded event, Emitter<LiveAuctionState> emit) =>
+      emit(state.copyWith(detail: event.detail, detailLoading: false));
 
   Future<void> _onPaused(LiveAuctionPaused event, Emitter<LiveAuctionState> emit) async {
     if (state.status == LiveAuctionStatus.ended) return;

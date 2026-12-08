@@ -66,3 +66,13 @@ class LiveAuctionBidTimedOut extends LiveAuctionEvent {
   @override
   List<Object?> get props => [requestId];
 }
+
+/// Internal — detail unit selesai dimuat (`null` bila gagal).
+class LiveAuctionDetailLoaded extends LiveAuctionEvent {
+  final AuctionDetail? detail;
+
+  const LiveAuctionDetailLoaded(this.detail);
+
+  @override
+  List<Object?> get props => [detail];
+}

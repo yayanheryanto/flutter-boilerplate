@@ -38,6 +38,10 @@ class LiveAuctionState extends Equatable {
   final int noticeId;
   final String? errorMessage;
 
+  /// Detail unit (foto, spesifikasi, grade); `null` bila belum / gagal dimuat.
+  final AuctionDetail? detail;
+  final bool detailLoading;
+
   const LiveAuctionState({
     required this.auctionId,
     this.lotNumber = '',
@@ -61,6 +65,8 @@ class LiveAuctionState extends Equatable {
     this.notice,
     this.noticeId = 0,
     this.errorMessage,
+    this.detail,
+    this.detailLoading = true,
   });
 
   const LiveAuctionState.initial({required String auctionId}) : this(auctionId: auctionId);
@@ -105,6 +111,8 @@ class LiveAuctionState extends Equatable {
     String? notice,
     int? noticeId,
     Object? errorMessage = _unset,
+    AuctionDetail? detail,
+    bool? detailLoading,
   }) {
     return LiveAuctionState(
       auctionId: auctionId,
@@ -130,6 +138,8 @@ class LiveAuctionState extends Equatable {
       notice: notice ?? this.notice,
       noticeId: noticeId ?? this.noticeId,
       errorMessage: identical(errorMessage, _unset) ? this.errorMessage : errorMessage as String?,
+      detail: detail ?? this.detail,
+      detailLoading: detailLoading ?? this.detailLoading,
     );
   }
 
@@ -140,5 +150,6 @@ class LiveAuctionState extends Equatable {
         auctionId, lotNumber, auctionName, year, location, status, connectionStatus, basePrice,
         currentPrice, minIncrement, minNextBid, bids, viewerCount, endsAt, serverClockOffset,
         winningBid, myBidderId, lastSeq, pendingBidRequestId, notice, noticeId, errorMessage,
+        detail, detailLoading,
       ];
 }

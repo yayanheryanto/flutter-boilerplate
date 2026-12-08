@@ -437,7 +437,7 @@ class _MainInfoCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _vehicleImage(),
+              _vehicleImage(context),
               const SizedBox(height: 8),
               _priceCard(state),
             ],
@@ -464,21 +464,42 @@ class _MainInfoCard extends StatelessWidget {
     );
   }
 
-  Widget _vehicleImage() {
-    return Container(
+  /// Foto utama dari detail lelang; tap → layar penuh (bisa di-zoom).
+  Widget _vehicleImage(BuildContext context) {
+    if (state.detailLoading) return const SkeletonBox(width: double.infinity, height: 115, borderRadius: 12);
+    final images = state.detail?.imageUrls ?? const <String>[];
+    final placeholder = Container(
       height: 115,
-      decoration: BoxDecoration(
-        color: AppColors.neutral200,
+      decoration: BoxDecoration(color: AppColors.neutral200, borderRadius: BorderRadius.circular(12)),
+      child: const Center(child: Icon(Icons.directions_car_rounded, size: 48, color: AppColors.neutral400)),
+    );
+    if (images.isEmpty) return placeholder;
+    return GestureDetector(
+      onTap: () => unawaited(AppPhotoViewer.show(context, src: images.first, title: state.auctionName)),
+      child: AppImage(
+        src: images.first,
+        width: double.infinity,
+        height: 115,
         borderRadius: BorderRadius.circular(12),
-      ),
-      child: const Center(
-        child: Icon(
-          Icons.directions_car_rounded,
-          size: 48,
-          color: AppColors.neutral400,
-        ),
+        errorWidget: placeholder,
       ),
     );
+  }
+
+  /// Spesifikasi ringkas: No. Polisi, Kilometer, Masa Berlaku STNK dari
+  /// `specs` detail lelang (bila tidak ada, 3 spesifikasi pertama).
+  List<({String label, String value})> get _specs {
+    final specs = state.detail?.specs ?? const [];
+    String? valueOf(String label) =>
+        specs.where((s) => s.label.toLowerCase() == label.toLowerCase()).map((s) => s.value).firstOrNull;
+    final km = valueOf('Kilometer');
+    final picked = [
+      if (valueOf('No Polisi') case final v?) (label: 'No. Polisi', value: v),
+      if (km != null) (label: 'Kilometer', value: km.toUpperCase().contains('KM') ? km : '$km KM'),
+      if (valueOf('Tanggal STNK') ?? valueOf('Masa Berlaku STNK') case final v?) (label: 'Masa Berlaku STNK', value: v),
+    ];
+    if (picked.isNotEmpty) return picked;
+    return [for (final s in specs.take(3)) (label: s.label, value: s.value)];
   }
 
   Widget _specCard() {
@@ -521,20 +542,19 @@ class _MainInfoCard extends StatelessWidget {
 
           const SizedBox(height: 8),
 
-          const _SpecItem(
-            label: 'No. Polisi',
-            value: 'BK8769ET',
-          ),
-
-          const _SpecItem(
-            label: 'Kilometer',
-            value: '142.524 KM',
-          ),
-
-          const _SpecItem(
-            label: 'Masa Berlaku STNK',
-            value: '27 Mei 2026',
-          ),
+          if (state.detailLoading)
+            for (var i = 0; i < 3; i++)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 5),
+                child: SkeletonLines(widthFactors: [0.5, 0.8], fontSize: 12),
+              )
+          else if (_specs.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 5),
+              child: AppText('-', variant: AppTextVariant.labelLarge),
+            )
+          else
+            for (final spec in _specs) _SpecItem(label: spec.label, value: spec.value),
         ],
       ),
     );
@@ -596,56 +616,44 @@ class _MainInfoCard extends StatelessWidget {
     );
   }
 
+  /// Grade dari detail lelang, 2 kolom (Interior, Eksterior, Rangka, Mesin …).
   Widget _gradeCard() {
+    final grades = state.detail?.grades ?? const [];
+    final Widget content;
+    if (state.detailLoading) {
+      content = const SkeletonLines(widthFactors: [1, 1], fontSize: 14);
+    } else if (grades.isEmpty) {
+      content = const Padding(
+        padding: EdgeInsets.symmetric(vertical: 6),
+        child: AppText('Grade belum tersedia', variant: AppTextVariant.labelSmall, color: AppColors.textSecondary),
+      );
+    } else {
+      content = Column(
+        children: [
+          for (var i = 0; i < grades.length; i += 2) ...[
+            if (i > 0) const AppSpacer.xs(),
+            Row(
+              children: [
+                Expanded(child: _GradeItem(label: grades[i].name, value: grades[i].grade)),
+                Expanded(
+                  child: i + 1 < grades.length
+                      ? _GradeItem(label: grades[i + 1].name, value: grades[i + 1].grade)
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ],
+        ],
+      );
+    }
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 2,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.neutral200,
-        ),
+        border: Border.all(color: AppColors.neutral200),
       ),
-      child: const Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _GradeItem(
-                  label: 'Interior',
-                  value: 'A',
-                ),
-              ),
-              Expanded(
-                child: _GradeItem(
-                  label: 'Rangka',
-                  value: 'B',
-                ),
-              ),
-            ],
-          ),
-          AppSpacer.xs(),
-          Row(
-            children: [
-              Expanded(
-                child: _GradeItem(
-                  label: 'Eksterior',
-                  value: 'D',
-                ),
-              ),
-              Expanded(
-                child: _GradeItem(
-                  label: 'Mesin',
-                  value: 'C',
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+      child: content,
     );
   }
 }

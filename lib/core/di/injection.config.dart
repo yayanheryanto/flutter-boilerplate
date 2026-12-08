@@ -583,6 +583,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i891.PlaceLiveBidUseCase>(),
         gh<_i891.ResyncLiveAuctionUseCase>(),
         gh<_i891.LeaveLiveAuctionUseCase>(),
+        gh<_i1051.GetAuctionDetailUseCase>(),
       ),
     );
     return this;

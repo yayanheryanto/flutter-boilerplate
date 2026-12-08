@@ -144,6 +144,7 @@ Balasan `ping`; tidak diteruskan ke fitur.
 | `{"type":"ping"}` | Heartbeat |
 
 ## Perilaku Aplikasi
+- Saat halaman dibuka, aplikasi juga memanggil `GET /auctions/{auction_id}` (REST, paralel dengan socket) untuk kartu info: foto utama (tap → layar penuh), spesifikasi ringkas (`No Polisi`, `Kilometer`, `Tanggal STNK` → "Masa Berlaku STNK"; bila tidak ada, 3 spesifikasi pertama) dan grade. Selama dimuat tampil skeleton; gagal → placeholder.
 - Tombol "Tawar {min_next_bid}" aktif hanya saat room `live` / `ending_soon`, koneksi tersambung, dan tidak sedang menunggu balasan tawaran.
 - Setelah menawar, tombol loading sampai `bid_accepted` / `bid_rejected`. Tanpa balasan 10 detik, atau koneksi putus saat menunggu → toast "Periksa riwayat penawaran sebelum menawar lagi" (tawaran mungkin sudah masuk).
 - `bid_rejected` → toast berisi `message`; `min_next_bid` diperbarui.
