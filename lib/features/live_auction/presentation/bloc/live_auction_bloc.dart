@@ -19,6 +19,7 @@ part 'live_auction_state.dart';
 /// - Snapshot (saat connect / reconnect / resync) mengganti seluruh state
 /// - Event broadcast diterapkan berurutan menurut `seq`; duplikat diabaikan,
 ///   celah → minta snapshot ulang
+/// - `endingSoon` dihitung dari `ends_at` (sisa ≤ [endingSoonThreshold])
 /// - Penawaran menunggu `bid_accepted` / `bid_rejected` ([_bidTimeout])
 /// - Bid milik user ditandai dengan `my_bidder_id` dari snapshot
 @injectable
@@ -35,9 +36,13 @@ class LiveAuctionBloc extends Bloc<LiveAuctionEvent, LiveAuctionState> {
 
   static const _bidTimeout = Duration(seconds: 10);
 
+  /// Sisa waktu (menurut jam server) saat status berubah ke `endingSoon`.
+  static const endingSoonThreshold = Duration(seconds: 15);
+
   StreamSubscription<LiveAuctionSocketEvent>? _eventsSub;
   StreamSubscription<SocketConnectionStatus>? _statusSub;
   Timer? _bidTimer;
+  Timer? _endingSoonTimer;
   int _requestCounter = 0;
 
   LiveAuctionBloc(
@@ -57,6 +62,7 @@ class LiveAuctionBloc extends Bloc<LiveAuctionEvent, LiveAuctionState> {
     on<LiveAuctionSocketEventReceived>(_onSocketEventReceived);
     on<LiveAuctionConnectionStatusChanged>(_onConnectionStatusChanged);
     on<LiveAuctionDetailLoaded>(_onDetailLoaded);
+    on<LiveAuctionEndingSoonReached>(_onEndingSoonReached);
   }
 
   Future<void> _onStarted(LiveAuctionStarted event, Emitter<LiveAuctionState> emit) async {
@@ -82,6 +88,24 @@ class LiveAuctionBloc extends Bloc<LiveAuctionEvent, LiveAuctionState> {
     );
 
     await _joinAuction(event.auctionId);
+  }
+
+  void _onEndingSoonReached(LiveAuctionEndingSoonReached event, Emitter<LiveAuctionState> emit) {
+    if (state.status == LiveAuctionStatus.live) emit(state.copyWith(status: LiveAuctionStatus.endingSoon));
+  }
+
+  /// Jadwalkan perubahan ke `endingSoon` saat sisa waktu ≤ [endingSoonThreshold]
+  /// (sisa dihitung dari `ends_at` dengan koreksi jam server).
+  void _scheduleEndingSoon() {
+    _endingSoonTimer?.cancel();
+    final remaining = state.remainingAt(DateTime.now());
+    if (remaining == null || state.status != LiveAuctionStatus.live) return;
+    final untilEndingSoon = remaining - endingSoonThreshold;
+    if (untilEndingSoon <= Duration.zero) {
+      add(const LiveAuctionEndingSoonReached());
+    } else {
+      _endingSoonTimer = Timer(untilEndingSoon, () => add(const LiveAuctionEndingSoonReached()));
+    }
   }
 
   void _onDetailLoaded(LiveAuctionDetailLoaded event, Emitter<LiveAuctionState> emit) =>
@@ -143,7 +167,6 @@ class LiveAuctionBloc extends Bloc<LiveAuctionEvent, LiveAuctionState> {
             location: e.location,
             status: switch (e.status) {
               LiveRoomStatus.live => LiveAuctionStatus.live,
-              LiveRoomStatus.endingSoon => LiveAuctionStatus.endingSoon,
               LiveRoomStatus.ended => LiveAuctionStatus.ended,
             },
             basePrice: e.basePrice,
@@ -160,6 +183,7 @@ class LiveAuctionBloc extends Bloc<LiveAuctionEvent, LiveAuctionState> {
             errorMessage: null,
           ),
         );
+        _scheduleEndingSoon();
         return;
 
       case LiveAuctionBidAcceptedEvent():
@@ -200,10 +224,9 @@ class LiveAuctionBloc extends Bloc<LiveAuctionEvent, LiveAuctionState> {
         );
       case LiveAuctionViewerCountEvent():
         emit(state.copyWith(viewerCount: e.count));
-      case LiveAuctionEndingSoonEvent():
-        emit(state.copyWith(status: LiveAuctionStatus.endingSoon, endsAt: e.endsAt, serverClockOffset: offset));
       case LiveAuctionEndedEvent():
         _bidTimer?.cancel();
+        _endingSoonTimer?.cancel();
         emit(
           state.copyWith(
             status: LiveAuctionStatus.ended,
@@ -255,6 +278,7 @@ class LiveAuctionBloc extends Bloc<LiveAuctionEvent, LiveAuctionState> {
   @override
   Future<void> close() async {
     _bidTimer?.cancel();
+    _endingSoonTimer?.cancel();
     await _eventsSub?.cancel();
     await _statusSub?.cancel();
     await _leaveAuction();

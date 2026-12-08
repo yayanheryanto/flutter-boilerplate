@@ -76,3 +76,8 @@ class LiveAuctionDetailLoaded extends LiveAuctionEvent {
   @override
   List<Object?> get props => [detail];
 }
+
+/// Internal — sisa waktu lelang mencapai ambang `endingSoon`.
+class LiveAuctionEndingSoonReached extends LiveAuctionEvent {
+  const LiveAuctionEndingSoonReached();
+}

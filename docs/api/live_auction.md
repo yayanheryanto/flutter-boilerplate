@@ -6,7 +6,7 @@ Satu room per lelang. JSON snake_case (sama dengan REST).
 Kartu / detail lelang (status live) ── Ikut Lelang ──▶ /live-auction/{auction_id}
   └─ connect wss://<host>/ws?channel=live-auction:{auction_id}&token=<access_token>
        ◀── snapshot (state penuh)
-       ◀── new_bid / viewer_count / ending_soon / auction_ended   (broadcast, ber-seq)
+       ◀── new_bid / viewer_count / auction_ended                (broadcast, ber-seq)
        ──▶ place_bid {request_id, amount}
        ◀── bid_accepted / bid_rejected {request_id}             (khusus client ini)
        ──▶ ping  ◀── pong                                        (heartbeat)
@@ -74,10 +74,10 @@ Dikirim saat connect, reconnect, dan setelah `resync`.
 
 | Field | Keterangan |
 |---|---|
-| `status` | `live` / `ending_soon` / `ended` |
+| `status` | `live` / `ended` |
 | `min_increment` | Kelipatan kenaikan penawaran; tampil "Tawar dengan kelipatan Rp500.000 dari nilai top bidder" |
 | `min_next_bid` | Penawaran minimum berikutnya = top bidder + `min_increment`; nominal yang dikirim tombol "Tawar Lot …" |
-| `ends_at` | Waktu berakhir (jam server). Client menghitung mundur dengan koreksi `server_time` − jam HP |
+| `ends_at` | Waktu berakhir lelang (jam server). Lelang berakhir pada waktu ini; aplikasi menghitung sisa waktu dengan koreksi `server_time` − jam HP |
 | `my_bidder_id` | `bidder_id` user yang login (dari token). Bid dengan `bidder_id` ini tampil sebagai **Your Bid** |
 | `bids` | Terbaru di depan (maks. 50) |
 | `bidder_type` | `online` / `floor` |
@@ -115,12 +115,8 @@ Dikirim ke semua peserta, termasuk untuk bid milik sendiri.
 { "type": "viewer_count", "seq": 14, "server_time": "…", "count": 33 }
 ```
 
-### `ending_soon`
-```json
-{ "type": "ending_soon", "seq": 15, "server_time": "…", "ends_at": "2026-12-08T13:41:50+07:00" }
-```
-
 ### `auction_ended`
+Dikirim server saat `ends_at` tercapai; ini penutupan resmi (penawaran setelahnya ditolak `auction_ended`).
 ```json
 { "type": "auction_ended", "seq": 16, "server_time": "…", "winning_bid": { "bid_id": "…", "amount": 108000000, "bidder_id": "bdr_usr_verified", "bidder_name": "ANDA", "bidder_type": "online", "created_at": "…" } }
 ```
@@ -146,17 +142,17 @@ Balasan `ping`; tidak diteruskan ke fitur.
 ## Perilaku Aplikasi
 - Di atas tabel penawaran: "Tawar dengan kelipatan {min_increment} dari nilai top bidder". Tabel 5 penawaran teratas: kolom kiri COUNT · Floor Bidder · Online Bidder, kolom kanan nominal + jenis penawar (Your Bid berlatar krem).
 - Saat halaman dibuka, aplikasi juga memanggil `GET /auctions/{auction_id}` (REST, paralel dengan socket) untuk kartu info: foto utama (tap → layar penuh), spesifikasi ringkas (`No Polisi`, `Kilometer`, `Tanggal STNK` → "Masa Berlaku STNK"; bila tidak ada, 3 spesifikasi pertama) dan grade. Selama dimuat tampil skeleton; gagal → placeholder.
-- Tombol "Tawar Lot {lot_number}" (mengirim `min_next_bid`) aktif hanya saat room `live` / `ending_soon`, koneksi tersambung, dan tidak sedang menunggu balasan tawaran.
+- Tombol "Tawar Lot {lot_number}" (mengirim `min_next_bid`) aktif hanya saat room `live` (termasuk 15 detik terakhir), koneksi tersambung, dan tidak sedang menunggu balasan tawaran.
 - Setelah menawar, tombol loading sampai `bid_accepted` / `bid_rejected`. Tanpa balasan 10 detik, atau koneksi putus saat menunggu → toast "Periksa riwayat penawaran sebelum menawar lagi" (tawaran mungkin sudah masuk).
 - `bid_rejected` → toast berisi `message`; `min_next_bid` diperbarui.
 - Chip koneksi di app bar: Menghubungkan… / Terhubung / Menghubungkan ulang… / Terputus / Berakhir.
-- Banner hitung mundur saat `ending_soon`, dihitung dari `ends_at` dengan koreksi jam server.
+- **Segera berakhir** dihitung aplikasi, bukan dikirim server: saat sisa waktu menurut `ends_at` (terkoreksi jam server) ≤ 15 detik, muncul banner hitung mundur "Lelang akan segera berakhir dalam N detik". Penawaran tetap boleh sampai server mengirim `auction_ended`.
 - `error` → pesan merah di halaman, tombol "Tidak Dapat Menawar".
 
 ## Mock (`AppConfig.useMock`)
 - `MockSocketService` (core) + room `LiveAuctionMockSocket` (fitur), didaftarkan di `lib/app/di/mock_module.dart`.
 - Room tersedia untuk lelang yang sedang berlangsung di mock lelang: `AUC-MM4-001`, `AUC-MM4-002`, `AUC-MM2-001` (id lain tetap bisa dibuka dengan data generik).
-- Lelang berlangsung 105 detik; `ending_soon` 15 detik sebelum `ends_at`.
+- Lelang berakhir pada `ends_at` = 105 detik setelah masuk room; `auction_ended` dikirim saat itu.
 - Bidder lain menawar tiap 4–8 detik; setelah user menawar, 70% kemungkinan disalip dalam 2–5 detik.
 - Kelipatan: Rp500.000 (harga ≥ Rp50 juta), Rp100.000 (di bawahnya).
 - Nomor lot = angka di akhir `auction_id` (`AUC-MM4-001` → Lot 1, `AUC-MM4-012` → Lot 12).

@@ -60,11 +60,13 @@ class BidEntry extends Equatable {
 
 // ─── Status ───────────────────────────────────────────────────────────────────
 
-/// Status untuk UI (gabungan status room + koneksi).
+/// Status untuk UI (gabungan status room + koneksi). `endingSoon` dihitung
+/// aplikasi dari `ends_at` (sisa waktu ≤ ambang), bukan dikirim server.
 enum LiveAuctionStatus { connecting, live, endingSoon, ended, disconnected, error }
 
-/// Status room dari server.
-enum LiveRoomStatus { live, endingSoon, ended }
+/// Status room dari server. Lelang berakhir pada waktu tertentu (`ends_at`);
+/// penutupan resmi tetap lewat `auction_ended`.
+enum LiveRoomStatus { live, ended }
 
 /// Alasan server menolak penawaran.
 enum BidRejectReason { bidTooLow, auctionEnded, notEligible, rateLimited, unknown }
@@ -183,16 +185,6 @@ class LiveAuctionViewerCountEvent extends LiveAuctionSocketEvent {
 
   @override
   List<Object?> get props => [...super.props, count];
-}
-
-/// Lelang segera berakhir pada [endsAt] (jam server).
-class LiveAuctionEndingSoonEvent extends LiveAuctionSocketEvent {
-  final DateTime endsAt;
-
-  const LiveAuctionEndingSoonEvent({super.seq, super.serverTime, required this.endsAt});
-
-  @override
-  List<Object?> get props => [...super.props, endsAt];
 }
 
 /// Lelang berakhir; [winningBid] `null` bila tidak ada penawaran.

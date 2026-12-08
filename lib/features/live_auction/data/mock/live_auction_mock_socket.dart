@@ -10,7 +10,7 @@ import 'package:emas/core/utils/currency_formatter.dart';
 /// - Bidder lain menawar tiap 4–8 detik; 70% menyalip setelah user menawar
 /// - Validasi penawaran: `bid_too_low` (di bawah `min_next_bid`),
 ///   `auction_ended`, `rate_limited` (< 1 detik dari tawaran sebelumnya)
-/// - Lelang berlangsung 105 detik: `ending_soon` 15 detik sebelum `ends_at`
+/// - Lelang berakhir pada `ends_at` (105 detik setelah masuk) → `auction_ended`
 /// - Event broadcast membawa `seq` & `server_time`; ack/reject tidak
 class LiveAuctionMockSocket {
   List<MockSocketRoute> get routes => [
@@ -38,7 +38,6 @@ class _LiveAuctionRoom implements MockSocketRoom {
   final String _bidderId;
 
   static const _duration = Duration(seconds: 105);
-  static const _endingSoonBefore = Duration(seconds: 15);
   static const _rivals = [
     (id: 'bdr_as', name: 'AS.'),
     (id: 'bdr_bp', name: 'BP.'),
@@ -79,10 +78,6 @@ class _LiveAuctionRoom implements MockSocketRoom {
     _every(const Duration(seconds: 6), () {
       _viewerCount = (_viewerCount + _rng.nextInt(5) - 2).clamp(12, 120);
       _broadcast({'type': 'viewer_count', 'count': _viewerCount});
-    });
-    _after(_duration - _endingSoonBefore, () {
-      _status = 'ending_soon';
-      _broadcast({'type': 'ending_soon', 'ends_at': _endsAt.toIso8601String()});
     });
     _after(_duration, _end);
   }

@@ -69,10 +69,6 @@ class LiveAuctionEventMapper {
         );
       case 'viewer_count':
         return LiveAuctionViewerCountEvent(seq: seq, serverTime: serverTime, count: _int(json['count']));
-      case 'ending_soon':
-        final endsAt = _date(json['ends_at']);
-        if (endsAt == null) return const LiveAuctionUnknownEvent();
-        return LiveAuctionEndingSoonEvent(seq: seq, serverTime: serverTime, endsAt: endsAt);
       case 'auction_ended':
         final winning = json['winning_bid'];
         return LiveAuctionEndedEvent(
@@ -98,11 +94,7 @@ class LiveAuctionEventMapper {
     );
   }
 
-  static LiveRoomStatus _roomStatus(Object? value) => switch (value) {
-        'ending_soon' => LiveRoomStatus.endingSoon,
-        'ended' => LiveRoomStatus.ended,
-        _ => LiveRoomStatus.live,
-      };
+  static LiveRoomStatus _roomStatus(Object? value) => value == 'ended' ? LiveRoomStatus.ended : LiveRoomStatus.live;
 
   static Map<String, dynamic> _map(Object? value) =>
       value is Map ? Map<String, dynamic>.from(value) : const <String, dynamic>{};
