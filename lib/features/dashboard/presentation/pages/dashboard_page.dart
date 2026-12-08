@@ -51,7 +51,7 @@ class DashboardPage extends StatelessWidget {
         BlocProvider<ArticleListCubit>(
           create: (_) {
             final cubit = getIt<ArticleListCubit>();
-            unawaited(cubit.load(limit: ArticleSection.dashboardLimit));
+            unawaited(cubit.load(perPage: ArticleSection.dashboardLimit));
             return cubit;
           },
         ),
@@ -112,7 +112,7 @@ class _DashboardViewState extends State<_DashboardView> {
     await Future.wait([
       context.read<DashboardCubit>().loadAccountStatus(),
       context.read<PromoListCubit>().load(),
-      context.read<ArticleListCubit>().load(limit: ArticleSection.dashboardLimit),
+      context.read<ArticleListCubit>().load(perPage: ArticleSection.dashboardLimit),
       context.read<AuctionScheduleCubit>().load(),
     ]);
   }

@@ -18,7 +18,7 @@ import 'package:emas/shared/widgets/design_system.dart';
 /// Butuh [ArticleListCubit] di atasnya (disediakan `DashboardPage`).
 class ArticleSection extends StatelessWidget {
   /// Jumlah artikel yang ditampilkan di dashboard.
-  static const int dashboardLimit = 3;
+  static const int dashboardLimit = ArticleListCubit.dashboardPerPage;
 
   const ArticleSection({super.key});
 
@@ -39,7 +39,7 @@ class ArticleSection extends StatelessWidget {
               ArticleListFailure(:final message) => [
                   _ArticleError(
                     message: message,
-                    onRetry: () => unawaited(context.read<ArticleListCubit>().load(limit: dashboardLimit)),
+                    onRetry: () => unawaited(context.read<ArticleListCubit>().load(perPage: dashboardLimit)),
                   ),
                 ],
               ArticleListLoaded(:final articles) => articles.map((a) => ArticleCard(article: a)),

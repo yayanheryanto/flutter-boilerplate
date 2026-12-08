@@ -34,3 +34,25 @@ class Article extends Equatable {
   @override
   List<Object?> get props => [id, category, title, summary, imageUrl, author, publishedAt, readMinutes, content];
 }
+
+/// Satu halaman daftar artikel (`GET /articles?page=&per_page=`).
+class ArticlePage extends Equatable {
+  final List<Article> items;
+  final int page;
+  final int perPage;
+  final int total;
+
+  /// Masih ada halaman berikutnya.
+  final bool hasMore;
+
+  const ArticlePage({
+    required this.items,
+    required this.page,
+    required this.perPage,
+    required this.total,
+    required this.hasMore,
+  });
+
+  @override
+  List<Object?> get props => [items, page, perPage, total, hasMore];
+}

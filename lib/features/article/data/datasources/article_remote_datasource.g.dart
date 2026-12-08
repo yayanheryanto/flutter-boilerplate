@@ -21,10 +21,12 @@ class _ArticleRemoteDataSource implements ArticleRemoteDataSource {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<ArticleListModel> getArticles(int? limit) async {
+  Future<ArticleListModel> getArticles(int page, int perPage) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'limit': limit};
-    queryParameters.removeWhere((k, v) => v == null);
+    final queryParameters = <String, dynamic>{
+      r'page': page,
+      r'per_page': perPage,
+    };
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ArticleListModel>(

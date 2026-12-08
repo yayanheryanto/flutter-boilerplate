@@ -3,8 +3,9 @@ import 'package:emas/features/article/data/datasources/article_endpoints.dart';
 
 /// Backend palsu untuk artikel. Dipakai selama `AppConfig.useMock`.
 ///
-/// - `GET /articles?limit=3` → artikel terbaru tanpa `content` (urut
-///   `published_at` terbaru); `limit` opsional
+/// - `GET /articles?page=1&per_page=10` → artikel terbaru tanpa `content` (urut
+///   `published_at` terbaru) + `page`, `per_page`, `total`, `has_more`;
+///   25 artikel (8 lengkap + 17 tambahan untuk mencoba pagination)
 /// - `GET /articles/{id}` → artikel lengkap; id tidak dikenal → 404
 ///   `ARTICLE_NOT_FOUND`
 class ArticleMockApi {
@@ -12,7 +13,49 @@ class ArticleMockApi {
   /// artikel tetap sama. Ganti dengan URL asli saat backend tersedia.
   static String _image(String seed) => 'https://picsum.photos/seed/$seed/800/500';
 
-  static final List<Map<String, dynamic>> _articles = [
+  static final List<Map<String, dynamic>> _articles = [..._baseArticles, ..._extraArticles()];
+
+  /// 17 artikel tambahan (article-9 … article-25), mundur seminggu sekali
+  /// dari 29 Sep 2026, agar halaman 2 & 3 terisi.
+  static List<Map<String, dynamic>> _extraArticles() {
+    const topics = [
+      ('INFO', 'Mengenal Status Lelang: Berlangsung dan Akan Datang'),
+      ('PANDUAN', 'Langkah Setor Deposit Sebelum Ikut Lelang'),
+      ('FINANSIAL', 'Menghitung Total Biaya Saat Menang Lelang'),
+      ('TIPS', 'Memilih Motor Bekas Lelang untuk Harian'),
+      ('INFO', 'Jadwal Lelang Akhir Tahun di Cabang Mega Finance'),
+      ('PANDUAN', 'Proses Balik Nama Kendaraan Hasil Lelang'),
+      ('TIPS', 'Strategi Menawar di Detik-Detik Terakhir'),
+      ('FINANSIAL', 'Untung Rugi Membeli Aset NPL'),
+      ('INFO', 'Fitur Baru: Notifikasi Lelang Favorit'),
+      ('TIPS', 'Cek Fisik Mobil Lelang Saat Open House'),
+      ('PANDUAN', 'Mengurus Pengambilan Unit Setelah Pelunasan'),
+      ('FINANSIAL', 'Pajak Kendaraan yang Perlu Diperhatikan'),
+      ('TIPS', 'Mengenali Tanda Kendaraan Bekas Banjir'),
+      ('INFO', 'Mengenal Grade Interior, Eksterior, dan Mesin'),
+      ('PANDUAN', 'Verifikasi Akun EMAS dalam 5 Menit'),
+      ('TIPS', 'Menentukan Batas Harga Maksimal Saat Menawar'),
+      ('TIPS', 'Kapan Waktu Terbaik Membeli Mobil Lelang?'),
+    ];
+    final start = DateTime(2026, 9, 29, 9);
+    return [
+      for (var i = 0; i < topics.length; i++)
+        {
+          'id': 'article-${i + 9}',
+          'category': topics[i].$1,
+          'title': topics[i].$2,
+          'summary': 'Ringkasan singkat tentang ${topics[i].$2.toLowerCase()}.',
+          'image_url': _image('emas-article-${i + 9}'),
+          'author': 'Tim EMAS',
+          'published_at': start.subtract(Duration(days: 7 * i)).toIso8601String(),
+          'read_minutes': 3 + i % 4,
+          'content': '${topics[i].$2} adalah topik yang sering ditanyakan pengguna EMAS.\n\n'
+              'Artikel ini adalah contoh data mock untuk mencoba pagination halaman artikel.',
+        },
+    ];
+  }
+
+  static final List<Map<String, dynamic>> _baseArticles = [
     {
       'id': 'article-1',
       'category': 'TIPS',
@@ -131,14 +174,20 @@ class ArticleMockApi {
       ];
 
   MockResponse _list(MockRequest req) {
-    final limit = int.tryParse('${req.query['limit'] ?? ''}');
+    final page = (int.tryParse('${req.query['page'] ?? ''}') ?? 1).clamp(1, 1 << 20);
+    final perPage = (int.tryParse('${req.query['per_page'] ?? ''}') ?? 10).clamp(1, 50);
     final sorted = [..._articles]
       ..sort((a, b) => (b['published_at'] as String).compareTo(a['published_at'] as String));
     final items = [
-      for (final article in limit == null ? sorted : sorted.take(limit))
-        {...article}..remove('content'),
+      for (final article in sorted.skip((page - 1) * perPage).take(perPage)) {...article}..remove('content'),
     ];
-    return MockResponse.ok({'items': items});
+    return MockResponse.ok({
+      'items': items,
+      'page': page,
+      'per_page': perPage,
+      'total': sorted.length,
+      'has_more': page * perPage < sorted.length,
+    });
   }
 
   MockResponse _detail(MockRequest req) {

@@ -12,9 +12,9 @@ part 'article_remote_datasource.g.dart';
 abstract class ArticleRemoteDataSource {
   factory ArticleRemoteDataSource(Dio dio, {String baseUrl}) = _ArticleRemoteDataSource;
 
-  /// Artikel terbaru; [limit] = jumlah maksimal item.
+  /// Artikel terbaru per halaman ([page] mulai 1, [perPage] item per halaman).
   @GET(ArticleEndpoints.list)
-  Future<ArticleListModel> getArticles(@Query('limit') int? limit);
+  Future<ArticleListModel> getArticles(@Query('page') int page, @Query('per_page') int perPage);
 
   @GET(ArticleEndpoints.detail)
   Future<ArticleModel> getArticleDetail(@Path('id') String id);

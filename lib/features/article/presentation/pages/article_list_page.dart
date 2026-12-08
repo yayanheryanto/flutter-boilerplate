@@ -13,7 +13,8 @@ import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 
-/// Semua artikel (dibuka dari "Lihat Semua" di dashboard), urut terbaru.
+/// Semua artikel (dibuka dari "Lihat Semua" di dashboard), urut terbaru,
+/// 10 per halaman; halaman berikutnya dimuat saat scroll mendekati bawah.
 class ArticleListPage extends StatelessWidget {
   const ArticleListPage({super.key});
 
@@ -38,7 +39,7 @@ class ArticleListPage extends StatelessWidget {
                 ),
               ArticleListLoaded(:final articles) => RefreshIndicator(
                   onRefresh: () => context.read<ArticleListCubit>().load(),
-                  child: articles.isEmpty ? const _ArticleListEmpty() : _ArticleListView(articles: articles),
+                  child: articles.isEmpty ? const _ArticleListEmpty() : _ArticleListView(state: state),
                 ),
             };
           },
@@ -49,17 +50,48 @@ class ArticleListPage extends StatelessWidget {
 }
 
 class _ArticleListView extends StatelessWidget {
-  final List<Article> articles;
+  final ArticleListLoaded state;
 
-  const _ArticleListView({required this.articles});
+  const _ArticleListView({required this.state});
+
+  /// Mulai memuat halaman berikutnya bila sisa scroll di bawah < ini.
+  static const double _loadMoreThreshold = 400;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacings.sm),
-      itemCount: articles.length,
-      itemBuilder: (_, index) => ArticleCard(article: articles[index]),
+    final List<Article> articles = state.articles;
+    final showFooter = state.hasMore || state.loadMoreFailed;
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.metrics.extentAfter < _loadMoreThreshold && !state.loadMoreFailed) {
+          unawaited(context.read<ArticleListCubit>().loadMore());
+        }
+        return false;
+      },
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacings.sm),
+        itemCount: articles.length + (showFooter ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index < articles.length) return ArticleCard(article: articles[index]);
+          // Footer: gagal → Coba lagi; selain itu skeleton halaman berikutnya.
+          if (state.loadMoreFailed) {
+            return Padding(
+              padding: const EdgeInsets.all(AppSpacings.md),
+              child: Column(
+                children: [
+                  const AppText('Gagal memuat artikel berikutnya', color: AppColors.textSecondary),
+                  TextButton(
+                    onPressed: () => unawaited(context.read<ArticleListCubit>().loadMore()),
+                    child: const AppText('Coba lagi', color: AppColors.info500),
+                  ),
+                ],
+              ),
+            );
+          }
+          return const ArticleCardSkeleton();
+        },
+      ),
     );
   }
 }

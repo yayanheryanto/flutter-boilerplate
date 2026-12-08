@@ -6,15 +6,16 @@ import 'package:emas/core/usecases/base_usecase.dart';
 import 'package:emas/features/article/domain/entities/article.dart';
 import 'package:emas/features/article/domain/repositories/article_repository.dart';
 
-/// Artikel terbaru; `params` = jumlah maksimal (`null` = semua).
+/// Artikel terbaru per halaman; params = `(page, perPage)`.
 @injectable
-class GetArticlesUseCase extends UseCase<List<Article>, int?> {
+class GetArticlesUseCase extends UseCase<ArticlePage, ({int page, int perPage})> {
   final ArticleRepository _repository;
 
   GetArticlesUseCase(this._repository);
 
   @override
-  Future<Either<AppFailure, List<Article>>> call(int? params) => _repository.getArticles(limit: params);
+  Future<Either<AppFailure, ArticlePage>> call(({int page, int perPage}) params) =>
+      _repository.getArticles(page: params.page, perPage: params.perPage);
 }
 
 @injectable

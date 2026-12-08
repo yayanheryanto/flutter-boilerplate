@@ -17,11 +17,8 @@ class ArticleRepositoryImpl implements ArticleRepository {
   ArticleRepositoryImpl(this._remote);
 
   @override
-  Future<Either<AppFailure, List<Article>>> getArticles({int? limit}) {
-    return _guard(() async {
-      final model = await _remote.getArticles(limit);
-      return model.items.map((e) => e.toEntity()).toList();
-    });
+  Future<Either<AppFailure, ArticlePage>> getArticles({required int page, required int perPage}) {
+    return _guard(() async => (await _remote.getArticles(page, perPage)).toEntity());
   }
 
   @override

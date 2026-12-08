@@ -13,15 +13,36 @@ final class ArticleListLoading extends ArticleListState {
 
 final class ArticleListLoaded extends ArticleListState {
   final List<Article> articles;
+
+  /// Halaman terakhir yang sudah dimuat.
+  final int page;
+  final bool hasMore;
   final bool isRefreshing;
+  final bool isLoadingMore;
 
-  const ArticleListLoaded(this.articles, {this.isRefreshing = false});
+  /// Memuat halaman berikutnya gagal → tampilkan "Coba lagi" di bawah daftar.
+  final bool loadMoreFailed;
 
-  ArticleListLoaded copyWith({bool? isRefreshing}) =>
-      ArticleListLoaded(articles, isRefreshing: isRefreshing ?? this.isRefreshing);
+  const ArticleListLoaded(
+    this.articles, {
+    this.page = 1,
+    this.hasMore = false,
+    this.isRefreshing = false,
+    this.isLoadingMore = false,
+    this.loadMoreFailed = false,
+  });
+
+  ArticleListLoaded copyWith({bool? isRefreshing, bool? isLoadingMore, bool? loadMoreFailed}) => ArticleListLoaded(
+        articles,
+        page: page,
+        hasMore: hasMore,
+        isRefreshing: isRefreshing ?? this.isRefreshing,
+        isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+        loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
+      );
 
   @override
-  List<Object?> get props => [articles, isRefreshing];
+  List<Object?> get props => [articles, page, hasMore, isRefreshing, isLoadingMore, loadMoreFailed];
 }
 
 final class ArticleListFailure extends ArticleListState {
