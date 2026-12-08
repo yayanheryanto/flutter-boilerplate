@@ -23,19 +23,22 @@ tombol Ikut Lelang (kartu live / detail live) ──▶ /live-auction
 
 Elektronik belum tersedia (halaman "Fitur ini belum tersedia").
 
-Pencarian, urutan, dan filter harga masih dilakukan di aplikasi terhadap data
-yang sudah dimuat:
+Daftar lelang (`/auction-list`): 10 per halaman dengan infinite scroll.
+Pencarian, urutan, dan filter harga dikirim ke server; setiap perubahan memuat
+ulang dari halaman 1 (skeleton). Pencarian dikirim 400 ms setelah berhenti
+mengetik. Pull-to-refresh memuat ulang halaman 1 dengan pencarian/urutan/filter
+yang aktif (data lama tetap tampil selama memuat). Halaman berikutnya: 2 kartu
+skeleton di bawah grid; gagal → "Coba lagi".
 
-| Urutan | Dasar |
-|---|---|
-| (belum dipilih, default) | urutan asli dari response |
-| Terbaru | `created_at` terbaru → terlama |
-| Harga Terendah / Tertinggi | `price` |
+| Urutan | `sort` | Dasar |
+|---|---|---|
+| (belum dipilih, default) | – | `start_at` terdekat |
+| Terbaru | `newest` | `created_at` terbaru → terlama |
+| Harga Terendah | `lowest_price` | `price` naik |
+| Harga Tertinggi | `highest_price` | `price` turun |
 
-Response sudah memakai pagination standar (`page`, `per_page`, `pagination`),
-tapi aplikasi masih memuat satu halaman `per_page=50` karena urutan & filter
-masih di aplikasi. Untuk infinite scroll, urutan & filter perlu dipindah ke
-backend dulu (mis. `?sort=newest&min_price=&max_price=&q=`).
+Kosong tanpa pencarian/filter → ilustrasi "Belum ada lelang saat ini"; kosong
+dengan pencarian/filter → "Tidak ada lelang yang cocok…".
 
 ## `GET /auctions`
 
@@ -44,7 +47,10 @@ backend dulu (mis. `?sort=newest&min_price=&max_price=&q=`).
 | `product_id` | Tidak | `MM4` mobil, `MM2` motor; `all` / kosong = semua |
 | `status` | Tidak | `live` / `upcoming`; kosong = keduanya |
 | `page` | Tidak | Halaman, mulai `1` (default `1`) |
-| `per_page` | Tidak | Item per halaman (default `10`, maks. `50`). Jadwal Lelang `5`; daftar lelang & Ikut Lelang `50` |
+| `per_page` | Tidak | Item per halaman (default `10`, maks. `50`). Jadwal Lelang `5`; daftar lelang `10`; Ikut Lelang `50` |
+| `q` | Tidak | Cari di nama unit / lokasi |
+| `sort` | Tidak | `newest` / `lowest_price` / `highest_price`; kosong = `start_at` terdekat |
+| `min_price` / `max_price` | Tidak | Rentang harga (Rupiah) |
 
 Urutan default response: `start_at` terdekat dulu (yang berlangsung di atas).
 
@@ -193,11 +199,12 @@ tidak ditampilkan.
 
 ## Data mock
 
-- `MM4` → 6 lelang mobil (2 berlangsung, 4 akan datang), `MM2` → 5 motor
-  (1 berlangsung, 4 akan datang); AUC-MM2-006 sudah selesai sehingga tidak
-  dikirim di daftar (detailnya tampil "Lelang Selesai").
+- 25 lelang aktif (13 mobil, 12 motor): 12 lelang awal + 14 tambahan
+  (`AUC-MM4-007…013`, `AUC-MM2-007…013`, jadwal 19–31 Des 2026).
+  AUC-MM2-006 sudah selesai sehingga tidak dikirim di daftar (detailnya
+  tampil "Lelang Selesai").
+- `product_id=all` → 25 lelang = 3 halaman (`per_page=10`: 10, 10, 5).
 - Jadwal sebagian lelang relatif terhadap waktu sekarang (berlangsung = mulai
   1 jam lalu, durasi 3 jam), jadi status selalu sesuai.
-- `product_id=all` / tanpa `product_id` → semua (urut `start_at`); `page`/`per_page` memotong hasil;
-  `product_id` lain → `[]`.
-- Detail tersedia untuk ke-12 lelang; id lain → 404.
+- `q`, `sort`, `min_price`, `max_price`, `status` didukung; `product_id` lain → `[]`.
+- Detail tersedia untuk ke-26 lelang; id lain → 404.

@@ -24,13 +24,21 @@ class _AuctionRemoteDataSource implements AuctionRemoteDataSource {
   Future<AuctionListModel> getAuctions(
     String? productId,
     int page,
-    int perPage,
-  ) async {
+    int perPage, {
+    String? query,
+    String? sort,
+    int? minPrice,
+    int? maxPrice,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'product_id': productId,
       r'page': page,
       r'per_page': perPage,
+      r'q': query,
+      r'sort': sort,
+      r'min_price': minPrice,
+      r'max_price': maxPrice,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};

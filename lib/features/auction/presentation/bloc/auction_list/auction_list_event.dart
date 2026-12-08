@@ -7,11 +7,21 @@ abstract class AuctionListEvent extends Equatable {
 }
 
 class AuctionListStarted extends AuctionListEvent {
-  /// `MM4` mobil, `MM2` motor; `null` semua.
+  /// `MM4` mobil, `MM2` motor; `all` / `null` semua.
   final String? productId;
   const AuctionListStarted({this.productId});
   @override
   List<Object?> get props => [productId];
+}
+
+/// Pull-to-refresh: muat ulang halaman 1 dengan pencarian/urutan/filter aktif.
+class AuctionListRefreshed extends AuctionListEvent {
+  const AuctionListRefreshed();
+}
+
+/// Scroll mendekati bawah → halaman berikutnya.
+class AuctionListNextPageRequested extends AuctionListEvent {
+  const AuctionListNextPageRequested();
 }
 
 class AuctionListSearchChanged extends AuctionListEvent {
@@ -22,7 +32,7 @@ class AuctionListSearchChanged extends AuctionListEvent {
 }
 
 class AuctionListSortChanged extends AuctionListEvent {
-  /// `null` = Reset (kembali ke urutan asli).
+  /// `null` = Reset (kembali ke urutan default server).
   final AuctionListSort? sort;
   const AuctionListSortChanged(this.sort);
   @override

@@ -5,12 +5,14 @@ import 'package:emas/features/auction/data/datasources/auction_endpoints.dart';
 /// Mock lelang (satu lelang = satu unit).
 ///
 /// `GET /auctions?product_id=&status=&page=&per_page=` — dipakai daftar dari
-/// dashboard & Ikut Lelang (`per_page=50`) dan Jadwal Lelang (`product_id=all&per_page=5`):
+/// daftar lelang (`per_page=10` + infinite scroll), Ikut Lelang (`per_page=50`)
+/// dan Jadwal Lelang (`product_id=all&per_page=5`):
 /// - response `{items, pagination}`; `per_page` default 10, maks. 50
+/// - `q` (nama/lokasi), `sort=newest|lowest_price|highest_price`,
+///   `min_price`, `max_price`; tanpa `sort` → `start_at` terdekat
+/// - total 25 lelang aktif (13 mobil, 12 motor); AUC-MM2-006 sudah selesai
 /// - urut `start_at` terdekat; `product_id=all` / kosong = semua kategori
 /// - hanya lelang akan datang / sedang berlangsung (yang selesai tidak dikirim)
-/// - `MM4` → 6 mobil (2 berlangsung), `MM2` → 5 motor (1 berlangsung;
-///   AUC-MM2-006 sudah selesai)
 /// - `status=live|upcoming` opsional; `product_id=all` / kosong → semua;
 ///   `product_id` lain → `[]` ("Belum ada lelang saat ini")
 /// - jadwal sebagian lelang relatif terhadap sekarang agar status masuk akal
@@ -33,7 +35,91 @@ class AuctionMockApi {
     'Terdapat biaya kirim jika barang ingin dikirim.',
   ];
 
-  static final List<Map<String, dynamic>> _auctions = [
+  static final List<Map<String, dynamic>> _auctions = [..._baseAuctions, ..._extraAuctions()];
+
+  /// 14 lelang tambahan (7 mobil `AUC-MM4-007…013`, 7 motor `AUC-MM2-007…013`)
+  /// berjadwal 19–31 Des 2026, agar daftar "semua" berisi 25 lelang aktif
+  /// (3 halaman `per_page=10`).
+  static List<Map<String, dynamic>> _extraAuctions() {
+    const cars = [
+      ('HONDA BRIO SATYA E CVT', 'Honda', 'Brio', 'Satya E CVT', '2019', 112000000, 'Fatmawati', 'JKS', 'Jakarta Selatan'),
+      ('SUZUKI ERTIGA GL MT', 'Suzuki', 'Ertiga', 'GL MT', '2018', 128000000, 'Bekasi', 'BKS', 'Bekasi'),
+      ('TOYOTA CALYA G AT', 'Toyota', 'Calya', 'G AT', '2020', 119000000, 'Depok', 'DPK', 'Depok'),
+      ('MITSUBISHI L300 PICK UP', 'Mitsubishi', 'L300', 'Pick Up', '2017', 98000000, 'Tangerang', 'TNG', 'Tangerang'),
+      ('DAIHATSU SIGRA R MT', 'Daihatsu', 'Sigra', 'R MT', '2021', 116000000, 'Bogor', 'BGR', 'Bogor'),
+      ('NISSAN GRAND LIVINA XV', 'Nissan', 'Grand Livina', 'XV', '2016', 87000000, 'Jakarta Timur', 'JKT', 'Jakarta Timur'),
+      ('HONDA HR-V 1.5 E CVT', 'Honda', 'HR-V', '1.5 E CVT', '2019', 215000000, 'Fatmawati', 'JKS', 'Jakarta Selatan'),
+    ];
+    const motors = [
+      ('HONDA BEAT CBS 2021', 'Honda', 'Beat', 'CBS', '2021', 9800000, 'Depok', 'DPK', 'Depok'),
+      ('YAMAHA NMAX 155 2020', 'Yamaha', 'NMAX', '155', '2020', 21500000, 'Bekasi', 'BKS', 'Bekasi'),
+      ('HONDA VARIO 125 2019', 'Honda', 'Vario', '125', '2019', 12500000, 'Tangerang', 'TNG', 'Tangerang'),
+      ('SUZUKI SATRIA F150 2018', 'Suzuki', 'Satria', 'F150', '2018', 11200000, 'Bogor', 'BGR', 'Bogor'),
+      ('YAMAHA MIO M3 2020', 'Yamaha', 'Mio', 'M3', '2020', 8700000, 'Jakarta Timur', 'JKT', 'Jakarta Timur'),
+      ('HONDA SCOOPY 2021', 'Honda', 'Scoopy', 'Stylish', '2021', 15800000, 'Fatmawati', 'JKS', 'Jakarta Selatan'),
+      ('KAWASAKI NINJA 250 2017', 'Kawasaki', 'Ninja', '250 FI', '2017', 29500000, 'Depok', 'DPK', 'Depok'),
+    ];
+    const grades = ['A', 'B', 'C', 'B'];
+    Map<String, dynamic> build(
+      (String, String, String, String, String, int, String, String, String) u,
+      String productId,
+      int index,
+    ) {
+      final number = (index + 7).toString().padLeft(3, '0');
+      final id = 'AUC-$productId-$number';
+      final seed = 'emas-${id.toLowerCase()}';
+      final day = 19 + index * 2 - (productId == productCar ? 0 : 1);
+      final hour = productId == productCar ? 10 : 13;
+      final condition = 70 + (index * 3) % 20;
+      final isCar = productId == productCar;
+      return {
+        'auction_id': id,
+        'created_at': '2026-11-${(10 + index * 2 + (isCar ? 0 : 1)).toString().padLeft(2, '0')}T09:00:00+07:00',
+        'product_id': productId,
+        'name': u.$1,
+        'year': u.$5,
+        'price': u.$6,
+        'condition_percent': condition,
+        'location': u.$7,
+        'auction_start': '2026-12-${day.toString().padLeft(2, '0')}T$hour:00:00+07:00',
+        'auction_end': '2026-12-${day.toString().padLeft(2, '0')}T${hour + 2}:00:00+07:00',
+        'branch': {'code': u.$8, 'name': u.$9},
+        'unit_block': String.fromCharCode(65 + index),
+        'pic': {'name': 'Rina', 'phone': '08131234${number}0'},
+        'image_urls': [for (var i = 1; i <= 4; i++) _image('$seed-$i')],
+        'grades': [
+          for (final (i, name) in ['Interior', 'Eksterior', 'Rangka', 'Mesin'].indexed)
+            {'name': name, 'grade': grades[(i + index) % grades.length]},
+        ],
+        'specs': [
+          {'label': 'Merk', 'value': u.$2},
+          {'label': 'Series', 'value': u.$3},
+          {'label': 'Tipe', 'value': u.$4},
+          {'label': 'Tahun Kendaraan', 'value': u.$5},
+          {'label': 'Transmisi', 'value': isCar ? (u.$4.contains('AT') || u.$4.contains('CVT') ? 'AT' : 'MT') : 'Matic'},
+          {'label': 'No Polisi', 'value': 'B ${1200 + index * 37} ${isCar ? 'KZA' : 'PQR'}'},
+          {'label': 'Warna', 'value': const ['Putih', 'Hitam', 'Silver', 'Merah'][index % 4]},
+          {'label': 'Kilometer', 'value': '${(isCar ? 60 : 20) + index * 5}.000'},
+          {'label': 'Bahan Bakar', 'value': 'Bensin'},
+          {'label': 'Kondisi', 'value': '$condition%'},
+        ],
+        'documents': [
+          {'name': 'BPKB Fisik', 'available': true},
+          {'name': 'STNK Fisik', 'available': index.isEven},
+          {'name': 'Faktur', 'available': true},
+          {'name': 'KTP Pemilik', 'available': index % 3 == 0},
+        ],
+        'description': 'Unit tarikan dalam kondisi layak jalan. Data contoh untuk mencoba pagination.',
+      };
+    }
+
+    return [
+      for (final (i, u) in cars.indexed) build(u, productCar, i),
+      for (final (i, u) in motors.indexed) build(u, productMotorcycle, i),
+    ];
+  }
+
+  static final List<Map<String, dynamic>> _baseAuctions = [
     {
       'auction_id': 'AUC-MM4-001',
       'created_at': '2026-11-28T09:15:00+07:00',
@@ -642,6 +728,10 @@ class AuctionMockApi {
     final page = (int.tryParse(req.query['page']?.toString() ?? '') ?? 1).clamp(1, 1 << 20);
     final perPage = (int.tryParse(req.query['per_page']?.toString() ?? '') ?? 10).clamp(1, 50);
     final statusFilter = req.query['status']?.toString().trim() ?? '';
+    final q = req.query['q']?.toString().trim().toLowerCase() ?? '';
+    final sort = req.query['sort']?.toString().trim() ?? '';
+    final minPrice = int.tryParse(req.query['min_price']?.toString() ?? '');
+    final maxPrice = int.tryParse(req.query['max_price']?.toString() ?? '');
     final now = DateTime.now();
     final items = <Map<String, dynamic>>[];
     for (final a in _auctions) {
@@ -651,6 +741,14 @@ class AuctionMockApi {
       // Hanya lelang akan datang / berlangsung; yang selesai tidak dikirim.
       if (status == 'ended') continue;
       if (statusFilter.isNotEmpty && status != statusFilter) continue;
+      final price = a['price'] as int;
+      if (minPrice != null && price < minPrice) continue;
+      if (maxPrice != null && price > maxPrice) continue;
+      if (q.isNotEmpty &&
+          !(a['name'] as String).toLowerCase().contains(q) &&
+          !(a['location'] as String).toLowerCase().contains(q)) {
+        continue;
+      }
       items.add({
         'auction_id': a['auction_id'],
         'product_id': a['product_id'],
@@ -665,8 +763,15 @@ class AuctionMockApi {
         'created_at': a['created_at'],
       });
     }
-    // Jadwal terdekat dulu (yang berlangsung otomatis di atas).
-    items.sort((a, b) => (a['start_at'] as String).compareTo(b['start_at'] as String));
+    int byString(String key, Map<String, dynamic> a, Map<String, dynamic> b) =>
+        (a[key] as String).compareTo(b[key] as String);
+    items.sort(switch (sort) {
+      'newest' => (a, b) => byString('created_at', b, a),
+      'lowest_price' => (a, b) => (a['price'] as int).compareTo(b['price'] as int),
+      'highest_price' => (a, b) => (b['price'] as int).compareTo(a['price'] as int),
+      // Default: jadwal terdekat dulu (yang berlangsung otomatis di atas).
+      _ => (a, b) => byString('start_at', a, b),
+    });
     return MockResponse.ok(
       {
         'items': items.skip((page - 1) * perPage).take(perPage).toList(),

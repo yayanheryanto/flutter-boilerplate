@@ -8,7 +8,7 @@ import 'package:emas/features/auction/data/datasources/auction_datasource.dart';
 import 'package:emas/features/auction/data/datasources/auction_remote_datasource.dart';
 import 'package:emas/features/auction/domain/entities/auction_detail.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
-import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
+import 'package:emas/features/auction/domain/entities/auction_list_query.dart';
 import 'package:emas/features/auction/domain/repositories/auction_repository.dart';
 import 'package:emas/core/utils/app_logger.dart';
 
@@ -20,14 +20,18 @@ class AuctionRepositoryImpl implements AuctionRepository {
   AuctionRepositoryImpl(this._dataSource, this._remote);
 
   @override
-  Future<Either<AppFailure, List<AuctionListItem>>> getAuctionList({
-    String? productId,
-    int page = 1,
-    required int perPage,
-  }) =>
-      _guard(() async {
-        final model = await _remote.getAuctions(productId, page, perPage);
-        return model.items.map((m) => m.toEntity()).toList(growable: false);
+  Future<Either<AppFailure, AuctionPage>> getAuctionList(AuctionListParams params) => _guard(() async {
+        final query = params.query?.trim();
+        final model = await _remote.getAuctions(
+          params.productId,
+          params.page,
+          params.perPage,
+          query: query == null || query.isEmpty ? null : query,
+          sort: params.sort?.apiValue,
+          minPrice: params.minPrice,
+          maxPrice: params.maxPrice,
+        );
+        return model.toEntity();
       });
 
   @override

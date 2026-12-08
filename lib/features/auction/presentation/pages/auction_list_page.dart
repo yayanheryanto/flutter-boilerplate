@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:emas/core/constants/app_elevations.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
@@ -36,10 +38,27 @@ class AuctionListPage extends StatefulWidget {
 class _AuctionListPageState extends State<AuctionListPage> {
   final _searchController = TextEditingController();
 
+  /// Pencarian dikirim ke server setelah user berhenti mengetik sebentar.
+  Timer? _searchDebounce;
+  static const _searchDelay = Duration(milliseconds: 400);
+
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onSearchChanged(BuildContext context, String value) {
+    final bloc = context.read<AuctionListBloc>();
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(_searchDelay, () => bloc.add(AuctionListSearchChanged(value)));
+  }
+
+  /// Pull-to-refresh: selesai saat bloc tidak lagi memuat ulang.
+  Future<void> _refresh(BuildContext context) async {
+    final bloc = context.read<AuctionListBloc>()..add(const AuctionListRefreshed());
+    await bloc.stream.firstWhere((s) => !s.isRefreshing && s.status != AuctionListStatus.loading);
   }
 
   /// Sheet Urutkan → pilihan baru (`sort: null` bila Reset; `null` bila ditutup).
@@ -76,7 +95,7 @@ class _AuctionListPageState extends State<AuctionListPage> {
             backgroundColor: AppColors.background,
             appBar: _SearchAppBar(
               controller: _searchController,
-              onChanged: (value) => context.read<AuctionListBloc>().add(AuctionListSearchChanged(value)),
+              onChanged: (value) => _onSearchChanged(context, value),
               onBack: () => context.popOrGo(),
             ),
             body: Column(
@@ -102,31 +121,96 @@ class _AuctionListPageState extends State<AuctionListPage> {
     if (state.status == AuctionListStatus.loading || state.status == AuctionListStatus.initial) {
       return const _AuctionGridSkeleton();
     }
-    if (state.status == AuctionListStatus.failure) {
-      return Center(child: AppText(state.errorMessage ?? 'Gagal memuat data'));
-    }
-    if (state.totalCount == 0) return const _NoAuctionState();
-    if (state.items.isEmpty) return const _EmptyState();
 
-    return _AuctionGrid(
-      itemCount: state.items.length,
-      itemBuilder: (context, index) => _AuctionGridCard(
-        data: state.items[index],
-        onTap: () async => context.push(AppRoutes.auctionDetailPath(state.items[index].id)),
+    final Widget body;
+    if (state.status == AuctionListStatus.failure) {
+      body = _ScrollableMessage(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppText(state.errorMessage ?? 'Gagal memuat data', textAlign: TextAlign.center),
+            TextButton(
+              onPressed: () => context.read<AuctionListBloc>().add(const AuctionListRefreshed()),
+              child: const AppText('Coba lagi', color: AppColors.info500),
+            ),
+          ],
+        ),
+      );
+    } else if (state.items.isEmpty) {
+      body = _ScrollableMessage(child: state.hasSearchOrFilter ? const _EmptyState() : const _NoAuctionState());
+    } else {
+      body = _AuctionGrid(
+        itemCount: state.items.length,
+        itemBuilder: (context, index) => _AuctionGridCard(
+          data: state.items[index],
+          onTap: () async => context.push(AppRoutes.auctionDetailPath(state.items[index].id)),
+        ),
+        // Halaman berikutnya: 2 kartu skeleton (satu baris) saat masih ada data.
+        loadingItemCount: state.hasMore && !state.loadMoreFailed ? 2 : 0,
+        onNearEnd: state.hasMore && !state.loadMoreFailed
+            ? () => context.read<AuctionListBloc>().add(const AuctionListNextPageRequested())
+            : null,
+        footer: state.loadMoreFailed
+            ? Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacings.md),
+                child: Column(
+                  children: [
+                    const AppText('Gagal memuat lelang berikutnya', color: AppColors.textSecondary),
+                    TextButton(
+                      onPressed: () => context.read<AuctionListBloc>().add(const AuctionListNextPageRequested()),
+                      child: const AppText('Coba lagi', color: AppColors.info500),
+                    ),
+                  ],
+                ),
+              )
+            : null,
+      );
+    }
+
+    return RefreshIndicator(onRefresh: () => _refresh(context), child: body);
+  }
+}
+
+/// Pesan di tengah yang tetap bisa ditarik untuk refresh.
+class _ScrollableMessage extends StatelessWidget {
+  final Widget child;
+
+  const _ScrollableMessage({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: SizedBox(height: constraints.maxHeight, child: Center(child: child)),
       ),
     );
   }
 }
 
 /// Grid 2 kolom dengan ukuran kartu yang sama dengan [_AuctionGridCard].
+///
+/// [loadingItemCount] kartu skeleton ditambahkan di akhir (halaman berikutnya),
+/// [onNearEnd] dipanggil saat scroll mendekati bawah, [footer] di bawah grid.
 class _AuctionGrid extends StatelessWidget {
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
   final ScrollPhysics? physics;
+  final int loadingItemCount;
+  final VoidCallback? onNearEnd;
+  final Widget? footer;
 
-  const _AuctionGrid({required this.itemCount, required this.itemBuilder, this.physics});
+  const _AuctionGrid({
+    required this.itemCount,
+    required this.itemBuilder,
+    this.physics,
+    this.loadingItemCount = 0,
+    this.onNearEnd,
+    this.footer,
+  });
 
   static const double _spacing = 12;
+  static const double _loadMoreThreshold = 400;
 
   @override
   Widget build(BuildContext context) {
@@ -135,17 +219,36 @@ class _AuctionGrid extends StatelessWidget {
         final cardWidth = (constraints.maxWidth - AppSpacings.md * 2 - _spacing) / 2;
         // Tinggi kartu seragam: gambar (rasio desain) + area teks tetap.
         final cardHeight = cardWidth / _AuctionGridCard.imageAspectRatio + _AuctionGridCard.infoHeightOf(context);
-        return GridView.builder(
-          physics: physics,
-          padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.xs, AppSpacings.md, AppSpacings.md),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: _spacing,
-            mainAxisSpacing: _spacing,
-            mainAxisExtent: cardHeight,
-          ),
-          itemCount: itemCount,
-          itemBuilder: itemBuilder,
+        final scrollView = CustomScrollView(
+          physics: physics ?? const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.xs, AppSpacings.md, AppSpacings.md),
+              sliver: SliverGrid(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: _spacing,
+                  mainAxisSpacing: _spacing,
+                  mainAxisExtent: cardHeight,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) =>
+                      index < itemCount ? itemBuilder(context, index) : const _AuctionCardSkeleton(),
+                  childCount: itemCount + loadingItemCount,
+                ),
+              ),
+            ),
+            if (footer != null) SliverToBoxAdapter(child: footer),
+          ],
+        );
+        final onNearEnd = this.onNearEnd;
+        if (onNearEnd == null) return scrollView;
+        return NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification.metrics.extentAfter < _loadMoreThreshold) onNearEnd();
+            return false;
+          },
+          child: scrollView,
         );
       },
     );
@@ -159,41 +262,52 @@ class _AuctionGridSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _AuctionGrid(
-      itemCount: 6,
+      itemCount: 0,
+      loadingItemCount: 6,
       physics: const NeverScrollableScrollPhysics(),
-      itemBuilder: (_, _) => Container(
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 2))],
-        ),
-        child: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: SkeletonBox(
-                width: double.infinity,
-                height: double.infinity,
-                borderRadius: 12,
-              ),
+      itemBuilder: (_, _) => const SizedBox.shrink(),
+    );
+  }
+}
+
+/// Satu kartu skeleton seukuran [_AuctionGridCard].
+class _AuctionCardSkeleton extends StatelessWidget {
+  const _AuctionCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 2))],
+      ),
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: SkeletonBox(
+              width: double.infinity,
+              height: double.infinity,
+              borderRadius: 12,
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(10, 10, 10, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SkeletonLines(widthFactors: [1, 0.6], fontSize: 12, lineHeight: 1.33),
-                  SizedBox(height: 4),
-                  SkeletonLines(widthFactors: [0.55], fontSize: 12),
-                  SizedBox(height: 4),
-                  SkeletonLines(widthFactors: [0.7], fontSize: 12),
-                  SizedBox(height: 4),
-                  SkeletonLines(widthFactors: [0.8], fontSize: 12),
-                ],
-              ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(10, 10, 10, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonLines(widthFactors: [1, 0.6], fontSize: 12, lineHeight: 1.33),
+                SizedBox(height: 4),
+                SkeletonLines(widthFactors: [0.55], fontSize: 12),
+                SizedBox(height: 4),
+                SkeletonLines(widthFactors: [0.7], fontSize: 12),
+                SizedBox(height: 4),
+                SkeletonLines(widthFactors: [0.8], fontSize: 12),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

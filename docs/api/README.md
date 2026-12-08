@@ -29,4 +29,4 @@ Response:
 | Endpoint | Pemakaian |
 |---|---|
 | `GET /articles` | Dashboard `per_page=5`; halaman semua artikel `per_page=10` + infinite scroll ([article.md](article.md)) |
-| `GET /auctions` | Jadwal Lelang `per_page=5`; daftar lelang & Ikut Lelang `per_page=50` ([auction.md](auction.md)) |
+| `GET /auctions` | Jadwal Lelang `per_page=5`; daftar lelang `per_page=10` + infinite scroll; Ikut Lelang `per_page=50` ([auction.md](auction.md)) |

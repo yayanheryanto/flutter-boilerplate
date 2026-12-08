@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
+import 'package:emas/features/auction/domain/entities/auction_list_query.dart';
 import 'package:emas/features/auction/domain/entities/auction_status.dart';
 import 'package:emas/features/auction/domain/usecases/get_auction_list_usecase.dart';
 
@@ -22,6 +23,9 @@ class JoinAuctionCubit extends Cubit<JoinAuctionState> {
     AuctionCategory.mobil: 'MM4',
     AuctionCategory.motor: 'MM2',
   };
+
+  /// Batas maksimum `per_page` server.
+  static const int perPageAll = 50;
 
   /// Penanda permintaan terakhir; respons lama (ganti kategori cepat) diabaikan.
   int _requestId = 0;
@@ -43,11 +47,12 @@ class JoinAuctionCubit extends Cubit<JoinAuctionState> {
     final requestId = ++_requestId;
     if (showSkeleton) emit(state.copyWith(status: JoinAuctionStatus.loading, auctions: const []));
 
-    final result = await _getAuctions(productId);
+    // Satu halaman besar: section Berlangsung / Akan Datang dibagi di aplikasi.
+    final result = await _getAuctions(AuctionListParams(productId: productId, perPage: perPageAll));
     if (isClosed || requestId != _requestId) return;
     emit(result.fold(
       (failure) => state.copyWith(status: JoinAuctionStatus.failure, errorMessage: failure.message),
-      (auctions) => state.copyWith(status: JoinAuctionStatus.loaded, auctions: auctions, errorMessage: null),
+      (page) => state.copyWith(status: JoinAuctionStatus.loaded, auctions: page.items, errorMessage: null),
     ));
   }
 }

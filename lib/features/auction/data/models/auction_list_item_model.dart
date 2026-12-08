@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 
 import 'package:emas/core/network/models/pagination_model.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
+import 'package:emas/features/auction/domain/entities/auction_list_query.dart';
 import 'package:emas/features/auction/domain/entities/auction_status.dart';
 
 /// Item `response` dari `GET /auctions`.
@@ -70,4 +71,11 @@ class AuctionListModel {
       pagination: PaginationModel.fromJson(json['pagination'], itemCount: items.length),
     );
   }
+
+  AuctionPage toEntity() => AuctionPage(
+        items: items.map((m) => m.toEntity()).toList(growable: false),
+        page: pagination.page,
+        total: pagination.total,
+        hasMore: pagination.hasMore,
+      );
 }
