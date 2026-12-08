@@ -4,8 +4,9 @@ import 'package:emas/features/auction/data/datasources/auction_endpoints.dart';
 /// Mock lelang.
 ///
 /// `GET /auctions?product_id=`:
-/// - `MM4` → 6 lelang mobil, `MM2` → 6 lelang motor
-/// - tanpa `product_id` → semua; `product_id` lain → `[]`
+/// - hanya lelang akan datang / sedang berlangsung (yang selesai tidak dikirim),
+///   sama seperti Ikut Lelang: `MM4` → 6 mobil, `MM2` → 5 motor (AUC-MM2-006 selesai)
+/// - tanpa `product_id` → semua; `product_id` lain → `[]` ("Belum ada lelang saat ini")
 ///
 /// `GET /auctions/{auction_id}` → detail lengkap (foto, kondisi, info lelang,
 /// grade, detail barang, dokumen, deskripsi, keterangan tambahan); id tidak
@@ -552,8 +553,9 @@ class AuctionMockApi {
       'price': 8500000,
       'condition_percent': 70,
       'location': 'Bogor',
-      'auction_start': '2026-12-18T10:00:00+07:00',
-      'auction_end': '2026-12-18T12:00:00+07:00',
+      // Sudah selesai → tidak tampil di daftar; detail tampil "Lelang Selesai".
+      'auction_start': '2026-12-03T10:00:00+07:00',
+      'auction_end': '2026-12-03T12:00:00+07:00',
       'branch': {'code': 'BGR', 'name': 'Bogor'},
       'unit_block': 'F',
       'pic': {'name': 'Bayu', 'phone': '081212341234'},
@@ -668,21 +670,38 @@ class AuctionMockApi {
         '$sign${two(abs.inHours)}:${two(abs.inMinutes % 60)}';
   }
 
+  /// Jadwal satu lelang: ikut jadwal sesi bila terhubung ke sesi Ikut Lelang
+  /// (agar sama dengan kartunya), selain itu jadwal tetap di data.
+  static (DateTime, DateTime) _scheduleOf(Map<String, dynamic> item, DateTime now) {
+    final session = _sessionTemplates.where((t) => t.auctionId == item['auction_id']).firstOrNull;
+    if (session != null) return _sessionSchedule(session, now);
+    return (
+      DateTime.parse(item['auction_start'] as String).toLocal(),
+      DateTime.parse(item['auction_end'] as String).toLocal(),
+    );
+  }
+
   MockResponse _list(MockRequest req) {
     final productId = req.query['product_id']?.toString().trim() ?? '';
-    final items = productId.isEmpty ? _auctions : _auctions.where((a) => a['product_id'] == productId);
+    final now = DateTime.now();
+    final items = [
+      for (final a in _auctions)
+        if (productId.isEmpty || a['product_id'] == productId)
+          // Hanya lelang yang akan datang / sedang berlangsung (yang selesai disembunyikan).
+          if (_scheduleOf(a, now) case (final start, final end) when end.isAfter(now)) (item: a, start: start),
+    ];
     return MockResponse.ok(
       [
-        for (final a in items)
+        for (final (:item, :start) in items)
           {
-            'auction_id': a['auction_id'],
-            'product_id': a['product_id'],
-            'name': a['name'],
-            'price': a['price'],
-            'location': a['location'],
-            'auction_date': a['auction_start'],
-            'image_url': (a['image_urls'] as List).first,
-            'created_at': a['created_at'],
+            'auction_id': item['auction_id'],
+            'product_id': item['product_id'],
+            'name': item['name'],
+            'price': item['price'],
+            'location': item['location'],
+            'auction_date': _iso(start),
+            'image_url': (item['image_urls'] as List).first,
+            'created_at': item['created_at'],
           },
       ],
       delay: _delay,
@@ -693,16 +712,8 @@ class AuctionMockApi {
     final item = _auctions.where((a) => a['auction_id'] == req.pathParams['auction_id']).firstOrNull;
     if (item == null) return MockResponse.error(404, 'Lelang tidak ditemukan', delay: _delay);
 
-    // Lelang yang terhubung ke sesi Ikut Lelang memakai jadwal sesi itu agar
-    // jadwal & status sama dengan kartunya; lainnya pakai jadwal tetap.
     final now = DateTime.now();
-    final session = _sessionTemplates.where((t) => t.auctionId == item['auction_id']).firstOrNull;
-    final (start, end) = session != null
-        ? _sessionSchedule(session, now)
-        : (
-            DateTime.parse(item['auction_start'] as String).toLocal(),
-            DateTime.parse(item['auction_end'] as String).toLocal(),
-          );
+    final (start, end) = _scheduleOf(item, now);
 
     return MockResponse.ok(
       {

@@ -1,6 +1,7 @@
 import 'package:emas/core/constants/app_elevations.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
+import 'package:emas/core/constants/images.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/app_form_utils.dart';
@@ -104,6 +105,7 @@ class _AuctionListPageState extends State<AuctionListPage> {
     if (state.status == AuctionListStatus.failure) {
       return Center(child: AppText(state.errorMessage ?? 'Gagal memuat data'));
     }
+    if (state.totalCount == 0) return const _NoAuctionState();
     if (state.items.isEmpty) return const _EmptyState();
 
     return _AuctionGrid(
@@ -612,6 +614,63 @@ class _IconLine extends StatelessWidget {
   }
 }
 
+/// Belum ada lelang sama sekali untuk kategori ini (response kosong).
+class _NoAuctionState extends StatelessWidget {
+  const _NoAuctionState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacings.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Ilustrasi: palu lelang di dalam lingkaran berlapis.
+            Container(
+              width: 140,
+              height: 140,
+              decoration: const BoxDecoration(color: AppColors.primary50, shape: BoxShape.circle),
+              alignment: Alignment.center,
+              child: Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.primary200, width: 2),
+                ),
+                alignment: Alignment.center,
+                child: AppImage(
+                  src: Images.gavelIcon,
+                  width: 48,
+                  height: 48,
+                  fit: BoxFit.contain,
+                  svgColorFilter: const ColorFilter.mode(AppColors.primary500, BlendMode.srcIn),
+                ),
+              ),
+            ),
+            const AppSpacer.lg(),
+            const AppText(
+              'Belum ada lelang saat ini',
+              variant: AppTextVariant.titleSmall,
+              fontWeight: FontWeight.w600,
+              textAlign: TextAlign.center,
+            ),
+            const AppSpacer.xs(),
+            const AppText(
+              'Lelang yang akan datang atau sedang berlangsung akan tampil di sini. Coba cek lagi nanti, ya.',
+              textAlign: TextAlign.center,
+              color: AppColors.textSecondary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Ada lelang, tapi tidak cocok dengan pencarian/filter.
 class _EmptyState extends StatelessWidget {
   const _EmptyState();
 
@@ -623,7 +682,7 @@ class _EmptyState extends StatelessWidget {
         children: [
           Icon(Icons.search_off_rounded, size: 56, color: AppColors.neutral300),
           AppSpacer.sm(),
-          AppText('Tidak ada lelang ditemukan', color: AppColors.textSecondary),
+          AppText('Tidak ada lelang yang cocok dengan pencarian atau filter', color: AppColors.textSecondary, textAlign: TextAlign.center),
         ],
       ),
     );

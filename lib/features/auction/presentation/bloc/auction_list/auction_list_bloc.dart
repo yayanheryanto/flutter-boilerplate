@@ -26,7 +26,7 @@ class AuctionListBloc extends Bloc<AuctionListEvent, AuctionListState> {
       (failure) => emit(state.copyWith(status: AuctionListStatus.failure, errorMessage: failure.message)),
       (items) {
         _allItems = items;
-        emit(_buildState(state.copyWith(status: AuctionListStatus.loaded)));
+        emit(_buildState(state.copyWith(status: AuctionListStatus.loaded, totalCount: items.length)));
       },
     );
   }

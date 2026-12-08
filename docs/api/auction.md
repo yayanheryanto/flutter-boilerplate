@@ -36,6 +36,11 @@ Bila nanti memakai pagination, urutan & filter perlu dipindah ke backend
 `product_id` di query karena menyaring koleksi lelang (sama seperti nanti
 `search`, `sort`, `page`).
 
+Hanya mengirim lelang yang **akan datang** atau **sedang berlangsung** (sama
+seperti Ikut Lelang); lelang yang sudah selesai tidak dikirim. `auction_date`
+= jadwal mulai. Response kosong → aplikasi menampilkan ilustrasi
+"Belum ada lelang saat ini" (berbeda dengan hasil pencarian/filter kosong).
+
 Response 200:
 
 ```json
