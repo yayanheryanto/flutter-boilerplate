@@ -251,43 +251,68 @@ class _InboxEmpty extends StatelessWidget {
   }
 }
 
+/// Skeleton halaman: header grup + baris notifikasi, mengikuti posisi teks
+/// [_GroupHeader] dan [_NotificationTile] (lebar baris bervariasi).
 class _InboxSkeleton extends StatelessWidget {
   const _InboxSkeleton();
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      itemCount: 5,
-      padding: const EdgeInsets.only(top: AppSpacings.md),
-      itemBuilder: (_, _) => const _InboxSkeletonTile(),
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: AppSpacings.lg),
+      children: [
+        const _GroupHeaderSkeleton(),
+        for (var i = 0; i < 3; i++) _InboxSkeletonTile(variant: i),
+        const _GroupHeaderSkeleton(),
+        for (var i = 3; i < 6; i++) _InboxSkeletonTile(variant: i),
+      ],
     );
   }
 }
 
-/// Satu baris skeleton notifikasi.
-class _InboxSkeletonTile extends StatelessWidget {
-  const _InboxSkeletonTile();
+class _GroupHeaderSkeleton extends StatelessWidget {
+  const _GroupHeaderSkeleton();
 
   @override
   Widget build(BuildContext context) {
     return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacings.md, vertical: 12),
+      padding: EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.md, AppSpacings.md, AppSpacings.xs),
+      child: SizedBox(width: 72, child: SkeletonLines(widthFactors: [1], fontSize: 12)),
+    );
+  }
+}
+
+/// Satu baris skeleton seukuran [_NotificationTile]: ikon bulat 40, judul,
+/// pesan 2 baris, waktu.
+class _InboxSkeletonTile extends StatelessWidget {
+  /// Mengubah lebar baris agar tidak seragam.
+  final int variant;
+
+  const _InboxSkeletonTile({this.variant = 0});
+
+  static const _titleWidths = [0.55, 0.75, 0.45, 0.65, 0.5, 0.7];
+  static const _lastLineWidths = [0.6, 0.4, 0.8, 0.5, 0.7, 0.35];
+
+  @override
+  Widget build(BuildContext context) {
+    final v = variant % _titleWidths.length;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacings.md, vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SkeletonBox(width: 40, height: 40, borderRadius: 20),
-          AppSpacer.sm(horizontal: true),
+          const SkeletonBox(width: 40, height: 40, borderRadius: 20),
+          const AppSpacer.sm(horizontal: true),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SkeletonBox(width: 180, height: 14),
-                AppSpacer.xs(),
-                SkeletonBox(width: double.infinity, height: 12),
-                AppSpacer.xxs(),
-                SkeletonBox(width: 220, height: 12),
-                AppSpacer.xs(),
-                SkeletonBox(width: 60, height: 10),
+                SkeletonLines(widthFactors: [_titleWidths[v]]),
+                const AppSpacer.xxs(),
+                SkeletonLines(widthFactors: [1, _lastLineWidths[v]], fontSize: 12),
+                const AppSpacer.xs(),
+                const SkeletonLines(widthFactors: [0.25], fontSize: 11),
               ],
             ),
           ),
