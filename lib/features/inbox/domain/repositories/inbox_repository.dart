@@ -5,8 +5,8 @@ import 'package:emas/features/inbox/domain/entities/inbox_notification.dart';
 import 'package:emas/features/inbox/domain/entities/push_device.dart';
 
 abstract class InboxRepository {
-  /// Semua notifikasi user, urut terbaru dulu.
-  Future<Either<AppFailure, List<InboxNotification>>> getNotifications();
+  /// Notifikasi user per halaman, urut terbaru dulu.
+  Future<Either<AppFailure, InboxPage>> getNotifications({required int page, required int perPage});
 
   /// Satu notifikasi lengkap (halaman detail / dibuka dari push).
   Future<Either<AppFailure, InboxNotification>> getNotificationDetail(String id);

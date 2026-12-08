@@ -9,7 +9,8 @@ Respons sukses memakai amplop `{ "reff_no", "response" }` (lihat
 ## Alur
 
 ```
-Dashboard ── ikon lonceng ──▶ /notifications ──GET /notifications──▶ daftar
+Dashboard ── ikon lonceng ──▶ /notifications ──GET /notifications?page=1&per_page=10──▶ daftar
+     │  scroll ke bawah ──GET /notifications?page=2&per_page=10──▶ ditambahkan (selama has_more)
      │  dikelompokkan: Hari ini · Kemarin · Sebelumnya
      │  tap item ──▶ POST /notifications/{id}/read ──▶ /notifications/:id
      │      GET /notifications/{id} → judul, waktu, pesan, info tambahan
@@ -20,12 +21,15 @@ Dashboard ── ikon lonceng ──▶ /notifications ──GET /notifications�
 
 - Belum dibaca: latar kuning muda, judul tebal, titik merah.
 - Badge angka di ikon lonceng dashboard = `unread_count` dari
-  `GET /notifications`. Dimuat saat dashboard tampil, saat kembali dari halaman
+  `GET /notifications?page=1&per_page=1`. Dimuat saat dashboard tampil, saat kembali dari halaman
   Notifikasi, saat aplikasi kembali dari background, dan saat push baru
   diterima (pakai `unread_count` dari push bila ada); ikut berkurang saat item
   ditandai dibaca.
 - Tandai dibaca bersifat optimis (UI langsung berubah).
-- Pull-to-refresh memuat ulang; kosong → "Belum ada notifikasi".
+- 10 per halaman, infinite scroll: halaman berikutnya dimuat saat scroll
+  mendekati bawah (skeleton di bawah daftar), gagal → "Coba lagi".
+- Pull-to-refresh memuat ulang dari halaman 1; kosong → "Belum ada notifikasi".
+- "Tandai dibaca" menandai semua di server, termasuk halaman yang belum dimuat.
 
 ## Jenis notifikasi (`type`)
 
@@ -39,6 +43,11 @@ Dashboard ── ikon lonceng ──▶ /notifications ──GET /notifications�
 `type` lain ditampilkan dengan ikon lonceng umum.
 
 ## `GET /notifications`
+
+| Query | Keterangan |
+|---|---|
+| `page` | Halaman, mulai `1` (default `1`) |
+| `per_page` | Item per halaman (default `10`, maks. `50`) |
 
 Respons `200` — urut terbaru dulu:
 
@@ -62,7 +71,8 @@ Respons `200` — urut terbaru dulu:
         }
       }
     ],
-    "unread_count": 3
+    "unread_count": 3,
+    "pagination": { "page": 1, "per_page": 10, "total": 25, "has_more": true }
   }
 }
 ```
@@ -73,7 +83,8 @@ Respons `200` — urut terbaru dulu:
 | `created_at` | ISO 8601 → "10.30", "Kemarin, 10.30", atau "28 Nov 2026, 10.30" |
 | `is_read` | Status dibaca |
 | `data` | Opsional, data tambahan per jenis (string). Contoh: `auction_id`, `auction_name`, `starts_at`, `amount`, `payment_due_at`, `bank_name`, `bank_account` |
-| `unread_count` | Jumlah belum dibaca |
+| `unread_count` | Jumlah **semua** notifikasi belum dibaca (bukan hanya di halaman ini) |
+| `pagination` | Lihat [README.md](README.md) → Pagination |
 
 ## `GET /notifications/{id}`
 
@@ -193,3 +204,6 @@ Waktu relatif terhadap saat aplikasi dibuka; status dibaca disimpan di memori.
 | `notif-3` | `auction_lost` | Lelang telah berakhir | Kemarin | Belum |
 | `notif-4` | `deposit_refund` | Deposit dikembalikan | Kemarin | Sudah |
 | `notif-5` | `auction_schedule` | Lelang dimulai 1 jam lagi | 4 hari lalu | Sudah |
+| `notif-6` … `notif-25` | bergantian `auction_schedule` / `auction_lost` / `deposit_refund` | — | 5–43 hari lalu | Sudah (kecuali `notif-9` & `notif-15`) |
+
+Total 25 → `per_page=10`: halaman 1–2 berisi 10, halaman 3 berisi 5. `unread_count` awal = 5.

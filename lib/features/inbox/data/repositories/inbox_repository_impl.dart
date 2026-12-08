@@ -19,11 +19,8 @@ class InboxRepositoryImpl implements InboxRepository {
   InboxRepositoryImpl(this._remote);
 
   @override
-  Future<Either<AppFailure, List<InboxNotification>>> getNotifications() {
-    return _guard(() async {
-      final model = await _remote.getNotifications();
-      return model.items.map((e) => e.toEntity()).toList();
-    });
+  Future<Either<AppFailure, InboxPage>> getNotifications({required int page, required int perPage}) {
+    return _guard(() async => (await _remote.getNotifications(page, perPage)).toEntity());
   }
 
   @override
@@ -33,9 +30,9 @@ class InboxRepositoryImpl implements InboxRepository {
 
   @override
   Future<Either<AppFailure, int>> getUnreadCount() {
-    // Memakai `unread_count` dari daftar; ganti ke endpoint khusus bila
-    // backend menyediakannya.
-    return _guard(() async => (await _remote.getNotifications()).unreadCount);
+    // Memakai `unread_count` dari halaman 1 (1 item saja); ganti ke endpoint
+    // khusus bila backend menyediakannya.
+    return _guard(() async => (await _remote.getNotifications(1, 1)).unreadCount);
   }
 
   @override

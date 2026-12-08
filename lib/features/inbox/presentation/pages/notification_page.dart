@@ -66,7 +66,7 @@ class NotificationPage extends StatelessWidget {
                 ),
               InboxLoaded(:final items) => RefreshIndicator(
                   onRefresh: () => context.read<InboxCubit>().load(),
-                  child: items.isEmpty ? const _InboxEmpty() : _InboxList(items: items),
+                  child: items.isEmpty ? const _InboxEmpty() : _InboxList(state: state),
                 ),
             },
           );
@@ -77,10 +77,14 @@ class NotificationPage extends StatelessWidget {
   }
 }
 
+/// Daftar dikelompokkan per hari; halaman berikutnya dimuat saat scroll
+/// mendekati bawah (skeleton di bawah; gagal → Coba lagi).
 class _InboxList extends StatelessWidget {
-  final List<InboxNotification> items;
+  final InboxLoaded state;
 
-  const _InboxList({required this.items});
+  const _InboxList({required this.state});
+
+  static const double _loadMoreThreshold = 400;
 
   static String _groupOf(DateTime date) {
     final now = DateTime.now();
@@ -96,7 +100,7 @@ class _InboxList extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = <Widget>[];
     String? group;
-    for (final item in items) {
+    for (final item in state.items) {
       final g = _groupOf(item.createdAt);
       if (g != group) {
         group = g;
@@ -104,10 +108,36 @@ class _InboxList extends StatelessWidget {
       }
       rows.add(_NotificationTile(item: item));
     }
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(bottom: AppSpacings.lg),
-      children: rows,
+    if (state.loadMoreFailed) {
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.all(AppSpacings.md),
+          child: Column(
+            children: [
+              const AppText('Gagal memuat notifikasi berikutnya', color: AppColors.textSecondary),
+              TextButton(
+                onPressed: () => unawaited(context.read<InboxCubit>().loadMore()),
+                child: const AppText('Coba lagi', color: AppColors.info500),
+              ),
+            ],
+          ),
+        ),
+      );
+    } else if (state.hasMore) {
+      rows.add(const _InboxSkeletonTile());
+    }
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.metrics.extentAfter < _loadMoreThreshold && state.hasMore && !state.loadMoreFailed) {
+          unawaited(context.read<InboxCubit>().loadMore());
+        }
+        return false;
+      },
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: AppSpacings.lg),
+        children: rows,
+      ),
     );
   }
 }
@@ -229,29 +259,39 @@ class _InboxSkeleton extends StatelessWidget {
     return ListView.builder(
       itemCount: 5,
       padding: const EdgeInsets.only(top: AppSpacings.md),
-      itemBuilder: (_, _) => const Padding(
-        padding: EdgeInsets.symmetric(horizontal: AppSpacings.md, vertical: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SkeletonBox(width: 40, height: 40, borderRadius: 20),
-            AppSpacer.sm(horizontal: true),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SkeletonBox(width: 180, height: 14),
-                  AppSpacer.xs(),
-                  SkeletonBox(width: double.infinity, height: 12),
-                  AppSpacer.xxs(),
-                  SkeletonBox(width: 220, height: 12),
-                  AppSpacer.xs(),
-                  SkeletonBox(width: 60, height: 10),
-                ],
-              ),
+      itemBuilder: (_, _) => const _InboxSkeletonTile(),
+    );
+  }
+}
+
+/// Satu baris skeleton notifikasi.
+class _InboxSkeletonTile extends StatelessWidget {
+  const _InboxSkeletonTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacings.md, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SkeletonBox(width: 40, height: 40, borderRadius: 20),
+          AppSpacer.sm(horizontal: true),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(width: 180, height: 14),
+                AppSpacer.xs(),
+                SkeletonBox(width: double.infinity, height: 12),
+                AppSpacer.xxs(),
+                SkeletonBox(width: 220, height: 12),
+                AppSpacer.xs(),
+                SkeletonBox(width: 60, height: 10),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

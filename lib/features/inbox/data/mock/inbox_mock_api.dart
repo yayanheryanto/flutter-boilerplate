@@ -1,9 +1,11 @@
 import 'package:emas/core/network/mock/mock_api.dart';
+import 'package:emas/core/network/models/pagination_model.dart';
 import 'package:emas/features/inbox/data/datasources/inbox_endpoints.dart';
 
 /// Backend palsu untuk notifikasi. Dipakai selama `AppConfig.useMock`.
 ///
-/// - `GET /notifications` → semua notifikasi (urut terbaru) + `unread_count`
+/// - `GET /notifications?page=&per_page=` → notifikasi per halaman (urut
+///   terbaru) + `unread_count` (semua) + `pagination`; 25 notifikasi
 /// - `GET /notifications/{id}` → satu notifikasi; id tidak dikenal → 404
 /// - `POST /notifications/{id}/read` → tandai dibaca; id tidak dikenal → 404
 /// - `POST /notifications/read-all` → tandai semua dibaca
@@ -19,7 +21,61 @@ class InboxMockApi {
   static String _ago({int days = 0, int hours = 0, int minutes = 0}) =>
       _now.subtract(Duration(days: days, hours: hours, minutes: minutes)).toIso8601String();
 
-  static final List<Map<String, dynamic>> _items = [
+  static final List<Map<String, dynamic>> _items = [..._baseItems, ..._olderItems()];
+
+  /// 20 notifikasi lama (`notif-6` … `notif-25`, 5–43 hari lalu, sudah dibaca
+  /// kecuali dua) agar halaman 2 & 3 terisi.
+  static List<Map<String, dynamic>> _olderItems() {
+    const units = [
+      'HONDA VARIO 125', 'TOYOTA CALYA G AT', 'YAMAHA NMAX 155', 'SUZUKI ERTIGA GL',
+      'HONDA SCOOPY', 'DAIHATSU SIGRA R', 'KAWASAKI NINJA 250', 'HONDA BRIO SATYA',
+    ];
+    const branches = ['Fatmawati', 'Bekasi', 'Depok', 'Tangerang', 'Bogor'];
+    return [
+      for (var i = 0; i < 20; i++)
+        () {
+          final unit = units[i % units.length];
+          final id = 'auc-${200 + i}';
+          final base = <String, dynamic>{
+            'id': 'notif-${i + 6}',
+            'created_at': _ago(days: 5 + i * 2, hours: i % 5),
+            'is_read': i != 3 && i != 9,
+          };
+          return switch (i % 4) {
+            0 => {
+                ...base,
+                'type': 'auction_schedule',
+                'title': 'Jadwal lelang baru',
+                'message': 'Lelang Mega Finance ${branches[i % branches.length]} untuk $unit sudah dijadwalkan.',
+                'data': {'auction_id': id, 'auction_name': unit},
+              },
+            1 => {
+                ...base,
+                'type': 'auction_lost',
+                'title': 'Lelang telah berakhir',
+                'message': 'Anda belum menjadi pemenang lelang $unit. Deposit Anda akan dikembalikan.',
+                'data': {'auction_id': id, 'auction_name': unit},
+              },
+            2 => {
+                ...base,
+                'type': 'deposit_refund',
+                'title': 'Deposit dikembalikan',
+                'message': 'Deposit lelang sebesar Rp5.000.000 untuk $unit telah dikembalikan ke rekening BANK BNI ****3566.',
+                'data': {'auction_id': id, 'amount': '5000000', 'bank_name': 'BANK BNI', 'bank_account': '****3566'},
+              },
+            _ => {
+                ...base,
+                'type': 'auction_schedule',
+                'title': 'Lelang dimulai 1 jam lagi',
+                'message': 'Lelang $unit di Mega Finance ${branches[i % branches.length]} segera dimulai.',
+                'data': {'auction_id': id, 'auction_name': unit},
+              },
+          };
+        }(),
+    ];
+  }
+
+  static final List<Map<String, dynamic>> _baseItems = [
     // 1. Waktu lelang terbaru
     {
       'id': 'notif-1',
@@ -100,11 +156,15 @@ class InboxMockApi {
   }
 
   MockResponse _list(MockRequest req) {
+    final page = (int.tryParse('${req.query['page'] ?? ''}') ?? 1).clamp(1, 1 << 20);
+    final perPage = (int.tryParse('${req.query['per_page'] ?? ''}') ?? 10).clamp(1, 50);
     final items = [..._items]
       ..sort((a, b) => (b['created_at'] as String).compareTo(a['created_at'] as String));
     return MockResponse.ok({
-      'items': items,
+      'items': items.skip((page - 1) * perPage).take(perPage).toList(),
+      // Jumlah semua yang belum dibaca, bukan hanya di halaman ini.
       'unread_count': items.where((e) => e['is_read'] != true).length,
+      'pagination': PaginationModel.toJsonFor(page: page, perPage: perPage, total: items.length),
     });
   }
 

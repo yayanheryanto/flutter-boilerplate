@@ -13,8 +13,9 @@ part 'inbox_remote_datasource.g.dart';
 abstract class InboxRemoteDataSource {
   factory InboxRemoteDataSource(Dio dio, {String baseUrl}) = _InboxRemoteDataSource;
 
+  /// Notifikasi terbaru per halaman ([page] mulai 1).
   @GET(InboxEndpoints.list)
-  Future<InboxListModel> getNotifications();
+  Future<InboxListModel> getNotifications(@Query('page') int page, @Query('per_page') int perPage);
 
   @GET(InboxEndpoints.detail)
   Future<InboxNotificationModel> getNotificationDetail(@Path('id') String id);

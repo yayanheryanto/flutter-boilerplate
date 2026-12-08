@@ -7,14 +7,16 @@ import 'package:emas/features/inbox/domain/entities/inbox_notification.dart';
 import 'package:emas/features/inbox/domain/entities/push_device.dart';
 import 'package:emas/features/inbox/domain/repositories/inbox_repository.dart';
 
+/// Notifikasi per halaman; params = `(page, perPage)`.
 @injectable
-class GetNotificationsUseCase extends UseCaseNoParams<List<InboxNotification>> {
+class GetNotificationsUseCase extends UseCase<InboxPage, ({int page, int perPage})> {
   final InboxRepository _repository;
 
   GetNotificationsUseCase(this._repository);
 
   @override
-  Future<Either<AppFailure, List<InboxNotification>>> call() => _repository.getNotifications();
+  Future<Either<AppFailure, InboxPage>> call(({int page, int perPage}) params) =>
+      _repository.getNotifications(page: params.page, perPage: params.perPage);
 }
 
 @injectable

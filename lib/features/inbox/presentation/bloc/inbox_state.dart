@@ -14,12 +14,45 @@ final class InboxLoading extends InboxState {
 final class InboxLoaded extends InboxState {
   final List<InboxNotification> items;
 
-  const InboxLoaded(this.items);
+  /// Semua notifikasi belum dibaca dari server (termasuk halaman yang belum dimuat).
+  final int unreadCount;
 
-  int get unreadCount => items.where((n) => !n.isRead).length;
+  /// Halaman terakhir yang sudah dimuat.
+  final int page;
+  final bool hasMore;
+  final bool isLoadingMore;
+
+  /// Memuat halaman berikutnya gagal → "Coba lagi" di bawah daftar.
+  final bool loadMoreFailed;
+
+  const InboxLoaded(
+    this.items, {
+    required this.unreadCount,
+    this.page = 1,
+    this.hasMore = false,
+    this.isLoadingMore = false,
+    this.loadMoreFailed = false,
+  });
+
+  InboxLoaded copyWith({
+    List<InboxNotification>? items,
+    int? unreadCount,
+    int? page,
+    bool? hasMore,
+    bool? isLoadingMore,
+    bool? loadMoreFailed,
+  }) =>
+      InboxLoaded(
+        items ?? this.items,
+        unreadCount: unreadCount ?? this.unreadCount,
+        page: page ?? this.page,
+        hasMore: hasMore ?? this.hasMore,
+        isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+        loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
+      );
 
   @override
-  List<Object?> get props => [items];
+  List<Object?> get props => [items, unreadCount, page, hasMore, isLoadingMore, loadMoreFailed];
 }
 
 final class InboxFailure extends InboxState {

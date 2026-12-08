@@ -1,3 +1,4 @@
+import 'package:emas/core/network/models/pagination_model.dart';
 import 'package:emas/features/inbox/domain/entities/inbox_notification.dart';
 
 /// Satu item notifikasi.
@@ -75,11 +76,15 @@ class InboxNotificationModel {
 
 /// Isi `response` dari `GET /notifications`:
 /// `{ "items": [ … ], "unread_count": 2 }` (urut terbaru dulu).
+/// `response` dari `GET /notifications?page=&per_page=`:
+/// `{ "items": [...], "unread_count": 3, "pagination": { "page": 1, "per_page": 10, "total": 25, "has_more": true } }`.
+/// `unread_count` = semua notifikasi belum dibaca (bukan hanya halaman ini).
 class InboxListModel {
   final List<InboxNotificationModel> items;
   final int unreadCount;
+  final PaginationModel pagination;
 
-  const InboxListModel({required this.items, required this.unreadCount});
+  const InboxListModel({required this.items, required this.unreadCount, required this.pagination});
 
   factory InboxListModel.fromJson(Map<String, dynamic> json) {
     final items = ((json['items'] as List<dynamic>?) ?? const [])
@@ -88,11 +93,14 @@ class InboxListModel {
     return InboxListModel(
       items: items,
       unreadCount: (json['unread_count'] as num?)?.toInt() ?? items.where((e) => !e.isRead).length,
+      pagination: PaginationModel.fromJson(json['pagination'], itemCount: items.length),
     );
   }
 
-  Map<String, dynamic> toJson() => {
-        'items': items.map((e) => e.toJson()).toList(),
-        'unread_count': unreadCount,
-      };
+  InboxPage toEntity() => InboxPage(
+        items: items.map((e) => e.toEntity()).toList(growable: false),
+        page: pagination.page,
+        hasMore: pagination.hasMore,
+        unreadCount: unreadCount,
+      );
 }

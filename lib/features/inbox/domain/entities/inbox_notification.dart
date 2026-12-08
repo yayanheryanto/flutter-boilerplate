@@ -52,3 +52,18 @@ class InboxNotification extends Equatable {
   @override
   List<Object?> get props => [id, type, title, message, createdAt, isRead, data];
 }
+
+/// Satu halaman `GET /notifications?page=&per_page=`.
+class InboxPage extends Equatable {
+  final List<InboxNotification> items;
+  final int page;
+  final bool hasMore;
+
+  /// Jumlah semua notifikasi belum dibaca (bukan hanya di halaman ini).
+  final int unreadCount;
+
+  const InboxPage({required this.items, required this.page, required this.hasMore, required this.unreadCount});
+
+  @override
+  List<Object?> get props => [items, page, hasMore, unreadCount];
+}
