@@ -1,26 +1,19 @@
 import 'package:emas/core/network/mock/mock_api.dart';
 import 'package:emas/features/auction/data/datasources/auction_endpoints.dart';
 
-/// Mock lelang.
+/// Mock lelang (satu lelang = satu unit).
 ///
-/// `GET /auctions?product_id=`:
-/// - hanya lelang akan datang / sedang berlangsung (yang selesai tidak dikirim),
-///   sama seperti Ikut Lelang: `MM4` → 6 mobil, `MM2` → 5 motor (AUC-MM2-006 selesai)
-/// - tanpa `product_id` → semua; `product_id` lain → `[]` ("Belum ada lelang saat ini")
+/// `GET /auctions?product_id=&status=` — dipakai daftar dari dashboard dan tab
+/// Ikut Lelang:
+/// - hanya lelang akan datang / sedang berlangsung (yang selesai tidak dikirim)
+/// - `MM4` → 6 mobil (2 berlangsung), `MM2` → 5 motor (1 berlangsung;
+///   AUC-MM2-006 sudah selesai)
+/// - `status=live|upcoming` opsional; tanpa `product_id` → semua;
+///   `product_id` lain → `[]` ("Belum ada lelang saat ini")
+/// - jadwal sebagian lelang relatif terhadap sekarang agar status masuk akal
 ///
-/// `GET /auctions/{auction_id}` → detail lengkap (foto, kondisi, info lelang,
-/// grade, detail barang, dokumen, deskripsi, keterangan tambahan); id tidak
-/// dikenal → 404.
-///
-/// `GET /auction-sessions?product_id=` (halaman Ikut Lelang):
-/// - `MM4` → 2 berlangsung + 3 akan datang, `MM2` → 1 berlangsung + 2 akan datang
-/// - jam dibuat relatif terhadap sekarang agar status selalu masuk akal;
-///   status dihitung "server" dan sesi yang sudah selesai tidak dikirim
-/// - `GET /auctions/{auction_id}` menyertakan `status`; lelang yang terhubung
-///   ke sesi memakai jadwal sesi tersebut
-/// - tiap sesi membawa `auction_id` & `image_url` (foto utama lelang itu)
-///   → membuka `GET /auctions/{auction_id}`
-/// - `product_id` kosong → 400; lainnya → `[]`
+/// `GET /auctions/{auction_id}` → detail lengkap + `start_at`/`end_at`/`status`
+/// (jadwal sama dengan daftar); id tidak dikenal → 404.
 class AuctionMockApi {
   /// Gambar contoh dari picsum.photos (seed per foto).
   static String _image(String seed) => 'https://picsum.photos/seed/$seed/600/420';
@@ -593,67 +586,37 @@ class AuctionMockApi {
     },
   ];
 
-  /// Template sesi: `live` = sedang berjalan; selain itu `(hari ke depan, jam)`.
-  static const _sessionTemplates = [
-    (id: 'SES-MM4-001', auctionId: 'AUC-MM4-001', productId: productCar, branchCode: 'FTW', branchName: 'Mega Finance Fatmawati', live: true, day: 0, hour: 0),
-    (id: 'SES-MM4-002', auctionId: 'AUC-MM4-002', productId: productCar, branchCode: 'BKS', branchName: 'Mega Finance Bekasi', live: true, day: 0, hour: 0),
-    (id: 'SES-MM4-003', auctionId: 'AUC-MM4-003', productId: productCar, branchCode: 'BGR', branchName: 'Mega Finance Bogor', live: false, day: 1, hour: 10),
-    (id: 'SES-MM4-004', auctionId: 'AUC-MM4-004', productId: productCar, branchCode: 'TNG', branchName: 'Mega Finance Tangerang', live: false, day: 2, hour: 13),
-    (id: 'SES-MM4-005', auctionId: 'AUC-MM4-005', productId: productCar, branchCode: 'FTW', branchName: 'Mega Finance Fatmawati', live: false, day: 4, hour: 10),
-    (id: 'SES-MM2-001', auctionId: 'AUC-MM2-001', productId: productMotorcycle, branchCode: 'DPK', branchName: 'Mega Finance Depok', live: true, day: 0, hour: 0),
-    (id: 'SES-MM2-002', auctionId: 'AUC-MM2-002', productId: productMotorcycle, branchCode: 'BKS', branchName: 'Mega Finance Bekasi', live: false, day: 1, hour: 13),
-    (id: 'SES-MM2-003', auctionId: 'AUC-MM2-003', productId: productMotorcycle, branchCode: 'CBR', branchName: 'Mega Finance Cibubur', live: false, day: 3, hour: 10),
-  ];
-
-  static const _productNames = {productCar: 'Mobil', productMotorcycle: 'Motor'};
+  /// Lelang yang jadwalnya relatif terhadap sekarang (agar selalu ada yang
+  /// berlangsung saat dicoba): `live` = mulai 1 jam lalu; selain itu hari+N jam H.
+  /// Lelang lain memakai `auction_start` / `auction_end` tetap di data.
+  static const _relativeSchedules = {
+    'AUC-MM4-001': (live: true, day: 0, hour: 0),
+    'AUC-MM4-002': (live: true, day: 0, hour: 0),
+    'AUC-MM4-003': (live: false, day: 1, hour: 10),
+    'AUC-MM4-004': (live: false, day: 2, hour: 13),
+    'AUC-MM4-005': (live: false, day: 4, hour: 10),
+    'AUC-MM2-001': (live: true, day: 0, hour: 0),
+    'AUC-MM2-002': (live: false, day: 1, hour: 13),
+    'AUC-MM2-003': (live: false, day: 3, hour: 10),
+  };
 
   List<MockRoute> get routes => [
         MockRoute.get(AuctionEndpoints.auctions, _list),
         MockRoute.get(AuctionEndpoints.auctionDetail, _detail),
-        MockRoute.get(AuctionEndpoints.auctionSessions, _sessions),
       ];
 
-  MockResponse _sessions(MockRequest req) {
-    final productId = req.query['product_id']?.toString().trim() ?? '';
-    if (productId.isEmpty) {
-      return MockResponse.error(400, 'product_id wajib diisi', delay: _delay);
+  /// Jadwal satu lelang (durasi relatif 3 jam).
+  static (DateTime, DateTime) _scheduleOf(Map<String, dynamic> item, DateTime now) {
+    final r = _relativeSchedules[item['auction_id']];
+    if (r == null) {
+      return (
+        DateTime.parse(item['auction_start'] as String).toLocal(),
+        DateTime.parse(item['auction_end'] as String).toLocal(),
+      );
     }
-
-    final now = DateTime.now();
-    final sessions = <Map<String, dynamic>>[];
-    for (final t in _sessionTemplates.where((t) => t.productId == productId)) {
-      final (start, end) = _sessionSchedule(t, now);
-      if (!end.isAfter(now)) continue; // sudah selesai → tidak dikirim
-      sessions.add({
-        'session_id': t.id,
-        'auction_id': t.auctionId,
-        'product_id': t.productId,
-        'product_name': _productNames[t.productId],
-        'branch': {'code': t.branchCode, 'name': t.branchName},
-        'start_at': _iso(start),
-        'end_at': _iso(end),
-        'status': _statusAt(start, end, now),
-        // Foto utama lelang yang dibuka kartu ini.
-        'image_url': (_auctions.firstWhere((a) => a['auction_id'] == t.auctionId)['image_urls'] as List).first,
-      });
-    }
-    // Berlangsung dulu, lalu yang paling dekat waktunya.
-    sessions.sort((a, b) {
-      final byStatus = (a['status'] == 'live' ? 0 : 1).compareTo(b['status'] == 'live' ? 0 : 1);
-      return byStatus != 0 ? byStatus : (a['start_at'] as String).compareTo(b['start_at'] as String);
-    });
-    return MockResponse.ok(sessions, delay: _delay);
-  }
-
-  /// Jadwal sesi relatif terhadap [now]: berlangsung = mulai 1 jam lalu;
-  /// akan datang = hari+N jam H. Durasi 3 jam.
-  static (DateTime, DateTime) _sessionSchedule(
-    ({String id, String auctionId, String productId, String branchCode, String branchName, bool live, int day, int hour}) t,
-    DateTime now,
-  ) {
-    final start = t.live
+    final start = r.live
         ? DateTime(now.year, now.month, now.day, now.hour).subtract(const Duration(hours: 1))
-        : DateTime(now.year, now.month, now.day).add(Duration(days: t.day, hours: t.hour));
+        : DateTime(now.year, now.month, now.day).add(Duration(days: r.day, hours: r.hour));
     return (start, start.add(const Duration(hours: 3)));
   }
 
@@ -670,42 +633,33 @@ class AuctionMockApi {
         '$sign${two(abs.inHours)}:${two(abs.inMinutes % 60)}';
   }
 
-  /// Jadwal satu lelang: ikut jadwal sesi bila terhubung ke sesi Ikut Lelang
-  /// (agar sama dengan kartunya), selain itu jadwal tetap di data.
-  static (DateTime, DateTime) _scheduleOf(Map<String, dynamic> item, DateTime now) {
-    final session = _sessionTemplates.where((t) => t.auctionId == item['auction_id']).firstOrNull;
-    if (session != null) return _sessionSchedule(session, now);
-    return (
-      DateTime.parse(item['auction_start'] as String).toLocal(),
-      DateTime.parse(item['auction_end'] as String).toLocal(),
-    );
-  }
-
   MockResponse _list(MockRequest req) {
     final productId = req.query['product_id']?.toString().trim() ?? '';
+    final statusFilter = req.query['status']?.toString().trim() ?? '';
     final now = DateTime.now();
-    final items = [
-      for (final a in _auctions)
-        if (productId.isEmpty || a['product_id'] == productId)
-          // Hanya lelang yang akan datang / sedang berlangsung (yang selesai disembunyikan).
-          if (_scheduleOf(a, now) case (final start, final end) when end.isAfter(now)) (item: a, start: start),
-    ];
-    return MockResponse.ok(
-      [
-        for (final (:item, :start) in items)
-          {
-            'auction_id': item['auction_id'],
-            'product_id': item['product_id'],
-            'name': item['name'],
-            'price': item['price'],
-            'location': item['location'],
-            'auction_date': _iso(start),
-            'image_url': (item['image_urls'] as List).first,
-            'created_at': item['created_at'],
-          },
-      ],
-      delay: _delay,
-    );
+    final items = <Map<String, dynamic>>[];
+    for (final a in _auctions) {
+      if (productId.isNotEmpty && a['product_id'] != productId) continue;
+      final (start, end) = _scheduleOf(a, now);
+      final status = _statusAt(start, end, now);
+      // Hanya lelang akan datang / berlangsung; yang selesai tidak dikirim.
+      if (status == 'ended') continue;
+      if (statusFilter.isNotEmpty && status != statusFilter) continue;
+      items.add({
+        'auction_id': a['auction_id'],
+        'product_id': a['product_id'],
+        'name': a['name'],
+        'price': a['price'],
+        'location': a['location'],
+        'branch': a['branch'],
+        'start_at': _iso(start),
+        'end_at': _iso(end),
+        'status': status,
+        'image_url': (a['image_urls'] as List).first,
+        'created_at': a['created_at'],
+      });
+    }
+    return MockResponse.ok(items, delay: _delay);
   }
 
   MockResponse _detail(MockRequest req) {
@@ -718,14 +672,17 @@ class AuctionMockApi {
     return MockResponse.ok(
       {
         ...item,
-        'auction_start': _iso(start),
-        'auction_end': _iso(end),
+        'start_at': _iso(start),
+        'end_at': _iso(end),
         'status': _statusAt(start, end, now),
         'base_price': item['price'],
         'ppn_percent': 10,
         'admin_fee': _adminFee,
         'notes': _notes,
-      }..remove('price'),
+      }
+        ..remove('price')
+        ..remove('auction_start')
+        ..remove('auction_end'),
       delay: _delay,
     );
   }

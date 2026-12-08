@@ -1,5 +1,9 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:emas/features/auction/domain/entities/auction_status.dart';
+
+/// Satu lelang (= satu unit) di `GET /auctions`; dipakai daftar lelang dari
+/// dashboard maupun tab Ikut Lelang.
 class AuctionListItem extends Equatable {
   final String id;
 
@@ -9,9 +13,17 @@ class AuctionListItem extends Equatable {
   final int price;
   final String location;
 
-  /// Tanggal & jam lelang, sudah diformat (mis. "12 Des 2026", "10.00").
+  /// Cabang Mega Finance penyelenggara (mis. "Jakarta Selatan").
+  final String branchName;
+
+  /// Tanggal & jam mulai lelang, sudah diformat (mis. "12 Des 2026", "10.00").
   final String date;
   final String time;
+
+  /// Jadwal lelang (`start_at` / `end_at`).
+  final DateTime? startAt;
+  final DateTime? endAt;
+  final AuctionStatus status;
   final String? imageUrl;
 
   /// Waktu lelang ditayangkan (`created_at`); dasar urutan "Terbaru".
@@ -23,12 +35,19 @@ class AuctionListItem extends Equatable {
     required this.name,
     required this.price,
     required this.location,
+    this.branchName = '',
     required this.date,
     required this.time,
+    this.startAt,
+    this.endAt,
+    this.status = AuctionStatus.upcoming,
     this.imageUrl,
     this.createdAt,
   });
 
+  bool get isLive => status == AuctionStatus.live;
+
   @override
-  List<Object?> get props => [id, productId, name, price, location, date, time, imageUrl, createdAt];
+  List<Object?> get props =>
+      [id, productId, name, price, location, branchName, date, time, startAt, endAt, status, imageUrl, createdAt];
 }

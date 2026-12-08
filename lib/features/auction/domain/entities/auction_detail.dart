@@ -1,5 +1,9 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:emas/features/auction/domain/entities/auction_status.dart';
+
+export 'package:emas/features/auction/domain/entities/auction_status.dart';
+
 /// Nilai grade satu bagian unit (mis. Interior: A).
 class AuctionGrade extends Equatable {
   final String name;
@@ -32,9 +36,6 @@ class AuctionDocument extends Equatable {
   @override
   List<Object?> get props => [name, available];
 }
-
-/// Status lelang dari server (jam server): menentukan tombol Ikut Lelang.
-enum AuctionStatus { live, upcoming, ended }
 
 /// Detail satu lelang (`GET /auctions/{auction_id}`).
 class AuctionDetail extends Equatable {

@@ -9,7 +9,6 @@ import 'package:emas/features/auction/data/datasources/auction_remote_datasource
 import 'package:emas/features/auction/domain/entities/auction_detail.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
-import 'package:emas/features/auction/domain/entities/auction_session.dart';
 import 'package:emas/features/auction/domain/repositories/auction_repository.dart';
 import 'package:emas/core/utils/app_logger.dart';
 
@@ -29,12 +28,6 @@ class AuctionRepositoryImpl implements AuctionRepository {
   @override
   Future<Either<AppFailure, AuctionDetail>> getAuctionDetail(String auctionId) =>
       _guard(() async => (await _remote.getAuctionDetail(auctionId)).toEntity());
-
-  @override
-  Future<Either<AppFailure, List<AuctionSession>>> getAuctionSessions({required String productId}) => _guard(() async {
-        final models = await _remote.getAuctionSessions(productId);
-        return models.map((m) => m.toEntity()).toList(growable: false);
-      });
 
   Future<Either<AppFailure, T>> _guard<T>(Future<T> Function() action) async {
     try {

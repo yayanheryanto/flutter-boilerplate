@@ -3,18 +3,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
-import 'package:emas/features/auction/domain/entities/auction_session.dart';
-import 'package:emas/features/auction/domain/usecases/get_auction_sessions_usecase.dart';
+import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
+import 'package:emas/features/auction/domain/entities/auction_status.dart';
+import 'package:emas/features/auction/domain/usecases/get_auction_list_usecase.dart';
 
 part 'join_auction_state.dart';
 
-/// Halaman Ikut Lelang: kategori terpilih + jadwal sesi lelangnya
-/// (`GET /auction-sessions?product_id=`), dipisah Sedang Berlangsung / Akan Datang.
+/// Halaman Ikut Lelang: kategori terpilih + lelangnya (`GET /auctions?product_id=`,
+/// sama dengan daftar dari dashboard), dipisah Sedang Berlangsung / Akan Datang.
 @injectable
 class JoinAuctionCubit extends Cubit<JoinAuctionState> {
-  final GetAuctionSessionsUseCase _getSessions;
+  final GetAuctionListUseCase _getAuctions;
 
-  JoinAuctionCubit(this._getSessions) : super(const JoinAuctionState());
+  JoinAuctionCubit(this._getAuctions) : super(const JoinAuctionState());
 
   /// Kategori yang punya jadwal lelang → `product_id`.
   static const productIds = {
@@ -40,13 +41,13 @@ class JoinAuctionCubit extends Cubit<JoinAuctionState> {
     final productId = productIds[category];
     if (productId == null) return;
     final requestId = ++_requestId;
-    if (showSkeleton) emit(state.copyWith(status: JoinAuctionStatus.loading, sessions: const []));
+    if (showSkeleton) emit(state.copyWith(status: JoinAuctionStatus.loading, auctions: const []));
 
-    final result = await _getSessions(productId);
+    final result = await _getAuctions(productId);
     if (isClosed || requestId != _requestId) return;
     emit(result.fold(
       (failure) => state.copyWith(status: JoinAuctionStatus.failure, errorMessage: failure.message),
-      (sessions) => state.copyWith(status: JoinAuctionStatus.loaded, sessions: sessions, errorMessage: null),
+      (auctions) => state.copyWith(status: JoinAuctionStatus.loaded, auctions: auctions, errorMessage: null),
     ));
   }
 }

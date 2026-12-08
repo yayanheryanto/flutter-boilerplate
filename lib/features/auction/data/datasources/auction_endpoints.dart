@@ -5,7 +5,4 @@ abstract final class AuctionEndpoints {
 
   /// Detail lelang.
   static const String auctionDetail = '/auctions/{auction_id}';
-
-  /// Jadwal sesi lelang (halaman Ikut Lelang). Query `product_id` wajib.
-  static const String auctionSessions = '/auction-sessions';
 }

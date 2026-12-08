@@ -5,34 +5,44 @@ enum JoinAuctionStatus { loading, loaded, failure }
 class JoinAuctionState extends Equatable {
   final AuctionCategory selectedCategory;
   final JoinAuctionStatus status;
-  final List<AuctionSession> sessions;
+  final List<AuctionListItem> auctions;
   final String? errorMessage;
 
   const JoinAuctionState({
     this.selectedCategory = AuctionCategory.mobil,
     this.status = JoinAuctionStatus.loading,
-    this.sessions = const [],
+    this.auctions = const [],
     this.errorMessage,
   });
 
-  List<AuctionSession> get live => sessions.where((s) => s.isLive).toList(growable: false);
-  List<AuctionSession> get upcoming => sessions.where((s) => !s.isLive).toList(growable: false);
+  /// Sedang Berlangsung, urut jam mulai.
+  List<AuctionListItem> get live => _byStart(auctions.where((a) => a.status == AuctionStatus.live));
+
+  /// Akan Datang, yang paling dekat di atas.
+  List<AuctionListItem> get upcoming => _byStart(auctions.where((a) => a.status == AuctionStatus.upcoming));
+
+  static List<AuctionListItem> _byStart(Iterable<AuctionListItem> items) {
+    final list = items.toList();
+    final far = DateTime(9999);
+    list.sort((a, b) => (a.startAt ?? far).compareTo(b.startAt ?? far));
+    return list;
+  }
 
   JoinAuctionState copyWith({
     AuctionCategory? selectedCategory,
     JoinAuctionStatus? status,
-    List<AuctionSession>? sessions,
+    List<AuctionListItem>? auctions,
     Object? errorMessage = _unset,
   }) =>
       JoinAuctionState(
         selectedCategory: selectedCategory ?? this.selectedCategory,
         status: status ?? this.status,
-        sessions: sessions ?? this.sessions,
+        auctions: auctions ?? this.auctions,
         errorMessage: identical(errorMessage, _unset) ? this.errorMessage : errorMessage as String?,
       );
 
   static const _unset = Object();
 
   @override
-  List<Object?> get props => [selectedCategory, status, sessions, errorMessage];
+  List<Object?> get props => [selectedCategory, status, auctions, errorMessage];
 }

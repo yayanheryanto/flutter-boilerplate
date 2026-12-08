@@ -6,7 +6,7 @@ import 'package:emas/features/auction/presentation/bloc/join_auction/join_auctio
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
-import 'package:emas/features/auction/domain/entities/auction_session.dart';
+import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
@@ -40,18 +40,18 @@ const _auctionCategories = [
   AuctionCategory.elektronik,
 ];
 
-/// `product_id` → kategori, untuk ikon kartu sesi.
-AuctionCategory _categoryOf(AuctionSession session) =>
+/// `product_id` → kategori, untuk ikon & label kartu.
+AuctionCategory _categoryOf(AuctionListItem auction) =>
     JoinAuctionCubit.productIds.entries
-        .where((e) => e.value == session.productId)
+        .where((e) => e.value == auction.productId)
         .map((e) => e.key)
         .firstOrNull ??
     AuctionCategory.lainnya;
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-/// Tab Ikut Lelang: pilih objek lelang, lalu jadwal sesinya dari
-/// `GET /auction-sessions?product_id=` dibagi Sedang Berlangsung / Akan Datang.
+/// Tab Ikut Lelang: pilih objek lelang, lalu lelangnya dari
+/// `GET /auctions?product_id=` (sama dengan daftar dari dashboard) dibagi Sedang Berlangsung / Akan Datang.
 class JoinAuctionPage extends StatelessWidget {
   const JoinAuctionPage({super.key});
 
@@ -110,17 +110,17 @@ class JoinAuctionPage extends StatelessWidget {
                       child: _ErrorView(message: state.errorMessage, onRetry: cubit.load),
                     )
                   else ...[
-                    _SessionSection(
+                    _AuctionSection(
                       title: 'Sedang Berlangsung',
                       loading: state.status == JoinAuctionStatus.loading,
-                      sessions: state.live,
+                      auctions: state.live,
                       emptyText: 'Belum ada lelang yang sedang berlangsung.',
                     ),
                     const AppSpacer.sm(),
-                    _SessionSection(
+                    _AuctionSection(
                       title: 'Akan Datang',
                       loading: state.status == JoinAuctionStatus.loading,
-                      sessions: state.upcoming,
+                      auctions: state.upcoming,
                       emptyText: 'Belum ada jadwal lelang berikutnya.',
                     ),
                   ],
@@ -135,18 +135,18 @@ class JoinAuctionPage extends StatelessWidget {
   }
 }
 
-// ─── Section sesi ─────────────────────────────────────────────────────────────
+// ─── Section lelang───────────────────────────────────────────────────────────
 
-class _SessionSection extends StatelessWidget {
+class _AuctionSection extends StatelessWidget {
   final String title;
   final bool loading;
-  final List<AuctionSession> sessions;
+  final List<AuctionListItem> auctions;
   final String emptyText;
 
-  const _SessionSection({
+  const _AuctionSection({
     required this.title,
     required this.loading,
-    required this.sessions,
+    required this.auctions,
     required this.emptyText,
   });
 
@@ -161,17 +161,17 @@ class _SessionSection extends StatelessWidget {
           const AppSpacer.md(),
           if (loading)
             for (var i = 0; i < 2; i++)
-              const Padding(padding: EdgeInsets.only(bottom: AppSpacings.sm), child: _SessionCardSkeleton())
-          else if (sessions.isEmpty)
+              const Padding(padding: EdgeInsets.only(bottom: AppSpacings.sm), child: _AuctionCardSkeleton())
+          else if (auctions.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacings.md),
               child: AppText(emptyText, variant: AppTextVariant.labelMedium, color: AppColors.textSecondary),
             )
           else
-            for (final session in sessions)
+            for (final auction in auctions)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacings.sm),
-                child: _AuctionListCard(session: session),
+                child: _AuctionListCard(auction: auction),
               ),
         ],
       ),
@@ -291,22 +291,30 @@ class _CategoryChip extends StatelessWidget {
   }
 }
 
-// ─── Kartu sesi ───────────────────────────────────────────────────────────────
+// ─── Kartu lelang─────────────────────────────────────────────────────────────
 
 class _AuctionListCard extends StatelessWidget {
-  final AuctionSession session;
+  final AuctionListItem auction;
 
-  const _AuctionListCard({required this.session});
+  const _AuctionListCard({required this.auction});
 
   static final _date = DateFormat('d MMM yyyy', 'id_ID');
   static final _time = DateFormat('HH.mm', 'id_ID');
 
+  /// "8 Des 2026  |  10.00 - 13.00".
+  static String _schedule(AuctionListItem a) {
+    final start = a.startAt;
+    if (start == null) return '';
+    final end = a.endAt;
+    return '${_date.format(start)}  |  ${_time.format(start)}${end == null ? '' : ' - ${_time.format(end)}'}';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final category = _categoryOf(session);
+    final category = _categoryOf(auction);
     final icon = _categoryIcons[category] ?? Icons.category_rounded;
     final iconColor = _categoryIconColors[category] ?? AppColors.primary500;
-    final isLive = session.isLive;
+    final isLive = auction.isLive;
 
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -322,14 +330,14 @@ class _AuctionListCard extends StatelessWidget {
           Material(
             color: AppColors.white,
             child: InkWell(
-              onTap: () async => context.push(AppRoutes.auctionDetailPath(session.auctionId)),
+              onTap: () async => context.push(AppRoutes.auctionDetailPath(auction.id)),
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacings.md),
                 child: Row(
                   children: [
                     // Foto lelang (skeleton saat dimuat); tanpa foto / gagal → ikon kategori.
                     AppImage(
-                      src: session.imageUrl,
+                      src: auction.imageUrl,
                       width: 56,
                       height: 56,
                       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -342,7 +350,7 @@ class _AuctionListCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           AppText(
-                            session.productName,
+                            category.label,
                             variant: AppTextVariant.labelMedium,
                             color: AppColors.textPrimary,
                             maxLines: 1,
@@ -350,7 +358,7 @@ class _AuctionListCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           AppText(
-                            session.branchName,
+                            'Mega Finance ${auction.branchName}',
                             variant: AppTextVariant.labelMedium,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textPrimary,
@@ -359,8 +367,7 @@ class _AuctionListCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           AppText(
-                            '${_date.format(session.startAt)}  |  '
-                            '${_time.format(session.startAt)} - ${_time.format(session.endAt)}',
+                            _schedule(auction),
                             variant: AppTextVariant.labelMedium,
                             color: AppColors.textPrimary,
                             maxLines: 1,
@@ -375,11 +382,11 @@ class _AuctionListCard extends StatelessWidget {
             ),
           ),
 
-          // Ikut Lelang (→ Live Auction): aktif hanya untuk sesi yang sedang berlangsung.
+          // Ikut Lelang (→ Live Auction): aktif hanya untuk lelang yang sedang berlangsung.
           Material(
             color: isLive ? AppColors.primary500 : AppColors.neutral200,
             child: InkWell(
-              // TODO(api): kirim `session.id` ke Live Auction bila sudah per sesi.
+              // TODO(api): kirim `auction.id` ke Live Auction bila sudah per lelang.
               onTap: isLive ? () async => context.push(AppRoutes.liveAuction) : null,
               child: SizedBox(
                 width: double.infinity,
@@ -402,8 +409,8 @@ class _AuctionListCard extends StatelessWidget {
 }
 
 /// Skeleton seukuran [_AuctionListCard].
-class _SessionCardSkeleton extends StatelessWidget {
-  const _SessionCardSkeleton();
+class _AuctionCardSkeleton extends StatelessWidget {
+  const _AuctionCardSkeleton();
 
   @override
   Widget build(BuildContext context) {
