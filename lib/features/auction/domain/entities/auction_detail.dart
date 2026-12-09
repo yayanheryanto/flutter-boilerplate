@@ -1,9 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-import 'package:emas/features/auction/domain/entities/auction_participation.dart';
 import 'package:emas/features/auction/domain/entities/auction_status.dart';
 
-export 'package:emas/features/auction/domain/entities/auction_participation.dart';
 export 'package:emas/features/auction/domain/entities/auction_status.dart';
 
 /// Nilai grade satu bagian unit (mis. Interior: A).
@@ -77,9 +75,6 @@ class AuctionDetail extends Equatable {
   /// Keterangan tambahan, satu poin per item.
   final List<String> notes;
 
-  /// Tawaran user di lelang ini.
-  final AuctionParticipation participation;
-
   const AuctionDetail({
     required this.id,
     required this.productId,
@@ -104,13 +99,12 @@ class AuctionDetail extends Equatable {
     required this.documents,
     required this.description,
     required this.notes,
-    this.participation = AuctionParticipation.none,
   });
 
   @override
   List<Object?> get props => [
         id, productId, name, year, basePrice, ppnPercent, conditionPercent, imageUrls, grades,
         auctionStart, auctionEnd, status, location, branchCode, branchName, unitBlock, picName, picPhone,
-        adminFee, specs, documents, description, notes, participation,
+        adminFee, specs, documents, description, notes,
       ];
 }

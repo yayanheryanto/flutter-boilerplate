@@ -1,7 +1,6 @@
 import 'package:intl/intl.dart';
 
 import 'package:emas/core/network/models/pagination_model.dart';
-import 'package:emas/features/auction/data/models/auction_participation_model.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_query.dart';
 import 'package:emas/features/auction/domain/entities/auction_status.dart';
@@ -52,7 +51,6 @@ class AuctionListItemModel {
       status: AuctionStatus.parse(json['status']),
       imageUrl: image.isEmpty ? null : image,
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
-      participation: AuctionParticipationModel.fromJson(json['my_participation']),
     );
   }
 }

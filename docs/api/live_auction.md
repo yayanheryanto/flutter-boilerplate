@@ -151,7 +151,6 @@ Balasan `ping`; tidak diteruskan ke fitur.
 
 ## Mock (`AppConfig.useMock`)
 - `MockSocketService` (core) + room `LiveAuctionMockSocket` (fitur), didaftarkan di `lib/app/di/mock_module.dart`.
-- State lelang (tawaran, harga, `seq`) hidup per lelang selama aplikasi berjalan, terlepas dari koneksi: keluar room lalu masuk lagi → snapshot berisi tawaran Anda; bidder lain tetap menawar saat Anda di luar room. Dipakai juga untuk `my_participation` di REST.
 - Room tersedia untuk lelang yang sedang berlangsung di mock lelang: `AUC-MM4-001`, `AUC-MM4-002`, `AUC-MM2-001`.
 - **Mencoba akhir lelang:** `AUC-MM4-002` (Toyota Avanza) berakhir **3 menit setelah aplikasi dibuka** → banner "segera berakhir" di 15 detik terakhir, lalu `auction_ended` dan tombol "Lelang Berakhir". Setelah itu lelang hilang dari daftar dan detailnya tampil "Lelang Selesai". Restart aplikasi untuk mengulang.
 - Nama, tahun, harga dasar, lokasi & jadwal diambil dari mock lelang (`AuctionMockApi.liveRoomInfo`), jadi sama dengan `GET /auctions/{auction_id}`. `ends_at` = `end_at` lelang (lelang berlangsung: mulai 1 jam lalu, selesai 2 jam lagi); `auction_ended` dikirim saat itu.

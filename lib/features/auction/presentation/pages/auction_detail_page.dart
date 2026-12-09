@@ -12,7 +12,6 @@ import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
 import 'package:emas/features/auction/domain/entities/auction_detail.dart';
 import 'package:emas/features/auction/presentation/bloc/auction_detail/auction_detail_cubit.dart';
-import 'package:emas/features/auction/presentation/widgets/participation_badge.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
@@ -154,13 +153,7 @@ class _DetailContent extends StatelessWidget {
         ),
         _BottomBar(
           status: detail.status,
-          participation: detail.participation,
-          onJoin: () async {
-            final cubit = context.read<AuctionDetailCubit>();
-            await context.push(AppRoutes.liveAuctionPath(detail.id));
-            // Kembali dari room → status & tawaran user terbaru.
-            await cubit.refresh(detail.id);
-          },
+          onJoin: () => unawaited(context.push(AppRoutes.liveAuctionPath(detail.id))),
         ),
       ],
     );
@@ -539,10 +532,9 @@ class _InfoRow extends StatelessWidget {
 
 class _BottomBar extends StatelessWidget {
   final AuctionStatus status;
-  final AuctionParticipation participation;
   final VoidCallback onJoin;
 
-  const _BottomBar({required this.status, required this.participation, required this.onJoin});
+  const _BottomBar({required this.status, required this.onJoin});
 
   @override
   Widget build(BuildContext context) {
@@ -554,25 +546,15 @@ class _BottomBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.sm, AppSpacings.md, AppSpacings.md),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Tawaran user (tertinggi / disalip) di atas tombol.
-            if (participation.hasBid) ...[
-              ParticipationBadge(participation: participation, showAmount: true),
-              const SizedBox(height: AppSpacings.sm),
-            ],
-            AppButton(
-              // Hanya bisa masuk room saat lelang berlangsung.
-              label: switch (status) {
-                AuctionStatus.live => joinAuctionLabel(participation),
-                AuctionStatus.upcoming => 'Belum Dimulai',
-                AuctionStatus.ended => 'Lelang Selesai',
-              },
-              borderRadius: AppRadius.full,
-              onPressed: status == AuctionStatus.live ? onJoin : null,
-            ),
-          ],
+        child: AppButton(
+          // Hanya bisa ikut saat lelang berlangsung.
+          label: switch (status) {
+            AuctionStatus.live => 'Ikut Lelang',
+            AuctionStatus.upcoming => 'Belum Dimulai',
+            AuctionStatus.ended => 'Lelang Selesai',
+          },
+          borderRadius: AppRadius.full,
+          onPressed: status == AuctionStatus.live ? onJoin : null,
         ),
       ),
     );

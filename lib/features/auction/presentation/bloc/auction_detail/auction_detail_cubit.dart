@@ -22,12 +22,4 @@ class AuctionDetailCubit extends Cubit<AuctionDetailState> {
       AuctionDetailLoaded.new,
     ));
   }
-
-  /// Muat ulang tanpa skeleton (mis. kembali dari live auction agar status
-  /// & `my_participation` terbaru); gagal → data lama tetap tampil.
-  Future<void> refresh(String auctionId) async {
-    final result = await _getDetail(auctionId);
-    if (isClosed) return;
-    result.fold((_) {}, (detail) => emit(AuctionDetailLoaded(detail)));
-  }
 }
