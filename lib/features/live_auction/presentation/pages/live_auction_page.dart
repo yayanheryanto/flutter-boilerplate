@@ -168,12 +168,13 @@ class _LiveAuctionViewState extends State<_LiveAuctionView> with WidgetsBindingO
                           ),
                           const SizedBox(height: AppSpacings.xs),
                           _IncrementInfo(state: state),
-                          const SizedBox(height: AppSpacings.sm),
-                          state.status == LiveAuctionStatus.connecting ? const _BidTableSkeleton() : _BidTable(bids: state.bids),
+                          // Hitung mundur 15 detik terakhir, tepat di bawah info kelipatan.
                           if (state.status == LiveAuctionStatus.endingSoon && state.endsAt != null) ...[
                             const SizedBox(height: AppSpacings.sm),
                             _EndingSoonBanner(state: state),
                           ],
+                          const SizedBox(height: AppSpacings.sm),
+                          state.status == LiveAuctionStatus.connecting ? const _BidTableSkeleton() : _BidTable(bids: state.bids),
                           if (state.status == LiveAuctionStatus.error) ...[
                             const SizedBox(height: AppSpacings.sm),
                             AppText(
