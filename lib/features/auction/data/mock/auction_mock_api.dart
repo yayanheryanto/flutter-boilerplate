@@ -680,7 +680,6 @@ class AuctionMockApi {
   /// Lelang lain memakai `auction_start` / `auction_end` tetap di data.
   static const _relativeSchedules = {
     'AUC-MM4-001': (live: true, day: 0, hour: 0),
-    'AUC-MM4-002': (live: true, day: 0, hour: 0),
     'AUC-MM4-003': (live: false, day: 1, hour: 10),
     'AUC-MM4-004': (live: false, day: 2, hour: 13),
     'AUC-MM4-005': (live: false, day: 4, hour: 10),
@@ -689,10 +688,13 @@ class AuctionMockApi {
     'AUC-MM2-003': (live: false, day: 3, hour: 10),
   };
 
-  List<MockRoute> get routes => [
+  List<MockRoute> get routes {
+    _launchedAt; // mulai hitung jadwal demo saat mock didaftarkan (app start)
+    return [
         MockRoute.get(AuctionEndpoints.auctions, _list),
         MockRoute.get(AuctionEndpoints.auctionDetail, _detail),
       ];
+  }
 
   /// Info lelang untuk room mock live auction (disambungkan di `mock_module`),
   /// agar nama, harga & jadwal di socket sama dengan REST. `null` bila tidak ada.
@@ -712,7 +714,19 @@ class AuctionMockApi {
   }
 
   /// Jadwal satu lelang (durasi relatif 3 jam).
+  /// Lelang untuk mencoba akhir lelang: berlangsung sejak 30 menit sebelum
+  /// aplikasi dibuka dan berakhir [_demoEndingAfterLaunch] setelahnya
+  /// (banner "segera berakhir" di 15 detik terakhir, lalu `auction_ended`).
+  static const _demoEndingAuctionId = 'AUC-MM4-002';
+  static const _demoEndingAfterLaunch = Duration(minutes: 3);
+
+  /// Waktu mock pertama kali dipakai (≈ aplikasi dibuka); tetap selama app hidup.
+  static final _launchedAt = DateTime.now();
+
   static (DateTime, DateTime) _scheduleOf(Map<String, dynamic> item, DateTime now) {
+    if (item['auction_id'] == _demoEndingAuctionId) {
+      return (_launchedAt.subtract(const Duration(minutes: 30)), _launchedAt.add(_demoEndingAfterLaunch));
+    }
     final r = _relativeSchedules[item['auction_id']];
     if (r == null) {
       return (

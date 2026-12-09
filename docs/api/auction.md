@@ -208,6 +208,7 @@ tidak ditampilkan.
   AUC-MM2-006 sudah selesai sehingga tidak dikirim di daftar (detailnya
   tampil "Lelang Selesai").
 - `product_id=all` → 25 lelang = 3 halaman (`per_page=10`: 10, 10, 5).
+- `AUC-MM4-002` berakhir 3 menit setelah aplikasi dibuka (untuk mencoba akhir lelang live); setelahnya tidak muncul di daftar.
 - Jadwal sebagian lelang relatif terhadap waktu sekarang (berlangsung = mulai
   1 jam lalu, durasi 3 jam), jadi status selalu sesuai.
 - `q`, `sort`, `min_price`, `max_price`, `status` didukung; `product_id` lain → `[]`.
