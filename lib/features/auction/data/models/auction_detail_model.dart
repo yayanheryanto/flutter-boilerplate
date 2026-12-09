@@ -1,3 +1,4 @@
+import 'package:emas/features/auction/data/models/auction_participation_model.dart';
 import 'package:emas/features/auction/domain/entities/auction_detail.dart';
 
 /// `response` dari `GET /auctions/{auction_id}`.
@@ -74,6 +75,7 @@ class AuctionDetailModel {
       ],
       description: str(json, 'description'),
       notes: strings('notes'),
+      participation: AuctionParticipationModel.fromJson(json['my_participation']),
     );
   }
 }

@@ -85,7 +85,8 @@ Response 200:
         "end_at": "2026-12-12T13:00:00+07:00",
         "status": "upcoming",
         "image_url": "https://…",
-        "created_at": "2026-11-28T09:15:00+07:00"
+        "created_at": "2026-11-28T09:15:00+07:00",
+        "my_participation": { "has_bid": true, "my_highest_bid": 107000000, "is_top_bidder": false }
       }
     ],
     "pagination": { "page": 1, "per_page": 50, "total": 11, "has_more": false }
@@ -103,6 +104,7 @@ Response 200:
 | `branch` | object | Cabang MF; kartu Ikut Lelang: "Mega Finance Jakarta Selatan" |
 | `start_at` / `end_at` | string | ISO 8601; daftar: "12 Des 2026, 10.00", Ikut Lelang: "12 Des 2026  \|  10.00 - 13.00" |
 | `status` | string | `live` / `upcoming` (jam server); menentukan section Ikut Lelang & tombol |
+| `my_participation` | object | Tawaran user yang login (lihat bagian **my_participation**) |
 | `image_url` | string \| null | Foto unit; `null` → kotak abu-abu (daftar) / ikon kategori (Ikut Lelang) |
 | `created_at` | string | Waktu lelang ditayangkan (ISO 8601); urutan **Terbaru** = `created_at` terbaru di atas |
 
@@ -142,6 +144,7 @@ tidak ditampilkan.
     "start_at": "2026-12-12T10:00:00+07:00",
     "end_at": "2026-12-12T13:00:00+07:00",
     "status": "upcoming",
+    "my_participation": { "has_bid": false, "my_highest_bid": null, "is_top_bidder": false },
     "location": "Fatmawati",
     "branch": { "code": "JKS", "name": "Jakarta Selatan" },
     "unit_block": "A",
@@ -201,7 +204,43 @@ tidak ditampilkan.
 
 `404` bila lelang tidak ditemukan.
 
+## `my_participation`
+
+Ada di setiap item `GET /auctions` dan di `GET /auctions/{auction_id}`. Berisi
+keikutsertaan **user yang login** (dari token) di lelang tersebut.
+
+```json
+"my_participation": { "has_bid": true, "my_highest_bid": 107000000, "is_top_bidder": false }
+```
+
+| Field | Dihitung dari |
+|---|---|
+| `has_bid` | Ada tawaran user ini di lelang ini |
+| `my_highest_bid` | Nominal tertinggi tawaran user ini; `null` bila belum menawar |
+| `is_top_bidder` | Tawaran tertinggi lelang saat ini milik user ini |
+
+- **Tidak disimpan terpisah**: dihitung saat request dari tabel tawaran (yang
+  juga dipakai server socket), jadi selalu sesuai tanpa pembaruan tambahan.
+- Di daftar, hitung untuk semua item halaman dalam satu query (hindari N+1);
+  index tawaran `(auction_id, user_id)`.
+- Response berbeda per user → `Cache-Control: private`.
+
+Tampilan:
+
+| Kondisi | Kartu (daftar, Ikut Lelang) | Jadwal Lelang (dashboard) | Detail |
+|---|---|---|---|
+| Belum menawar | – | – | Tombol "Ikut Lelang" |
+| `is_top_bidder` | Badge hijau "Tawaran Anda tertinggi" | Titik hijau di foto | Badge + nominal, tombol "Lanjutkan Lelang" |
+| Disalip | Badge merah "Tawaran Anda disalip" | Titik merah di foto | Badge + nominal, tombol "Lanjutkan Lelang" |
+
+Tombol Ikut Lelang di kartu juga menjadi "Lanjutkan Lelang" bila sudah
+menawar. Data dimuat ulang (tanpa skeleton) saat kembali dari detail / live
+auction.
+
 ## Data mock
+
+- `my_participation` dihitung dari tawaran user di room live auction mock
+  (state room tetap hidup setelah user keluar, bidder lain terus menawar).
 
 - 25 lelang aktif (13 mobil, 12 motor): 12 lelang awal + 14 tambahan
   (`AUC-MM4-007…013`, `AUC-MM2-007…013`, jadwal 19–31 Des 2026).

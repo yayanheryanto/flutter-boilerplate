@@ -10,6 +10,7 @@ import 'package:emas/core/utils/app_form_utils.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/features/auction/presentation/bloc/auction_list/auction_list_bloc.dart';
+import 'package:emas/features/auction/presentation/widgets/participation_badge.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/widgets/navigation/app_navigation.dart';
 import 'package:emas/shared/theme/app_colors.dart';
@@ -153,7 +154,12 @@ class _AuctionListPageState extends State<AuctionListPage> {
         itemCount: state.items.length,
         itemBuilder: (context, index) => _AuctionGridCard(
           data: state.items[index],
-          onTap: () async => context.push(AppRoutes.auctionDetailPath(state.items[index].id)),
+          onTap: () async {
+            final bloc = context.read<AuctionListBloc>();
+            await context.push(AppRoutes.auctionDetailPath(state.items[index].id));
+            // Kembali → status & tawaran user terbaru (tanpa skeleton).
+            bloc.add(const AuctionListRefreshed());
+          },
         ),
         // Halaman berikutnya: 2 kartu skeleton (satu baris) saat masih ada data.
         loadingItemCount: state.hasMore && !state.loadMoreFailed ? 2 : 0,
@@ -679,7 +685,42 @@ class _AuctionGridCard extends StatelessWidget {
             children: [
               // Gambar unit (skeleton saat memuat); abu-abu bila tidak ada.
               Expanded(
-                child: data.imageUrl == null
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _cardImage(),
+                    if (data.participation.hasBid)
+                      Positioned(
+                        left: 6,
+                        top: 6,
+                        right: 6,
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: AppColors.white,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: ParticipationBadge(participation: data.participation),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: infoHeightOf(context),
+                child: _cardInfo(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _cardImage() {
+    return data.imageUrl == null
                     ? Container(
                         width: double.infinity,
                         decoration: const BoxDecoration(
@@ -692,11 +733,11 @@ class _AuctionGridCard extends StatelessWidget {
                         width: double.infinity,
                         height: double.infinity,
                         borderRadius: const BorderRadius.vertical(top: Radius.circular(_radius)),
-                      ),
-              ),
-              SizedBox(
-                height: infoHeightOf(context),
-                child: Padding(
+                      );
+  }
+
+  Widget _cardInfo(BuildContext context) {
+    return Padding(
                   padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -729,13 +770,7 @@ class _AuctionGridCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+                );
   }
 }
 

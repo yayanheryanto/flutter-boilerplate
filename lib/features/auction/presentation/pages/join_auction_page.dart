@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/auction/presentation/bloc/join_auction/join_auction_cubit.dart';
+import 'package:emas/features/auction/presentation/widgets/participation_badge.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
@@ -331,6 +332,14 @@ class _AuctionListCard extends StatelessWidget {
   static final _date = DateFormat('d MMM yyyy', 'id_ID');
   static final _time = DateFormat('HH.mm', 'id_ID');
 
+  /// Buka detail / room, lalu muat ulang daftar saat kembali (status &
+  /// tawaran user terbaru).
+  static Future<void> _open(BuildContext context, String location) async {
+    final cubit = context.read<JoinAuctionCubit>();
+    await context.push(location);
+    await cubit.refresh();
+  }
+
   /// "8 Des 2026  |  10.00 - 13.00".
   static String _schedule(AuctionListItem a) {
     final start = a.startAt;
@@ -360,7 +369,7 @@ class _AuctionListCard extends StatelessWidget {
           Material(
             color: AppColors.white,
             child: InkWell(
-              onTap: () async => context.push(AppRoutes.auctionDetailPath(auction.id)),
+              onTap: () => _open(context, AppRoutes.auctionDetailPath(auction.id)),
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacings.md),
                 child: Row(
@@ -403,6 +412,10 @@ class _AuctionListCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          if (auction.participation.hasBid) ...[
+                            const SizedBox(height: 6),
+                            ParticipationBadge(participation: auction.participation),
+                          ],
                         ],
                       ),
                     ),
@@ -416,13 +429,13 @@ class _AuctionListCard extends StatelessWidget {
           Material(
             color: isLive ? AppColors.primary500 : AppColors.neutral200,
             child: InkWell(
-              onTap: isLive ? () async => context.push(AppRoutes.liveAuctionPath(auction.id)) : null,
+              onTap: isLive ? () => _open(context, AppRoutes.liveAuctionPath(auction.id)) : null,
               child: SizedBox(
                 width: double.infinity,
                 height: 34,
                 child: Center(
                   child: AppText(
-                    isLive ? 'Ikut Lelang' : 'Belum Dimulai',
+                    isLive ? joinAuctionLabel(auction.participation) : 'Belum Dimulai',
                     variant: AppTextVariant.labelMedium,
                     fontWeight: FontWeight.w600,
                     color: isLive ? AppColors.textPrimary : AppColors.textSecondary,

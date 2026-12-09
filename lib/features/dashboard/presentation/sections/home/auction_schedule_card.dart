@@ -9,6 +9,7 @@ import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/features/auction/domain/usecases/get_auction_schedule_usecase.dart';
+import 'package:emas/features/auction/presentation/widgets/participation_badge.dart';
 import 'package:emas/features/dashboard/presentation/bloc/auction_schedule/auction_schedule_cubit.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/display/app_display.dart';
@@ -170,6 +171,13 @@ class AuctionScheduleCard extends StatelessWidget {
 
   const AuctionScheduleCard({super.key, required this.auction});
 
+  /// Buka detail / room, lalu muat ulang jadwal saat kembali (status & tawaran user).
+  static Future<void> _open(BuildContext context, String location) async {
+    final cubit = context.read<AuctionScheduleCubit>();
+    await context.push(location);
+    await cubit.load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final isLive = auction.isLive;
@@ -186,16 +194,35 @@ class AuctionScheduleCard extends StatelessWidget {
             child: Material(
               color: Colors.white,
               child: InkWell(
-                onTap: () => unawaited(context.push(AppRoutes.auctionDetailPath(auction.id))),
+                onTap: () => unawaited(_open(context, AppRoutes.auctionDetailPath(auction.id))),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
                   child: Row(
                     children: [
-                      AppImage(
-                        src: auction.imageUrl,
-                        width: 56,
-                        height: 56,
-                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      Stack(
+                        children: [
+                          AppImage(
+                            src: auction.imageUrl,
+                            width: 56,
+                            height: 56,
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                          ),
+                          // Tawaran user: titik hijau (tertinggi) / merah (disalip).
+                          if (auction.participation.hasBid)
+                            Positioned(
+                              top: 3,
+                              right: 3,
+                              child: Container(
+                                width: 12,
+                                height: 12,
+                                decoration: BoxDecoration(
+                                  color: auction.participation.isTopBidder ? AppColors.success500 : AppColors.error500,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: AppColors.white, width: 2),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -241,10 +268,10 @@ class AuctionScheduleCard extends StatelessWidget {
             child: Material(
               color: isLive ? AppColors.primary500 : AppColors.neutral200,
               child: InkWell(
-                onTap: isLive ? () => unawaited(context.push(AppRoutes.liveAuctionPath(auction.id))) : null,
+                onTap: isLive ? () => unawaited(_open(context, AppRoutes.liveAuctionPath(auction.id))) : null,
                 child: Center(
                   child: AppText(
-                    isLive ? 'Ikut Lelang' : 'Belum Dimulai',
+                    isLive ? joinAuctionLabel(auction.participation) : 'Belum Dimulai',
                     variant: AppTextVariant.labelSmall,
                     fontWeight: FontWeight.w600,
                     color: isLive ? Colors.black : AppColors.textSecondary,

@@ -24,7 +24,7 @@ abstract class MockModule {
         ...AuthMockApi().routes,
         ...PromoMockApi().routes,
         ...ArticleMockApi().routes,
-        ...AuctionMockApi().routes,
+        ...AuctionMockApi(participationOf: LiveAuctionMockSocket.participationOf).routes,
         ...InboxMockApi().routes,
         ...KycMockApi().routes,
         ...ProfileMockApi().routes,

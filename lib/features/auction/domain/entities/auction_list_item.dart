@@ -1,6 +1,9 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:emas/features/auction/domain/entities/auction_participation.dart';
 import 'package:emas/features/auction/domain/entities/auction_status.dart';
+
+export 'package:emas/features/auction/domain/entities/auction_participation.dart';
 
 /// Satu lelang (= satu unit) di `GET /auctions`; dipakai daftar lelang dari
 /// dashboard maupun tab Ikut Lelang.
@@ -29,6 +32,9 @@ class AuctionListItem extends Equatable {
   /// Waktu lelang ditayangkan (`created_at`); dasar urutan "Terbaru".
   final DateTime? createdAt;
 
+  /// Tawaran user di lelang ini (badge Tertinggi / Disalip, "Lanjutkan Lelang").
+  final AuctionParticipation participation;
+
   const AuctionListItem({
     this.id = '',
     this.productId = '',
@@ -43,11 +49,12 @@ class AuctionListItem extends Equatable {
     this.status = AuctionStatus.upcoming,
     this.imageUrl,
     this.createdAt,
+    this.participation = AuctionParticipation.none,
   });
 
   bool get isLive => status == AuctionStatus.live;
 
   @override
   List<Object?> get props =>
-      [id, productId, name, price, location, branchName, date, time, startAt, endAt, status, imageUrl, createdAt];
+      [id, productId, name, price, location, branchName, date, time, startAt, endAt, status, imageUrl, createdAt, participation];
 }

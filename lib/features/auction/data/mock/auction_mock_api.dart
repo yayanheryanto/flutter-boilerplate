@@ -20,6 +20,27 @@ import 'package:emas/features/auction/data/datasources/auction_endpoints.dart';
 /// `GET /auctions/{auction_id}` → detail lengkap + `start_at`/`end_at`/`status`
 /// (jadwal sama dengan daftar); id tidak dikenal → 404.
 class AuctionMockApi {
+  /// Sumber `my_participation` (tawaran user di room live auction mock),
+  /// disambungkan di `mock_module`. `null` → user selalu belum menawar.
+  final Map<String, dynamic> Function(String auctionId, String userId)? participationOf;
+
+  AuctionMockApi({this.participationOf});
+
+  /// User dari header `Authorization: Bearer mock-access-<user_id>-<ts>`.
+  static String? _userIdOf(MockRequest req) {
+    final token = req.header('Authorization')?.replaceFirst('Bearer ', '') ?? '';
+    return RegExp(r'^mock-access-(.+)-\d+$').firstMatch(token)?.group(1);
+  }
+
+  Map<String, dynamic> _participation(MockRequest req, String auctionId) {
+    final userId = _userIdOf(req);
+    final resolver = participationOf;
+    if (userId == null || resolver == null) {
+      return const {'has_bid': false, 'my_highest_bid': null, 'is_top_bidder': false};
+    }
+    return resolver(auctionId, userId);
+  }
+
   /// Gambar contoh dari picsum.photos (seed per foto).
   static String _image(String seed) => 'https://picsum.photos/seed/$seed/600/420';
 
@@ -792,6 +813,7 @@ class AuctionMockApi {
         'status': status,
         'image_url': (a['image_urls'] as List).first,
         'created_at': a['created_at'],
+        'my_participation': _participation(req, a['auction_id'] as String),
       });
     }
     int byString(String key, Map<String, dynamic> a, Map<String, dynamic> b) =>
@@ -824,6 +846,7 @@ class AuctionMockApi {
         ...item,
         'start_at': _iso(start),
         'end_at': _iso(end),
+        'my_participation': _participation(req, item['auction_id'] as String),
         'status': _statusAt(start, end, now),
         'base_price': item['price'],
         'ppn_percent': 10,
