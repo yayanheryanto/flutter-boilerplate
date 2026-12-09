@@ -271,7 +271,7 @@ class LiveAuctionBloc extends Bloc<LiveAuctionEvent, LiveAuctionState> {
         BidRejectReason.bidTooLow => 'Penawaran sudah disalip, coba nominal berikutnya.',
         BidRejectReason.auctionEnded => 'Lelang sudah berakhir.',
         BidRejectReason.notEligible => 'Anda belum bisa menawar di lelang ini.',
-        BidRejectReason.rateLimited => 'Terlalu cepat, coba lagi sebentar.',
+        BidRejectReason.rateLimited => 'Terlalu cepat, coba beberapa saat lagi.',
         BidRejectReason.unknown => 'Penawaran ditolak.',
       };
 
