@@ -4,40 +4,79 @@ import 'dart:math';
 import 'package:emas/core/services/socket/mock_socket.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
 
+/// Info unit & jadwal untuk satu room (dari data lelang REST).
+typedef LiveAuctionMockInfo = ({
+  String name,
+  String year,
+  int basePrice,
+  String location,
+  DateTime startAt,
+  DateTime endAt,
+});
+
 /// Server palsu room `live-auction:{auction_id}` (protokol: docs/api/live_auction.md).
 ///
+/// - Nama, harga dasar & jadwal (`ends_at`) diambil dari data lelang lewat
+///   [infoOf] (disambungkan ke mock lelang di `mock_module`), jadi sama
+///   dengan `GET /auctions/{auction_id}`
 /// - Snapshot saat connect / reconnect / `resync`
 /// - Bidder lain menawar tiap 4–8 detik; 70% menyalip setelah user menawar
 /// - Validasi penawaran: `bid_too_low` (di bawah `min_next_bid`),
 ///   `auction_ended`, `rate_limited` (< 1 detik dari tawaran sebelumnya)
-/// - Lelang berakhir pada `ends_at` (105 detik setelah masuk) → `auction_ended`
+/// - Lelang berakhir pada `ends_at` lelang → `auction_ended`
+/// - Belum mulai → `error auction_not_started`; tidak ada → `error channel_not_found`
 /// - Event broadcast membawa `seq` & `server_time`; ack/reject tidak
 class LiveAuctionMockSocket {
+  final LiveAuctionMockInfo? Function(String auctionId) infoOf;
+
+  LiveAuctionMockSocket({required this.infoOf});
+
   List<MockSocketRoute> get routes => [
-        MockSocketRoute('live-auction:', (auctionId, client, emit) => _LiveAuctionRoom(auctionId, client, emit)),
+        MockSocketRoute('live-auction:', (auctionId, client, emit) {
+          final info = infoOf(auctionId);
+          if (info == null) {
+            return _ErrorRoom(emit, 'channel_not_found', 'Lelang tidak ditemukan.');
+          }
+          if (DateTime.now().isBefore(info.startAt)) {
+            return _ErrorRoom(emit, 'auction_not_started', 'Lelang belum dimulai.');
+          }
+          return _LiveAuctionRoom(auctionId, info, client, emit);
+        }),
       ];
 }
 
-/// Info unit untuk lelang yang sedang berlangsung di mock lelang.
-const _units = {
-  'AUC-MM4-001': (name: 'DAIHATSU GRAND MAX BV - 1.3', year: '2021', price: 106000000, location: 'Mega Finance Fatmawati'),
-  'AUC-MM4-002': (name: 'TOYOTA AVANZA 1.5 G MT', year: '2020', price: 145000000, location: 'Mega Finance Fatmawati'),
-  'AUC-MM2-001': (name: 'HONDA BEAT CBS 2022', year: '2022', price: 12500000, location: 'Mega Finance Fatmawati'),
-};
+/// Room yang hanya mengirim `error` saat client masuk.
+class _ErrorRoom implements MockSocketRoom {
+  _ErrorRoom(this._send, this.code, this.message);
+
+  final MockSocketEmit _send;
+  final String code;
+  final String message;
+
+  void _emit() => _send({'type': 'error', 'code': code, 'message': message});
+
+  @override
+  void start() => _emit();
+
+  @override
+  void onReconnected() => _emit();
+
+  @override
+  void handleClientMessage(Map<String, dynamic> payload) {}
+
+  @override
+  void stop() {}
+}
 
 class _LiveAuctionRoom implements MockSocketRoom {
-  _LiveAuctionRoom(this.auctionId, this.client, this._send)
-      : _unit = _units[auctionId] ??
-            (name: 'UNIT LELANG $auctionId', year: '-', price: 100000000, location: 'Mega Finance'),
-        _bidderId = 'bdr_${client.userId}';
+  _LiveAuctionRoom(this.auctionId, this._unit, this.client, this._send) : _bidderId = 'bdr_${client.userId}';
 
   final String auctionId;
   final MockSocketClient client;
   final MockSocketEmit _send;
-  final ({String name, String year, int price, String location}) _unit;
+  final LiveAuctionMockInfo _unit;
   final String _bidderId;
 
-  static const _duration = Duration(seconds: 105);
   static const _rivals = [
     (id: 'bdr_as', name: 'AS.'),
     (id: 'bdr_bp', name: 'BP.'),
@@ -50,9 +89,9 @@ class _LiveAuctionRoom implements MockSocketRoom {
   final _bids = <Map<String, dynamic>>[];
   final _timers = <Timer>{};
 
-  late int _currentPrice = _unit.price;
+  late int _currentPrice = _unit.basePrice;
   /// Kelipatan tawaran: Rp500.000 (harga ≥ Rp50 juta), Rp100.000 (di bawahnya).
-  late final int _minIncrement = _unit.price >= 50000000 ? 500000 : 100000;
+  late final int _minIncrement = _unit.basePrice >= 50000000 ? 500000 : 100000;
   late DateTime _endsAt;
   int _viewerCount = 30;
   int _seq = 0;
@@ -71,7 +110,13 @@ class _LiveAuctionRoom implements MockSocketRoom {
 
   @override
   void start() {
-    _endsAt = DateTime.now().add(_duration);
+    _endsAt = _unit.endAt;
+    if (!DateTime.now().isBefore(_endsAt)) {
+      // Sudah lewat ends_at → room langsung berstatus selesai.
+      _status = 'ended';
+      _sendSnapshot();
+      return;
+    }
     _bids.add(_makeBid(amount: _currentPrice, bidderId: _rivals.first.id, name: _rivals.first.name));
     _sendSnapshot();
     _scheduleRivalBid();
@@ -79,7 +124,7 @@ class _LiveAuctionRoom implements MockSocketRoom {
       _viewerCount = (_viewerCount + _rng.nextInt(5) - 2).clamp(12, 120);
       _broadcast({'type': 'viewer_count', 'count': _viewerCount});
     });
-    _after(_duration, _end);
+    _after(_endsAt.difference(DateTime.now()), _end);
   }
 
   @override
@@ -163,7 +208,7 @@ class _LiveAuctionRoom implements MockSocketRoom {
         'location': _unit.location,
       },
       'status': _status,
-      'base_price': _unit.price,
+      'base_price': _unit.basePrice,
       'current_price': _currentPrice,
       'min_increment': _minIncrement,
       'min_next_bid': _minNextBid,

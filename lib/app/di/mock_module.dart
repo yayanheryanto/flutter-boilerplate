@@ -34,7 +34,8 @@ abstract class MockModule {
   /// diputus sekali 40 detik setelah masuk untuk mencoba reconnect.
   @singleton
   MockSocketRegistry get mockSocketRegistry => MockSocketRegistry(
-        [...LiveAuctionMockSocket().routes],
+        // Room live auction memakai data & jadwal dari mock lelang.
+        [...LiveAuctionMockSocket(infoOf: AuctionMockApi.liveRoomInfo).routes],
         simulateDropAfter: const Duration(seconds: 40),
       );
 }

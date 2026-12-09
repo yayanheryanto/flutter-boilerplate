@@ -694,6 +694,23 @@ class AuctionMockApi {
         MockRoute.get(AuctionEndpoints.auctionDetail, _detail),
       ];
 
+  /// Info lelang untuk room mock live auction (disambungkan di `mock_module`),
+  /// agar nama, harga & jadwal di socket sama dengan REST. `null` bila tidak ada.
+  static ({String name, String year, int basePrice, String location, DateTime startAt, DateTime endAt})?
+      liveRoomInfo(String auctionId) {
+    final item = _auctions.where((a) => a['auction_id'] == auctionId).firstOrNull;
+    if (item == null) return null;
+    final (start, end) = _scheduleOf(item, DateTime.now());
+    return (
+      name: item['name'] as String,
+      year: item['year'] as String,
+      basePrice: item['price'] as int,
+      location: 'Mega Finance ${item['location']}',
+      startAt: start,
+      endAt: end,
+    );
+  }
+
   /// Jadwal satu lelang (durasi relatif 3 jam).
   static (DateTime, DateTime) _scheduleOf(Map<String, dynamic> item, DateTime now) {
     final r = _relativeSchedules[item['auction_id']];

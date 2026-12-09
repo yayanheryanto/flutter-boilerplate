@@ -126,7 +126,7 @@ Dikirim server saat `ends_at` tercapai; ini penutupan resmi (penawaran setelahny
 ```json
 { "type": "error", "code": "unauthorized", "message": "Sesi berakhir, silakan masuk kembali." }
 ```
-`code`: `unauthorized`, `channel_not_found`.
+`code`: `unauthorized`, `channel_not_found`, `auction_not_started`.
 
 ### `pong`
 Balasan `ping`; tidak diteruskan ke fitur.
@@ -151,8 +151,9 @@ Balasan `ping`; tidak diteruskan ke fitur.
 
 ## Mock (`AppConfig.useMock`)
 - `MockSocketService` (core) + room `LiveAuctionMockSocket` (fitur), didaftarkan di `lib/app/di/mock_module.dart`.
-- Room tersedia untuk lelang yang sedang berlangsung di mock lelang: `AUC-MM4-001`, `AUC-MM4-002`, `AUC-MM2-001` (id lain tetap bisa dibuka dengan data generik).
-- Lelang berakhir pada `ends_at` = 105 detik setelah masuk room; `auction_ended` dikirim saat itu.
+- Room tersedia untuk lelang yang sedang berlangsung di mock lelang: `AUC-MM4-001`, `AUC-MM4-002`, `AUC-MM2-001`.
+- Nama, tahun, harga dasar, lokasi & jadwal diambil dari mock lelang (`AuctionMockApi.liveRoomInfo`), jadi sama dengan `GET /auctions/{auction_id}`. `ends_at` = `end_at` lelang (lelang berlangsung: mulai 1 jam lalu, selesai 2 jam lagi); `auction_ended` dikirim saat itu.
+- Lelang belum mulai → `error` `auction_not_started`; id tidak dikenal → `error` `channel_not_found`; sudah lewat `end_at` → snapshot `status: ended`.
 - Bidder lain menawar tiap 4–8 detik; setelah user menawar, 70% kemungkinan disalip dalam 2–5 detik.
 - Kelipatan: Rp500.000 (harga ≥ Rp50 juta), Rp100.000 (di bawahnya).
 - Nomor lot = angka di akhir `auction_id` (`AUC-MM4-001` → Lot 1, `AUC-MM4-012` → Lot 12).
