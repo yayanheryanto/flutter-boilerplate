@@ -142,7 +142,7 @@ dengan detail pesanan. Tab **Tagihan** memakai `status=pending`.
 }
 ```
 
-## GET /npls?status=&page=&per_page=
+## GET /npl/numbers?status=&page=&per_page=
 
 Nomor NPL milik pengguna (urut jadwal terdekat). Tab **NPL Aktif** memakai
 `status=active` = dari pesanan lunas dan jadwal lelangnya hari ini atau nanti.
@@ -167,7 +167,7 @@ lagi; pindah tab memuat ulang tab tujuan.
   baris per jenis/cabang/jadwal, Bayar sebelum, Total Tagihan, hitung mundur
   "Bayar dalam hh:mm:ss dengan {metode}", tombol **Bayar** → Cara Pembayaran
   (`?payment_id=`). Kembali dari sana → kedua tab dimuat ulang.
-- **NPL Aktif** (`GET /npls?status=active`): kartu per NPL — jenis, Nomor NPL
+- **NPL Aktif** (`GET /npl/numbers?status=active`): kartu per NPL — jenis, Nomor NPL
   (salin), Jadwal, Lokasi.
 - Kosong: "Belum ada tagihan" / "Belum ada NPL aktif".
 

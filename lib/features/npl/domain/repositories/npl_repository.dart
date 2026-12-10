@@ -27,7 +27,7 @@ abstract class NplRepository {
     required int perPage,
   });
 
-  /// `GET /npls?status=&page=&per_page=` — mis. `active` untuk tab NPL Aktif.
+  /// `GET /npl/numbers?status=&page=&per_page=` — mis. `active` untuk tab NPL Aktif.
   Future<Either<AppFailure, NplPage<PurchasedNpl>>> getNpls({
     required String status,
     required int page,

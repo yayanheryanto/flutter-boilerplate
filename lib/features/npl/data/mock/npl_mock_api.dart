@@ -16,7 +16,7 @@ import 'package:emas/features/npl/data/datasources/npl_endpoints.dart';
 /// - `GET /npl/orders/{order_id}`: status mengikuti tagihannya ([paymentStateOf]);
 ///   begitu `paid`, nomor NPL 8 digit diterbitkan per NPL. Nomor ini diterima
 ///   juga oleh verifikasi NPL di live auction (lewat [isIssued])
-/// - `GET /npls?status=active`: NPL dari pesanan lunas yang jadwalnya belum lewat
+/// - `GET /npl/numbers?status=active`: NPL dari pesanan lunas yang jadwalnya belum lewat
 ///
 /// Data awal (sekali per app berjalan): 2 tagihan `pending` + 1 pesanan lunas
 /// berisi 3 NPL aktif.
@@ -95,7 +95,7 @@ class NplMockApi {
         MockRoute.post(NplEndpoints.orders, _createOrder),
         MockRoute.get(NplEndpoints.orders, _orderList),
         MockRoute.get(NplEndpoints.orderDetail, _orderDetail),
-        MockRoute.get(NplEndpoints.npls, _nplList),
+        MockRoute.get(NplEndpoints.numbers, _nplList),
       ];
 
   /// Jadwal cabang: 5 hari lagi 10.00 & 12 hari lagi 13.00 (id stabil per tanggal).

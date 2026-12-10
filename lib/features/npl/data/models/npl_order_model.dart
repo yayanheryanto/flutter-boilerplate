@@ -69,7 +69,7 @@ class NplOrderListModel {
   }
 }
 
-/// `response` dari `GET /npls?status=&page=&per_page=`.
+/// `response` dari `GET /npl/numbers?status=&page=&per_page=`.
 class PurchasedNplListModel {
   final Map<String, dynamic> json;
 

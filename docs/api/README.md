@@ -30,5 +30,5 @@ Response:
 |---|---|
 | `GET /articles` | Dashboard `per_page=5`; halaman semua artikel `per_page=10` + infinite scroll ([article.md](article.md)) |
 | `GET /notifications` | `per_page=10` + infinite scroll; badge lonceng `per_page=1` (hanya `unread_count`) ([notification.md](notification.md)) |
-| `GET /npl/orders?status=pending`, `GET /npls?status=active` | Tab NPL (Tagihan / NPL Aktif) `per_page=10` + infinite scroll ([npl.md](npl.md)) |
+| `GET /npl/orders?status=pending`, `GET /npl/numbers?status=active` | Tab NPL (Tagihan / NPL Aktif) `per_page=10` + infinite scroll ([npl.md](npl.md)) |
 | `GET /auctions` | Jadwal Lelang `per_page=5`; daftar lelang `per_page=10` + infinite scroll; Ikut Lelang `per_page=5` per status + Lihat Semua ([auction.md](auction.md)) |

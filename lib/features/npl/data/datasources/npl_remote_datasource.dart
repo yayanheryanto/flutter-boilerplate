@@ -28,7 +28,7 @@ abstract class NplRemoteDataSource {
     @Query('per_page') int perPage,
   );
 
-  @GET(NplEndpoints.npls)
+  @GET(NplEndpoints.numbers)
   Future<PurchasedNplListModel> getNpls(
     @Query('status') String status,
     @Query('page') int page,
