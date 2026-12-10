@@ -1,3 +1,4 @@
+import 'package:emas/core/constants/app_animations.dart';
 import 'package:emas/core/constants/app_elevations.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/images.dart';
@@ -8,6 +9,7 @@ import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lottie/lottie.dart';
 
 class AccountProcessedPage extends StatelessWidget {
   const AccountProcessedPage({super.key});
@@ -39,8 +41,12 @@ class _AccountProcessedPageContent extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Spacer(),
-              AppImage(
-                src: Images.accountProcessed,
+              // Ilustrasi beranimasi (berulang); gagal dimuat → gambar statis.
+              Lottie.asset(
+                AppAnimations.accountVerified,
+                width: 207,
+                height: 196,
+                errorBuilder: (_, _, _) => AppImage(src: Images.accountProcessed),
               ),
               const AppSpacer.lg(),
               const AppText(
