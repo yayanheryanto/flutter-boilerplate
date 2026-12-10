@@ -20,6 +20,7 @@ final List<RouteBase> nplRoutes = [
   GoRoute(
     path: AppRoutes.buyNplConfirmation,
     name: 'buy-npl-confirmation',
-    builder: (context, state) => const BuyNplConfirmationPage(),
+    // extra = total tagihan dari halaman Beli NPL.
+    builder: (context, state) => BuyNplConfirmationPage(totalAmount: state.extra as int? ?? 0),
   ),
 ];

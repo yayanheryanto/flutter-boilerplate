@@ -1,372 +1,249 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:emas/core/constants/app_elevations.dart';
-import 'package:emas/core/constants/app_routes.dart';
-import 'package:emas/core/constants/images.dart';
-import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_radius.dart';
+import 'package:emas/core/constants/app_routes.dart';
+import 'package:emas/core/constants/app_spacings.dart';
+import 'package:emas/core/constants/images.dart';
+import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
-import 'package:emas/features/auction/domain/entities/auction_item.dart';
-import 'package:emas/features/npl/domain/entities/buy_npl_result.dart';
+import 'package:emas/features/npl/domain/entities/npl_product.dart';
+import 'package:emas/features/npl/presentation/bloc/buy_npl/buy_npl_cubit.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 
-class BuyNplPage extends StatefulWidget {
+/// Ikon per `product_id`.
+final _productIcons = {
+  'MM4': Images.carIcon,
+  'MM2': Images.motorcycleIcon,
+};
+
+/// Beli NPL: pilih Mobil / Motor → atur jumlah di bottom sheet → badge jumlah
+/// di kartu → "Lanjut Pembayaran {total}" ke halaman pembayaran.
+class BuyNplPage extends StatelessWidget {
   const BuyNplPage({super.key});
 
   @override
-  State<BuyNplPage> createState() => _BuyNplPageState();
-}
-
-class _BuyNplPageState extends State<BuyNplPage> {
-  AuctionCategory _selectedCategory = AuctionCategory.mobil;
-
-  @override
   Widget build(BuildContext context) {
-    return AppScaffoldWrapper(
-      backgroundColor: AppColors.white,
-      appBar: const AppPageBar(
-        elevation: AppElevations.xs,
-        title: 'Beli NPL',
-      ),
-      body: _SectionContainer(
-        color: AppColors.white,
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacings.md,
-          AppSpacings.md,
-          AppSpacings.md,
-          AppSpacings.lg,
-        ),
-        child: Center(
-          child: _CategorySelector(
-            selected: _selectedCategory,
-            onSelected: (cat) => setState(() => _selectedCategory = cat),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-final _categoryIcons = {
-  AuctionCategory.mobil: Images.carIcon,
-  AuctionCategory.motor: Images.motorcycleIcon,
-};
-
-const _auctionCategories = [
-  AuctionCategory.mobil,
-  AuctionCategory.motor,
-  // AuctionCategory.elektronik,
-];
-
-class _CategorySelector extends StatelessWidget {
-  final AuctionCategory selected;
-  final ValueChanged<AuctionCategory> onSelected;
-
-  const _CategorySelector({
-    required this.selected,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: _auctionCategories.asMap().entries.map(
-        (entry) {
-          final index = entry.key;
-          final cat = entry.value;
-          return Padding(
-            padding: EdgeInsets.only(
-              right: index != _auctionCategories.length - 1 ? 16.0 : 0.0,
-            ),
-            child: _CategoryChip(
-              category: cat,
-              isSelected: cat == selected,
-              onTap: () async {
-                onSelected(cat);
-                final result = await BuyNplBottomSheet.show(
-                  context,
-                  category: cat,
-                );
-
-                if (result != null && context.mounted) {
-                  await context.push(AppRoutes.buyNplDetail, extra: result);
-                }
-              },
+    return BlocProvider(
+      create: (_) {
+        final cubit = getIt<BuyNplCubit>();
+        unawaited(cubit.load());
+        return cubit;
+      },
+      child: BlocBuilder<BuyNplCubit, BuyNplState>(
+        builder: (context, state) {
+          return AppScaffoldWrapper(
+            backgroundColor: AppColors.white,
+            appBar: const AppPageBar(elevation: AppElevations.xs, title: 'Beli NPL'),
+            body: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: switch (state.status) {
+                      BuyNplStatus.loading => const _ProductGridSkeleton(),
+                      BuyNplStatus.failure => _ErrorView(
+                          message: state.errorMessage,
+                          onRetry: () => unawaited(context.read<BuyNplCubit>().load()),
+                        ),
+                      BuyNplStatus.loaded => _ProductGrid(state: state),
+                    },
+                  ),
+                ),
+                if (state.totalQuantity > 0) _CheckoutBar(total: state.totalAmount),
+              ],
             ),
           );
         },
-      ).toList(),
+      ),
     );
   }
 }
 
-class _CategoryChip extends StatelessWidget {
-  final AuctionCategory category;
-  final bool isSelected;
+class _ProductGrid extends StatelessWidget {
+  final BuyNplState state;
+
+  const _ProductGrid({required this.state});
+
+  Future<void> _editQuantity(BuildContext context, NplProduct product) async {
+    final cubit = context.read<BuyNplCubit>();
+    final quantity = await AppCustomBottomSheet.show<int>(
+      context,
+      title: 'Beli NPL ${product.name}',
+      content: _QuantitySheet(product: product, initial: state.quantityOf(product.productId)),
+    );
+    if (quantity != null) cubit.setQuantity(product.productId, quantity);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacings.md),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (final (i, product) in state.products.indexed) ...[
+            if (i > 0) const SizedBox(width: AppSpacings.md),
+            Flexible(
+              child: _ProductCard(
+                product: product,
+                quantity: state.quantityOf(product.productId),
+                onTap: () => unawaited(_editQuantity(context, product)),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Kartu Mobil / Motor; badge kuning = jumlah NPL di keranjang.
+class _ProductCard extends StatelessWidget {
+  final NplProduct product;
+  final int quantity;
   final VoidCallback onTap;
 
-  const _CategoryChip({
-    required this.category,
-    required this.isSelected,
-    required this.onTap,
-  });
+  const _ProductCard({required this.product, required this.quantity, required this.onTap});
+
+  static const double size = 156;
 
   @override
   Widget build(BuildContext context) {
-    final icon = _categoryIcons[category];
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        width: 156,
-        height: 156,
-        decoration: BoxDecoration(
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: size),
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: Material(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(
-            color: AppColors.neutral300,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            child: Ink(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: quantity > 0 ? AppColors.primary500 : AppColors.neutral300),
+              ),
+              child: Stack(
+                children: [
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          height: 56,
+                          child: Center(child: AppImage(src: _productIcons[product.productId], width: 56)),
+                        ),
+                        const AppSpacer.md(),
+                        AppText(
+                          product.name,
+                          variant: AppTextVariant.titleSmall,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (quantity > 0)
+                    Positioned(
+                      right: 10,
+                      bottom: 10,
+                      child: Container(
+                        constraints: const BoxConstraints(minWidth: 20),
+                        height: 20,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary500,
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                        ),
+                        child: AppText(
+                          '$quantity',
+                          variant: AppTextVariant.labelSmall,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
-        child: Column(
-          children: [
-            const Spacer(),
-
-            // Area icon dibuat memiliki tinggi yang sama
-            SizedBox(
-              height: 56,
-              child: Center(
-                child: AppImage(
-                  src: icon,
-                  width: 56,
-                ),
-              ),
-            ),
-
-            const AppSpacer.md(),
-
-            // Text selalu berada di posisi yang sama
-            SizedBox(
-              height: 20,
-              child: Center(
-                child: AppText(
-                  category.label,
-                  variant: AppTextVariant.titleSmall,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ),
-
-            const Spacer(),
-          ],
-        ),
       ),
     );
   }
 }
 
-class _SectionContainer extends StatelessWidget {
-  final Widget child;
-  final Color color;
-  final EdgeInsetsGeometry padding;
+/// Bottom sheet jumlah NPL; mengembalikan jumlah baru (0 = hapus).
+class _QuantitySheet extends StatefulWidget {
+  final NplProduct product;
+  final int initial;
 
-  const _SectionContainer({
-    required this.child,
-    required this.color,
-    required this.padding,
-  });
+  const _QuantitySheet({required this.product, required this.initial});
+
+  @override
+  State<_QuantitySheet> createState() => _QuantitySheetState();
+}
+
+class _QuantitySheetState extends State<_QuantitySheet> {
+  late int _quantity = widget.initial > 0 ? widget.initial : 1;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      color: color,
-      padding: padding,
-      child: child,
-    );
-  }
-}
-
-/// Hasil yang dikembalikan saat user menekan "Tambah".
-/// Dummy daftar location lelang — ganti dengan data dari API begitu tersedia.
-const _dummyAuctionLocations = [
-  'Mega Finance Fatmawati',
-  'Mega Finance Bogor',
-  'Mega Finance Bandung',
-  'Mega Finance Surabaya',
-];
-
-/// Bottom sheet "Beli NPL" — dipanggil sebelum masuk ke halaman detail NPL,
-/// supaya user set location, date lelang, dan quantity NPL yang mau dibeli.
-class BuyNplBottomSheet {
-  static Future<BuyNplResult?> show(
-    BuildContext context, {
-    required AuctionCategory category,
-    int pricePerNpl = 1000000,
-    int initialQuantity = 1,
-  }) {
-    return AppCustomBottomSheet.show<BuyNplResult>(
-      context,
-      title: 'Beli NPL',
-      content: _BuyNplForm(
-        category: category,
-        pricePerNpl: pricePerNpl,
-        initialQuantity: initialQuantity,
-      ),
-    );
-  }
-}
-
-class _BuyNplForm extends StatefulWidget {
-  final AuctionCategory category;
-  final int pricePerNpl;
-  final int initialQuantity;
-
-  const _BuyNplForm({
-    required this.category,
-    required this.pricePerNpl,
-    required this.initialQuantity,
-  });
-
-  @override
-  State<_BuyNplForm> createState() => _BuyNplFormState();
-}
-
-class _BuyNplFormState extends State<_BuyNplForm> {
-  String? _location;
-  DateTime? _date;
-  late int _quantity;
-
-  @override
-  void initState() {
-    super.initState();
-    _quantity = widget.initialQuantity;
-  }
-
-  int get _subtotal => widget.pricePerNpl * _quantity;
-
-  void _incrementQuantity() => setState(() => _quantity++);
-
-  void _decrementQuantity() {
-    if (_quantity <= 1) return;
-    setState(() => _quantity--);
-  }
-
-  void _submit() async {
-    // Uncomment validasi ini jika location dan date diwajibkan:
-    // if (_location == null || _date == null) {
-    //   AppToast.show(
-    //     'Lengkapi location dan date lelang terlebih dahulu',
-    //     type: AppToastType.warning,
-    //   );
-    //   return;
-    // }
-    // Navigator.of(context).pop(
-    //   BuyNplResult(
-    //     category: widget.category,
-    //     location: _location!,
-    //     date: _date!,
-    //     quantity: _quantity,
-    //     pricePerNpl: widget.pricePerNpl,
-    //     subtotal: _subtotal,
-    //   ),
-    // );
-    context.pop();
-    await context.push(AppRoutes.buyNplDetail);
-  }
-
-  @override
-  Widget build(BuildContext context) {
+    final product = widget.product;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppDropdownField<String>(
-          label: 'Lokasi Lelang',
-          hint: 'Pilih lokasi lelang',
-          value: _location,
-          items: _dummyAuctionLocations,
-          onChanged: (v) => setState(() => _location = v),
-        ),
-        const SizedBox(height: AppSpacings.md),
-        AppDateField(
-          label: 'Tanggal Lelang',
-          hint: 'Pilih date lelang',
-          initialValue: _date,
-          firstDate: DateTime.now(),
-          lastDate: DateTime.now().add(const Duration(days: 90)),
-          onChanged: (d) => setState(() => _date = d),
-        ),
-        const SizedBox(height: AppSpacings.lg),
-
-        // ── Jumlah NPL ────────────────────────────────────────────
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const AppText(
-              'Jumlah NPL',
-              fontWeight: FontWeight.w500,
+            const Expanded(child: AppText('Jumlah NPL', fontWeight: FontWeight.w500)),
+            _StepperButton(
+              icon: Icons.remove_rounded,
+              onTap: _quantity > (widget.initial > 0 ? 0 : 1) ? () => setState(() => _quantity--) : null,
             ),
-            _QuantityStepper(
-              value: _quantity,
-              onDecrement: _decrementQuantity,
-              onIncrement: _incrementQuantity,
+            SizedBox(
+              width: 40,
+              child: AppText(
+                '$_quantity',
+                textAlign: TextAlign.center,
+                variant: AppTextVariant.titleSmall,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            _StepperButton(
+              icon: Icons.add_rounded,
+              onTap: _quantity < product.maxQuantity ? () => setState(() => _quantity++) : null,
             ),
           ],
+        ),
+        const SizedBox(height: 4),
+        AppText(
+          'Maksimal ${product.maxQuantity} NPL',
+          variant: AppTextVariant.labelSmall,
+          color: AppColors.textSecondary,
         ),
         const SizedBox(height: AppSpacings.md),
         const Divider(height: 1, color: AppColors.neutral200),
         const SizedBox(height: AppSpacings.md),
-
-        // ── Harga & subtotal ──────────────────────────────────────
-        _PriceRow(label: 'Harga per NPL', value: widget.pricePerNpl),
+        _PriceRow(label: 'Harga per NPL', value: product.price),
         const SizedBox(height: AppSpacings.sm),
-        _PriceRow(label: 'Subtotal', value: _subtotal, emphasize: true),
+        _PriceRow(label: 'Subtotal', value: product.price * _quantity, emphasize: true),
         const SizedBox(height: AppSpacings.lg),
         AppButton(
-          label: 'Tambah',
+          // Jumlah 0 (dari keranjang) → hapus.
+          label: _quantity == 0 ? 'Hapus dari Keranjang' : 'Simpan',
           borderRadius: AppRadius.full,
-          onPressed: _submit,
+          onPressed: () => Navigator.of(context).pop(_quantity),
         ),
-      ],
-    );
-  }
-}
-
-// ─── Quantity stepper ─────────────────────────────────────────────────────────
-
-class _QuantityStepper extends StatelessWidget {
-  final int value;
-  final VoidCallback onDecrement;
-  final VoidCallback onIncrement;
-
-  const _QuantityStepper({
-    required this.value,
-    required this.onDecrement,
-    required this.onIncrement,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _StepperButton(icon: Icons.remove_rounded, onTap: onDecrement),
-        SizedBox(
-          width: 32,
-          child: AppText(
-            '$value',
-            textAlign: TextAlign.center,
-            variant: AppTextVariant.titleSmall,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        _StepperButton(icon: Icons.add_rounded, onTap: onIncrement),
       ],
     );
   }
@@ -374,12 +251,13 @@ class _QuantityStepper extends StatelessWidget {
 
 class _StepperButton extends StatelessWidget {
   final IconData icon;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _StepperButton({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onTap != null;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.full),
@@ -387,37 +265,22 @@ class _StepperButton extends StatelessWidget {
         width: 32,
         height: 32,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          color: AppColors.neutral100,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          icon,
-          size: 18,
-          color: AppColors.textPrimary,
-        ),
+        decoration: const BoxDecoration(color: AppColors.neutral100, shape: BoxShape.circle),
+        child: Icon(icon, size: 18, color: enabled ? AppColors.textPrimary : AppColors.neutral400),
       ),
     );
   }
 }
-
-// ─── Price row ────────────────────────────────────────────────────────────────
 
 class _PriceRow extends StatelessWidget {
   final String label;
   final int value;
   final bool emphasize;
 
-  const _PriceRow({
-    required this.label,
-    required this.value,
-    this.emphasize = false,
-  });
+  const _PriceRow({required this.label, required this.value, this.emphasize = false});
 
   @override
   Widget build(BuildContext context) {
-    final formatted = CurrencyFormatter.rupiah(value);
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -427,10 +290,84 @@ class _PriceRow extends StatelessWidget {
           fontWeight: emphasize ? FontWeight.w600 : FontWeight.w400,
         ),
         AppText(
-          formatted,
+          CurrencyFormatter.rupiah(value),
           variant: emphasize ? AppTextVariant.titleSmall : AppTextVariant.bodyMedium,
           fontWeight: FontWeight.w700,
         ),
+      ],
+    );
+  }
+}
+
+/// Tombol bawah: "Lanjut Pembayaran" + total (tanpa "Rp", sesuai desain).
+class _CheckoutBar extends StatelessWidget {
+  final int total;
+
+  const _CheckoutBar({required this.total});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.sm, AppSpacings.md, AppSpacings.md),
+        child: Material(
+          color: AppColors.primary500,
+          borderRadius: BorderRadius.circular(AppRadius.full),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.full),
+            onTap: () => unawaited(context.push(AppRoutes.buyNplConfirmation, extra: total)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacings.lg, vertical: 14),
+              child: Row(
+                children: [
+                  const Expanded(child: AppText('Lanjut Pembayaran', fontWeight: FontWeight.w700)),
+                  AppText(
+                    CurrencyFormatter.rupiah(total).replaceFirst('Rp', '').trim(),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProductGridSkeleton extends StatelessWidget {
+  const _ProductGridSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(AppSpacings.md),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(child: SkeletonBox(width: _ProductCard.size, height: _ProductCard.size, borderRadius: AppRadius.lg)),
+          SizedBox(width: AppSpacings.md),
+          Flexible(child: SkeletonBox(width: _ProductCard.size, height: _ProductCard.size, borderRadius: AppRadius.lg)),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorView extends StatelessWidget {
+  final String? message;
+  final VoidCallback onRetry;
+
+  const _ErrorView({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppText(message ?? 'Gagal memuat data NPL', textAlign: TextAlign.center, color: AppColors.textSecondary),
+        TextButton(onPressed: onRetry, child: const AppText('Coba lagi', color: AppColors.info500)),
       ],
     );
   }

@@ -54,7 +54,7 @@ class BuyNplConfirmationPage extends StatefulWidget {
 
   const BuyNplConfirmationPage({
     super.key,
-    this.totalAmount = 8000000,
+    required this.totalAmount,
   });
 
   @override

@@ -46,6 +46,16 @@ import '../../features/auction/domain/usecases/get_auction_schedule_usecase.dart
     as _i694;
 import '../../features/auction/domain/usecases/get_auctions_by_category_usecase.dart'
     as _i687;
+import '../../features/npl/data/datasources/npl_remote_datasource.dart'
+    as _i9901;
+import '../../features/npl/data/repositories/npl_repository_impl.dart'
+    as _i9902;
+import '../../features/npl/di/npl_module.dart' as _i9903;
+import '../../features/npl/domain/repositories/npl_repository.dart' as _i9904;
+import '../../features/npl/domain/usecases/get_npl_products_usecase.dart'
+    as _i9905;
+import '../../features/npl/presentation/bloc/buy_npl/buy_npl_cubit.dart'
+    as _i9906;
 import '../../features/auction/domain/usecases/verify_npl_usecase.dart'
     as _i420;
 import '../../features/auction/presentation/bloc/auction_detail/auction_detail_cubit.dart'
@@ -200,6 +210,7 @@ extension GetItInjectableX on _i174.GetIt {
     final socketModule = _$SocketModule();
     final articleModule = _$ArticleModule();
     final auctionModule = _$AuctionModule();
+    final nplModule = _$NplModule();
     final authModule = _$AuthModule();
     final inboxModule = _$InboxModule();
     final kycModule = _$KycModule();
@@ -278,6 +289,18 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i605.AuctionRemoteDataSource>(
       () => auctionModule.auctionRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i9901.NplRemoteDataSource>(
+      () => nplModule.nplRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i9904.NplRepository>(
+      () => _i9902.NplRepositoryImpl(gh<_i9901.NplRemoteDataSource>()),
+    );
+    gh.factory<_i9905.GetNplProductsUseCase>(
+      () => _i9905.GetNplProductsUseCase(gh<_i9904.NplRepository>()),
+    );
+    gh.factory<_i9906.BuyNplCubit>(
+      () => _i9906.BuyNplCubit(gh<_i9905.GetNplProductsUseCase>()),
     );
     gh.lazySingleton<_i161.AuthRemoteDataSource>(
       () => authModule.authRemoteDataSource(gh<_i667.DioClient>()),
@@ -615,6 +638,8 @@ class _$SocketModule extends _i982.SocketModule {}
 class _$ArticleModule extends _i1030.ArticleModule {}
 
 class _$AuctionModule extends _i271.AuctionModule {}
+
+class _$NplModule extends _i9903.NplModule {}
 
 class _$AuthModule extends _i433.AuthModule {}
 
