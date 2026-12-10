@@ -10,6 +10,6 @@ part 'npl_remote_datasource.g.dart';
 abstract class NplRemoteDataSource {
   factory NplRemoteDataSource(Dio dio, {String? baseUrl}) = _NplRemoteDataSource;
 
-  @GET(NplEndpoints.products)
-  Future<NplProductListModel> getProducts();
+  @GET(NplEndpoints.product)
+  Future<NplProductModel> getProduct(@Path('product_id') String productId);
 }

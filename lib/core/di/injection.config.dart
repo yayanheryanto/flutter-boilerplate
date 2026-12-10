@@ -52,8 +52,10 @@ import '../../features/npl/data/repositories/npl_repository_impl.dart'
     as _i9902;
 import '../../features/npl/di/npl_module.dart' as _i9903;
 import '../../features/npl/domain/repositories/npl_repository.dart' as _i9904;
-import '../../features/npl/domain/usecases/get_npl_products_usecase.dart'
+import '../../features/npl/domain/usecases/get_npl_product_usecase.dart'
     as _i9905;
+import '../../features/npl/presentation/bloc/npl_product/npl_product_cubit.dart'
+    as _i9907;
 import '../../features/npl/presentation/bloc/buy_npl/buy_npl_cubit.dart'
     as _i9906;
 import '../../features/auction/domain/usecases/verify_npl_usecase.dart'
@@ -296,11 +298,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i9904.NplRepository>(
       () => _i9902.NplRepositoryImpl(gh<_i9901.NplRemoteDataSource>()),
     );
-    gh.factory<_i9905.GetNplProductsUseCase>(
-      () => _i9905.GetNplProductsUseCase(gh<_i9904.NplRepository>()),
+    gh.factory<_i9905.GetNplProductUseCase>(
+      () => _i9905.GetNplProductUseCase(gh<_i9904.NplRepository>()),
     );
-    gh.factory<_i9906.BuyNplCubit>(
-      () => _i9906.BuyNplCubit(gh<_i9905.GetNplProductsUseCase>()),
+    gh.factory<_i9906.BuyNplCubit>(() => _i9906.BuyNplCubit());
+    gh.factory<_i9907.NplProductCubit>(
+      () => _i9907.NplProductCubit(gh<_i9905.GetNplProductUseCase>()),
     );
     gh.lazySingleton<_i161.AuthRemoteDataSource>(
       () => authModule.authRemoteDataSource(gh<_i667.DioClient>()),

@@ -1,24 +1,31 @@
 # NPL — Beli NPL
 
-Nomor Peserta Lelang (NPL) dibeli per jenis produk lelang. Satu pembelian bisa
-berisi beberapa NPL Mobil (`MM4`) dan Motor (`MM2`) sekaligus.
+Nomor Peserta Lelang (NPL) dibeli per jenis produk (`MM4` mobil, `MM2` motor)
+dan per lokasi lelang (cabang). Satu pembelian bisa berisi beberapa jenis dan
+beberapa lokasi sekaligus.
 
 ```
-Tab NPL ── "Beli NPL di sini" ──▶ /buy-npl ──GET /npl/products──▶ kartu Mobil & Motor
-  tap kartu ──▶ bottom sheet jumlah (Simpan) ──▶ badge jumlah di kartu
+Tab NPL ── "Beli NPL di sini" ──▶ /buy-npl  (kartu Mobil & Motor: statis)
+  tap kartu ──GET /npl/products/{product_id}──▶ bottom sheet: lokasi lelang, jumlah, harga, subtotal
+  Simpan ──▶ badge jumlah di kartu
   "Lanjut Pembayaran {total}" ──▶ /buy-npl-confirmation (pilih metode bayar)
 ```
 
-## GET /npl/products
+## GET /npl/products/{product_id}
+
+`product_id`: `MM4` (mobil) / `MM2` (motor).
 
 Response 200:
 ```json
 {
   "reff_no": "…",
   "response": {
-    "items": [
-      { "product_id": "MM4", "name": "Mobil", "price": 5000000, "max_quantity": 10 },
-      { "product_id": "MM2", "name": "Motor", "price": 1000000, "max_quantity": 10 }
+    "product_id": "MM4",
+    "price": 5000000,
+    "max_quantity": 10,
+    "branches": [
+      { "code": "JKS", "name": "Jakarta Selatan" },
+      { "code": "BKS", "name": "Bekasi" }
     ]
   }
 }
@@ -26,24 +33,29 @@ Response 200:
 
 | Field | Keterangan |
 |---|---|
-| `product_id` | `MM4` mobil, `MM2` motor |
-| `name` | Label kartu |
 | `price` | Harga (deposit) per NPL, Rupiah |
-| `max_quantity` | Jumlah maksimum per jenis per pembelian |
+| `max_quantity` | Jumlah maksimum per lokasi per pembelian |
+| `branches` | Lokasi lelang yang bisa dipilih (`code`, `name`) |
+
+Response 404: jenis NPL tidak ditemukan.
 
 ## Perilaku Halaman Beli NPL
-- Kartu Mobil & Motor (ikon per `product_id`); loading → skeleton; gagal → Coba lagi.
-- Tap kartu → bottom sheet **Beli NPL {nama}**: stepper jumlah (1 s.d. `max_quantity`),
-  Harga per NPL, Subtotal, tombol **Simpan**.
-  - Jenis yang sudah ada di keranjang bisa diturunkan ke 0 → tombol
-    **Hapus dari Keranjang**.
-- Kartu yang ada di keranjang: border kuning + badge jumlah di pojok kanan bawah.
-- Tombol bawah **Lanjut Pembayaran {total}** muncul bila keranjang tidak kosong;
-  total = Σ `price` × jumlah. Contoh: 3 NPL Motor → 3.000.000.
-- Lanjut ke halaman konfirmasi (Total Tagihan + metode pembayaran).
+- Kartu **Mobil** & **Motor** statis (tidak dari API).
+- Tap kartu → bottom sheet **Beli NPL {Mobil/Motor}** memanggil
+  `GET /npl/products/{product_id}`; loading → skeleton, gagal → Coba lagi.
+- Isi sheet: dropdown **Lokasi Lelang** (`branches[].name`, wajib), stepper
+  **Jumlah NPL** (1 s.d. `max_quantity`), Harga per NPL, Subtotal, tombol **Simpan**.
+  - Membuka lagi kartu yang sudah dipilih → lokasi & jumlah terisi dari keranjang;
+    mengganti lokasi menampilkan jumlah lokasi itu (atau 1).
+  - Lokasi yang sudah di keranjang bisa diturunkan ke 0 → **Hapus dari Keranjang**.
+- Keranjang per jenis + lokasi; badge kartu = total NPL jenis itu di semua lokasi.
+- Tombol bawah **Lanjut Pembayaran {total}** (Σ harga × jumlah) muncul bila
+  keranjang tidak kosong → halaman konfirmasi (Total Tagihan + metode pembayaran).
 
-> Belum termasuk: pembuatan order & pembayaran (`POST /npl/orders`), daftar NPL
-> saya dari API. Keranjang hanya di memori halaman.
+> Belum termasuk: pembuatan order & pembayaran (`POST /npl/orders` dengan
+> `items: [{product_id, branch_code, quantity}]`), daftar NPL saya dari API.
 
 ## Mock
-- `GET /npl/products`: Mobil Rp5.000.000, Motor Rp1.000.000, maks. 10 per jenis.
+- `MM4`: Rp5.000.000 / NPL; Jakarta Selatan, Jakarta Timur, Bekasi, Tangerang, Bogor.
+- `MM2`: Rp1.000.000 / NPL; Jakarta Selatan, Depok, Bekasi, Tangerang.
+- Maks. 10 NPL per lokasi; `product_id` lain → 404.

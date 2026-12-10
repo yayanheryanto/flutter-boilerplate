@@ -17,9 +17,8 @@ class NplRepositoryImpl implements NplRepository {
   NplRepositoryImpl(this._remote);
 
   @override
-  Future<Either<AppFailure, List<NplProduct>>> getProducts() => _guard(
-        () async => (await _remote.getProducts()).items.map((m) => m.toEntity()).toList(growable: false),
-      );
+  Future<Either<AppFailure, NplProduct>> getProduct(String productId) =>
+      _guard(() async => (await _remote.getProduct(productId)).toEntity());
 
   Future<Either<AppFailure, T>> _guard<T>(Future<T> Function() action) async {
     try {

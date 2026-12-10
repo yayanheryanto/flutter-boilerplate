@@ -13,30 +13,29 @@ import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
 import 'package:emas/features/npl/domain/entities/npl_product.dart';
 import 'package:emas/features/npl/presentation/bloc/buy_npl/buy_npl_cubit.dart';
+import 'package:emas/features/npl/presentation/bloc/npl_product/npl_product_cubit.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 
-/// Ikon per `product_id`.
-final _productIcons = {
-  'MM4': Images.carIcon,
-  'MM2': Images.motorcycleIcon,
-};
+/// Jenis NPL (statis): `product_id`, label, ikon. Harga & lokasi dari API
+/// saat kartu ditekan.
+final _products = [
+  (id: 'MM4', name: 'Mobil', icon: Images.carIcon),
+  (id: 'MM2', name: 'Motor', icon: Images.motorcycleIcon),
+];
 
-/// Beli NPL: pilih Mobil / Motor → atur jumlah di bottom sheet → badge jumlah
-/// di kartu → "Lanjut Pembayaran {total}" ke halaman pembayaran.
+/// Beli NPL: pilih Mobil / Motor → bottom sheet (lokasi lelang, jumlah; harga
+/// & lokasi dari `GET /npl/products/{product_id}`) → badge jumlah di kartu →
+/// "Lanjut Pembayaran {total}".
 class BuyNplPage extends StatelessWidget {
   const BuyNplPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) {
-        final cubit = getIt<BuyNplCubit>();
-        unawaited(cubit.load());
-        return cubit;
-      },
+      create: (_) => getIt<BuyNplCubit>(),
       child: BlocBuilder<BuyNplCubit, BuyNplState>(
         builder: (context, state) {
           return AppScaffoldWrapper(
@@ -44,18 +43,7 @@ class BuyNplPage extends StatelessWidget {
             appBar: const AppPageBar(elevation: AppElevations.xs, title: 'Beli NPL'),
             body: Column(
               children: [
-                Expanded(
-                  child: Center(
-                    child: switch (state.status) {
-                      BuyNplStatus.loading => const _ProductGridSkeleton(),
-                      BuyNplStatus.failure => _ErrorView(
-                          message: state.errorMessage,
-                          onRetry: () => unawaited(context.read<BuyNplCubit>().load()),
-                        ),
-                      BuyNplStatus.loaded => _ProductGrid(state: state),
-                    },
-                  ),
-                ),
+                Expanded(child: Center(child: _ProductGrid(state: state))),
                 if (state.totalQuantity > 0) _CheckoutBar(total: state.totalAmount),
               ],
             ),
@@ -71,14 +59,22 @@ class _ProductGrid extends StatelessWidget {
 
   const _ProductGrid({required this.state});
 
-  Future<void> _editQuantity(BuildContext context, NplProduct product) async {
-    final cubit = context.read<BuyNplCubit>();
-    final quantity = await AppCustomBottomSheet.show<int>(
+  Future<void> _openSheet(BuildContext context, ({String id, String name, String icon}) product) async {
+    final cart = context.read<BuyNplCubit>();
+    final result = await AppCustomBottomSheet.show<_SheetResult>(
       context,
       title: 'Beli NPL ${product.name}',
-      content: _QuantitySheet(product: product, initial: state.quantityOf(product.productId)),
+      content: BlocProvider(
+        create: (_) {
+          final cubit = getIt<NplProductCubit>();
+          unawaited(cubit.load(product.id));
+          return cubit;
+        },
+        child: _NplSheet(productId: product.id, cart: cart.state),
+      ),
     );
-    if (quantity != null) cubit.setQuantity(product.productId, quantity);
+    if (result == null) return;
+    cart.setItem(productId: product.id, branch: result.branch, price: result.price, quantity: result.quantity);
   }
 
   @override
@@ -88,13 +84,14 @@ class _ProductGrid extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          for (final (i, product) in state.products.indexed) ...[
+          for (final (i, product) in _products.indexed) ...[
             if (i > 0) const SizedBox(width: AppSpacings.md),
             Flexible(
               child: _ProductCard(
-                product: product,
-                quantity: state.quantityOf(product.productId),
-                onTap: () => unawaited(_editQuantity(context, product)),
+                name: product.name,
+                icon: product.icon,
+                quantity: state.quantityOf(product.id),
+                onTap: () => unawaited(_openSheet(context, product)),
               ),
             ),
           ],
@@ -106,11 +103,12 @@ class _ProductGrid extends StatelessWidget {
 
 /// Kartu Mobil / Motor; badge kuning = jumlah NPL di keranjang.
 class _ProductCard extends StatelessWidget {
-  final NplProduct product;
+  final String name;
+  final String icon;
   final int quantity;
   final VoidCallback onTap;
 
-  const _ProductCard({required this.product, required this.quantity, required this.onTap});
+  const _ProductCard({required this.name, required this.icon, required this.quantity, required this.onTap});
 
   static const double size = 156;
 
@@ -139,11 +137,11 @@ class _ProductCard extends StatelessWidget {
                       children: [
                         SizedBox(
                           height: 56,
-                          child: Center(child: AppImage(src: _productIcons[product.productId], width: 56)),
+                          child: Center(child: AppImage(src: icon, width: 56)),
                         ),
                         const AppSpacer.md(),
                         AppText(
-                          product.name,
+                          name,
                           variant: AppTextVariant.titleSmall,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
@@ -182,33 +180,101 @@ class _ProductCard extends StatelessWidget {
   }
 }
 
-/// Bottom sheet jumlah NPL; mengembalikan jumlah baru (0 = hapus).
-class _QuantitySheet extends StatefulWidget {
-  final NplProduct product;
-  final int initial;
+typedef _SheetResult = ({NplBranch branch, int price, int quantity});
 
-  const _QuantitySheet({required this.product, required this.initial});
+/// Bottom sheet Beli NPL: lokasi lelang (cabang), jumlah, harga & subtotal.
+/// Mengembalikan pilihan (jumlah 0 = hapus lokasi itu dari keranjang).
+class _NplSheet extends StatelessWidget {
+  final String productId;
+  final BuyNplState cart;
+
+  const _NplSheet({required this.productId, required this.cart});
 
   @override
-  State<_QuantitySheet> createState() => _QuantitySheetState();
+  Widget build(BuildContext context) {
+    return BlocBuilder<NplProductCubit, NplProductState>(
+      builder: (context, state) => switch (state.status) {
+        NplProductStatus.loading => const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacings.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SkeletonBox(width: double.infinity, height: 48, borderRadius: AppRadius.md),
+                SizedBox(height: AppSpacings.lg),
+                SkeletonLines(widthFactors: [1, 1, 0.6]),
+                SizedBox(height: AppSpacings.lg),
+                SkeletonBox(width: double.infinity, height: 48, borderRadius: AppRadius.full),
+              ],
+            ),
+          ),
+        NplProductStatus.failure => Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacings.md),
+            child: _ErrorView(
+              message: state.errorMessage,
+              onRetry: () => unawaited(context.read<NplProductCubit>().load(productId)),
+            ),
+          ),
+        NplProductStatus.loaded => _NplForm(product: state.product!, cart: cart),
+      },
+    );
+  }
 }
 
-class _QuantitySheetState extends State<_QuantitySheet> {
-  late int _quantity = widget.initial > 0 ? widget.initial : 1;
+class _NplForm extends StatefulWidget {
+  final NplProduct product;
+  final BuyNplState cart;
+
+  const _NplForm({required this.product, required this.cart});
+
+  @override
+  State<_NplForm> createState() => _NplFormState();
+}
+
+class _NplFormState extends State<_NplForm> {
+  NplBranch? _branch;
+  int _quantity = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    // Mulai dari lokasi yang sudah ada di keranjang (bila ada).
+    final existing = widget.cart.firstBranchOf(widget.product.productId);
+    if (existing != null && widget.product.branches.contains(existing)) _selectBranch(existing);
+  }
+
+  int get _inCart => _branch == null ? 0 : widget.cart.quantityAt(widget.product.productId, _branch!.code);
+
+  void _selectBranch(NplBranch? branch) {
+    _branch = branch;
+    final existing = _inCart;
+    _quantity = existing > 0 ? existing : 1;
+  }
 
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
+    // Lokasi yang sudah di keranjang boleh diturunkan ke 0 (hapus).
+    final minQuantity = _inCart > 0 ? 0 : 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        AppDropdownField<NplBranch>(
+          label: 'Lokasi Lelang',
+          hint: 'Pilih lokasi lelang',
+          value: _branch,
+          items: product.branches,
+          itemLabel: (b) => b.name,
+          onChanged: (b) => setState(() => _selectBranch(b)),
+        ),
+        const SizedBox(height: AppSpacings.lg),
         Row(
           children: [
             const Expanded(child: AppText('Jumlah NPL', fontWeight: FontWeight.w500)),
             _StepperButton(
               icon: Icons.remove_rounded,
-              onTap: _quantity > (widget.initial > 0 ? 0 : 1) ? () => setState(() => _quantity--) : null,
+              onTap: _quantity > minQuantity ? () => setState(() => _quantity--) : null,
             ),
             SizedBox(
               width: 40,
@@ -227,7 +293,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
         ),
         const SizedBox(height: 4),
         AppText(
-          'Maksimal ${product.maxQuantity} NPL',
+          'Maksimal ${product.maxQuantity} NPL per lokasi',
           variant: AppTextVariant.labelSmall,
           color: AppColors.textSecondary,
         ),
@@ -239,10 +305,14 @@ class _QuantitySheetState extends State<_QuantitySheet> {
         _PriceRow(label: 'Subtotal', value: product.price * _quantity, emphasize: true),
         const SizedBox(height: AppSpacings.lg),
         AppButton(
-          // Jumlah 0 (dari keranjang) → hapus.
           label: _quantity == 0 ? 'Hapus dari Keranjang' : 'Simpan',
           borderRadius: AppRadius.full,
-          onPressed: () => Navigator.of(context).pop(_quantity),
+          // Lokasi wajib dipilih.
+          onPressed: _branch == null
+              ? null
+              : () => Navigator.of(context).pop<_SheetResult>(
+                    (branch: _branch!, price: product.price, quantity: _quantity),
+                  ),
         ),
       ],
     );
@@ -331,25 +401,6 @@ class _CheckoutBar extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ProductGridSkeleton extends StatelessWidget {
-  const _ProductGridSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.all(AppSpacings.md),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Flexible(child: SkeletonBox(width: _ProductCard.size, height: _ProductCard.size, borderRadius: AppRadius.lg)),
-          SizedBox(width: AppSpacings.md),
-          Flexible(child: SkeletonBox(width: _ProductCard.size, height: _ProductCard.size, borderRadius: AppRadius.lg)),
-        ],
       ),
     );
   }

@@ -3,22 +3,54 @@ import 'package:emas/features/npl/data/datasources/npl_endpoints.dart';
 
 /// Mock NPL.
 ///
-/// `GET /npl/products` → NPL Mobil (`MM4`) Rp5.000.000 dan Motor (`MM2`)
-/// Rp1.000.000, maks. 10 per jenis per pembelian.
+/// `GET /npl/products/{product_id}`:
+/// - `MM4` (mobil) → Rp5.000.000 / NPL, 5 cabang
+/// - `MM2` (motor) → Rp1.000.000 / NPL, 4 cabang
+/// - lainnya → 404
+/// Maks. 10 NPL per lokasi per pembelian.
 class NplMockApi {
   static const _delay = Duration(milliseconds: 500);
 
+  static const _products = {
+    'MM4': (
+      price: 5000000,
+      branches: [
+        ('JKS', 'Jakarta Selatan'),
+        ('JKT', 'Jakarta Timur'),
+        ('BKS', 'Bekasi'),
+        ('TNG', 'Tangerang'),
+        ('BGR', 'Bogor'),
+      ],
+    ),
+    'MM2': (
+      price: 1000000,
+      branches: [
+        ('JKS', 'Jakarta Selatan'),
+        ('DPK', 'Depok'),
+        ('BKS', 'Bekasi'),
+        ('TNG', 'Tangerang'),
+      ],
+    ),
+  };
+
   List<MockRoute> get routes => [
-        MockRoute.get(NplEndpoints.products, _products),
+        MockRoute.get(NplEndpoints.product, _product),
       ];
 
-  MockResponse _products(MockRequest req) => MockResponse.ok(
-        {
-          'items': [
-            {'product_id': 'MM4', 'name': 'Mobil', 'price': 5000000, 'max_quantity': 10},
-            {'product_id': 'MM2', 'name': 'Motor', 'price': 1000000, 'max_quantity': 10},
-          ],
-        },
-        delay: _delay,
-      );
+  MockResponse _product(MockRequest req) {
+    final productId = req.pathParams['product_id'] ?? '';
+    final product = _products[productId];
+    if (product == null) return MockResponse.error(404, 'Jenis NPL tidak ditemukan', delay: _delay);
+    return MockResponse.ok(
+      {
+        'product_id': productId,
+        'price': product.price,
+        'max_quantity': 10,
+        'branches': [
+          for (final (code, name) in product.branches) {'code': code, 'name': name},
+        ],
+      },
+      delay: _delay,
+    );
+  }
 }
