@@ -1,21 +1,21 @@
 # NPL — Beli NPL
 
-Nomor Peserta Lelang (NPL) dibeli per jenis produk (`MM4` mobil, `MM2` motor)
-dan per lokasi lelang (cabang). Satu pembelian bisa berisi beberapa jenis dan
-beberapa lokasi sekaligus.
+Nomor Peserta Lelang (NPL) dibeli per jenis produk (`MM4` mobil, `MM2` motor),
+lokasi lelang (cabang) dan tanggal lelang. Satu pembelian bisa berisi beberapa
+jenis, lokasi & tanggal sekaligus.
 
 ```
 Tab NPL ── "Beli NPL di sini" ──▶ /buy-npl  (kartu Mobil & Motor: statis)
-  tap kartu ──GET /npl/products/{product_id}──▶ bottom sheet: lokasi lelang, jumlah, harga, subtotal
+  tap kartu ──GET /npl/products/{product_id}──▶ bottom sheet: lokasi, tanggal, jumlah, harga, subtotal
   Simpan ──▶ badge jumlah di kartu
-  "Lanjut Pembayaran {total}" ──▶ /buy-npl-confirmation (pilih metode bayar)
+  "Lanjut Pembayaran {total}" ──▶ /buy-npl-detail        Konfirmasi Pembelian NPL (per baris keranjang)
+  "Lanjut Pembayaran Rp …"    ──▶ /buy-npl-confirmation  Total Tagihan + Metode Pembayaran
+       pilih metode ──GET /payment-methods──▶ popup Metode Pembayaran
+       centang S&K + "Bayar" ──POST /npl/orders──▶ /buy-npl-success (Pembelian NPL Berhasil)
 ```
 
 ## GET /npl/products/{product_id}
 
-`product_id`: `MM4` (mobil) / `MM2` (motor).
-
-Response 200:
 ```json
 {
   "reff_no": "…",
@@ -24,8 +24,14 @@ Response 200:
     "price": 5000000,
     "max_quantity": 10,
     "branches": [
-      { "code": "JKS", "name": "Jakarta Selatan" },
-      { "code": "BKS", "name": "Bekasi" }
+      {
+        "code": "JKS",
+        "name": "Jakarta Selatan",
+        "schedules": [
+          { "schedule_id": "SCH-MM4-JKS-20261215", "start_at": "2026-12-15T10:00:00+07:00" },
+          { "schedule_id": "SCH-MM4-JKS-20261222", "start_at": "2026-12-22T13:00:00+07:00" }
+        ]
+      }
     ]
   }
 }
@@ -34,28 +40,96 @@ Response 200:
 | Field | Keterangan |
 |---|---|
 | `price` | Harga (deposit) per NPL, Rupiah |
-| `max_quantity` | Jumlah maksimum per lokasi per pembelian |
-| `branches` | Lokasi lelang yang bisa dipilih (`code`, `name`) |
+| `max_quantity` | Jumlah maksimum per jadwal per pembelian |
+| `branches[].code` / `name` | Lokasi lelang |
+| `branches[].schedules[]` | Jadwal lelang di cabang itu (`schedule_id`, `start_at`) |
 
-Response 404: jenis NPL tidak ditemukan.
+404 bila `product_id` tidak dikenal.
 
-## Perilaku Halaman Beli NPL
-- Kartu **Mobil** & **Motor** statis (tidak dari API).
-- Tap kartu → bottom sheet **Beli NPL {Mobil/Motor}** memanggil
-  `GET /npl/products/{product_id}`; loading → skeleton, gagal → Coba lagi.
-- Isi sheet: dropdown **Lokasi Lelang** (`branches[].name`, wajib), stepper
-  **Jumlah NPL** (1 s.d. `max_quantity`), Harga per NPL, Subtotal, tombol **Simpan**.
-  - Membuka lagi kartu yang sudah dipilih → lokasi & jumlah terisi dari keranjang;
-    mengganti lokasi menampilkan jumlah lokasi itu (atau 1).
-  - Lokasi yang sudah di keranjang bisa diturunkan ke 0 → **Hapus dari Keranjang**.
-- Keranjang per jenis + lokasi; badge kartu = total NPL jenis itu di semua lokasi.
-- Tombol bawah **Lanjut Pembayaran {total}** (Σ harga × jumlah) muncul bila
-  keranjang tidak kosong → halaman konfirmasi (Total Tagihan + metode pembayaran).
+## GET /payment-methods
 
-> Belum termasuk: pembuatan order & pembayaran (`POST /npl/orders` dengan
-> `items: [{product_id, branch_code, quantity}]`), daftar NPL saya dari API.
+```json
+{
+  "reff_no": "…",
+  "response": {
+    "items": [
+      { "id": "mega_va", "name": "Bank Mega Virtual Account", "logo_url": null },
+      { "id": "bca_va", "name": "BCA Virtual Account", "logo_url": null }
+    ]
+  }
+}
+```
+
+`logo_url` kosong → aplikasi memakai logo lokal per `id`
+(`mega_va`, `bca_va`, `bri_va`, `mandiri_va`, `cimb_va`, `dki_va`).
+
+## POST /npl/orders
+
+Body:
+```json
+{
+  "items": [
+    { "product_id": "MM4", "branch_code": "JKS", "schedule_id": "SCH-MM4-JKS-20261215", "quantity": 1 },
+    { "product_id": "MM2", "branch_code": "JKS", "schedule_id": "SCH-MM2-JKS-20261215", "quantity": 3 }
+  ],
+  "payment_method_id": "bca_va"
+}
+```
+
+Response 200:
+```json
+{
+  "reff_no": "…",
+  "response": {
+    "order_id": "ORD-NPL-1765337000000-1",
+    "status": "paid",
+    "total_amount": 8000000,
+    "payment_method": { "id": "bca_va", "name": "BCA Virtual Account" },
+    "paid_at": "2026-12-10T10:05:00+07:00",
+    "npls": [
+      { "npl_number": "48213097", "product_id": "MM4", "branch_name": "Jakarta Selatan", "schedule_start_at": "2026-12-15T10:00:00+07:00" }
+    ]
+  }
+}
+```
+
+| Error 422 `code` | Arti |
+|---|---|
+| `EMPTY_ORDER` | `items` kosong |
+| `INVALID_PAYMENT_METHOD` | Metode pembayaran tidak dikenal |
+| `INVALID_ITEM` | Produk / cabang / jadwal tidak valid atau jumlah di luar 1–`max_quantity` |
+
+> Pembayaran VA sungguhan biasanya `pending` dulu (nomor VA + batas bayar) lalu
+> `paid` lewat callback. Mock langsung `paid` untuk mensimulasikan pembayaran berhasil.
+
+## Perilaku Aplikasi
+**Beli NPL**
+- Kartu Mobil & Motor statis. Tap → bottom sheet memanggil `GET /npl/products/{product_id}`
+  (skeleton; gagal → Coba lagi).
+- Sheet: **Lokasi Lelang** (dropdown cabang), **Tanggal Lelang** (dropdown jadwal
+  cabang itu, aktif setelah lokasi dipilih), **Jumlah NPL** (1–`max_quantity`),
+  Harga per NPL, Subtotal, **Simpan** (aktif bila lokasi & tanggal dipilih).
+- Keranjang per jenis + jadwal; membuka lagi kartu mengisi pilihan dari keranjang;
+  jadwal yang sudah di keranjang bisa diturunkan ke 0 → **Hapus dari Keranjang**.
+- Badge kartu = total NPL jenis itu; tombol **Lanjut Pembayaran {total}**.
+
+**Konfirmasi Pembelian NPL** — kartu per baris keranjang: ikon + jenis, Lokasi
+Lelang, Kode Cabang, Tanggal Lelang, Waktu Lelang, Jumlah NPL, Harga per NPL,
+Subtotal (kuning); tombol **Lanjut Pembayaran Rp {total}**.
+
+**Pembayaran** — Total Tagihan; **Metode Pembayaran** membuka popup daftar metode
+(dari API, skeleton saat memuat); centang **syarat dan ketentuan EMAS**; **Bayar**
+aktif bila metode dipilih & S&K dicentang, loading selama proses; gagal → toast.
+
+**Pembelian NPL Berhasil** — ikon centang, Total Dibayar, Metode, Waktu
+Pembayaran, No. Pesanan, daftar **Nomor NPL** (salin per nomor); tombol / back →
+Beranda.
 
 ## Mock
 - `MM4`: Rp5.000.000 / NPL; Jakarta Selatan, Jakarta Timur, Bekasi, Tangerang, Bogor.
 - `MM2`: Rp1.000.000 / NPL; Jakarta Selatan, Depok, Bekasi, Tangerang.
-- Maks. 10 NPL per lokasi; `product_id` lain → 404.
+- Tiap cabang 2 jadwal: 5 hari lagi 10.00 & 12 hari lagi 13.00. Maks. 10 NPL per jadwal.
+- `GET /payment-methods`: 6 VA (Mega, BCA, BRI, Mandiri, CIMB Niaga, DKI).
+- `POST /npl/orders`: jeda 1,5 detik, langsung `paid`, menerbitkan nomor NPL
+  8 digit acak per NPL. Nomor ini juga diterima dialog NPL di **Ikut Lelang**
+  (selain `12345678`) selama aplikasi berjalan.

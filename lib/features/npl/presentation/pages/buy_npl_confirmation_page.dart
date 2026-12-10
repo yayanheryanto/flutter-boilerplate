@@ -1,7 +1,11 @@
+import 'dart:async';
+
+import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
+import 'package:emas/features/npl/domain/entities/npl_cart_item.dart';
 import 'package:emas/features/payment/domain/entities/payment_method.dart';
 import 'package:emas/features/npl/presentation/bloc/buy_npl_confirmation/buy_npl_confirmation_cubit.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
@@ -15,75 +19,79 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:emas/shared/widgets/display/app_image.dart';
+import 'package:emas/shared/widgets/toast/app_toast.dart';
+import 'package:emas/shared/widgets/skeleton/skeleton_atoms.dart';
+import 'package:emas/shared/widgets/skeleton/skeleton_molecules.dart';
 
-const _paymentMethods = [
-  PaymentMethod(
-    id: 'mega_va',
-    name: 'Bank Mega Virtual Account',
-    logoAsset: 'assets/images/png/bank_mega.png',
-  ),
-  PaymentMethod(
-    id: 'bca_va',
-    name: 'BCA Virtual Account',
-    logoAsset: 'assets/images/png/bank_bca.png',
-  ),
-  PaymentMethod(
-    id: 'bri_va',
-    name: 'BRI Virtual Account',
-    logoAsset: 'assets/images/png/bank_bri.png',
-  ),
-  PaymentMethod(
-    id: 'mandiri_va',
-    name: 'Mandiri Virtual Account',
-    logoAsset: 'assets/images/png/bank_mandiri.png',
-  ),
-  PaymentMethod(
-    id: 'cimb_va',
-    name: 'CIMB Niaga Virtual Account',
-    logoAsset: 'assets/images/png/bank_cimb.png',
-  ),
-  PaymentMethod(
-    id: 'dki_va',
-    name: 'Bank DKI Virtual Account',
-    logoAsset: 'assets/images/png/bank_dki.png',
-  ),
-];
+/// Pembayaran NPL: Total Tagihan, pilih metode pembayaran (popup dari
+/// `GET /payment-methods`), setujui S&K, lalu Bayar (`POST /npl/orders`) →
+/// halaman Pembelian NPL Berhasil.
+class BuyNplConfirmationPage extends StatelessWidget {
+  final List<NplCartItem> items;
 
-class BuyNplConfirmationPage extends StatefulWidget {
-  final int totalAmount;
+  const BuyNplConfirmationPage({super.key, required this.items});
 
-  const BuyNplConfirmationPage({
-    super.key,
-    required this.totalAmount,
-  });
+  int get _totalAmount => items.fold(0, (sum, i) => sum + i.subtotal);
 
-  @override
-  State<BuyNplConfirmationPage> createState() => _BuyNplConfirmationPageState();
-}
-
-class _BuyNplConfirmationPageState extends State<BuyNplConfirmationPage> {
-  Future<void> _showPaymentMethodSheet(BuildContext blocContext) async {
+  Future<void> _showPaymentMethodSheet(BuildContext context) async {
+    final cubit = context.read<BuyNplConfirmationCubit>();
+    if (cubit.state.methodsStatus == MethodsStatus.failure) unawaited(cubit.loadMethods());
     await AppCustomBottomSheet.show<void>(
-      blocContext,
+      context,
       title: 'Metode Pembayaran',
-      contentPadding: const EdgeInsets.only(
-        top: AppSpacings.sm,
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: _paymentMethods
-            .map(
-              (method) => _PaymentMethodTile(
-                method: method,
-                selected: blocContext.read<BuyNplConfirmationCubit>().state.selectedMethod?.id == method.id,
-                onTap: () {
-                  blocContext.read<BuyNplConfirmationCubit>().selectPaymentMethod(method);
-
-                  blocContext.pop();
-                },
+      contentPadding: const EdgeInsets.only(top: AppSpacings.sm),
+      content: BlocProvider.value(
+        value: cubit,
+        child: BlocBuilder<BuyNplConfirmationCubit, BuyNplConfirmationState>(
+          builder: (sheetContext, state) => switch (state.methodsStatus) {
+            MethodsStatus.loading => Padding(
+                padding: const EdgeInsets.all(AppSpacings.md),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < 6; i++)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                        child: Row(
+                          children: [
+                            SkeletonBox(width: 36, height: 24, borderRadius: 4),
+                            SizedBox(width: AppSpacings.md),
+                            Expanded(child: SkeletonLines(widthFactors: [0.6])),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            )
-            .toList(),
+            MethodsStatus.failure => Padding(
+                padding: const EdgeInsets.all(AppSpacings.lg),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const AppText('Gagal memuat metode pembayaran', color: AppColors.textSecondary),
+                    TextButton(
+                      onPressed: () => unawaited(cubit.loadMethods()),
+                      child: const AppText('Coba lagi', color: AppColors.info500),
+                    ),
+                  ],
+                ),
+              ),
+            MethodsStatus.loaded => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final method in state.methods)
+                    _PaymentMethodTile(
+                      method: method,
+                      selected: state.selectedMethod?.id == method.id,
+                      onTap: () {
+                        cubit.selectPaymentMethod(method);
+                        Navigator.of(sheetContext).pop();
+                      },
+                    ),
+                ],
+              ),
+          },
+        ),
       ),
     );
   }
@@ -91,28 +99,34 @@ class _BuyNplConfirmationPageState extends State<BuyNplConfirmationPage> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<BuyNplConfirmationCubit>(
-      create: (_) => getIt<BuyNplConfirmationCubit>(),
-      child: BlocBuilder<BuyNplConfirmationCubit, BuyNplConfirmationState>(
+      create: (_) {
+        final cubit = getIt<BuyNplConfirmationCubit>();
+        unawaited(cubit.loadMethods());
+        return cubit;
+      },
+      child: BlocConsumer<BuyNplConfirmationCubit, BuyNplConfirmationState>(
+        listenWhen: (prev, curr) => prev.order != curr.order || prev.errorId != curr.errorId,
+        listener: (context, state) {
+          final order = state.order;
+          if (order != null) {
+            // Selesai: ganti seluruh alur beli dengan halaman berhasil.
+            context.go(AppRoutes.buyNplSuccess, extra: order);
+          } else if (state.errorMessage != null) {
+            AppToast.show(state.errorMessage!, type: AppToastType.error);
+          }
+        },
         builder: (context, state) {
           return AppScaffoldWrapper(
             backgroundColor: AppColors.white,
-            appBar: const AppPageBar(
-              title: 'Beli NPL',
-            ),
+            appBar: const AppPageBar(title: 'Beli NPL'),
             body: Column(
               children: [
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.all(
-                      AppSpacings.md,
-                    ),
+                    padding: const EdgeInsets.all(AppSpacings.md),
                     children: [
-                      const _SectionTitle(
-                        'Ringkasan Pembelian',
-                      ),
-                      const SizedBox(
-                        height: AppSpacings.sm,
-                      ),
+                      const _SectionTitle('Ringkasan Pembelian'),
+                      const SizedBox(height: AppSpacings.sm),
                       _InfoCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,31 +136,21 @@ class _BuyNplConfirmationPageState extends State<BuyNplConfirmationPage> {
                               variant: AppTextVariant.labelSmall,
                               color: AppColors.textPrimary,
                             ),
-                            const SizedBox(
-                              height: 4,
-                            ),
+                            const SizedBox(height: 4),
                             AppText(
-                              CurrencyFormatter.rupiah(widget.totalAmount),
+                              CurrencyFormatter.rupiah(_totalAmount),
                               variant: AppTextVariant.titleMedium,
                               fontWeight: FontWeight.w700,
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(
-                        height: AppSpacings.lg,
-                      ),
-                      const _SectionTitle(
-                        'Metode Pembayaran',
-                      ),
-                      const SizedBox(
-                        height: AppSpacings.sm,
-                      ),
+                      const SizedBox(height: AppSpacings.lg),
+                      const _SectionTitle('Metode Pembayaran'),
+                      const SizedBox(height: AppSpacings.sm),
                       _PaymentMethodSelector(
                         selected: state.selectedMethod,
-                        onTap: () async {
-                          await _showPaymentMethodSheet(context);
-                        },
+                        onTap: state.isPaying ? () {} : () => unawaited(_showPaymentMethodSheet(context)),
                       ),
                     ],
                   ),
@@ -154,15 +158,10 @@ class _BuyNplConfirmationPageState extends State<BuyNplConfirmationPage> {
                 _BottomSection(
                   agreeToTerms: state.agreeToTerms,
                   canPay: state.canPay,
-                  onAgreeChanged: (value) {
-                    context.read<BuyNplConfirmationCubit>().setAgreeToTerms(value ?? false);
-                  },
-                  onPay: state.canPay
-                      ? () {
-                          // TODO:
-                          // Navigate to payment result page.
-                        }
-                      : null,
+                  isPaying: state.isPaying,
+                  onAgreeChanged: (value) =>
+                      context.read<BuyNplConfirmationCubit>().setAgreeToTerms(value ?? false),
+                  onPay: state.canPay ? () => unawaited(context.read<BuyNplConfirmationCubit>().pay(items)) : null,
                 ),
               ],
             ),
@@ -370,12 +369,14 @@ class _BankLogo extends StatelessWidget {
 class _BottomSection extends StatelessWidget {
   final bool agreeToTerms;
   final bool canPay;
+  final bool isPaying;
   final ValueChanged<bool?> onAgreeChanged;
   final VoidCallback? onPay;
 
   const _BottomSection({
     required this.agreeToTerms,
     required this.canPay,
+    required this.isPaying,
     required this.onAgreeChanged,
     required this.onPay,
   });
@@ -459,6 +460,7 @@ class _BottomSection extends StatelessWidget {
           AppButton(
             label: 'Bayar',
             borderRadius: AppRadius.full,
+            isLoading: isPaying,
             onPressed: onPay,
           ),
         ],

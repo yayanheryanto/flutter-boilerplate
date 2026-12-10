@@ -26,7 +26,7 @@ abstract class MockModule {
         ...NplMockApi().routes,
         ...PromoMockApi().routes,
         ...ArticleMockApi().routes,
-        ...AuctionMockApi().routes,
+        ...AuctionMockApi(isPurchasedNpl: NplMockApi.isIssued).routes,
         ...InboxMockApi().routes,
         ...KycMockApi().routes,
         ...ProfileMockApi().routes,

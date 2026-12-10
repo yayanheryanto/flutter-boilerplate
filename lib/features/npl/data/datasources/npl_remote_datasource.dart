@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import 'package:emas/features/npl/data/datasources/npl_endpoints.dart';
+import 'package:emas/features/npl/data/models/npl_order_model.dart';
 import 'package:emas/features/npl/data/models/npl_product_model.dart';
 
 part 'npl_remote_datasource.g.dart';
@@ -12,4 +13,11 @@ abstract class NplRemoteDataSource {
 
   @GET(NplEndpoints.product)
   Future<NplProductModel> getProduct(@Path('product_id') String productId);
+
+  @GET(NplEndpoints.paymentMethods)
+  Future<PaymentMethodListModel> getPaymentMethods();
+
+  /// Body: `{ "items": [{product_id, branch_code, schedule_id, quantity}], "payment_method_id" }`.
+  @POST(NplEndpoints.orders)
+  Future<NplOrderModel> createOrder(@Body() Map<String, dynamic> body);
 }

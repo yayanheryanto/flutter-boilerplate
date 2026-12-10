@@ -147,8 +147,8 @@ import '../../features/npl/presentation/bloc/buy_npl/buy_npl_cubit.dart'
     as _i814;
 import '../../features/npl/presentation/bloc/buy_npl_confirmation/buy_npl_confirmation_cubit.dart'
     as _i607;
-import '../../features/npl/presentation/bloc/buy_npl_detail/buy_npl_detail_cubit.dart'
-    as _i688;
+import '../../features/npl/domain/usecases/npl_order_usecases.dart'
+    as _i9908;
 import '../../features/npl/presentation/bloc/npl_product/npl_product_cubit.dart'
     as _i683;
 import '../../features/profile/data/datasources/profile_local_datasource.dart'
@@ -219,10 +219,6 @@ extension GetItInjectableX on _i174.GetIt {
     final profileModule = _$ProfileModule();
     final promoModule = _$PromoModule();
     gh.factory<_i814.BuyNplCubit>(() => _i814.BuyNplCubit());
-    gh.factory<_i607.BuyNplConfirmationCubit>(
-      () => _i607.BuyNplConfirmationCubit(),
-    );
-    gh.factory<_i688.BuyNplDetailCubit>(() => _i688.BuyNplDetailCubit());
     gh.singleton<_i1005.MockRegistry>(() => mockModule.mockRegistry);
     gh.singleton<_i701.MockSocketRegistry>(() => mockModule.mockSocketRegistry);
     gh.singleton<_i1053.ApiEnvelopeInterceptor>(
@@ -595,6 +591,18 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i683.NplProductCubit>(
       () => _i683.NplProductCubit(gh<_i993.GetNplProductUseCase>()),
+    );
+    gh.factory<_i9908.GetPaymentMethodsUseCase>(
+      () => _i9908.GetPaymentMethodsUseCase(gh<_i186.NplRepository>()),
+    );
+    gh.factory<_i9908.CreateNplOrderUseCase>(
+      () => _i9908.CreateNplOrderUseCase(gh<_i186.NplRepository>()),
+    );
+    gh.factory<_i607.BuyNplConfirmationCubit>(
+      () => _i607.BuyNplConfirmationCubit(
+        gh<_i9908.GetPaymentMethodsUseCase>(),
+        gh<_i9908.CreateNplOrderUseCase>(),
+      ),
     );
     gh.factory<_i891.WatchLiveAuctionEventsUseCase>(
       () =>

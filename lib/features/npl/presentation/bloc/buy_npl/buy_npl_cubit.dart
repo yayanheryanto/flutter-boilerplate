@@ -2,27 +2,22 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import 'package:emas/features/npl/domain/entities/npl_product.dart';
+import 'package:emas/features/npl/domain/entities/npl_cart_item.dart';
 
 part 'buy_npl_state.dart';
 
-/// Keranjang Beli NPL: jumlah NPL per jenis produk (`MM4` / `MM2`) dan lokasi
-/// lelang. Bisa berisi beberapa jenis & lokasi sekaligus.
+/// Keranjang Beli NPL: jumlah NPL per jenis produk (`MM4` / `MM2`), lokasi
+/// lelang dan jadwal. Bisa berisi beberapa jenis, lokasi & jadwal sekaligus.
 @injectable
 class BuyNplCubit extends Cubit<BuyNplState> {
   BuyNplCubit() : super(const BuyNplState());
 
-  /// Atur jumlah NPL [productId] di [branch]; 0 = hapus dari keranjang.
-  void setItem({
-    required String productId,
-    required NplBranch branch,
-    required int price,
-    required int quantity,
-  }) {
+  /// Tambah / ubah baris keranjang; `quantity` 0 = hapus baris itu.
+  void setItem(NplCartItem item) {
     final items = [
-      for (final item in state.items)
-        if (!(item.productId == productId && item.branch.code == branch.code)) item,
-      if (quantity > 0) NplCartItem(productId: productId, branch: branch, price: price, quantity: quantity),
+      for (final existing in state.items)
+        if (existing.key != item.key) existing,
+      if (item.quantity > 0) item,
     ];
     emit(BuyNplState(items: items));
   }

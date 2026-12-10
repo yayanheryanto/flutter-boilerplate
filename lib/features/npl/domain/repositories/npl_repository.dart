@@ -1,9 +1,21 @@
 import 'package:fpdart/fpdart.dart';
 
 import 'package:emas/core/errors/app_failure.dart';
+import 'package:emas/features/npl/domain/entities/npl_cart_item.dart';
+import 'package:emas/features/npl/domain/entities/npl_order.dart';
 import 'package:emas/features/npl/domain/entities/npl_product.dart';
+import 'package:emas/features/payment/domain/entities/payment_method.dart';
 
 abstract class NplRepository {
   /// `GET /npl/products/{product_id}` — harga NPL & lokasi lelang.
   Future<Either<AppFailure, NplProduct>> getProduct(String productId);
+
+  /// `GET /payment-methods`.
+  Future<Either<AppFailure, List<PaymentMethod>>> getPaymentMethods();
+
+  /// `POST /npl/orders` — buat pesanan dari keranjang & bayar dengan [paymentMethodId].
+  Future<Either<AppFailure, NplOrder>> createOrder({
+    required List<NplCartItem> items,
+    required String paymentMethodId,
+  });
 }

@@ -20,6 +20,12 @@ import 'package:emas/features/auction/data/datasources/auction_endpoints.dart';
 /// `GET /auctions/{auction_id}` → detail lengkap + `start_at`/`end_at`/`status`
 /// (jadwal sama dengan daftar); id tidak dikenal → 404.
 class AuctionMockApi {
+  /// NPL hasil pembelian di mock Beli NPL (disambungkan di `mock_module`)
+  /// juga dianggap valid saat verifikasi.
+  final bool Function(String nplNumber)? isPurchasedNpl;
+
+  AuctionMockApi({this.isPurchasedNpl});
+
   /// Gambar contoh dari picsum.photos (seed per foto).
   static String _image(String seed) => 'https://picsum.photos/seed/$seed/600/420';
 
@@ -846,7 +852,9 @@ class AuctionMockApi {
     if (!RegExp(r'^\d{8}$').hasMatch(npl)) return invalid('NPL_INVALID_FORMAT', 'Nomor NPL harus 8 digit angka');
     if (npl == otherAuctionNpl) return invalid('NPL_NOT_FOR_AUCTION', 'Nomor NPL tidak berlaku untuk lelang ini');
     if (npl == usedNpl) return invalid('NPL_USED', 'Nomor NPL sudah digunakan');
-    if (npl != validNpl) return invalid('NPL_NOT_FOUND', 'Nomor NPL tidak ditemukan');
+    if (npl != validNpl && !(isPurchasedNpl?.call(npl) ?? false)) {
+      return invalid('NPL_NOT_FOUND', 'Nomor NPL tidak ditemukan');
+    }
 
     final deposit = item['product_id'] == productCar ? 5000000 : 1000000;
     return MockResponse.ok({'auction_id': auctionId, 'npl_number': npl, 'deposit': deposit}, delay: _delay);
