@@ -148,10 +148,10 @@ import '../../features/npl/presentation/bloc/buy_npl/buy_npl_cubit.dart'
     as _i814;
 import '../../features/npl/presentation/bloc/buy_npl_confirmation/buy_npl_confirmation_cubit.dart'
     as _i607;
+import '../../features/npl/presentation/bloc/npl_list/npl_list_cubit.dart'
+    as _i211;
 import '../../features/npl/presentation/bloc/npl_order/npl_order_cubit.dart'
     as _i600;
-import '../../features/npl/presentation/bloc/npl_list/npl_list_cubit.dart'
-    as _i9201;
 import '../../features/npl/presentation/bloc/npl_product/npl_product_cubit.dart'
     as _i683;
 import '../../features/payment/data/datasources/payment_remote_datasource.dart'
@@ -538,6 +538,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i190.GetNplOrderUseCase>(
       () => _i190.GetNplOrderUseCase(gh<_i186.NplRepository>()),
     );
+    gh.factory<_i190.GetNplBillsUseCase>(
+      () => _i190.GetNplBillsUseCase(gh<_i186.NplRepository>()),
+    );
+    gh.factory<_i190.GetActiveNplsUseCase>(
+      () => _i190.GetActiveNplsUseCase(gh<_i186.NplRepository>()),
+    );
     gh.factory<_i208.LoginBloc>(
       () => _i208.LoginBloc(
         gh<_i985.LoginUseCase>(),
@@ -624,6 +630,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i454.CrashlyticsService>(),
       ),
     );
+    gh.factory<_i211.NplBillsCubit>(
+      () => _i211.NplBillsCubit(gh<_i190.GetNplBillsUseCase>()),
+    );
     gh.factory<_i837.LogoutCubit>(
       () => _i837.LogoutCubit(
         gh<_i726.LogoutUseCase>(),
@@ -634,20 +643,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i683.NplProductCubit>(
       () => _i683.NplProductCubit(gh<_i993.GetNplProductUseCase>()),
     );
+    gh.factory<_i211.ActiveNplsCubit>(
+      () => _i211.ActiveNplsCubit(gh<_i190.GetActiveNplsUseCase>()),
+    );
     gh.factory<_i600.NplOrderCubit>(
       () => _i600.NplOrderCubit(gh<_i190.GetNplOrderUseCase>()),
-    );
-    gh.factory<_i190.GetNplBillsUseCase>(
-      () => _i190.GetNplBillsUseCase(gh<_i186.NplRepository>()),
-    );
-    gh.factory<_i190.GetActiveNplsUseCase>(
-      () => _i190.GetActiveNplsUseCase(gh<_i186.NplRepository>()),
-    );
-    gh.factory<_i9201.NplBillsCubit>(
-      () => _i9201.NplBillsCubit(gh<_i190.GetNplBillsUseCase>()),
-    );
-    gh.factory<_i9201.ActiveNplsCubit>(
-      () => _i9201.ActiveNplsCubit(gh<_i190.GetActiveNplsUseCase>()),
     );
     gh.factory<_i891.WatchLiveAuctionEventsUseCase>(
       () =>
