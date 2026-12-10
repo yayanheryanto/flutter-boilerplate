@@ -26,15 +26,12 @@ String _formatCurrency(int value) => NumberFormat.currency(locale: 'id_ID', symb
 ///
 /// - Dengan [paymentId]: data dari `GET /payments/{payment_id}`, batas waktu
 ///   bayar, status dipantau otomatis (tiap 5 detik) dan lewat tombol
-///   "Cek Status Pembayaran". Begitu `paid` → [next] (mis. halaman berhasil
-///   beli NPL). Back → Beranda (tagihan tetap bisa dibayar).
+///   "Cek Status Pembayaran". Begitu `paid` → halaman sesuai `reference`
+///   tagihan ([_routeAfterPaid]). Back → Beranda (tagihan tetap bisa dibayar).
 /// - Tanpa [paymentId]: tampilan statis dari parameter (konten panduan dummy
 ///   [paymentGuideChannels]) — dipakai alur lama.
 class PaymentGuidePage extends StatelessWidget {
   final String? paymentId;
-
-  /// Route tujuan setelah tagihan dibayar.
-  final String? next;
 
   final String bankName;
   final String accountNumber;
@@ -43,7 +40,6 @@ class PaymentGuidePage extends StatelessWidget {
   const PaymentGuidePage({
     super.key,
     this.paymentId,
-    this.next,
     this.bankName = 'Allo Bank',
     this.accountNumber = '83573687539',
     this.totalPayment = 23971000,
@@ -82,7 +78,7 @@ class PaymentGuidePage extends StatelessWidget {
           listener: (context, state) {
             if (state.payment?.isPaid ?? false) {
               AppToast.show('Pembayaran berhasil', type: AppToastType.success);
-              context.go(next ?? AppRoutes.dashboard);
+              context.go(_routeAfterPaid(state.payment!.reference));
             } else if (state.noticeMessage != null) {
               AppToast.show(state.noticeMessage!, type: AppToastType.info);
             }
@@ -133,6 +129,15 @@ class PaymentGuidePage extends StatelessWidget {
     );
   }
 }
+
+/// Halaman setelah lunas, menurut pemilik tagihan. Jenis tagihan baru
+/// (mis. pelunasan lelang) cukup ditambah satu `case` di sini.
+String _routeAfterPaid(PaymentReference reference) => switch (reference.type) {
+      PaymentReferenceType.nplOrder =>
+        Uri(path: AppRoutes.buyNplSuccess, queryParameters: {'order_id': reference.id}).toString(),
+      // TODO: halaman pelunasan berhasil setelah alur pelunasan lelang dibuat.
+      PaymentReferenceType.auctionSettlement || PaymentReferenceType.unknown => AppRoutes.dashboard,
+    };
 
 class _GuideList extends StatelessWidget {
   final String bankName;

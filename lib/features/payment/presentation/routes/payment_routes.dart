@@ -14,10 +14,7 @@ final List<RouteBase> paymentRoutes = [
   GoRoute(
     path: AppRoutes.paymentGuide,
     name: 'payment-guide',
-    // ?payment_id=…&next=… → mode tagihan (lihat PaymentGuidePage).
-    builder: (context, state) => PaymentGuidePage(
-      paymentId: state.uri.queryParameters['payment_id'],
-      next: state.uri.queryParameters['next'],
-    ),
+    // ?payment_id=… → mode tagihan (lihat PaymentGuidePage).
+    builder: (context, state) => PaymentGuidePage(paymentId: state.uri.queryParameters['payment_id']),
   ),
 ];

@@ -16,7 +16,13 @@ import 'package:emas/features/npl/data/datasources/npl_endpoints.dart';
 ///   diterima juga oleh verifikasi NPL di live auction (lewat [isIssued])
 class NplMockApi {
   /// Membuat tagihan VA, mengembalikan `payment_id`.
-  final String Function({required int amount, required String methodId, required String methodName})? createPayment;
+  final String Function({
+    required int amount,
+    required String methodId,
+    required String methodName,
+    required String referenceType,
+    required String referenceId,
+  })? createPayment;
 
   /// Waktu bayar tagihan (null = belum dibayar).
   final DateTime? Function(String paymentId)? paidAtOf;
@@ -152,7 +158,14 @@ class NplMockApi {
 
     final now = DateTime.now();
     final orderId = 'ORD-NPL-${now.millisecondsSinceEpoch}-${++_orderCounter}';
-    final paymentId = createPayment?.call(amount: total, methodId: method.$1, methodName: method.$2) ?? '';
+    final paymentId = createPayment?.call(
+          amount: total,
+          methodId: method.$1,
+          methodName: method.$2,
+          referenceType: 'npl_order',
+          referenceId: orderId,
+        ) ??
+        '';
     final order = _MockOrder(
       orderId: orderId,
       paymentId: paymentId,

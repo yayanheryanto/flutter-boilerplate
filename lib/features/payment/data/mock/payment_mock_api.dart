@@ -11,7 +11,8 @@ import 'package:emas/features/payment/data/datasources/payment_endpoints.dart';
 ///   (anggap nasabah sudah transfer ke VA)
 /// - batas bayar 24 jam; lewat dari itu dan belum bayar → `expired`
 ///
-/// `GET /payments/{payment_id}` → detail + status; id tak dikenal → 404.
+/// `GET /payments/{payment_id}` → detail + status + `reference` (pemilik
+/// tagihan, mis. `npl_order`); id tak dikenal → 404.
 class PaymentMockApi {
   static const _delay = Duration(milliseconds: 400);
 
@@ -36,7 +37,13 @@ class PaymentMockApi {
   List<MockRoute> get routes => [MockRoute.get(PaymentEndpoints.detail, _detail)];
 
   /// Membuat tagihan VA baru dan mengembalikan `payment_id`.
-  static String create({required int amount, required String methodId, required String methodName}) {
+  static String create({
+    required int amount,
+    required String methodId,
+    required String methodName,
+    required String referenceType,
+    required String referenceId,
+  }) {
     final now = DateTime.now();
     final id = 'PAY-${now.millisecondsSinceEpoch}-${++_counter}';
     final bank = _banks[methodId] ?? (methodName, '8800');
@@ -48,6 +55,8 @@ class PaymentMockApi {
       bankName: bank.$1,
       vaNumber: va,
       amount: amount,
+      referenceType: referenceType,
+      referenceId: referenceId,
       createdAt: now,
       expiredAt: now.add(_expiresIn),
     );
@@ -73,6 +82,7 @@ class PaymentMockApi {
         'amount': p.amount,
         'expired_at': p.expiredAt.toIso8601String(),
         'paid_at': paidAt?.toIso8601String(),
+        'reference': {'type': p.referenceType, 'id': p.referenceId},
       },
       delay: _delay,
     );
@@ -86,6 +96,8 @@ class _MockPayment {
   final String bankName;
   final String vaNumber;
   final int amount;
+  final String referenceType;
+  final String referenceId;
   final DateTime createdAt;
   final DateTime expiredAt;
 
@@ -96,6 +108,8 @@ class _MockPayment {
     required this.bankName,
     required this.vaNumber,
     required this.amount,
+    required this.referenceType,
+    required this.referenceId,
     required this.createdAt,
     required this.expiredAt,
   });

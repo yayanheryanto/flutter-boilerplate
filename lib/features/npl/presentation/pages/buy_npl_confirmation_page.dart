@@ -111,12 +111,9 @@ class BuyNplConfirmationPage extends StatelessWidget {
           final order = state.order;
           if (order != null) {
             // Ganti alur beli dengan Cara Pembayaran (back tidak membuat pesanan ganda).
-            final next = Uri(path: AppRoutes.buyNplSuccess, queryParameters: {'order_id': order.orderId});
+            // Tujuan setelah lunas ditentukan dari `reference` tagihan.
             context.go(
-              Uri(
-                path: AppRoutes.paymentGuide,
-                queryParameters: {'payment_id': order.paymentId, 'next': next.toString()},
-              ).toString(),
+              Uri(path: AppRoutes.paymentGuide, queryParameters: {'payment_id': order.paymentId}).toString(),
             );
           } else if (state.errorMessage != null) {
             AppToast.show(state.errorMessage!, type: AppToastType.error);

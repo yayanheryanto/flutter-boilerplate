@@ -10,6 +10,7 @@ class PaymentModel {
 
   Payment toEntity() {
     final method = json['payment_method'] is Map ? json['payment_method'] as Map : const {};
+    final reference = json['reference'] is Map ? json['reference'] as Map : const {};
     return Payment(
       paymentId: json['payment_id']?.toString() ?? '',
       status: PaymentStatus.fromApi(json['status']?.toString()),
@@ -20,6 +21,10 @@ class PaymentModel {
       amount: (json['amount'] as num?)?.toInt() ?? 0,
       expiredAt: DateTime.tryParse(json['expired_at']?.toString() ?? '')?.toLocal() ?? DateTime.now(),
       paidAt: DateTime.tryParse(json['paid_at']?.toString() ?? '')?.toLocal(),
+      reference: PaymentReference(
+        type: PaymentReferenceType.fromApi(reference['type']?.toString()),
+        id: reference['id']?.toString() ?? '',
+      ),
     );
   }
 }

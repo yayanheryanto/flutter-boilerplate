@@ -12,8 +12,9 @@ Tab NPL ── "Beli NPL di sini" ──▶ /buy-npl  (kartu Mobil & Motor: stat
   "Lanjut Pembayaran Rp …"    ──▶ /buy-npl-confirmation  Total Tagihan + Metode Pembayaran
        pilih metode ──GET /payment-methods──▶ popup Metode Pembayaran
        centang S&K + "Bayar" ──POST /npl/orders (pending + tagihan VA)──▶
-  /payment-guide?payment_id=…&next=/buy-npl-success?order_id=…   Cara Pembayaran (payment.md)
-       GET /payments/{payment_id} tiap 5 dtk / "Cek Status Pembayaran" → paid ──▶
+  /payment-guide?payment_id=…   Cara Pembayaran (payment.md)
+       GET /payments/{payment_id} tiap 5 dtk / "Cek Status Pembayaran" → paid,
+       reference { type: npl_order, id: order_id } ──▶
   /buy-npl-success?order_id=… ──GET /npl/orders/{order_id}──▶ Pembelian NPL Berhasil + nomor NPL
 ```
 
