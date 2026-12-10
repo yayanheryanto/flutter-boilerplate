@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:emas/features/payment/domain/entities/payment_instruction.dart';
+
 enum PaymentStatus {
   pending,
   paid,
@@ -50,6 +52,9 @@ class Payment extends Equatable {
   final DateTime? paidAt;
   final PaymentReference reference;
 
+  /// Panduan bayar per kanal (ATM, mobile banking, …) untuk metode tagihan ini.
+  final List<PaymentInstruction> instructions;
+
   const Payment({
     required this.paymentId,
     required this.status,
@@ -61,11 +66,12 @@ class Payment extends Equatable {
     required this.expiredAt,
     this.paidAt,
     required this.reference,
+    this.instructions = const [],
   });
 
   bool get isPaid => status == PaymentStatus.paid;
   bool get isExpired => status == PaymentStatus.expired;
 
   @override
-  List<Object?> get props => [paymentId, status, methodId, methodName, bankName, vaNumber, amount, expiredAt, paidAt, reference];
+  List<Object?> get props => [paymentId, status, methodId, methodName, bankName, vaNumber, amount, expiredAt, paidAt, reference, instructions];
 }

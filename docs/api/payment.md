@@ -26,7 +26,18 @@ membuat tagihan VA dan mengembalikan `payment_id`; aplikasi lalu membuka halaman
     "amount": 8000000,
     "expired_at": "2026-12-11T10:05:00+07:00",
     "paid_at": null,
-    "reference": { "type": "npl_order", "id": "ORD-NPL-1765337000000-1" }
+    "reference": { "type": "npl_order", "id": "ORD-NPL-1765337000000-1" },
+    "instructions": [
+      {
+        "title": "ATM BCA",
+        "steps": [
+          "Masukkan kartu ATM dan PIN **BCA** Anda",
+          "Pilih menu **Transaksi Lainnya** lalu **Transfer**",
+          "Masukkan nomor virtual account di atas"
+        ]
+      },
+      { "title": "Mobile Banking BCA", "steps": ["…"] }
+    ]
   }
 }
 ```
@@ -40,6 +51,7 @@ membuat tagihan VA dan mengembalikan `payment_id`; aplikasi lalu membuka halaman
 | `expired_at` | Batas waktu bayar |
 | `paid_at` | Waktu lunas (null bila belum) |
 | `reference.type` / `id` | Pemilik tagihan; menentukan halaman setelah lunas |
+| `instructions[]` | Panduan bayar per kanal (`title`, `steps`); markup `**tebal**`, `[[tautan]]`; bagian pertama terbuka otomatis |
 
 | `reference.type` | `id` | Setelah lunas |
 |---|---|---|
@@ -68,7 +80,8 @@ di aplikasi tombolnya hanya muncul saat mock.
 - Back: dibuka dengan push (tombol **Bayar** di tab Tagihan) → kembali ke tab itu;
   dibuka dengan `go` dari alur beli → **Beranda** (tagihan tetap tersimpan di backend).
 - Tanpa `payment_id`, halaman tampil statis seperti sebelumnya (alur lama).
-- Panduan pembayaran per bank masih konten lokal (`vaGuideChannels`), belum dari API.
+- Panduan per kanal dari `instructions` di respons tagihan. Mode statis (tanpa
+  `payment_id`, alur lama) masih memakai konten lokal `paymentGuideChannels`.
 
 ## Mock
 - Tagihan dibuat oleh mock fitur lain lewat `PaymentMockApi.create` (dengan
@@ -81,3 +94,4 @@ di aplikasi tombolnya hanya muncul saat mock.
   sesuai `reference`. Membuka halaman / Cek Status saja tidak mengubah status
   ("Pembayaran belum diterima").
 - Batas bayar default 24 jam; lewat dan belum dibayar → `expired`.
+- `instructions`: ATM / Mobile Banking / Internet Banking {bank_name}.

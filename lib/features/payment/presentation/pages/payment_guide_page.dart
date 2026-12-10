@@ -25,7 +25,8 @@ String _formatCurrency(int value) => NumberFormat.currency(locale: 'id_ID', symb
 /// "Cara Pembayaran": nomor virtual account yang harus dibayar + langkah
 /// pembayaran per kanal.
 ///
-/// - Dengan [paymentId]: data dari `GET /payments/{payment_id}`, batas waktu
+/// - Dengan [paymentId]: data dari `GET /payments/{payment_id}` (termasuk
+///   panduan per kanal di `instructions`), batas waktu
 ///   bayar, status dipantau otomatis (tiap 5 detik) dan lewat tombol
 ///   "Cek Status Pembayaran". Begitu `paid` → halaman sesuai `reference`
 ///   tagihan ([_routeAfterPaid]). Back → halaman sebelumnya bila dibuka dengan
@@ -111,7 +112,9 @@ class PaymentGuidePage extends StatelessWidget {
                           bankName: payment!.methodName,
                           accountNumber: payment.vaNumber,
                           totalPayment: payment.amount,
-                          channels: vaGuideChannels(payment.bankName),
+                          channels: [
+                            for (final i in payment.instructions) PaymentGuideChannel(title: i.title, steps: i.steps),
+                          ],
                           header: _DeadlineBanner(payment: payment),
                         ),
                       ),

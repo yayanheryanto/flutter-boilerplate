@@ -14,7 +14,8 @@ import 'package:emas/features/payment/data/datasources/payment_endpoints.dart';
 /// - batas bayar default 24 jam; lewat dari itu dan belum bayar → `expired`
 ///
 /// `GET /payments/{payment_id}` → detail + status + `reference` (pemilik
-/// tagihan, mis. `npl_order`); id tak dikenal → 404.
+/// tagihan, mis. `npl_order`) + `instructions` (panduan VA per bank); id tak
+/// dikenal → 404.
 class PaymentMockApi {
   static const _delay = Duration(milliseconds: 400);
 
@@ -101,7 +102,43 @@ class PaymentMockApi {
         'expired_at': p.expiredAt.toIso8601String(),
         'paid_at': p.paidAt?.toIso8601String(),
         'reference': {'type': p.referenceType, 'id': p.referenceId},
+        'instructions': _vaInstructions(p.bankName),
       };
+
+  /// Panduan bayar virtual account generik per bank.
+  static List<Map<String, dynamic>> _vaInstructions(String bankName) => [
+        {
+          'title': 'ATM $bankName',
+          'steps': [
+            'Masukkan kartu ATM dan PIN **$bankName** Anda',
+            'Pilih menu **Transaksi Lainnya** lalu **Transfer**',
+            'Pilih **Virtual Account**',
+            'Masukkan nomor virtual account di atas',
+            'Periksa nama & nominal tagihan, lalu konfirmasi',
+            'Simpan struk sebagai bukti pembayaran',
+          ],
+        },
+        {
+          'title': 'Mobile Banking $bankName',
+          'steps': [
+            'Login ke aplikasi **Mobile Banking $bankName**',
+            'Pilih menu **Transfer** lalu **Virtual Account**',
+            'Masukkan nomor virtual account di atas',
+            'Periksa nama & nominal tagihan',
+            'Masukkan PIN untuk menyelesaikan pembayaran',
+          ],
+        },
+        {
+          'title': 'Internet Banking $bankName',
+          'steps': [
+            'Login ke **Internet Banking $bankName**',
+            'Pilih menu **Pembayaran** lalu **Virtual Account**',
+            'Masukkan nomor virtual account di atas',
+            'Periksa nominal tagihan, lalu konfirmasi dengan token/OTP',
+            'Simpan bukti pembayaran',
+          ],
+        },
+      ];
 }
 
 class _MockPayment {

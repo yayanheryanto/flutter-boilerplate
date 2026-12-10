@@ -1,4 +1,5 @@
 import 'package:emas/features/payment/domain/entities/payment.dart';
+import 'package:emas/features/payment/domain/entities/payment_instruction.dart';
 
 /// `response` dari `GET /payments/{payment_id}`.
 class PaymentModel {
@@ -25,6 +26,14 @@ class PaymentModel {
         type: PaymentReferenceType.fromApi(reference['type']?.toString()),
         id: reference['id']?.toString() ?? '',
       ),
+      instructions: [
+        for (final e in (json['instructions'] as List<dynamic>?) ?? const [])
+          if (e is Map)
+            PaymentInstruction(
+              title: e['title']?.toString() ?? '',
+              steps: [for (final s in (e['steps'] as List<dynamic>?) ?? const []) s.toString()],
+            ),
+      ],
     );
   }
 }
