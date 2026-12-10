@@ -42,14 +42,12 @@ import '../../features/auction/domain/usecases/get_auction_detail_usecase.dart'
     as _i1051;
 import '../../features/auction/domain/usecases/get_auction_list_usecase.dart'
     as _i297;
-import '../../features/auction/domain/usecases/verify_npl_usecase.dart'
-    as _i9801;
-import '../../features/auction/presentation/bloc/npl_verify/npl_verify_cubit.dart'
-    as _i9802;
 import '../../features/auction/domain/usecases/get_auction_schedule_usecase.dart'
     as _i694;
 import '../../features/auction/domain/usecases/get_auctions_by_category_usecase.dart'
     as _i687;
+import '../../features/auction/domain/usecases/verify_npl_usecase.dart'
+    as _i420;
 import '../../features/auction/presentation/bloc/auction_detail/auction_detail_cubit.dart'
     as _i906;
 import '../../features/auction/presentation/bloc/auction_list/auction_list_bloc.dart'
@@ -58,6 +56,8 @@ import '../../features/auction/presentation/bloc/category/category_bloc.dart'
     as _i423;
 import '../../features/auction/presentation/bloc/join_auction/join_auction_cubit.dart'
     as _i332;
+import '../../features/auction/presentation/bloc/npl_verify/npl_verify_cubit.dart'
+    as _i269;
 import '../../features/auth/data/datasources/auth_local_datasource.dart'
     as _i992;
 import '../../features/auth/data/datasources/auth_remote_datasource.dart'
@@ -413,23 +413,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i297.GetAuctionListUseCase>(
       () => _i297.GetAuctionListUseCase(gh<_i256.AuctionRepository>()),
     );
-    gh.factory<_i9801.VerifyNplUseCase>(
-      () => _i9801.VerifyNplUseCase(gh<_i256.AuctionRepository>()),
-    );
-    gh.factory<_i9801.GetVerifiedNplUseCase>(
-      () => _i9801.GetVerifiedNplUseCase(gh<_i256.AuctionRepository>()),
-    );
-    gh.factory<_i9802.NplVerifyCubit>(
-      () => _i9802.NplVerifyCubit(
-        gh<_i9801.VerifyNplUseCase>(),
-        gh<_i9801.GetVerifiedNplUseCase>(),
-      ),
-    );
     gh.factory<_i694.GetAuctionScheduleUseCase>(
       () => _i694.GetAuctionScheduleUseCase(gh<_i256.AuctionRepository>()),
     );
     gh.factory<_i687.GetAuctionsByCategoryUseCase>(
       () => _i687.GetAuctionsByCategoryUseCase(gh<_i256.AuctionRepository>()),
+    );
+    gh.factory<_i420.VerifyNplUseCase>(
+      () => _i420.VerifyNplUseCase(gh<_i256.AuctionRepository>()),
+    );
+    gh.factory<_i420.GetVerifiedNplUseCase>(
+      () => _i420.GetVerifiedNplUseCase(gh<_i256.AuctionRepository>()),
     );
     gh.lazySingleton<_i904.ArticleRepository>(
       () => _i473.ArticleRepositoryImpl(gh<_i787.ArticleRemoteDataSource>()),
@@ -485,6 +479,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i35.PromoDetailCubit>(
       () => _i35.PromoDetailCubit(gh<_i999.GetPromoDetailUseCase>()),
+    );
+    gh.factory<_i269.NplVerifyCubit>(
+      () => _i269.NplVerifyCubit(
+        gh<_i420.VerifyNplUseCase>(),
+        gh<_i420.GetVerifiedNplUseCase>(),
+      ),
     );
     gh.factory<_i208.LoginBloc>(
       () => _i208.LoginBloc(
