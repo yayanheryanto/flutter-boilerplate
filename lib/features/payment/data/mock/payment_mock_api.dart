@@ -15,10 +15,6 @@ import 'package:emas/features/payment/data/datasources/payment_endpoints.dart';
 ///
 /// `GET /payments/{payment_id}` → detail + status + `reference` (pemilik
 /// tagihan, mis. `npl_order`); id tak dikenal → 404.
-///
-/// `GET /payment-methods/{method_id}/instructions` → panduan bayar: VA generik
-/// per bank untuk 6 metode VA, konten Allo Bank untuk `allo_bank` (alur lama);
-/// lainnya → 404.
 class PaymentMockApi {
   static const _delay = Duration(milliseconds: 400);
 
@@ -39,7 +35,6 @@ class PaymentMockApi {
 
   List<MockRoute> get routes => [
         MockRoute.get(PaymentEndpoints.detail, _detail),
-        MockRoute.get(PaymentEndpoints.instructions, _instructions),
         MockRoute.post(PaymentEndpoints.simulatePaid, _simulatePaid),
       ];
 
@@ -84,87 +79,6 @@ class PaymentMockApi {
     if (p == null) return MockResponse.error(404, 'Tagihan tidak ditemukan', delay: _delay);
     return MockResponse.ok(_json(p), delay: _delay);
   }
-
-  MockResponse _instructions(MockRequest req) {
-    final methodId = req.pathParams['method_id'] ?? '';
-    final items = methodId == 'allo_bank' ? _alloInstructions : _vaInstructions(_banks[methodId]?.$1);
-    if (items == null) return MockResponse.error(404, 'Metode pembayaran tidak ditemukan', delay: _delay);
-    return MockResponse.ok({'items': items}, delay: _delay);
-  }
-
-  /// Panduan VA generik per bank (null = metode tidak dikenal).
-  static List<Map<String, dynamic>>? _vaInstructions(String? bankName) => bankName == null
-      ? null
-      : [
-        {
-          'title': 'ATM $bankName',
-          'steps': [
-            'Masukkan kartu ATM dan PIN **$bankName** Anda',
-            'Pilih menu **Transaksi Lainnya** lalu **Transfer**',
-            'Pilih **Virtual Account**',
-            'Masukkan nomor virtual account di atas',
-            'Periksa nama & nominal tagihan, lalu konfirmasi',
-            'Simpan struk sebagai bukti pembayaran',
-          ],
-        },
-        {
-          'title': 'Mobile Banking $bankName',
-          'steps': [
-            'Login ke aplikasi **Mobile Banking $bankName**',
-            'Pilih menu **Transfer** lalu **Virtual Account**',
-            'Masukkan nomor virtual account di atas',
-            'Periksa nama & nominal tagihan',
-            'Masukkan PIN untuk menyelesaikan pembayaran',
-          ],
-        },
-        {
-          'title': 'Internet Banking $bankName',
-          'steps': [
-            'Login ke **Internet Banking $bankName**',
-            'Pilih menu **Pembayaran** lalu **Virtual Account**',
-            'Masukkan nomor virtual account di atas',
-            'Periksa nominal tagihan, lalu konfirmasi dengan token/OTP',
-            'Simpan bukti pembayaran',
-          ],
-        },
-        ];
-
-  /// Panduan Allo Bank (dipakai halaman Cara Pembayaran alur lama).
-  static const _alloInstructions = <Map<String, dynamic>>[
-    {
-      'title': 'Allo Wallet',
-      'steps': [
-        'Log in pada aplikasi Allo Bank. [[Klik disini]]',
-        'Pilih menu **bayar tagihan**',
-        'Pilih menu **cicilan kredit**',
-        'Di menu **Pilih Biller**, pilih Mega Finance. Kemudian masukkan nomor kontrak di atas',
-        'Cek kembali nominal tagihan Anda',
-        'Masukkan pin Allo Bank',
-        'Pembayaran selesai. Simpan bukti pembayaran',
-      ],
-    },
-    {
-      'title': 'Internet Banking Allo Bank',
-      'steps': [
-        'Login ke **Internet Banking Allo Bank** menggunakan User ID dan PIN Anda',
-        'Pilih menu **Pembayaran** lalu **Pembayaran Tagihan**',
-        'Pilih **Mega Finance** sebagai penyedia jasa',
-        'Masukkan nomor rekening virtual account di atas',
-        'Periksa kembali nominal tagihan, lalu konfirmasi pembayaran',
-        'Simpan bukti pembayaran sebagai referensi',
-      ],
-    },
-    {
-      'title': 'Kantor Allo Bank',
-      'steps': [
-        'Datang ke kantor cabang **Allo Bank** terdekat',
-        'Sampaikan ke petugas bahwa Anda ingin membayar tagihan **Mega Finance**',
-        'Berikan nomor rekening virtual account di atas kepada petugas',
-        'Lakukan pembayaran sesuai nominal tagihan',
-        'Simpan struk/bukti pembayaran dari petugas',
-      ],
-    },
-  ];
 
   MockResponse _simulatePaid(MockRequest req) {
     final p = _payments[req.pathParams['payment_id'] ?? ''];
