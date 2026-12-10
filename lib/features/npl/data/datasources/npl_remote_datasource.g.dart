@@ -155,7 +155,7 @@ class _NplRemoteDataSource implements NplRemoteDataSource {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/npl/numbers',
+            '/npls',
             queryParameters: queryParameters,
             data: _data,
           )

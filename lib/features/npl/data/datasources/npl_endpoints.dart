@@ -14,5 +14,5 @@ abstract final class NplEndpoints {
   static const String orderDetail = '/npl/orders/{order_id}';
 
   /// Nomor NPL milik pengguna; `?status=active` untuk tab NPL Aktif.
-  static const String numbers = '/npl/numbers';
+  static const String npls = '/npls';
 }

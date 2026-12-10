@@ -31,7 +31,7 @@ enum _NplTab { bills, active }
 /// - **Tagihan** — pesanan NPL `pending` (`GET /npl/orders?status=pending`);
 ///   tombol Bayar → Cara Pembayaran tagihan itu.
 /// - **NPL Aktif** — nomor NPL lunas yang jadwalnya belum lewat
-///   (`GET /npl/numbers?status=active`).
+///   (`GET /npls?status=active`).
 ///
 /// Keduanya 10 per halaman + infinite scroll + pull-to-refresh; berpindah tab
 /// memuat ulang tab tujuan.
