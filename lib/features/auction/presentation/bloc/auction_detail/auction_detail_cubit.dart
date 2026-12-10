@@ -13,6 +13,14 @@ class AuctionDetailCubit extends Cubit<AuctionDetailState> {
 
   AuctionDetailCubit(this._getDetail) : super(const AuctionDetailLoading());
 
+  /// Muat ulang tanpa skeleton (mis. kembali dari live auction); gagal →
+  /// data lama dipertahankan.
+  Future<void> refresh(String auctionId) async {
+    final result = await _getDetail(auctionId);
+    if (isClosed) return;
+    result.fold((_) {}, (detail) => emit(AuctionDetailLoaded(detail)));
+  }
+
   Future<void> load(String auctionId) async {
     emit(const AuctionDetailLoading());
     final result = await _getDetail(auctionId);

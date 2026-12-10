@@ -24,7 +24,8 @@ import 'package:emas/features/auction/domain/entities/auction_detail.dart';
 ///   "specs": [{ "label": "Merk", "value": "Daihatsu" }],
 ///   "documents": [{ "name": "BPKB Fisik", "available": true }],
 ///   "description": "Unit operasional, mesin halus.",
-///   "notes": ["Terdapat pengenaan biaya admin sebesar 1% dari harga yang disepakati."]
+///   "notes": ["Terdapat pengenaan biaya admin sebesar 1% dari harga yang disepakati."],
+///   "my_participation": { "npl_number": "12345678", "joined_at": "…" }   // null = belum ikut
 /// }
 /// ```
 class AuctionDetailModel {
@@ -73,6 +74,12 @@ class AuctionDetailModel {
         for (final d in list('documents')) AuctionDocument(name: str(d, 'name'), available: d['available'] == true),
       ],
       description: str(json, 'description'),
+      myParticipation: json['my_participation'] is Map
+          ? AuctionParticipation(
+              nplNumber: str(obj('my_participation'), 'npl_number'),
+              joinedAt: DateTime.tryParse(str(obj('my_participation'), 'joined_at'))?.toLocal(),
+            )
+          : null,
       notes: strings('notes'),
     );
   }

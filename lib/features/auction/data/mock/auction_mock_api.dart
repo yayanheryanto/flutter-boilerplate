@@ -828,6 +828,10 @@ class AuctionMockApi {
   static const otherAuctionNpl = '87654321';
   static const usedNpl = '11112222';
 
+  /// Lelang yang sudah diikuti (NPL terverifikasi) → `my_participation`.
+  /// Mock satu pengguna; backend menyimpannya per user.
+  static final _participations = <String, ({String npl, DateTime joinedAt})>{};
+
   MockResponse _verifyNpl(MockRequest req) {
     final auctionId = req.pathParams['auction_id'] ?? '';
     final npl = req.body['npl_number']?.toString().trim() ?? '';
@@ -857,6 +861,7 @@ class AuctionMockApi {
     }
 
     final deposit = item['product_id'] == productCar ? 5000000 : 1000000;
+    _participations[auctionId] ??= (npl: npl, joinedAt: now);
     return MockResponse.ok({'auction_id': auctionId, 'npl_number': npl, 'deposit': deposit}, delay: _delay);
   }
 
@@ -877,6 +882,10 @@ class AuctionMockApi {
         'ppn_percent': 10,
         'admin_fee': _adminFee,
         'notes': _notes,
+        'my_participation': switch (_participations[item['auction_id']]) {
+          final p? => {'npl_number': p.npl, 'joined_at': _iso(p.joinedAt)},
+          null => null,
+        },
       }
         ..remove('price')
         ..remove('auction_start')

@@ -37,6 +37,18 @@ class AuctionDocument extends Equatable {
   List<Object?> get props => [name, available];
 }
 
+/// Keikutsertaan pengguna di satu lelang: NPL sudah diverifikasi untuk lelang
+/// ini (`POST /auctions/{auction_id}/npl/verify`).
+class AuctionParticipation extends Equatable {
+  final String nplNumber;
+  final DateTime? joinedAt;
+
+  const AuctionParticipation({required this.nplNumber, this.joinedAt});
+
+  @override
+  List<Object?> get props => [nplNumber, joinedAt];
+}
+
 /// Detail satu lelang (`GET /auctions/{auction_id}`).
 class AuctionDetail extends Equatable {
   final String id;
@@ -75,6 +87,10 @@ class AuctionDetail extends Equatable {
   /// Keterangan tambahan, satu poin per item.
   final List<String> notes;
 
+  /// Terisi bila pengguna sudah ikut lelang ini (`my_participation`);
+  /// `null` = belum.
+  final AuctionParticipation? myParticipation;
+
   const AuctionDetail({
     required this.id,
     required this.productId,
@@ -99,12 +115,15 @@ class AuctionDetail extends Equatable {
     required this.documents,
     required this.description,
     required this.notes,
+    this.myParticipation,
   });
+
+  bool get hasJoined => myParticipation != null;
 
   @override
   List<Object?> get props => [
         id, productId, name, year, basePrice, ppnPercent, conditionPercent, imageUrls, grades,
         auctionStart, auctionEnd, status, location, branchCode, branchName, unitBlock, picName, picPhone,
-        adminFee, specs, documents, description, notes,
+        adminFee, specs, documents, description, notes, myParticipation,
       ];
 }

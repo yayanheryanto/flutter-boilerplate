@@ -115,8 +115,11 @@ Halaman detail lelang, dari atas:
 - **Estimasi Biaya Admin** (+ catatan PPN)
 - **Detail Barang** (`specs`) + sub-bagian **Dokumen** (`documents`, Ada / Tidak Ada)
 - **Deskripsi Barang**, **Keterangan Tambahan** (poin-poin)
-- Tombol **Ikut Lelang** → halaman Live Auction (`/live-auction`); aktif hanya bila `status` = `live`
+- Tombol **Ikut Lelang** → dialog NPL → halaman Live Auction (`/live-auction`); aktif hanya bila `status` = `live`
   (`upcoming` → nonaktif "Belum Dimulai", `ended` → nonaktif "Lelang Selesai")
+- Sudah ikut (`my_participation` terisi) dan `status` = `live` → tombol **Lanjutkan Lelang**,
+  langsung ke Live Auction tanpa dialog NPL. Kembali dari Live Auction / dialog → detail
+  dimuat ulang tanpa skeleton.
 
 Loading → skeleton; gagal → pesan + "Coba lagi". Bagian yang datanya kosong
 tidak ditampilkan.
@@ -174,7 +177,8 @@ tidak ditampilkan.
     "notes": [
       "Terdapat pengenaan biaya admin sebesar 1% dari harga yang disepakati.",
       "Terdapat biaya kirim jika barang ingin dikirim."
-    ]
+    ],
+    "my_participation": { "npl_number": "12345678", "joined_at": "2026-12-10T10:05:00+07:00" }
   }
 }
 ```
@@ -198,6 +202,7 @@ tidak ditampilkan.
 | `documents` | array | `{ name, available }` → "Ada" / "Tidak Ada" |
 | `description` | string | Deskripsi Barang |
 | `notes` | string[] | Keterangan Tambahan, satu poin per item |
+| `my_participation` | object \| null | Keikutsertaan pengguna (dari token): `npl_number`, `joined_at`. Terisi setelah NPL lolos `POST …/npl/verify` untuk lelang ini; `null` = belum ikut → tombol "Ikut Lelang", terisi + `live` → "Lanjutkan Lelang" |
 
 `404` bila lelang tidak ditemukan.
 
@@ -263,3 +268,4 @@ Perilaku dialog:
   1 jam lalu, durasi 3 jam), jadi status selalu sesuai.
 - `q`, `sort`, `min_price`, `max_price`, `status` didukung; `product_id` lain → `[]`.
 - Detail tersedia untuk ke-26 lelang; id lain → 404.
+- `my_participation`: lelang yang NPL-nya pernah lolos verifikasi selama app berjalan (satu pengguna mock).

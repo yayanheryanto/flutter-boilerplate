@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:emas/core/constants/app_radius.dart';
+import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
@@ -152,12 +154,24 @@ class _DetailContent extends StatelessWidget {
         ),
         _BottomBar(
           status: detail.status,
-          // Minta NPL dulu, lalu masuk live auction.
-          onJoin: () => unawaited(joinLiveAuction(context, detail.id)),
+          hasJoined: detail.hasJoined,
+          onJoin: () => unawaited(_join(context, detail)),
         ),
       ],
     );
   }
+}
+
+/// Belum ikut → minta NPL dulu; sudah ikut → langsung live auction. Setelah
+/// kembali, detail dimuat ulang (status ikut / lelang bisa berubah).
+Future<void> _join(BuildContext context, AuctionDetail detail) async {
+  final cubit = context.read<AuctionDetailCubit>();
+  if (detail.hasJoined) {
+    await context.push(AppRoutes.liveAuctionPath(detail.id));
+  } else {
+    await joinLiveAuction(context, detail.id);
+  }
+  unawaited(cubit.refresh(detail.id));
 }
 
 const double _imageHeight = 200;
@@ -532,9 +546,10 @@ class _InfoRow extends StatelessWidget {
 
 class _BottomBar extends StatelessWidget {
   final AuctionStatus status;
+  final bool hasJoined;
   final VoidCallback onJoin;
 
-  const _BottomBar({required this.status, required this.onJoin});
+  const _BottomBar({required this.status, required this.hasJoined, required this.onJoin});
 
   @override
   Widget build(BuildContext context) {
@@ -549,7 +564,7 @@ class _BottomBar extends StatelessWidget {
         child: AppButton(
           // Hanya bisa ikut saat lelang berlangsung.
           label: switch (status) {
-            AuctionStatus.live => 'Ikut Lelang',
+            AuctionStatus.live => hasJoined ? 'Lanjutkan Lelang' : 'Ikut Lelang',
             AuctionStatus.upcoming => 'Belum Dimulai',
             AuctionStatus.ended => 'Lelang Selesai',
           },
