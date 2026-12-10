@@ -148,21 +148,21 @@ import '../../features/npl/presentation/bloc/buy_npl/buy_npl_cubit.dart'
     as _i814;
 import '../../features/npl/presentation/bloc/buy_npl_confirmation/buy_npl_confirmation_cubit.dart'
     as _i607;
+import '../../features/npl/presentation/bloc/npl_order/npl_order_cubit.dart'
+    as _i600;
 import '../../features/npl/presentation/bloc/npl_product/npl_product_cubit.dart'
     as _i683;
-import '../../features/npl/presentation/bloc/npl_order/npl_order_cubit.dart'
-    as _i9101;
 import '../../features/payment/data/datasources/payment_remote_datasource.dart'
-    as _i9102;
+    as _i247;
 import '../../features/payment/data/repositories/payment_repository_impl.dart'
-    as _i9103;
-import '../../features/payment/di/payment_module.dart' as _i9104;
+    as _i265;
+import '../../features/payment/di/payment_module.dart' as _i912;
 import '../../features/payment/domain/repositories/payment_repository.dart'
-    as _i9105;
+    as _i639;
 import '../../features/payment/domain/usecases/get_payment_usecase.dart'
-    as _i9106;
+    as _i166;
 import '../../features/payment/presentation/bloc/payment_guide/payment_guide_cubit.dart'
-    as _i9107;
+    as _i159;
 import '../../features/profile/data/datasources/profile_local_datasource.dart'
     as _i1046;
 import '../../features/profile/data/datasources/profile_remote_datasource.dart'
@@ -314,7 +314,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i631.NplRemoteDataSource>(
       () => nplModule.nplRemoteDataSource(gh<_i667.DioClient>()),
     );
-    gh.lazySingleton<_i9102.PaymentRemoteDataSource>(
+    gh.lazySingleton<_i247.PaymentRemoteDataSource>(
       () => paymentModule.paymentRemoteDataSource(gh<_i667.DioClient>()),
     );
     gh.lazySingleton<_i327.ProfileRemoteDataSource>(
@@ -369,6 +369,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i536.PromoRepository>(
       () => _i1008.PromoRepositoryImpl(gh<_i560.PromoRemoteDataSource>()),
     );
+    gh.lazySingleton<_i639.PaymentRepository>(
+      () => _i265.PaymentRepositoryImpl(gh<_i247.PaymentRemoteDataSource>()),
+    );
     gh.lazySingleton<_i788.AuthRepository>(
       () => _i153.AuthRepositoryImpl(
         gh<_i161.AuthRemoteDataSource>(),
@@ -379,9 +382,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i186.NplRepository>(
       () => _i1022.NplRepositoryImpl(gh<_i631.NplRemoteDataSource>()),
-    );
-    gh.lazySingleton<_i9105.PaymentRepository>(
-      () => _i9103.PaymentRepositoryImpl(gh<_i9102.PaymentRemoteDataSource>()),
     );
     gh.factory<_i662.InboxDetailCubit>(
       () => _i662.InboxDetailCubit(
@@ -460,6 +460,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i420.GetVerifiedNplUseCase>(
       () => _i420.GetVerifiedNplUseCase(gh<_i256.AuctionRepository>()),
     );
+    gh.factory<_i166.GetPaymentUseCase>(
+      () => _i166.GetPaymentUseCase(gh<_i639.PaymentRepository>()),
+    );
     gh.lazySingleton<_i904.ArticleRepository>(
       () => _i473.ArticleRepositoryImpl(gh<_i787.ArticleRemoteDataSource>()),
     );
@@ -530,6 +533,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i190.CreateNplOrderUseCase>(
       () => _i190.CreateNplOrderUseCase(gh<_i186.NplRepository>()),
     );
+    gh.factory<_i190.GetNplOrderUseCase>(
+      () => _i190.GetNplOrderUseCase(gh<_i186.NplRepository>()),
+    );
     gh.factory<_i208.LoginBloc>(
       () => _i208.LoginBloc(
         gh<_i985.LoginUseCase>(),
@@ -555,6 +561,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i190.GetPaymentMethodsUseCase>(),
         gh<_i190.CreateNplOrderUseCase>(),
       ),
+    );
+    gh.factory<_i159.PaymentGuideCubit>(
+      () => _i159.PaymentGuideCubit(gh<_i166.GetPaymentUseCase>()),
     );
     gh.factory<_i56.ResetPasswordCubit>(
       () => _i56.ResetPasswordCubit(gh<_i911.ResetPasswordUseCase>()),
@@ -623,17 +632,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i683.NplProductCubit>(
       () => _i683.NplProductCubit(gh<_i993.GetNplProductUseCase>()),
     );
-    gh.factory<_i190.GetNplOrderUseCase>(
-      () => _i190.GetNplOrderUseCase(gh<_i186.NplRepository>()),
-    );
-    gh.factory<_i9101.NplOrderCubit>(
-      () => _i9101.NplOrderCubit(gh<_i190.GetNplOrderUseCase>()),
-    );
-    gh.factory<_i9106.GetPaymentUseCase>(
-      () => _i9106.GetPaymentUseCase(gh<_i9105.PaymentRepository>()),
-    );
-    gh.factory<_i9107.PaymentGuideCubit>(
-      () => _i9107.PaymentGuideCubit(gh<_i9106.GetPaymentUseCase>()),
+    gh.factory<_i600.NplOrderCubit>(
+      () => _i600.NplOrderCubit(gh<_i190.GetNplOrderUseCase>()),
     );
     gh.factory<_i891.WatchLiveAuctionEventsUseCase>(
       () =>
@@ -689,7 +689,7 @@ class _$KycModule extends _i671.KycModule {}
 
 class _$NplModule extends _i371.NplModule {}
 
-class _$PaymentModule extends _i9104.PaymentModule {}
+class _$PaymentModule extends _i912.PaymentModule {}
 
 class _$ProfileModule extends _i1052.ProfileModule {}
 
