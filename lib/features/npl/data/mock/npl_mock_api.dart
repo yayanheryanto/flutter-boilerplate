@@ -156,7 +156,7 @@ class NplMockApi {
 
     final lines = <_MockOrderLine>[];
     for (final raw in items) {
-      final item = raw is Map ? raw : const {};
+      final item = raw is Map ? raw : const <dynamic, dynamic>{};
       final line = _lineOf(
         item['product_id']?.toString() ?? '',
         item['branch_code']?.toString() ?? '',

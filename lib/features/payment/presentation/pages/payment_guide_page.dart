@@ -8,7 +8,6 @@ import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/payment/domain/entities/payment.dart';
 import 'package:emas/features/payment/presentation/bloc/payment_guide/payment_guide_cubit.dart';
 import 'package:emas/features/payment/presentation/models/payment_guide_channel.dart';
-import 'package:emas/shared/widgets/skeleton/skeleton_atoms.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
@@ -83,7 +82,7 @@ class PaymentGuidePage extends StatelessWidget {
               AppToast.show('Pembayaran berhasil', type: AppToastType.success);
               context.go(_routeAfterPaid(state.payment!.reference));
             } else if (state.noticeMessage != null) {
-              AppToast.show(state.noticeMessage!, type: AppToastType.info);
+              AppToast.show(state.noticeMessage!);
             }
           },
           builder: (context, state) {
@@ -262,7 +261,7 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return ColoredBox(
       color: AppColors.white,
       child: SafeArea(
         top: false,

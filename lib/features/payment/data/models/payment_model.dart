@@ -10,8 +10,8 @@ class PaymentModel {
   factory PaymentModel.fromJson(Map<String, dynamic> json) => PaymentModel(json);
 
   Payment toEntity() {
-    final method = json['payment_method'] is Map ? json['payment_method'] as Map : const {};
-    final reference = json['reference'] is Map ? json['reference'] as Map : const {};
+    final method = json['payment_method'] is Map ? json['payment_method'] as Map : const <dynamic, dynamic>{};
+    final reference = json['reference'] is Map ? json['reference'] as Map : const <dynamic, dynamic>{};
     return Payment(
       paymentId: json['payment_id']?.toString() ?? '',
       status: PaymentStatus.fromApi(json['status']?.toString()),

@@ -65,7 +65,6 @@ class AuctionListBloc extends Bloc<AuctionListEvent, AuctionListState> {
   AuctionListParams _params(AuctionListState s, int page) => AuctionListParams(
         productId: _productId,
         page: page,
-        perPage: perPage,
         query: s.query,
         sort: s.sort,
         minPrice: s.minimumPrice,

@@ -30,19 +30,19 @@ class DashboardLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRefresh,
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(
+      child: const CustomScrollView(
+        physics: AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
         slivers: [
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: DashboardHeader(),
           ),
           // Promo dari API (mock) — tap gambar → detail promo.
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: PromoCarousel(),
           ),
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: AppSpacings.md,
@@ -68,12 +68,12 @@ class DashboardLayout extends StatelessWidget {
           // ===============================================================
           // JADWAL LELANG
           // ===============================================================
-          const SliverToBoxAdapter(child: AuctionScheduleSection()),
+          SliverToBoxAdapter(child: AuctionScheduleSection()),
 
           // ===============================================================
           // ARTIKEL
           // ===============================================================
-          const SliverToBoxAdapter(child: ArticleSection()),
+          SliverToBoxAdapter(child: ArticleSection()),
         ],
       ),
     );

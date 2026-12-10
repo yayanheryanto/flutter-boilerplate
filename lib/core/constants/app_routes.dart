@@ -37,8 +37,8 @@ class AppRoutes {
   static String auctionListPath({String? productId, String? status}) => Uri(
         path: auctionList,
         queryParameters: {
-          if (productId != null) 'product_id': productId,
-          if (status != null) 'status': status,
+          'product_id': ?productId,
+          'status': ?status,
         },
       ).toString().replaceFirst(RegExp(r'\?$'), '');
   /// Detail lelang. Pakai [auctionDetailPath] untuk navigasi.

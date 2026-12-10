@@ -65,7 +65,7 @@ class WebSocketService implements AppSocketService {
 
     final token = await _tokenService.getToken();
     final uri = Uri.parse(AppConfig.socketUrl).replace(
-      queryParameters: {'channel': channelName, if (token != null) 'token': token},
+      queryParameters: {'channel': channelName, 'token': ?token},
     );
 
     final WebSocketChannel channel;
@@ -154,11 +154,12 @@ class WebSocketService implements AppSocketService {
   Future<void> _teardownChannel() async {
     _pingTimer?.cancel();
     _pongTimer?.cancel();
-    final subscription = _subscription;
-    final channel = _channel;
+    // Ambil & kosongkan field dulu (sinkron) agar teardown tidak dobel.
+    final cancelled = _subscription?.cancel();
     _subscription = null;
+    final channel = _channel;
     _channel = null;
-    await subscription?.cancel();
+    await cancelled;
     await channel?.sink.close();
   }
 

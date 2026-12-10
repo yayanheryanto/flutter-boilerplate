@@ -50,8 +50,20 @@ class BuyNPLLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<NplBillsCubit>(create: (_) => getIt<NplBillsCubit>()..load()),
-        BlocProvider<ActiveNplsCubit>(create: (_) => getIt<ActiveNplsCubit>()..load()),
+        BlocProvider<NplBillsCubit>(
+          create: (_) {
+            final cubit = getIt<NplBillsCubit>();
+            unawaited(cubit.load());
+            return cubit;
+          },
+        ),
+        BlocProvider<ActiveNplsCubit>(
+          create: (_) {
+            final cubit = getIt<ActiveNplsCubit>();
+            unawaited(cubit.load());
+            return cubit;
+          },
+        ),
       ],
       child: _BuyNplView(initialTab: initialTab),
     );

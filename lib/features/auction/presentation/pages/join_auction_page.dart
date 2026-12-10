@@ -222,7 +222,6 @@ class _ErrorView extends StatelessWidget {
       children: [
         AppText(
           message ?? 'Gagal memuat jadwal lelang',
-          variant: AppTextVariant.bodyMedium,
           textAlign: TextAlign.center,
           color: AppColors.textSecondary,
         ),

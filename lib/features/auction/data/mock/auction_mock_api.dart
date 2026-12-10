@@ -695,7 +695,7 @@ class AuctionMockApi {
   };
 
   List<MockRoute> get routes {
-    _launchedAt; // mulai hitung jadwal demo saat mock didaftarkan (app start)
+    _launchedAtValue ??= DateTime.now(); // mulai hitung jadwal demo saat mock didaftarkan (app start)
     return [
         MockRoute.get(AuctionEndpoints.auctions, _list),
         MockRoute.get(AuctionEndpoints.auctionDetail, _detail),
@@ -728,7 +728,8 @@ class AuctionMockApi {
   static const _demoEndingAfterLaunch = Duration(minutes: 3);
 
   /// Waktu mock pertama kali dipakai (≈ aplikasi dibuka); tetap selama app hidup.
-  static final _launchedAt = DateTime.now();
+  static DateTime? _launchedAtValue;
+  static DateTime get _launchedAt => _launchedAtValue ??= DateTime.now();
 
   static (DateTime, DateTime) _scheduleOf(Map<String, dynamic> item, DateTime now) {
     if (item['auction_id'] == _demoEndingAuctionId) {

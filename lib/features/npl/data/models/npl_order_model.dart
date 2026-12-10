@@ -12,7 +12,7 @@ class NplOrderModel {
   factory NplOrderModel.fromJson(Map<String, dynamic> json) => NplOrderModel(json);
 
   NplOrder toEntity() {
-    final method = json['payment_method'] is Map ? json['payment_method'] as Map : const {};
+    final method = json['payment_method'] is Map ? json['payment_method'] as Map : const <dynamic, dynamic>{};
     return NplOrder(
       orderId: json['order_id']?.toString() ?? '',
       paymentId: json['payment_id']?.toString() ?? '',

@@ -26,4 +26,3 @@ const List<AuctionItem> dummyRecommended = [
   AuctionItem(title: 'Mitsubishi Xpander 2023', image: '🚗', bid: 218000000, secs: 43200, tint: 0xFF2E7D32, category: AuctionCategory.mobil),
   AuctionItem(title: 'iPad Pro 12.9" M2 WiFi',  image: '📱', bid: 13900000,  secs: 86400, wishlisted: true, tint: 0xFF6A1B9A, category: AuctionCategory.elektronik),
 ];
-
