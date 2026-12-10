@@ -29,16 +29,6 @@ class CreateNplOrderUseCase extends UseCase<NplOrder, ({List<NplCartItem> items,
       _repository.createOrder(items: params.items, paymentMethodId: params.paymentMethodId);
 }
 
-/// Detail pesanan NPL (halaman Pembelian NPL Berhasil).
-@injectable
-class GetNplOrderUseCase extends UseCase<NplOrder, String> {
-  final NplRepository _repository;
-  GetNplOrderUseCase(this._repository);
-
-  @override
-  Future<Either<AppFailure, NplOrder>> call(String orderId) => _repository.getOrder(orderId);
-}
-
 /// Tab Tagihan: pesanan NPL yang menunggu pembayaran.
 @injectable
 class GetNplBillsUseCase extends UseCase<NplPage<NplOrder>, ({int page, int perPage})> {

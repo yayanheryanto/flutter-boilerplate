@@ -13,8 +13,8 @@ import 'package:emas/features/npl/data/datasources/npl_endpoints.dart';
 /// - `POST /npl/orders`: pesanan `pending` + tagihan VA (dibuat lewat
 ///   [createPayment], yaitu mock pembayaran — disambungkan di `mock_module`)
 /// - `GET /npl/orders?status=`: daftar pesanan (tab Tagihan: `pending`)
-/// - `GET /npl/orders/{order_id}`: status mengikuti tagihannya ([paymentStateOf]);
-///   begitu `paid`, nomor NPL 8 digit diterbitkan per NPL. Nomor ini diterima
+/// - status pesanan mengikuti tagihannya ([paymentStateOf]); begitu `paid`,
+///   nomor NPL 8 digit diterbitkan per NPL. Nomor ini diterima
 ///   juga oleh verifikasi NPL di live auction (lewat [isIssued])
 /// - `GET /npls?status=active`: NPL dari pesanan lunas yang jadwalnya belum lewat
 ///
@@ -94,7 +94,6 @@ class NplMockApi {
         MockRoute.get(NplEndpoints.paymentMethods, _methods),
         MockRoute.post(NplEndpoints.orders, _createOrder),
         MockRoute.get(NplEndpoints.orders, _orderList),
-        MockRoute.get(NplEndpoints.orderDetail, _orderDetail),
         MockRoute.get(NplEndpoints.npls, _nplList),
       ];
 
@@ -179,13 +178,6 @@ class NplMockApi {
     final items = _orders.values.where((o) => status == null || status.isEmpty || _statusOf(o) == status).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return _paged(req, [for (final o in items) _orderJson(o)]);
-  }
-
-  MockResponse _orderDetail(MockRequest req) {
-    _sync();
-    final order = _orders[req.pathParams['order_id'] ?? ''];
-    if (order == null) return MockResponse.error(404, 'Pesanan tidak ditemukan', delay: _delay);
-    return MockResponse.ok(_orderJson(order), delay: _delay);
   }
 
   MockResponse _nplList(MockRequest req) {

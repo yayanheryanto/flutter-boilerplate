@@ -29,7 +29,7 @@ final List<RouteBase> nplRoutes = [
   GoRoute(
     path: AppRoutes.buyNplSuccess,
     name: 'buy-npl-success',
-    // ?order_id=… (dibuka dari Cara Pembayaran setelah tagihan dibayar).
-    builder: (context, state) => BuyNplSuccessPage(orderId: state.uri.queryParameters['order_id'] ?? ''),
+    // Dibuka dari Cara Pembayaran setelah tagihan dibayar.
+    builder: (context, state) => const BuyNplSuccessPage(),
   ),
 ];

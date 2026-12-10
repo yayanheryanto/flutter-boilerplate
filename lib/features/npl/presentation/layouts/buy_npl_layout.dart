@@ -25,7 +25,13 @@ final _dateTime = DateFormat('d MMM yyyy, HH.mm', 'id_ID');
 final _date = DateFormat('d MMM yyyy', 'id_ID');
 final _time = DateFormat('HH.mm', 'id_ID');
 
-enum _NplTab { bills, active }
+/// Sub-tab di tab NPL. Query `npl_tab` di `/dashboard` ([fromQuery]).
+enum NplTab {
+  bills,
+  active;
+
+  static NplTab fromQuery(String? value) => value == 'active' ? NplTab.active : NplTab.bills;
+}
 
 /// Tab NPL di dashboard: "Beli NPL di sini", lalu dua tab:
 /// - **Tagihan** — pesanan NPL `pending` (`GET /npl/orders?status=pending`);
@@ -36,7 +42,9 @@ enum _NplTab { bills, active }
 /// Keduanya 10 per halaman + infinite scroll + pull-to-refresh; berpindah tab
 /// memuat ulang tab tujuan.
 class BuyNPLLayout extends StatelessWidget {
-  const BuyNPLLayout({super.key});
+  final NplTab initialTab;
+
+  const BuyNPLLayout({super.key, this.initialTab = NplTab.bills});
 
   @override
   Widget build(BuildContext context) {
@@ -45,27 +53,29 @@ class BuyNPLLayout extends StatelessWidget {
         BlocProvider<NplBillsCubit>(create: (_) => getIt<NplBillsCubit>()..load()),
         BlocProvider<ActiveNplsCubit>(create: (_) => getIt<ActiveNplsCubit>()..load()),
       ],
-      child: const _BuyNplView(),
+      child: _BuyNplView(initialTab: initialTab),
     );
   }
 }
 
 class _BuyNplView extends StatefulWidget {
-  const _BuyNplView();
+  final NplTab initialTab;
+
+  const _BuyNplView({required this.initialTab});
 
   @override
   State<_BuyNplView> createState() => _BuyNplViewState();
 }
 
 class _BuyNplViewState extends State<_BuyNplView> {
-  _NplTab _tab = _NplTab.bills;
+  late NplTab _tab = widget.initialTab;
 
-  void _select(_NplTab tab) {
+  void _select(NplTab tab) {
     if (tab == _tab) return;
     setState(() => _tab = tab);
     unawaited(switch (tab) {
-      _NplTab.bills => context.read<NplBillsCubit>().load(),
-      _NplTab.active => context.read<ActiveNplsCubit>().load(),
+      NplTab.bills => context.read<NplBillsCubit>().load(),
+      NplTab.active => context.read<ActiveNplsCubit>().load(),
     });
   }
 
@@ -89,11 +99,11 @@ class _BuyNplViewState extends State<_BuyNplView> {
           _NPLTabBar(selected: _tab, onChanged: _select),
           Expanded(
             child: switch (_tab) {
-              _NplTab.bills => _NplListView<NplBillsCubit, NplOrder>(
+              NplTab.bills => _NplListView<NplBillsCubit, NplOrder>(
                   emptyText: 'Belum ada tagihan',
                   itemBuilder: (order) => _BillCard(order: order),
                 ),
-              _NplTab.active => _NplListView<ActiveNplsCubit, PurchasedNpl>(
+              NplTab.active => _NplListView<ActiveNplsCubit, PurchasedNpl>(
                   emptyText: 'Belum ada NPL aktif',
                   itemBuilder: (npl) => _ActiveNplCard(npl: npl),
                 ),
@@ -106,8 +116,8 @@ class _BuyNplViewState extends State<_BuyNplView> {
 }
 
 class _NPLTabBar extends StatelessWidget {
-  final _NplTab selected;
-  final ValueChanged<_NplTab> onChanged;
+  final NplTab selected;
+  final ValueChanged<NplTab> onChanged;
 
   const _NPLTabBar({required this.selected, required this.onChanged});
 
@@ -122,14 +132,14 @@ class _NPLTabBar extends StatelessWidget {
         children: [
           _TabItem(
             label: 'Tagihan',
-            isSelected: selected == _NplTab.bills,
-            onTap: () => onChanged(_NplTab.bills),
+            isSelected: selected == NplTab.bills,
+            onTap: () => onChanged(NplTab.bills),
           ),
           const SizedBox(width: AppSpacings.lg),
           _TabItem(
             label: 'NPL Aktif',
-            isSelected: selected == _NplTab.active,
-            onTap: () => onChanged(_NplTab.active),
+            isSelected: selected == NplTab.active,
+            onTap: () => onChanged(NplTab.active),
           ),
         ],
       ),

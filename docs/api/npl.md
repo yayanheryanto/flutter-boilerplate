@@ -15,7 +15,7 @@ Tab NPL ── "Beli NPL di sini" ──▶ /buy-npl  (kartu Mobil & Motor: stat
   /payment-guide?payment_id=…   Cara Pembayaran (payment.md)
        GET /payments/{payment_id} tiap 5 dtk / "Cek Status Pembayaran" → paid,
        reference { type: npl_order, id: order_id } ──▶
-  /buy-npl-success?order_id=… ──GET /npl/orders/{order_id}──▶ Pembelian NPL Berhasil + nomor NPL
+  /buy-npl-success ──▶ Pembelian NPL Berhasil (tanpa request) ──"Lihat NPL Aktif"──▶ /dashboard?tab=npl&npl_tab=active
 ```
 
 ## GET /npl/products/{product_id}
@@ -107,11 +107,10 @@ Response 200 — pesanan `pending` + tagihan VA (detail VA di `GET /payments/{pa
 | `INVALID_PAYMENT_METHOD` | Metode pembayaran tidak dikenal |
 | `INVALID_ITEM` | Produk / cabang / jadwal tidak valid atau jumlah di luar 1–`max_quantity` |
 
-## GET /npl/orders/{order_id}
+## Status pesanan
 
-Bentuk sama dengan respons `POST /npl/orders`. Setelah tagihan dibayar
-(callback bank ke backend): `status: "paid"`, `paid_at` terisi, dan `npls` berisi
-nomor NPL yang terbit:
+Status pesanan mengikuti tagihannya (callback bank ke backend). Setelah `paid`,
+`paid_at` terisi dan `npls` berisi nomor NPL yang terbit (dilihat lewat `GET /npls`):
 
 ```json
 "npls": [
@@ -125,12 +124,10 @@ nomor NPL yang terbit:
 | `paid` | Lunas; nomor NPL terbit |
 | `expired` | Tagihan lewat batas bayar; pesanan batal |
 
-404 bila `order_id` tidak dikenal.
-
 ## GET /npl/orders?status=&page=&per_page=
 
 Daftar pesanan milik pengguna (terbaru dulu), elemen `items` berbentuk sama
-dengan detail pesanan. Tab **Tagihan** memakai `status=pending`.
+dengan respons `POST /npl/orders`. Tab **Tagihan** memakai `status=pending`.
 
 ```json
 {
@@ -191,10 +188,10 @@ aktif bila metode dipilih & S&K dicentang, loading selama proses; gagal → toas
 Berhasil membuat pesanan → **Cara Pembayaran** (menggantikan alur beli, jadi back
 tidak membuat pesanan ganda) — lihat [payment.md](payment.md).
 
-**Pembelian NPL Berhasil** — dibuka setelah tagihan `paid`; memuat
-`GET /npl/orders/{order_id}` (loading; gagal → Coba lagi). Ikon centang, Total Dibayar, Metode, Waktu
-Pembayaran, No. Pesanan, daftar **Nomor NPL** (salin per nomor); tombol / back →
-Beranda.
+**Pembelian NPL Berhasil** — dibuka setelah tagihan `paid`; halaman sederhana
+tanpa request: ikon centang, "Pembelian NPL Berhasil", info bahwa nomor NPL bisa
+dilihat di NPL Aktif. Tombol **Lihat NPL Aktif** → `/dashboard?tab=npl&npl_tab=active`;
+**Kembali ke Beranda** / back → Beranda.
 
 ## Mock
 - `MM4`: Rp5.000.000 / NPL; Jakarta Selatan, Jakarta Timur, Bekasi, Tangerang, Bogor.

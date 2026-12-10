@@ -148,8 +148,7 @@ void _leave(BuildContext context) {
 /// Halaman setelah lunas, menurut pemilik tagihan. Jenis tagihan baru
 /// (mis. pelunasan lelang) cukup ditambah satu `case` di sini.
 String _routeAfterPaid(PaymentReference reference) => switch (reference.type) {
-      PaymentReferenceType.nplOrder =>
-        Uri(path: AppRoutes.buyNplSuccess, queryParameters: {'order_id': reference.id}).toString(),
+      PaymentReferenceType.nplOrder => AppRoutes.buyNplSuccess,
       // TODO: halaman pelunasan berhasil setelah alur pelunasan lelang dibuat.
       PaymentReferenceType.auctionSettlement || PaymentReferenceType.unknown => AppRoutes.dashboard,
     };

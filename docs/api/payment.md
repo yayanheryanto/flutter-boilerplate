@@ -43,7 +43,7 @@ membuat tagihan VA dan mengembalikan `payment_id`; aplikasi lalu membuka halaman
 
 | `reference.type` | `id` | Setelah lunas |
 |---|---|---|
-| `npl_order` | `order_id` pesanan NPL | `/buy-npl-success?order_id={id}` |
+| `npl_order` | `order_id` pesanan NPL | `/buy-npl-success` |
 | `auction_settlement` | id pelunasan lelang (alur belum dibuat) | Beranda (sementara) |
 | lainnya | — | Beranda |
 

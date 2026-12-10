@@ -34,7 +34,4 @@ abstract class NplRemoteDataSource {
     @Query('page') int page,
     @Query('per_page') int perPage,
   );
-
-  @GET(NplEndpoints.orderDetail)
-  Future<NplOrderModel> getOrder(@Path('order_id') String orderId);
 }

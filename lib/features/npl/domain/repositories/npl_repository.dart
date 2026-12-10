@@ -34,6 +34,4 @@ abstract class NplRepository {
     required int perPage,
   });
 
-  /// `GET /npl/orders/{order_id}` — status pesanan & nomor NPL (setelah `paid`).
-  Future<Either<AppFailure, NplOrder>> getOrder(String orderId);
 }

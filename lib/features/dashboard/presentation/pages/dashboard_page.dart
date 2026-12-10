@@ -26,7 +26,19 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sizer/sizer.dart';
 
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
+  /// Tab bawah yang terbuka pertama (0 = Beranda, 1 = NPL, …).
+  final int initialTab;
+
+  /// Sub-tab awal di tab NPL (Tagihan / NPL Aktif).
+  final NplTab nplTab;
+
+  const DashboardPage({super.key, this.initialTab = 0, this.nplTab = NplTab.bills});
+
+  /// Query `tab` di `/dashboard` → index tab bawah. Saat ini: `npl`.
+  static int tabFromQuery(String? value) => switch (value) {
+        'npl' => 1,
+        _ => 0,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +47,7 @@ class DashboardPage extends StatelessWidget {
         BlocProvider<DashboardCubit>(
           create: (_) {
             final cubit = getIt<DashboardCubit>();
+            if (initialTab != 0) cubit.changeTab(initialTab);
             unawaited(cubit.loadAccountStatus());
             return cubit;
           },
@@ -63,13 +76,15 @@ class DashboardPage extends StatelessWidget {
           },
         ),
       ],
-      child: const _DashboardView(),
+      child: _DashboardView(nplTab: nplTab),
     );
   }
 }
 
 class _DashboardView extends StatefulWidget {
-  const _DashboardView();
+  final NplTab nplTab;
+
+  const _DashboardView({required this.nplTab});
 
   @override
   State<_DashboardView> createState() => _DashboardViewState();
@@ -166,7 +181,7 @@ class _DashboardViewState extends State<_DashboardView> {
       index: state.navigationIndex,
       children: [
         DashboardLayout(onRefresh: _refreshHome),
-        const BuyNPLLayout(),
+        BuyNPLLayout(initialTab: widget.nplTab),
         const JoinAuctionPage(),
         const TransactionLayout(),
         const ProfileLayout(),
