@@ -191,7 +191,7 @@ tidak membuat pesanan ganda) — lihat [payment.md](payment.md).
 **Pembelian NPL Berhasil** — dibuka setelah tagihan `paid`; halaman sederhana
 tanpa request: ikon centang, "Pembelian NPL Berhasil", info bahwa nomor NPL bisa
 dilihat di NPL Aktif. Tombol **Lihat NPL Aktif** → `/dashboard?tab=npl&npl_tab=active`;
-**Kembali ke Beranda** / back → Beranda.
+back → Beranda.
 
 ## Mock
 - `MM4`: Rp5.000.000 / NPL; Jakarta Selatan, Jakarta Timur, Bekasi, Tangerang, Bogor.

@@ -15,7 +15,7 @@ import 'package:emas/shared/widgets/design_system.dart';
 /// NPL Aktif.
 ///
 /// - "Lihat NPL Aktif" → dashboard tab NPL, sub-tab NPL Aktif
-/// - "Kembali ke Beranda" / back → dashboard
+/// - back → dashboard (Beranda)
 class BuyNplSuccessPage extends StatelessWidget {
   const BuyNplSuccessPage({super.key});
 
@@ -58,13 +58,6 @@ class BuyNplSuccessPage extends StatelessWidget {
                   onPressed: () => context.go(
                     Uri(path: AppRoutes.dashboard, queryParameters: {'tab': 'npl', 'npl_tab': 'active'}).toString(),
                   ),
-                ),
-                const SizedBox(height: AppSpacings.sm),
-                AppButton(
-                  label: 'Kembali ke Beranda',
-                  variant: AppButtonVariant.outlined,
-                  borderRadius: AppRadius.full,
-                  onPressed: () => context.go(AppRoutes.dashboard),
                 ),
               ],
             ),
