@@ -1,52 +1,73 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:emas/core/constants/app_elevations.dart';
+import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
-import 'package:emas/core/constants/app_radius.dart';
+import 'package:emas/core/constants/images.dart';
+import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
-import 'package:emas/features/npl/domain/entities/npl_item.dart';
+import 'package:emas/features/npl/domain/entities/npl_order.dart';
+import 'package:emas/features/npl/presentation/bloc/npl_list/npl_list_cubit.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
-import 'package:emas/features/npl/presentation/dummy/npl_dummy_data.dart';
 
-const _shortMonths = [
-  '',
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'Mei',
-  'Jun',
-  'Jul',
-  'Agu',
-  'Sep',
-  'Okt',
-  'Nov',
-  'Des',
-];
+final _productIcons = {'MM4': Images.carIcon, 'MM2': Images.motorcycleIcon};
+final _dateTime = DateFormat('d MMM yyyy, HH.mm', 'id_ID');
+final _date = DateFormat('d MMM yyyy', 'id_ID');
+final _time = DateFormat('HH.mm', 'id_ID');
 
-String _formatDateTime(DateTime dt) {
-  final hour = dt.hour.toString().padLeft(2, '0');
-  final minute = dt.minute.toString().padLeft(2, '0');
-  return '${dt.day} ${_shortMonths[dt.month]} ${dt.year}, $hour:$minute WIB';
-}
+enum _NplTab { bills, active }
 
-class BuyNPLLayout extends StatefulWidget {
+/// Tab NPL di dashboard: "Beli NPL di sini", lalu dua tab:
+/// - **Tagihan** — pesanan NPL `pending` (`GET /npl/orders?status=pending`);
+///   tombol Bayar → Cara Pembayaran tagihan itu.
+/// - **NPL Aktif** — nomor NPL lunas yang jadwalnya belum lewat
+///   (`GET /npls?status=active`).
+///
+/// Keduanya 10 per halaman + infinite scroll + pull-to-refresh; berpindah tab
+/// memuat ulang tab tujuan.
+class BuyNPLLayout extends StatelessWidget {
   const BuyNPLLayout({super.key});
 
   @override
-  State<BuyNPLLayout> createState() => _BuyNPLLayoutState();
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<NplBillsCubit>(create: (_) => getIt<NplBillsCubit>()..load()),
+        BlocProvider<ActiveNplsCubit>(create: (_) => getIt<ActiveNplsCubit>()..load()),
+      ],
+      child: const _BuyNplView(),
+    );
+  }
 }
 
-class _BuyNPLLayoutState extends State<BuyNPLLayout> {
-  NPLStatus _selectedStatus = NPLStatus.unpaid;
+class _BuyNplView extends StatefulWidget {
+  const _BuyNplView();
 
-  List<NPLItem> get _filteredItems => dummyNPLItems.where((item) => item.status == _selectedStatus).toList();
+  @override
+  State<_BuyNplView> createState() => _BuyNplViewState();
+}
+
+class _BuyNplViewState extends State<_BuyNplView> {
+  _NplTab _tab = _NplTab.bills;
+
+  void _select(_NplTab tab) {
+    if (tab == _tab) return;
+    setState(() => _tab = tab);
+    unawaited(switch (tab) {
+      _NplTab.bills => context.read<NplBillsCubit>().load(),
+      _NplTab.active => context.read<ActiveNplsCubit>().load(),
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,19 +86,18 @@ class _BuyNPLLayoutState extends State<BuyNPLLayout> {
       body: Column(
         children: [
           const _BuyNPLRow(),
-          _NPLTabBar(
-            selected: _selectedStatus,
-            onChanged: (status) => setState(() => _selectedStatus = status),
-          ),
+          _NPLTabBar(selected: _tab, onChanged: _select),
           Expanded(
-            child: _filteredItems.isEmpty
-                ? const _EmptyState()
-                : ListView.separated(
-                    padding: const EdgeInsets.all(AppSpacings.md),
-                    itemCount: _filteredItems.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: AppSpacings.md),
-                    itemBuilder: (context, i) => _NPLCard(item: _filteredItems[i]),
-                  ),
+            child: switch (_tab) {
+              _NplTab.bills => _NplListView<NplBillsCubit, NplOrder>(
+                  emptyText: 'Belum ada tagihan',
+                  itemBuilder: (order) => _BillCard(order: order),
+                ),
+              _NplTab.active => _NplListView<ActiveNplsCubit, PurchasedNpl>(
+                  emptyText: 'Belum ada NPL aktif',
+                  itemBuilder: (npl) => _ActiveNplCard(npl: npl),
+                ),
+            },
           ),
         ],
       ),
@@ -86,36 +106,30 @@ class _BuyNPLLayoutState extends State<BuyNPLLayout> {
 }
 
 class _NPLTabBar extends StatelessWidget {
-  final NPLStatus selected;
-  final ValueChanged<NPLStatus> onChanged;
+  final _NplTab selected;
+  final ValueChanged<_NplTab> onChanged;
 
   const _NPLTabBar({required this.selected, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacings.md,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacings.md),
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.neutral200,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: AppColors.neutral200)),
       ),
       child: Row(
         children: [
           _TabItem(
             label: 'Tagihan',
-            isSelected: selected == NPLStatus.unpaid,
-            onTap: () => onChanged(NPLStatus.unpaid),
+            isSelected: selected == _NplTab.bills,
+            onTap: () => onChanged(_NplTab.bills),
           ),
           const SizedBox(width: AppSpacings.lg),
           _TabItem(
             label: 'NPL Aktif',
-            isSelected: selected == NPLStatus.active,
-            onTap: () => onChanged(NPLStatus.active),
+            isSelected: selected == _NplTab.active,
+            onTap: () => onChanged(_NplTab.active),
           ),
         ],
       ),
@@ -166,208 +180,298 @@ class _TabItem extends StatelessWidget {
   }
 }
 
-class _NPLCard extends StatelessWidget {
-  final NPLItem item;
+// ─── Daftar berhalaman ────────────────────────────────────────────────────────
 
-  const _NPLCard({required this.item});
+class _NplListView<C extends NplListCubit<T>, T> extends StatelessWidget {
+  final String emptyText;
+  final Widget Function(T item) itemBuilder;
+
+  const _NplListView({required this.emptyText, required this.itemBuilder});
+
+  static const double _loadMoreThreshold = 400;
 
   @override
   Widget build(BuildContext context) {
-    final isPendingPayment = item.status == NPLStatus.unpaid;
+    return BlocBuilder<C, NplListState<T>>(
+      builder: (context, state) {
+        final cubit = context.read<C>();
+        switch (state.status) {
+          case NplListStatus.loading:
+            return const _ListSkeleton();
+          case NplListStatus.failure:
+            return ErrorStateWidget(
+              message: state.errorMessage ?? 'Gagal memuat data',
+              onRetry: () => unawaited(cubit.load()),
+            );
+          case NplListStatus.loaded:
+            break;
+        }
 
+        final rows = <Widget>[
+          for (final item in state.items) ...[itemBuilder(item), const SizedBox(height: AppSpacings.md)],
+        ];
+        if (state.loadMoreFailed) {
+          rows.add(
+            Column(
+              children: [
+                const AppText('Gagal memuat data berikutnya', color: AppColors.textSecondary),
+                TextButton(
+                  onPressed: () => unawaited(cubit.loadMore()),
+                  child: const AppText('Coba lagi', color: AppColors.info500),
+                ),
+              ],
+            ),
+          );
+        } else if (state.hasMore) {
+          rows.add(const SkeletonBox(width: double.infinity, height: 160, borderRadius: AppRadius.lg));
+        }
+
+        return RefreshIndicator(
+          onRefresh: cubit.load,
+          child: state.items.isEmpty
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    SizedBox(height: MediaQuery.sizeOf(context).height * 0.25),
+                    _EmptyState(text: emptyText),
+                  ],
+                )
+              : NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    if (notification.metrics.extentAfter < _loadMoreThreshold &&
+                        state.hasMore &&
+                        !state.loadMoreFailed) {
+                      unawaited(cubit.loadMore());
+                    }
+                    return false;
+                  },
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(AppSpacings.md),
+                    children: rows,
+                  ),
+                ),
+        );
+      },
+    );
+  }
+}
+
+class _ListSkeleton extends StatelessWidget {
+  const _ListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(AppSpacings.md),
+      itemCount: 3,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacings.md),
+      itemBuilder: (_, _) => const SkeletonBox(width: double.infinity, height: 160, borderRadius: AppRadius.lg),
+    );
+  }
+}
+
+// ─── Kartu ────────────────────────────────────────────────────────────────────
+
+class _CardShell extends StatelessWidget {
+  final Widget child;
+
+  const _CardShell({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
     return AppCard(
       backgroundColor: AppColors.white,
       borderRadius: BorderRadius.circular(AppRadius.lg),
       padding: const EdgeInsets.all(AppSpacings.md),
       borderColor: AppColors.neutral300,
+      child: child,
+    );
+  }
+}
+
+class _Field extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _Field(this.label, this.value);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppText(label, variant: AppTextVariant.labelSmall, color: AppColors.textPrimary),
+        const SizedBox(height: 2),
+        AppText(value, fontWeight: FontWeight.w700),
+      ],
+    );
+  }
+}
+
+/// Satu pesanan `pending`: baris per jenis/cabang/jadwal, batas bayar, total,
+/// hitung mundur & tombol Bayar.
+class _BillCard extends StatelessWidget {
+  final NplOrder order;
+
+  const _BillCard({required this.order});
+
+  Future<void> _pay(BuildContext context) async {
+    final bills = context.read<NplBillsCubit>();
+    final active = context.read<ActiveNplsCubit>();
+    await context.push(
+      Uri(path: AppRoutes.paymentGuide, queryParameters: {'payment_id': order.paymentId}).toString(),
+    );
+    // Kembali dari Cara Pembayaran → status bisa sudah berubah.
+    unawaited(bills.load());
+    unawaited(active.load());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dueDate = order.expiredAt;
+    return _CardShell(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.directions_car_filled_rounded,
-                color: Colors.amber,
-                size: 20,
-              ),
+              const Icon(Icons.receipt_long_rounded, color: AppColors.warning500, size: 20),
               const SizedBox(width: AppSpacings.xs),
-              AppText(
-                item.categoryTitle,
-                fontWeight: FontWeight.w600,
-                variant: AppTextVariant.labelMedium,
+              Expanded(
+                child: AppText(
+                  'Pembelian ${order.totalQuantity} NPL',
+                  fontWeight: FontWeight.w600,
+                  variant: AppTextVariant.labelMedium,
+                ),
               ),
+            ],
+          ),
+          const SizedBox(height: AppSpacings.sm),
+          for (final item in order.items)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacings.xs),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppImage(src: _productIcons[item.productId], width: 24),
+                  const SizedBox(width: AppSpacings.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText('${item.productName} · ${item.quantity} NPL', fontWeight: FontWeight.w700),
+                        AppText(
+                          '${item.branchName} · ${_dateTime.format(item.scheduleStartAt)} WIB',
+                          variant: AppTextVariant.labelSmall,
+                          color: AppColors.textSecondary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: AppSpacings.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _Field('Bayar sebelum', dueDate != null ? '${_dateTime.format(dueDate)} WIB' : '-')),
+              Expanded(child: _Field('Total Tagihan', CurrencyFormatter.rupiah(order.totalAmount))),
             ],
           ),
           const SizedBox(height: AppSpacings.md),
-
+          const Divider(height: 1, thickness: 1, color: AppColors.neutral200),
+          const SizedBox(height: AppSpacings.md),
           Row(
             children: [
-              SizedBox(
-                width: MediaQuery.of(context).size.width / 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const AppText(
-                      'Nomor NPL',
-                      variant: AppTextVariant.labelSmall,
-                      color: AppColors.textPrimary,
-                    ),
-                    const SizedBox(height: 2),
-                    AppText(
-                      item.nplNumber,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ],
-                ),
-              ),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const AppText(
-                      'Jadwal',
-                      variant: AppTextVariant.labelSmall,
-                      color: AppColors.textPrimary,
-                    ),
-                    const SizedBox(height: 2),
-                    AppText(
-                      item.schedule,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ],
+                child: dueDate != null
+                    ? _CountdownLabel(dueDate: dueDate, paymentMethodName: order.paymentMethodName)
+                    : const AppText(
+                        'Selesaikan pembayaran segera',
+                        variant: AppTextVariant.labelSmall,
+                        color: AppColors.textPrimary,
+                      ),
+              ),
+              const SizedBox(width: AppSpacings.sm),
+              SizedBox(
+                width: 72,
+                height: 32,
+                child: AppButton(
+                  label: 'Bayar',
+                  size: AppButtonSize.small,
+                  backgroundColor: AppColors.primary500,
+                  foregroundColor: AppColors.textPrimary,
+                  borderRadius: AppRadius.full,
+                  onPressed: () => unawaited(_pay(context)),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacings.sm),
-
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const AppText(
-                'Lokasi',
-                variant: AppTextVariant.labelSmall,
-                color: AppColors.textPrimary,
-              ),
-              const SizedBox(height: 2),
-              AppText(
-                item.location,
-                fontWeight: FontWeight.w700,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacings.sm),
-
-          if (isPendingPayment)
-            _NPLUnpaidSection(item: item)
-          else
-            // _NPLActiveSection(
-            //   item: item,
-            // ),
-            const AppSpacer.xs(),
         ],
       ),
     );
   }
 }
 
-class _NPLUnpaidSection extends StatelessWidget {
-  final NPLItem item;
+/// Satu nomor NPL aktif.
+class _ActiveNplCard extends StatelessWidget {
+  final PurchasedNpl npl;
 
-  const _NPLUnpaidSection({required this.item});
+  const _ActiveNplCard({required this.npl});
 
   @override
   Widget build(BuildContext context) {
-    final dueDate = item.payBeforeDate;
-    final total = item.totalBill;
-    final methodName = item.paymentMethodName;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: MediaQuery.of(context).size.width / 2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const AppText(
-                    'Bayar sebelum',
-                    variant: AppTextVariant.labelSmall,
-                    color: AppColors.textPrimary,
-                  ),
-                  const AppSpacer.xxs(),
-                  AppText(
-                    dueDate != null ? _formatDateTime(dueDate) : '-',
-                    fontWeight: FontWeight.w700,
-                  ),
-                ],
+    return _CardShell(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              AppImage(src: _productIcons[npl.productId], width: 24),
+              const SizedBox(width: AppSpacings.xs),
+              Expanded(
+                child: AppText(
+                  'NPL ${npl.productName}',
+                  fontWeight: FontWeight.w600,
+                  variant: AppTextVariant.labelMedium,
+                ),
               ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const AppText(
-                    'Total Tagihan',
-                    variant: AppTextVariant.labelSmall,
-                    color: AppColors.textPrimary,
-                  ),
-                  const SizedBox(height: 2),
-                  AppText(
-                    total != null ? CurrencyFormatter.rupiah(total) : '-',
-                    fontWeight: FontWeight.w700,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const AppSpacer.md(),
-        const Divider(
-          height: 1,
-          thickness: 1,
-          color: AppColors.neutral200,
-        ),
-        const AppSpacer.md(),
-        Row(
-          children: [
-            Expanded(
-              child: dueDate != null
-                  ? _CountdownLabel(
-                      dueDate: dueDate,
-                      paymentMethodName: methodName ?? '-',
-                    )
-                  : const AppText(
-                      'Selesaikan pembayaran segera',
-                      variant: AppTextVariant.labelSmall,
-                      color: AppColors.textPrimary,
-                    ),
-            ),
-            const SizedBox(width: AppSpacings.sm),
-            SizedBox(
-              width: 72,
-              height: 32,
-              child: AppButton(
-                label: 'Bayar',
-                size: AppButtonSize.small,
-                backgroundColor: AppColors.primary500,
-                foregroundColor: AppColors.textPrimary,
-                borderRadius: AppRadius.full,
-                onPressed: () async {
-                  await context.push(AppRoutes.paymentGuide);
+              InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.full),
+                onTap: () async {
+                  await Clipboard.setData(ClipboardData(text: npl.nplNumber));
+                  AppToast.show('Nomor NPL disalin', type: AppToastType.success);
                 },
+                child: const Padding(
+                  padding: EdgeInsets.all(4),
+                  child: Icon(Icons.copy_rounded, size: 18, color: AppColors.neutral500),
+                ),
               ),
-            ),
-          ],
-        ),
-      ],
+            ],
+          ),
+          const SizedBox(height: AppSpacings.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _Field('Nomor NPL', npl.nplNumber)),
+              Expanded(
+                child: _Field(
+                  'Jadwal',
+                  '${_date.format(npl.scheduleStartAt)}, ${_time.format(npl.scheduleStartAt)} WIB',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacings.sm),
+          _Field('Lokasi', npl.branchName),
+        ],
+      ),
     );
   }
 }
-
 
 class _CountdownLabel extends StatefulWidget {
   final DateTime dueDate;
@@ -442,26 +546,19 @@ class _CountdownLabelState extends State<_CountdownLabel> {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+  final String text;
+
+  const _EmptyState({required this.text});
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.receipt_long_outlined,
-            size: 48,
-            color: AppColors.neutral300,
-          ),
-          SizedBox(height: AppSpacings.md),
-          AppText(
-            'Belum ada transaksi',
-            color: AppColors.textPrimary,
-          ),
-        ],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.receipt_long_outlined, size: 48, color: AppColors.neutral300),
+        const SizedBox(height: AppSpacings.md),
+        AppText(text, color: AppColors.textPrimary, textAlign: TextAlign.center),
+      ],
     );
   }
 }

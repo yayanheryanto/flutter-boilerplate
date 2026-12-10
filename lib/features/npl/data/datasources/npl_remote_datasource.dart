@@ -21,6 +21,20 @@ abstract class NplRemoteDataSource {
   @POST(NplEndpoints.orders)
   Future<NplOrderModel> createOrder(@Body() Map<String, dynamic> body);
 
+  @GET(NplEndpoints.orders)
+  Future<NplOrderListModel> getOrders(
+    @Query('status') String status,
+    @Query('page') int page,
+    @Query('per_page') int perPage,
+  );
+
+  @GET(NplEndpoints.npls)
+  Future<PurchasedNplListModel> getNpls(
+    @Query('status') String status,
+    @Query('page') int page,
+    @Query('per_page') int perPage,
+  );
+
   @GET(NplEndpoints.orderDetail)
   Future<NplOrderModel> getOrder(@Path('order_id') String orderId);
 }

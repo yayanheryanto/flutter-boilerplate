@@ -27,7 +27,8 @@ String _formatCurrency(int value) => NumberFormat.currency(locale: 'id_ID', symb
 /// - Dengan [paymentId]: data dari `GET /payments/{payment_id}`, batas waktu
 ///   bayar, status dipantau otomatis (tiap 5 detik) dan lewat tombol
 ///   "Cek Status Pembayaran". Begitu `paid` → halaman sesuai `reference`
-///   tagihan ([_routeAfterPaid]). Back → Beranda (tagihan tetap bisa dibayar).
+///   tagihan ([_routeAfterPaid]). Back → halaman sebelumnya bila dibuka dengan
+///   push (mis. tab Tagihan), selain itu Beranda (tagihan tetap bisa dibayar).
 /// - Tanpa [paymentId]: tampilan statis dari parameter (konten panduan dummy
 ///   [paymentGuideChannels]) — dipakai alur lama.
 class PaymentGuidePage extends StatelessWidget {
@@ -70,7 +71,7 @@ class PaymentGuidePage extends StatelessWidget {
       child: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) context.go(AppRoutes.dashboard);
+          if (!didPop) _leave(context);
         },
         child: BlocConsumer<PaymentGuideCubit, PaymentGuideState>(
           listenWhen: (prev, curr) =>
@@ -87,7 +88,7 @@ class PaymentGuidePage extends StatelessWidget {
             final payment = state.payment;
             return AppScaffoldWrapper(
               backgroundColor: AppColors.neutral50,
-              appBar: AppPageBar(title: 'Cara Pembayaran', onBack: () => context.go(AppRoutes.dashboard)),
+              appBar: AppPageBar(title: 'Cara Pembayaran', onBack: () => _leave(context)),
               body: switch (state.status) {
                 PaymentGuideStatus.loading => const _GuideSkeleton(),
                 PaymentGuideStatus.failure => Center(
@@ -127,6 +128,16 @@ class PaymentGuidePage extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Back dari mode tagihan: pop bila ada halaman sebelumnya (dibuka dari tab
+/// Tagihan), selain itu Beranda (dibuka dengan `go` dari alur beli).
+void _leave(BuildContext context) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go(AppRoutes.dashboard);
   }
 }
 

@@ -38,3 +38,25 @@ class GetNplOrderUseCase extends UseCase<NplOrder, String> {
   @override
   Future<Either<AppFailure, NplOrder>> call(String orderId) => _repository.getOrder(orderId);
 }
+
+/// Tab Tagihan: pesanan NPL yang menunggu pembayaran.
+@injectable
+class GetNplBillsUseCase extends UseCase<NplPage<NplOrder>, ({int page, int perPage})> {
+  final NplRepository _repository;
+  GetNplBillsUseCase(this._repository);
+
+  @override
+  Future<Either<AppFailure, NplPage<NplOrder>>> call(({int page, int perPage}) params) =>
+      _repository.getOrders(status: 'pending', page: params.page, perPage: params.perPage);
+}
+
+/// Tab NPL Aktif: nomor NPL yang sudah lunas dan jadwal lelangnya belum lewat.
+@injectable
+class GetActiveNplsUseCase extends UseCase<NplPage<PurchasedNpl>, ({int page, int perPage})> {
+  final NplRepository _repository;
+  GetActiveNplsUseCase(this._repository);
+
+  @override
+  Future<Either<AppFailure, NplPage<PurchasedNpl>>> call(({int page, int perPage}) params) =>
+      _repository.getNpls(status: 'active', page: params.page, perPage: params.perPage);
+}

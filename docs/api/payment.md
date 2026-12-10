@@ -58,8 +58,8 @@ atau daftar tagihan aktif yang hanya tahu `payment_id`.
 > notification "Pembayaran berhasil" bisa menyusul agar tidak perlu polling.
 
 ## Perilaku Aplikasi
-- Masuk dari alur beli dengan `context.go` → back / tombol back app bar ke
-  **Beranda** (tagihan tetap tersimpan di backend).
+- Back: dibuka dengan push (tombol **Bayar** di tab Tagihan) → kembali ke tab itu;
+  dibuka dengan `go` dari alur beli → **Beranda** (tagihan tetap tersimpan di backend).
 - Tanpa `payment_id`, halaman tampil statis seperti sebelumnya (alur lama).
 - Panduan pembayaran per bank masih konten lokal (`vaGuideChannels`), belum dari API.
 
@@ -68,6 +68,8 @@ atau daftar tagihan aktif yang hanya tahu `payment_id`.
   `referenceType` & `referenceId`, mis. `npl_order` + `order_id`).
 - Prefix VA per bank: Mega `8899`, BCA `3901`, BRI `2620`, Mandiri `8960`,
   CIMB Niaga `7015`, DKI `9300`, diikuti 8 digit acak.
-- Otomatis **`paid` 15 detik setelah dibuat** (simulasi nasabah transfer);
-  sebelum itu "Cek Status Pembayaran" → toast "Pembayaran belum diterima".
-- Batas bayar 24 jam; lewat dan belum dibayar → `expired`.
+- Otomatis **`paid` 15 detik setelah detail tagihan pertama kali dibuka**
+  (halaman Cara Pembayaran; simulasi nasabah lalu transfer). Sebelum itu
+  "Cek Status Pembayaran" → toast "Pembayaran belum diterima". Tagihan yang
+  belum pernah dibuka tetap `pending` (contoh di tab Tagihan tidak hilang sendiri).
+- Batas bayar default 24 jam; lewat dan belum dibayar → `expired`.

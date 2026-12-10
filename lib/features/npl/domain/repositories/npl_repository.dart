@@ -20,6 +20,20 @@ abstract class NplRepository {
     required String paymentMethodId,
   });
 
+  /// `GET /npl/orders?status=&page=&per_page=` — mis. `pending` untuk tab Tagihan.
+  Future<Either<AppFailure, NplPage<NplOrder>>> getOrders({
+    required String status,
+    required int page,
+    required int perPage,
+  });
+
+  /// `GET /npls?status=&page=&per_page=` — mis. `active` untuk tab NPL Aktif.
+  Future<Either<AppFailure, NplPage<PurchasedNpl>>> getNpls({
+    required String status,
+    required int page,
+    required int perPage,
+  });
+
   /// `GET /npl/orders/{order_id}` — status pesanan & nomor NPL (setelah `paid`).
   Future<Either<AppFailure, NplOrder>> getOrder(String orderId);
 }

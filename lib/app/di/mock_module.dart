@@ -25,7 +25,7 @@ abstract class MockModule {
   MockRegistry get mockRegistry => MockRegistry([
         ...AuthMockApi().routes,
         // Pesanan NPL membuat tagihan VA di mock pembayaran.
-        ...NplMockApi(createPayment: PaymentMockApi.create, paidAtOf: PaymentMockApi.paidAtOf).routes,
+        ...NplMockApi(createPayment: PaymentMockApi.create, paymentStateOf: PaymentMockApi.stateOf).routes,
         ...PaymentMockApi().routes,
         ...PromoMockApi().routes,
         ...ArticleMockApi().routes,

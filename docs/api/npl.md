@@ -90,7 +90,12 @@ Response 200 — pesanan `pending` + tagihan VA (detail VA di `GET /payments/{pa
     "status": "pending",
     "total_amount": 8000000,
     "payment_method": { "id": "bca_va", "name": "BCA Virtual Account" },
+    "expired_at": "2026-12-11T10:05:00+07:00",
     "paid_at": null,
+    "items": [
+      { "product_id": "MM4", "product_name": "Mobil", "branch_name": "Jakarta Selatan", "schedule_start_at": "2026-12-15T10:00:00+07:00", "quantity": 1, "price": 5000000 },
+      { "product_id": "MM2", "product_name": "Motor", "branch_name": "Jakarta Selatan", "schedule_start_at": "2026-12-15T10:00:00+07:00", "quantity": 3, "price": 1000000 }
+    ],
     "npls": []
   }
 }
@@ -110,7 +115,7 @@ nomor NPL yang terbit:
 
 ```json
 "npls": [
-  { "npl_number": "48213097", "product_id": "MM4", "branch_name": "Jakarta Selatan", "schedule_start_at": "2026-12-15T10:00:00+07:00" }
+  { "npl_number": "48213097", "order_id": "ORD-NPL-…", "product_id": "MM4", "product_name": "Mobil", "branch_name": "Jakarta Selatan", "schedule_start_at": "2026-12-15T10:00:00+07:00" }
 ]
 ```
 
@@ -122,7 +127,50 @@ nomor NPL yang terbit:
 
 404 bila `order_id` tidak dikenal.
 
+## GET /npl/orders?status=&page=&per_page=
+
+Daftar pesanan milik pengguna (terbaru dulu), elemen `items` berbentuk sama
+dengan detail pesanan. Tab **Tagihan** memakai `status=pending`.
+
+```json
+{
+  "reff_no": "…",
+  "response": {
+    "items": [ { "order_id": "…", "payment_id": "…", "status": "pending", "expired_at": "…", "items": [ … ], … } ],
+    "pagination": { "page": 1, "per_page": 10, "total": 2, "has_more": false }
+  }
+}
+```
+
+## GET /npls?status=&page=&per_page=
+
+Nomor NPL milik pengguna (urut jadwal terdekat). Tab **NPL Aktif** memakai
+`status=active` = dari pesanan lunas dan jadwal lelangnya hari ini atau nanti.
+
+```json
+{
+  "reff_no": "…",
+  "response": {
+    "items": [
+      { "npl_number": "48213097", "order_id": "ORD-NPL-…", "product_id": "MM4", "product_name": "Mobil", "branch_name": "Jakarta Timur", "schedule_start_at": "2026-12-15T10:00:00+07:00" }
+    ],
+    "pagination": { "page": 1, "per_page": 10, "total": 3, "has_more": false }
+  }
+}
+```
+
 ## Perilaku Aplikasi
+**Tab NPL (dashboard)** — "Beli NPL di sini" + dua tab, masing-masing 10 per
+halaman, infinite scroll, pull-to-refresh, skeleton saat muat awal, gagal → Coba
+lagi; pindah tab memuat ulang tab tujuan.
+- **Tagihan** (`GET /npl/orders?status=pending`): kartu per pesanan — jumlah NPL,
+  baris per jenis/cabang/jadwal, Bayar sebelum, Total Tagihan, hitung mundur
+  "Bayar dalam hh:mm:ss dengan {metode}", tombol **Bayar** → Cara Pembayaran
+  (`?payment_id=`). Kembali dari sana → kedua tab dimuat ulang.
+- **NPL Aktif** (`GET /npls?status=active`): kartu per NPL — jenis, Nomor NPL
+  (salin), Jadwal, Lokasi.
+- Kosong: "Belum ada tagihan" / "Belum ada NPL aktif".
+
 **Beli NPL**
 - Kartu Mobil & Motor statis. Tap → bottom sheet memanggil `GET /npl/products/{product_id}`
   (skeleton; gagal → Coba lagi).
@@ -155,7 +203,14 @@ Beranda.
 - `GET /payment-methods`: 6 VA (Mega, BCA, BRI, Mandiri, CIMB Niaga, DKI).
 - `POST /npl/orders`: jeda 1,5 detik, pesanan `pending` + tagihan VA di mock
   pembayaran (`PaymentMockApi.create`, disambungkan di `mock_module`).
-- Tagihan otomatis dianggap **dibayar 15 detik** setelah dibuat (lihat payment.md).
-- `GET /npl/orders/{order_id}`: `paid` begitu tagihannya terbayar; saat itu nomor
-  NPL 8 digit acak diterbitkan per NPL. Nomor ini juga diterima dialog NPL di
+- Tagihan dianggap **dibayar 15 detik setelah halaman Cara Pembayaran pertama
+  kali dibuka** (lihat payment.md).
+- Status pesanan mengikuti tagihannya; begitu `paid`, nomor NPL 8 digit acak
+  diterbitkan per NPL (berlaku untuk semua endpoint pesanan/NPL).
+- **Data awal** (sekali per app berjalan):
+  - Tagihan 1: Mobil · Jakarta Selatan · 1 NPL, BCA VA, batas bayar 5 jam
+  - Tagihan 2: Motor · Bekasi · 2 NPL + Mobil · Tangerang · 1 NPL, Mandiri VA, batas 20 jam
+  - Pesanan lunas (Bank Mega): Mobil · Jakarta Timur · 2 NPL + Motor · Depok · 1 NPL
+    → 3 NPL aktif
+- Nomor NPL yang terbit (termasuk data awal) juga diterima dialog NPL di
   **Ikut Lelang** (selain `12345678`) selama aplikasi berjalan.
