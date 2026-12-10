@@ -57,6 +57,32 @@ atau daftar tagihan aktif yang hanya tahu `payment_id`.
 > hanya membaca statusnya (polling ringan selama halaman terbuka). Push
 > notification "Pembayaran berhasil" bisa menyusul agar tidak perlu polling.
 
+## GET /payment-methods/{method_id}/instructions
+
+Panduan bayar per metode (sama untuk semua tagihan dengan metode itu, bisa di-cache).
+
+```json
+{
+  "reff_no": "…",
+  "response": {
+    "items": [
+      {
+        "title": "ATM BCA",
+        "steps": [
+          "Masukkan kartu ATM dan PIN **BCA** Anda",
+          "Pilih menu **Transaksi Lainnya** lalu **Transfer**",
+          "Masukkan nomor virtual account di atas"
+        ]
+      },
+      { "title": "Mobile Banking BCA", "steps": ["…"] }
+    ]
+  }
+}
+```
+
+Markup di `steps`: `**teks**` → tebal, `[[teks]]` → tautan. Bagian pertama
+terbuka otomatis. 404 bila `method_id` tidak dikenal.
+
 ## POST /payments/{payment_id}/simulate-paid  (sandbox/staging saja)
 
 Meniru "simulate payment" payment gateway: tandai tagihan lunas tanpa transfer.
@@ -68,7 +94,9 @@ di aplikasi tombolnya hanya muncul saat mock.
 - Back: dibuka dengan push (tombol **Bayar** di tab Tagihan) → kembali ke tab itu;
   dibuka dengan `go` dari alur beli → **Beranda** (tagihan tetap tersimpan di backend).
 - Tanpa `payment_id`, halaman tampil statis seperti sebelumnya (alur lama).
-- Panduan pembayaran per bank masih konten lokal (`vaGuideChannels`), belum dari API.
+- Panduan bayar per kanal dari `GET /payment-methods/{method_id}/instructions`
+  (skeleton saat memuat; gagal → Coba lagi). Mode tagihan memakai
+  `payment_method.id`; mode statis (alur lama) memakai `allo_bank`.
 
 ## Mock
 - Tagihan dibuat oleh mock fitur lain lewat `PaymentMockApi.create` (dengan
@@ -81,3 +109,5 @@ di aplikasi tombolnya hanya muncul saat mock.
   sesuai `reference`. Membuka halaman / Cek Status saja tidak mengubah status
   ("Pembayaran belum diterima").
 - Batas bayar default 24 jam; lewat dan belum dibayar → `expired`.
+- Panduan: 6 metode VA → ATM / Mobile Banking / Internet Banking {bank};
+  `allo_bank` → Allo Wallet / Internet Banking Allo Bank / Kantor Allo Bank.

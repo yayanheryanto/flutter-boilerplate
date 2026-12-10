@@ -8,6 +8,7 @@ import 'package:emas/core/errors/error_mapper.dart';
 import 'package:emas/core/utils/app_logger.dart';
 import 'package:emas/features/payment/data/datasources/payment_remote_datasource.dart';
 import 'package:emas/features/payment/domain/entities/payment.dart';
+import 'package:emas/features/payment/domain/entities/payment_instruction.dart';
 import 'package:emas/features/payment/domain/repositories/payment_repository.dart';
 
 @LazySingleton(as: PaymentRepository)
@@ -19,6 +20,10 @@ class PaymentRepositoryImpl implements PaymentRepository {
   @override
   Future<Either<AppFailure, Payment>> getPayment(String paymentId) =>
       _guard(() async => (await _remote.getPayment(paymentId)).toEntity());
+
+  @override
+  Future<Either<AppFailure, List<PaymentInstruction>>> getInstructions(String methodId) =>
+      _guard(() async => (await _remote.getInstructions(methodId)).toEntities());
 
   @override
   Future<Either<AppFailure, Payment>> simulatePaid(String paymentId) =>

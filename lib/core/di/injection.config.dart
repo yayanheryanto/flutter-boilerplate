@@ -165,6 +165,8 @@ import '../../features/payment/domain/usecases/get_payment_usecase.dart'
     as _i166;
 import '../../features/payment/presentation/bloc/payment_guide/payment_guide_cubit.dart'
     as _i159;
+import '../../features/payment/presentation/bloc/payment_instructions/payment_instructions_cubit.dart'
+    as _i9301;
 import '../../features/profile/data/datasources/profile_local_datasource.dart'
     as _i1046;
 import '../../features/profile/data/datasources/profile_remote_datasource.dart'
@@ -569,6 +571,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i190.GetPaymentMethodsUseCase>(),
         gh<_i190.CreateNplOrderUseCase>(),
       ),
+    );
+    gh.factory<_i166.GetPaymentInstructionsUseCase>(
+      () => _i166.GetPaymentInstructionsUseCase(gh<_i639.PaymentRepository>()),
+    );
+    gh.factory<_i9301.PaymentInstructionsCubit>(
+      () => _i9301.PaymentInstructionsCubit(gh<_i166.GetPaymentInstructionsUseCase>()),
     );
     gh.factory<_i166.SimulatePaymentUseCase>(
       () => _i166.SimulatePaymentUseCase(gh<_i639.PaymentRepository>()),

@@ -7,7 +7,7 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/payment/domain/entities/payment.dart';
 import 'package:emas/features/payment/presentation/bloc/payment_guide/payment_guide_cubit.dart';
-import 'package:emas/features/payment/presentation/models/payment_guide_channel.dart';
+import 'package:emas/features/payment/presentation/bloc/payment_instructions/payment_instructions_cubit.dart';
 import 'package:emas/shared/widgets/skeleton/skeleton_atoms.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -30,11 +30,14 @@ String _formatCurrency(int value) => NumberFormat.currency(locale: 'id_ID', symb
 ///   "Cek Status Pembayaran". Begitu `paid` → halaman sesuai `reference`
 ///   tagihan ([_routeAfterPaid]). Back → halaman sebelumnya bila dibuka dengan
 ///   push (mis. tab Tagihan), selain itu Beranda (tagihan tetap bisa dibayar).
-/// - Tanpa [paymentId]: tampilan statis dari parameter (konten panduan dummy
-///   [paymentGuideChannels]) — dipakai alur lama.
+/// - Tanpa [paymentId]: tampilan statis dari parameter — dipakai alur lama.
+///
+/// Panduan bayar per kanal selalu dari `GET /payment-methods/{method_id}/instructions`
+/// (mode tagihan: metode tagihan itu; mode statis: [methodId]).
 class PaymentGuidePage extends StatelessWidget {
   final String? paymentId;
 
+  final String methodId;
   final String bankName;
   final String accountNumber;
   final int totalPayment;
@@ -42,6 +45,7 @@ class PaymentGuidePage extends StatelessWidget {
   const PaymentGuidePage({
     super.key,
     this.paymentId,
+    this.methodId = 'allo_bank',
     this.bankName = 'Allo Bank',
     this.accountNumber = '83573687539',
     this.totalPayment = 23971000,
@@ -58,7 +62,7 @@ class PaymentGuidePage extends StatelessWidget {
           bankName: bankName,
           accountNumber: accountNumber,
           totalPayment: totalPayment,
-          channels: paymentGuideChannels,
+          methodId: methodId,
         ),
       );
     }
@@ -111,7 +115,7 @@ class PaymentGuidePage extends StatelessWidget {
                           bankName: payment!.methodName,
                           accountNumber: payment.vaNumber,
                           totalPayment: payment.amount,
-                          channels: vaGuideChannels(payment.bankName),
+                          methodId: payment.methodId,
                           header: _DeadlineBanner(payment: payment),
                         ),
                       ),
@@ -158,14 +162,14 @@ class _GuideList extends StatelessWidget {
   final String bankName;
   final String accountNumber;
   final int totalPayment;
-  final List<PaymentGuideChannel> channels;
+  final String methodId;
   final Widget? header;
 
   const _GuideList({
     required this.bankName,
     required this.accountNumber,
     required this.totalPayment,
-    required this.channels,
+    required this.methodId,
     this.header,
   });
 
@@ -181,16 +185,59 @@ class _GuideList extends StatelessWidget {
           totalPayment: totalPayment,
         ),
         const SizedBox(height: AppSpacings.md),
-        for (var i = 0; i < channels.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacings.sm),
-            child: _AccordionSection(
-              title: channels[i].title,
-              steps: channels[i].steps,
-              initiallyExpanded: i == 0,
-            ),
-          ),
+        _InstructionsSection(methodId: methodId),
       ],
+    );
+  }
+}
+
+/// Panduan bayar per kanal (accordion), dimuat per metode pembayaran.
+class _InstructionsSection extends StatelessWidget {
+  final String methodId;
+
+  const _InstructionsSection({required this.methodId});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<PaymentInstructionsCubit>(
+      create: (_) => getIt<PaymentInstructionsCubit>()..load(methodId),
+      child: BlocBuilder<PaymentInstructionsCubit, PaymentInstructionsState>(
+        builder: (context, state) => switch (state.status) {
+          PaymentInstructionsStatus.loading => const Column(
+              children: [
+                SkeletonBox(width: double.infinity, height: 56, borderRadius: AppRadius.lg),
+                SizedBox(height: AppSpacings.sm),
+                SkeletonBox(width: double.infinity, height: 56, borderRadius: AppRadius.lg),
+                SizedBox(height: AppSpacings.sm),
+                SkeletonBox(width: double.infinity, height: 56, borderRadius: AppRadius.lg),
+              ],
+            ),
+          PaymentInstructionsStatus.failure => Center(
+              child: Column(
+                children: [
+                  AppText(state.errorMessage ?? 'Gagal memuat panduan pembayaran', color: AppColors.textSecondary),
+                  TextButton(
+                    onPressed: () => unawaited(context.read<PaymentInstructionsCubit>().load(methodId)),
+                    child: const AppText('Coba lagi', color: AppColors.info500),
+                  ),
+                ],
+              ),
+            ),
+          PaymentInstructionsStatus.loaded => Column(
+              children: [
+                for (var i = 0; i < state.items.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacings.sm),
+                    child: _AccordionSection(
+                      title: state.items[i].title,
+                      steps: state.items[i].steps,
+                      initiallyExpanded: i == 0,
+                    ),
+                  ),
+              ],
+            ),
+        },
+      ),
     );
   }
 }
