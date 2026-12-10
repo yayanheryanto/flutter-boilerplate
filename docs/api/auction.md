@@ -201,7 +201,57 @@ tidak ditampilkan.
 
 `404` bila lelang tidak ditemukan.
 
+## `POST /auctions/{auction_id}/npl/verify`
+
+Dipanggil saat menekan **Ikut Lelang** (detail lelang, kartu Ikut Lelang,
+Jadwal Lelang dashboard): aplikasi menampilkan dialog **Masukkan Nomor NPL**
+(8 digit angka), memverifikasi ke server, lalu membuka live auction bila valid.
+
+```
+tap "Ikut Lelang" ──▶ dialog NPL ──POST /auctions/{auction_id}/npl/verify──▶ valid → /live-auction/{auction_id}
+                                                                         └─ tidak valid → pesan di bawah kolom NPL
+```
+
+Body:
+```json
+{ "npl_number": "12345678" }
+```
+
+Response 200:
+```json
+{
+  "reff_no": "…",
+  "response": { "auction_id": "AUC-MM4-001", "npl_number": "12345678", "deposit": 5000000 }
+}
+```
+
+Error 422 (pesan `errors.npl_number` tampil di bawah kolom):
+
+| `code` | Pesan |
+|---|---|
+| `NPL_INVALID_FORMAT` | Nomor NPL harus 8 digit angka |
+| `NPL_NOT_FOUND` | Nomor NPL tidak ditemukan |
+| `NPL_NOT_FOR_AUCTION` | Nomor NPL tidak berlaku untuk lelang ini |
+| `NPL_USED` | Nomor NPL sudah digunakan |
+| `AUCTION_NOT_LIVE` | Lelang sedang tidak berlangsung (tanpa `errors`) |
+
+```json
+{ "message": "Nomor NPL tidak ditemukan", "code": "NPL_NOT_FOUND", "errors": { "npl_number": ["Nomor NPL tidak ditemukan"] } }
+```
+
+Perilaku dialog:
+- Hanya angka, maks. 8 digit; tombol **Masuk Lelang** aktif setelah 8 digit.
+- Loading di tombol selama verifikasi; mengubah input menghapus pesan error.
+- NPL yang lolos verifikasi diingat per lelang selama aplikasi berjalan dan
+  diisi otomatis saat dialog dibuka lagi (tetap diverifikasi ulang).
+- Server sebaiknya mencatat NPL terverifikasi per user + lelang agar socket
+  live auction bisa menolak penawaran tanpa NPL (`bid_rejected` `not_eligible`).
+
 ## Data mock
+
+- NPL (8 digit): `12345678` valid untuk lelang yang sedang berlangsung
+  (deposit mobil Rp5.000.000, motor Rp1.000.000); `87654321` →
+  `NPL_NOT_FOR_AUCTION`; `11112222` → `NPL_USED`; lainnya → `NPL_NOT_FOUND`.
 
 - 25 lelang aktif (13 mobil, 12 motor): 12 lelang awal + 14 tambahan
   (`AUC-MM4-007…013`, `AUC-MM2-007…013`, jadwal 19–31 Des 2026).

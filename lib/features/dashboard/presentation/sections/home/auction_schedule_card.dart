@@ -9,6 +9,7 @@ import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_item.dart';
 import 'package:emas/features/auction/domain/usecases/get_auction_schedule_usecase.dart';
+import 'package:emas/features/auction/presentation/widgets/npl_dialog.dart';
 import 'package:emas/features/dashboard/presentation/bloc/auction_schedule/auction_schedule_cubit.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/display/app_display.dart';
@@ -241,7 +242,8 @@ class AuctionScheduleCard extends StatelessWidget {
             child: Material(
               color: isLive ? AppColors.primary500 : AppColors.neutral200,
               child: InkWell(
-                onTap: isLive ? () => unawaited(context.push(AppRoutes.liveAuctionPath(auction.id))) : null,
+                // Minta NPL dulu, lalu masuk live auction.
+                onTap: isLive ? () => unawaited(joinLiveAuction(context, auction.id)) : null,
                 child: Center(
                   child: AppText(
                     isLive ? 'Ikut Lelang' : 'Belum Dimulai',

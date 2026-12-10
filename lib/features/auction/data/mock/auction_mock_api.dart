@@ -693,6 +693,7 @@ class AuctionMockApi {
     return [
         MockRoute.get(AuctionEndpoints.auctions, _list),
         MockRoute.get(AuctionEndpoints.auctionDetail, _detail),
+        MockRoute.post(AuctionEndpoints.nplVerify, _verifyNpl),
       ];
   }
 
@@ -810,6 +811,45 @@ class AuctionMockApi {
       },
       delay: _delay,
     );
+  }
+
+  /// NPL mock (8 digit):
+  /// - `12345678` → valid untuk lelang mana pun yang sedang berlangsung
+  /// - `87654321` → terdaftar untuk lelang lain → `NPL_NOT_FOR_AUCTION`
+  /// - `11112222` → sudah dipakai menang di lelang lain → `NPL_USED`
+  /// - lainnya → `NPL_NOT_FOUND`
+  static const validNpl = '12345678';
+  static const otherAuctionNpl = '87654321';
+  static const usedNpl = '11112222';
+
+  MockResponse _verifyNpl(MockRequest req) {
+    final auctionId = req.pathParams['auction_id'] ?? '';
+    final npl = req.body['npl_number']?.toString().trim() ?? '';
+    MockResponse invalid(String code, String message) => MockResponse.error(
+          422,
+          message,
+          code: code,
+          errors: {
+            'npl_number': [message],
+          },
+          delay: _delay,
+        );
+
+    final item = _auctions.where((a) => a['auction_id'] == auctionId).firstOrNull;
+    if (item == null) return MockResponse.error(404, 'Lelang tidak ditemukan', delay: _delay);
+    final now = DateTime.now();
+    final (start, end) = _scheduleOf(item, now);
+    if (_statusAt(start, end, now) != 'live') {
+      return MockResponse.error(422, 'Lelang sedang tidak berlangsung', code: 'AUCTION_NOT_LIVE', delay: _delay);
+    }
+
+    if (!RegExp(r'^\d{8}$').hasMatch(npl)) return invalid('NPL_INVALID_FORMAT', 'Nomor NPL harus 8 digit angka');
+    if (npl == otherAuctionNpl) return invalid('NPL_NOT_FOR_AUCTION', 'Nomor NPL tidak berlaku untuk lelang ini');
+    if (npl == usedNpl) return invalid('NPL_USED', 'Nomor NPL sudah digunakan');
+    if (npl != validNpl) return invalid('NPL_NOT_FOUND', 'Nomor NPL tidak ditemukan');
+
+    final deposit = item['product_id'] == productCar ? 5000000 : 1000000;
+    return MockResponse.ok({'auction_id': auctionId, 'npl_number': npl, 'deposit': deposit}, delay: _delay);
   }
 
   MockResponse _detail(MockRequest req) {

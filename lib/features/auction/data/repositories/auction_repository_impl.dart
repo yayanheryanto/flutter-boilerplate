@@ -9,6 +9,7 @@ import 'package:emas/features/auction/data/datasources/auction_remote_datasource
 import 'package:emas/features/auction/domain/entities/auction_detail.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
 import 'package:emas/features/auction/domain/entities/auction_list_query.dart';
+import 'package:emas/features/auction/domain/entities/npl_verification.dart';
 import 'package:emas/features/auction/domain/repositories/auction_repository.dart';
 import 'package:emas/core/utils/app_logger.dart';
 
@@ -38,6 +39,20 @@ class AuctionRepositoryImpl implements AuctionRepository {
   @override
   Future<Either<AppFailure, AuctionDetail>> getAuctionDetail(String auctionId) =>
       _guard(() async => (await _remote.getAuctionDetail(auctionId)).toEntity());
+
+  /// NPL terverifikasi per lelang (memori; hilang saat app ditutup).
+  final _verifiedNpl = <String, String>{};
+
+  @override
+  Future<Either<AppFailure, NplVerification>> verifyNpl({required String auctionId, required String nplNumber}) =>
+      _guard(() async {
+        final result = (await _remote.verifyNpl(auctionId, {'npl_number': nplNumber})).toEntity();
+        _verifiedNpl[auctionId] = result.nplNumber;
+        return result;
+      });
+
+  @override
+  String? verifiedNpl(String auctionId) => _verifiedNpl[auctionId];
 
   Future<Either<AppFailure, T>> _guard<T>(Future<T> Function() action) async {
     try {

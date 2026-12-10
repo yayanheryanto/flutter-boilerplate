@@ -4,6 +4,7 @@ import 'package:retrofit/retrofit.dart';
 import 'package:emas/features/auction/data/datasources/auction_endpoints.dart';
 import 'package:emas/features/auction/data/models/auction_detail_model.dart';
 import 'package:emas/features/auction/data/models/auction_list_item_model.dart';
+import 'package:emas/features/auction/data/models/npl_verification_model.dart';
 
 part 'auction_remote_datasource.g.dart';
 
@@ -28,4 +29,11 @@ abstract class AuctionRemoteDataSource {
 
   @GET(AuctionEndpoints.auctionDetail)
   Future<AuctionDetailModel> getAuctionDetail(@Path('auction_id') String auctionId);
+
+  /// Body: `{ "npl_number": "12345678" }`.
+  @POST(AuctionEndpoints.nplVerify)
+  Future<NplVerificationModel> verifyNpl(
+    @Path('auction_id') String auctionId,
+    @Body() Map<String, dynamic> body,
+  );
 }

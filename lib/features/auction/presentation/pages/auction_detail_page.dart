@@ -2,16 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:emas/core/constants/app_radius.dart';
-import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
 import 'package:emas/features/auction/domain/entities/auction_detail.dart';
 import 'package:emas/features/auction/presentation/bloc/auction_detail/auction_detail_cubit.dart';
+import 'package:emas/features/auction/presentation/widgets/npl_dialog.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
@@ -153,7 +152,8 @@ class _DetailContent extends StatelessWidget {
         ),
         _BottomBar(
           status: detail.status,
-          onJoin: () => unawaited(context.push(AppRoutes.liveAuctionPath(detail.id))),
+          // Minta NPL dulu, lalu masuk live auction.
+          onJoin: () => unawaited(joinLiveAuction(context, detail.id)),
         ),
       ],
     );

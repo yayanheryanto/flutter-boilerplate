@@ -5,4 +5,7 @@ abstract final class AuctionEndpoints {
 
   /// Detail lelang.
   static const String auctionDetail = '/auctions/{auction_id}';
+
+  /// Verifikasi Nomor Peserta Lelang sebelum masuk live auction.
+  static const String nplVerify = '/auctions/{auction_id}/npl/verify';
 }

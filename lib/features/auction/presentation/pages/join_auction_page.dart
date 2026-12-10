@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/auction/presentation/bloc/join_auction/join_auction_cubit.dart';
+import 'package:emas/features/auction/presentation/widgets/npl_dialog.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/features/auction/domain/entities/auction_item.dart';
@@ -416,7 +417,8 @@ class _AuctionListCard extends StatelessWidget {
           Material(
             color: isLive ? AppColors.primary500 : AppColors.neutral200,
             child: InkWell(
-              onTap: isLive ? () async => context.push(AppRoutes.liveAuctionPath(auction.id)) : null,
+              // Minta NPL dulu, lalu masuk live auction.
+              onTap: isLive ? () => unawaited(joinLiveAuction(context, auction.id)) : null,
               child: SizedBox(
                 width: double.infinity,
                 height: 34,
