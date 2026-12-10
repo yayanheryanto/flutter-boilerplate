@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +12,9 @@ import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/images.dart';
 import 'package:emas/core/utils/currency_formatter.dart';
+import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/npl/domain/entities/npl_order.dart';
+import 'package:emas/features/npl/presentation/bloc/npl_order/npl_order_cubit.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
@@ -17,12 +22,58 @@ import 'package:emas/shared/widgets/design_system.dart';
 
 final _productIcons = {'MM4': Images.carIcon, 'MM2': Images.motorcycleIcon};
 
-/// Pembelian NPL Berhasil: ringkasan pembayaran + nomor NPL yang terbit.
-/// Tombol back / "Kembali ke Beranda" → dashboard (alur beli tidak bisa diulang).
+/// Pembelian NPL Berhasil: ringkasan pembayaran + nomor NPL yang terbit,
+/// dimuat dari `GET /npl/orders/{order_id}` (dibuka dari Cara Pembayaran
+/// setelah tagihan dibayar). Tombol back / "Kembali ke Beranda" → dashboard.
 class BuyNplSuccessPage extends StatelessWidget {
+  final String orderId;
+
+  const BuyNplSuccessPage({super.key, required this.orderId});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<NplOrderCubit>(
+      create: (_) {
+        final cubit = getIt<NplOrderCubit>();
+        unawaited(cubit.load(orderId));
+        return cubit;
+      },
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) context.go(AppRoutes.dashboard);
+        },
+        child: AppScaffoldWrapper(
+          backgroundColor: AppColors.white,
+          appBar: const AppPageBar(title: 'Beli NPL', showBackButton: false, elevation: AppElevations.xs),
+          body: BlocBuilder<NplOrderCubit, NplOrderState>(
+            builder: (context, state) => switch (state.status) {
+              NplOrderStatus.loading => const Center(child: CircularProgressIndicator()),
+              NplOrderStatus.failure => Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppText(state.errorMessage ?? 'Gagal memuat pesanan', color: AppColors.textSecondary),
+                      TextButton(
+                        onPressed: () => unawaited(context.read<NplOrderCubit>().load(orderId)),
+                        child: const AppText('Coba lagi', color: AppColors.info500),
+                      ),
+                    ],
+                  ),
+                ),
+              NplOrderStatus.loaded => _SuccessBody(order: state.order!),
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SuccessBody extends StatelessWidget {
   final NplOrder order;
 
-  const BuyNplSuccessPage({super.key, required this.order});
+  const _SuccessBody({required this.order});
 
   static final _paidAt = DateFormat('d MMMM yyyy, HH.mm', 'id_ID');
   static final _schedule = DateFormat('d MMM yyyy · HH.mm', 'id_ID');
@@ -30,15 +81,7 @@ class BuyNplSuccessPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paidAt = order.paidAt;
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.go(AppRoutes.dashboard);
-      },
-      child: AppScaffoldWrapper(
-        backgroundColor: AppColors.white,
-        appBar: const AppPageBar(title: 'Beli NPL', showBackButton: false, elevation: AppElevations.xs),
-        body: Column(
+    return Column(
           children: [
             Expanded(
               child: ListView(
@@ -124,9 +167,7 @@ class BuyNplSuccessPage extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
+        );
   }
 }
 

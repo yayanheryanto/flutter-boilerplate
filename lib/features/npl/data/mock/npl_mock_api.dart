@@ -9,10 +9,20 @@ import 'package:emas/features/npl/data/datasources/npl_endpoints.dart';
 ///   Rp1.000.000 (4 cabang); tiap cabang 2 jadwal (5 & 12 hari lagi); maks.
 ///   10 NPL per jadwal; lainnya → 404
 /// - `GET /payment-methods`: 6 virtual account (logo lokal)
-/// - `POST /npl/orders`: langsung `paid` (simulasi pembayaran berhasil) dan
-///   menerbitkan nomor NPL 8 digit per NPL. Nomor ini diterima juga oleh
-///   verifikasi NPL di live auction (lewat [isIssued], disambungkan di `mock_module`)
+/// - `POST /npl/orders`: pesanan `pending` + tagihan VA (dibuat lewat
+///   [createPayment], yaitu mock pembayaran — disambungkan di `mock_module`)
+/// - `GET /npl/orders/{order_id}`: `paid` begitu tagihannya terbayar
+///   ([paidAtOf]); saat itu nomor NPL 8 digit diterbitkan per NPL. Nomor ini
+///   diterima juga oleh verifikasi NPL di live auction (lewat [isIssued])
 class NplMockApi {
+  /// Membuat tagihan VA, mengembalikan `payment_id`.
+  final String Function({required int amount, required String methodId, required String methodName})? createPayment;
+
+  /// Waktu bayar tagihan (null = belum dibayar).
+  final DateTime? Function(String paymentId)? paidAtOf;
+
+  NplMockApi({this.createPayment, this.paidAtOf});
+
   static const _delay = Duration(milliseconds: 500);
   static const _payDelay = Duration(milliseconds: 1500);
 
@@ -51,6 +61,7 @@ class NplMockApi {
 
   /// Nomor NPL yang sudah diterbitkan selama app berjalan.
   static final _issued = <String>{};
+  static final _orders = <String, _MockOrder>{};
   static final _rng = Random();
   static int _orderCounter = 0;
 
@@ -61,6 +72,7 @@ class NplMockApi {
         MockRoute.get(NplEndpoints.product, _product),
         MockRoute.get(NplEndpoints.paymentMethods, _methods),
         MockRoute.post(NplEndpoints.orders, _createOrder),
+        MockRoute.get(NplEndpoints.orderDetail, _orderDetail),
       ];
 
   /// Jadwal cabang: 5 hari lagi 10.00 & 12 hari lagi 13.00 (id stabil per tanggal).
@@ -121,7 +133,7 @@ class NplMockApi {
     }
 
     var total = 0;
-    final npls = <Map<String, dynamic>>[];
+    final lines = <_MockOrderLine>[];
     for (final raw in items) {
       final item = raw is Map ? raw : const {};
       final productId = item['product_id']?.toString() ?? '';
@@ -135,32 +147,79 @@ class NplMockApi {
         return MockResponse.error(422, 'Data pembelian NPL tidak valid', code: 'INVALID_ITEM', delay: _delay);
       }
       total += product.price * quantity;
-      for (var i = 0; i < quantity; i++) {
-        String number;
-        do {
-          number = '${10000000 + _rng.nextInt(89999999)}';
-        } while (_issued.contains(number));
-        _issued.add(number);
-        npls.add({
-          'npl_number': number,
-          'product_id': productId,
-          'branch_name': branch.$2,
-          'schedule_start_at': schedule.startAt.toIso8601String(),
-        });
-      }
+      lines.add((productId: productId, branchName: branch.$2, startAt: schedule.startAt, quantity: quantity));
     }
 
     final now = DateTime.now();
-    return MockResponse.ok(
-      {
-        'order_id': 'ORD-NPL-${now.millisecondsSinceEpoch}-${++_orderCounter}',
-        'status': 'paid',
-        'total_amount': total,
-        'payment_method': {'id': method.$1, 'name': method.$2},
-        'paid_at': now.toIso8601String(),
-        'npls': npls,
-      },
-      delay: _payDelay,
+    final orderId = 'ORD-NPL-${now.millisecondsSinceEpoch}-${++_orderCounter}';
+    final paymentId = createPayment?.call(amount: total, methodId: method.$1, methodName: method.$2) ?? '';
+    final order = _MockOrder(
+      orderId: orderId,
+      paymentId: paymentId,
+      methodId: method.$1,
+      methodName: method.$2,
+      total: total,
+      lines: lines,
     );
+    _orders[orderId] = order;
+    return MockResponse.ok(_orderJson(order), delay: _payDelay);
   }
+
+  MockResponse _orderDetail(MockRequest req) {
+    final order = _orders[req.pathParams['order_id'] ?? ''];
+    if (order == null) return MockResponse.error(404, 'Pesanan tidak ditemukan', delay: _delay);
+    final paidAt = paidAtOf?.call(order.paymentId);
+    if (paidAt != null && order.npls.isEmpty) {
+      // Tagihan terbayar → terbitkan nomor NPL (sekali).
+      order.paidAt = paidAt;
+      for (final line in order.lines) {
+        for (var i = 0; i < line.quantity; i++) {
+          String number;
+          do {
+            number = '${10000000 + _rng.nextInt(89999999)}';
+          } while (_issued.contains(number));
+          _issued.add(number);
+          order.npls.add({
+            'npl_number': number,
+            'product_id': line.productId,
+            'branch_name': line.branchName,
+            'schedule_start_at': line.startAt.toIso8601String(),
+          });
+        }
+      }
+    }
+    return MockResponse.ok(_orderJson(order), delay: _delay);
+  }
+
+  Map<String, dynamic> _orderJson(_MockOrder o) => {
+        'order_id': o.orderId,
+        'payment_id': o.paymentId,
+        'status': o.paidAt != null ? 'paid' : 'pending',
+        'total_amount': o.total,
+        'payment_method': {'id': o.methodId, 'name': o.methodName},
+        'paid_at': o.paidAt?.toIso8601String(),
+        'npls': o.npls,
+      };
+}
+
+typedef _MockOrderLine = ({String productId, String branchName, DateTime startAt, int quantity});
+
+class _MockOrder {
+  final String orderId;
+  final String paymentId;
+  final String methodId;
+  final String methodName;
+  final int total;
+  final List<_MockOrderLine> lines;
+  DateTime? paidAt;
+  final npls = <Map<String, dynamic>>[];
+
+  _MockOrder({
+    required this.orderId,
+    required this.paymentId,
+    required this.methodId,
+    required this.methodName,
+    required this.total,
+    required this.lines,
+  });
 }

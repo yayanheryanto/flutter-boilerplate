@@ -24,8 +24,9 @@ import 'package:emas/shared/widgets/skeleton/skeleton_atoms.dart';
 import 'package:emas/shared/widgets/skeleton/skeleton_molecules.dart';
 
 /// Pembayaran NPL: Total Tagihan, pilih metode pembayaran (popup dari
-/// `GET /payment-methods`), setujui S&K, lalu Bayar (`POST /npl/orders`) →
-/// halaman Pembelian NPL Berhasil.
+/// `GET /payment-methods`), setujui S&K, lalu Bayar (`POST /npl/orders`,
+/// pesanan `pending` + tagihan VA) → halaman Cara Pembayaran. Setelah tagihan
+/// dibayar, halaman itu lanjut ke Pembelian NPL Berhasil.
 class BuyNplConfirmationPage extends StatelessWidget {
   final List<NplCartItem> items;
 
@@ -109,8 +110,14 @@ class BuyNplConfirmationPage extends StatelessWidget {
         listener: (context, state) {
           final order = state.order;
           if (order != null) {
-            // Selesai: ganti seluruh alur beli dengan halaman berhasil.
-            context.go(AppRoutes.buyNplSuccess, extra: order);
+            // Ganti alur beli dengan Cara Pembayaran (back tidak membuat pesanan ganda).
+            final next = Uri(path: AppRoutes.buyNplSuccess, queryParameters: {'order_id': order.orderId});
+            context.go(
+              Uri(
+                path: AppRoutes.paymentGuide,
+                queryParameters: {'payment_id': order.paymentId, 'next': next.toString()},
+              ).toString(),
+            );
           } else if (state.errorMessage != null) {
             AppToast.show(state.errorMessage!, type: AppToastType.error);
           }

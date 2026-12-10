@@ -9,7 +9,7 @@ class BuyNplConfirmationState extends Equatable {
   final bool agreeToTerms;
   final bool isPaying;
 
-  /// Pesanan berhasil dibayar → ke halaman berhasil.
+  /// Pesanan dibuat (`pending`) → ke halaman Cara Pembayaran.
   final NplOrder? order;
 
   /// Pesan gagal bayar (sekali tampil; [errorId] naik tiap gagal).

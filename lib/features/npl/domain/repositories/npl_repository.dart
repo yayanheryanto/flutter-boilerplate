@@ -13,9 +13,13 @@ abstract class NplRepository {
   /// `GET /payment-methods`.
   Future<Either<AppFailure, List<PaymentMethod>>> getPaymentMethods();
 
-  /// `POST /npl/orders` — buat pesanan dari keranjang & bayar dengan [paymentMethodId].
+  /// `POST /npl/orders` — buat pesanan dari keranjang; hasilnya `pending`
+  /// dengan tagihan VA ([NplOrder.paymentId]).
   Future<Either<AppFailure, NplOrder>> createOrder({
     required List<NplCartItem> items,
     required String paymentMethodId,
   });
+
+  /// `GET /npl/orders/{order_id}` — status pesanan & nomor NPL (setelah `paid`).
+  Future<Either<AppFailure, NplOrder>> getOrder(String orderId);
 }

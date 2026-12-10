@@ -1,7 +1,7 @@
 import 'package:emas/features/npl/domain/entities/npl_order.dart';
 import 'package:emas/features/payment/domain/entities/payment_method.dart';
 
-/// `response` dari `POST /npl/orders`.
+/// `response` dari `POST /npl/orders` & `GET /npl/orders/{order_id}`.
 class NplOrderModel {
   final Map<String, dynamic> json;
 
@@ -13,6 +13,7 @@ class NplOrderModel {
     final method = json['payment_method'] is Map ? json['payment_method'] as Map : const {};
     return NplOrder(
       orderId: json['order_id']?.toString() ?? '',
+      paymentId: json['payment_id']?.toString() ?? '',
       status: json['status']?.toString() ?? 'pending',
       totalAmount: (json['total_amount'] as num?)?.toInt() ?? 0,
       paymentMethodName: method['name']?.toString() ?? '',

@@ -20,4 +20,7 @@ abstract class NplRemoteDataSource {
   /// Body: `{ "items": [{product_id, branch_code, schedule_id, quantity}], "payment_method_id" }`.
   @POST(NplEndpoints.orders)
   Future<NplOrderModel> createOrder(@Body() Map<String, dynamic> body);
+
+  @GET(NplEndpoints.orderDetail)
+  Future<NplOrderModel> getOrder(@Path('order_id') String orderId);
 }

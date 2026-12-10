@@ -1,6 +1,15 @@
+import 'dart:async';
+
+import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_radius.dart';
+import 'package:emas/core/di/injection.dart';
+import 'package:emas/features/payment/domain/entities/payment.dart';
+import 'package:emas/features/payment/presentation/bloc/payment_guide/payment_guide_cubit.dart';
 import 'package:emas/features/payment/presentation/models/payment_guide_channel.dart';
+import 'package:emas/shared/widgets/skeleton/skeleton_atoms.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
 import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
@@ -12,19 +21,29 @@ import 'package:intl/intl.dart';
 
 String _formatCurrency(int value) => NumberFormat.currency(locale: 'id_ID', symbol: 'Rp', decimalDigits: 0).format(value);
 
-/// "Cara Pembayaran" page — shown after the user taps "Bayar", explaining
-/// the virtual account number to pay and step-by-step instructions per
-/// payment channel (Allo Wallet, Internet Banking, teller).
+/// "Cara Pembayaran": nomor virtual account yang harus dibayar + langkah
+/// pembayaran per kanal.
 ///
-/// Guide content is still dummy ([paymentGuideChannels]) — replace with API
-/// results once the endpoint is available.
+/// - Dengan [paymentId]: data dari `GET /payments/{payment_id}`, batas waktu
+///   bayar, status dipantau otomatis (tiap 5 detik) dan lewat tombol
+///   "Cek Status Pembayaran". Begitu `paid` → [next] (mis. halaman berhasil
+///   beli NPL). Back → Beranda (tagihan tetap bisa dibayar).
+/// - Tanpa [paymentId]: tampilan statis dari parameter (konten panduan dummy
+///   [paymentGuideChannels]) — dipakai alur lama.
 class PaymentGuidePage extends StatelessWidget {
+  final String? paymentId;
+
+  /// Route tujuan setelah tagihan dibayar.
+  final String? next;
+
   final String bankName;
   final String accountNumber;
   final int totalPayment;
 
   const PaymentGuidePage({
     super.key,
+    this.paymentId,
+    this.next,
     this.bankName = 'Allo Bank',
     this.accountNumber = '83573687539',
     this.totalPayment = 23971000,
@@ -32,29 +51,230 @@ class PaymentGuidePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffoldWrapper(
-      backgroundColor: AppColors.neutral50,
-      appBar: const AppPageBar(title: 'Cara Pembayaran'),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacings.md),
-        children: [
-          _BankAccountCard(
-            bankName: bankName,
-            accountNumber: accountNumber,
-            totalPayment: totalPayment,
-          ),
-          const SizedBox(height: AppSpacings.md),
-          for (var i = 0; i < paymentGuideChannels.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacings.sm),
-              child: _AccordionSection(
-                title: paymentGuideChannels[i].title,
-                steps: paymentGuideChannels[i].steps,
-                initiallyExpanded: i == 0,
-              ),
+    final id = paymentId;
+    if (id == null || id.isEmpty) {
+      return AppScaffoldWrapper(
+        backgroundColor: AppColors.neutral50,
+        appBar: const AppPageBar(title: 'Cara Pembayaran'),
+        body: _GuideList(
+          bankName: bankName,
+          accountNumber: accountNumber,
+          totalPayment: totalPayment,
+          channels: paymentGuideChannels,
+        ),
+      );
+    }
+
+    return BlocProvider<PaymentGuideCubit>(
+      create: (_) {
+        final cubit = getIt<PaymentGuideCubit>();
+        unawaited(cubit.load(id));
+        return cubit;
+      },
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) context.go(AppRoutes.dashboard);
+        },
+        child: BlocConsumer<PaymentGuideCubit, PaymentGuideState>(
+          listenWhen: (prev, curr) =>
+              prev.payment?.status != curr.payment?.status || prev.noticeId != curr.noticeId,
+          listener: (context, state) {
+            if (state.payment?.isPaid ?? false) {
+              AppToast.show('Pembayaran berhasil', type: AppToastType.success);
+              context.go(next ?? AppRoutes.dashboard);
+            } else if (state.noticeMessage != null) {
+              AppToast.show(state.noticeMessage!, type: AppToastType.info);
+            }
+          },
+          builder: (context, state) {
+            final payment = state.payment;
+            return AppScaffoldWrapper(
+              backgroundColor: AppColors.neutral50,
+              appBar: AppPageBar(title: 'Cara Pembayaran', onBack: () => context.go(AppRoutes.dashboard)),
+              body: switch (state.status) {
+                PaymentGuideStatus.loading => const _GuideSkeleton(),
+                PaymentGuideStatus.failure => Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppText(state.errorMessage ?? 'Gagal memuat tagihan', color: AppColors.textSecondary),
+                        TextButton(
+                          onPressed: () => unawaited(context.read<PaymentGuideCubit>().load(id)),
+                          child: const AppText('Coba lagi', color: AppColors.info500),
+                        ),
+                      ],
+                    ),
+                  ),
+                PaymentGuideStatus.loaded => Column(
+                    children: [
+                      Expanded(
+                        child: _GuideList(
+                          bankName: payment!.methodName,
+                          accountNumber: payment.vaNumber,
+                          totalPayment: payment.amount,
+                          channels: vaGuideChannels(payment.bankName),
+                          header: _DeadlineBanner(payment: payment),
+                        ),
+                      ),
+                      _BottomBar(
+                        expired: payment.isExpired,
+                        isChecking: state.isChecking,
+                        onCheck: () => unawaited(context.read<PaymentGuideCubit>().checkStatus()),
+                        onHome: () => context.go(AppRoutes.dashboard),
+                      ),
+                    ],
+                  ),
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _GuideList extends StatelessWidget {
+  final String bankName;
+  final String accountNumber;
+  final int totalPayment;
+  final List<PaymentGuideChannel> channels;
+  final Widget? header;
+
+  const _GuideList({
+    required this.bankName,
+    required this.accountNumber,
+    required this.totalPayment,
+    required this.channels,
+    this.header,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacings.md),
+      children: [
+        if (header != null) ...[header!, const SizedBox(height: AppSpacings.md)],
+        _BankAccountCard(
+          bankName: bankName,
+          accountNumber: accountNumber,
+          totalPayment: totalPayment,
+        ),
+        const SizedBox(height: AppSpacings.md),
+        for (var i = 0; i < channels.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacings.sm),
+            child: _AccordionSection(
+              title: channels[i].title,
+              steps: channels[i].steps,
+              initiallyExpanded: i == 0,
             ),
+          ),
+      ],
+    );
+  }
+}
+
+// ─── Deadline banner & bottom bar (mode tagihan) ─────────────────────────────
+
+class _DeadlineBanner extends StatelessWidget {
+  final Payment payment;
+
+  const _DeadlineBanner({required this.payment});
+
+  static final _format = DateFormat('d MMMM yyyy, HH.mm', 'id_ID');
+
+  @override
+  Widget build(BuildContext context) {
+    final expired = payment.isExpired;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacings.md),
+      decoration: BoxDecoration(
+        color: expired ? AppColors.error50 : AppColors.warning50,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            expired ? Icons.error_outline_rounded : Icons.schedule_rounded,
+            size: 20,
+            color: expired ? AppColors.error500 : AppColors.warning500,
+          ),
+          const SizedBox(width: AppSpacings.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppText(
+                  expired ? 'Tagihan kedaluwarsa' : 'Selesaikan pembayaran sebelum',
+                  variant: AppTextVariant.labelSmall,
+                  color: AppColors.textSecondary,
+                ),
+                AppText('${_format.format(payment.expiredAt)} WIB', fontWeight: FontWeight.w700),
+              ],
+            ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _BottomBar extends StatelessWidget {
+  final bool expired;
+  final bool isChecking;
+  final VoidCallback onCheck;
+  final VoidCallback onHome;
+
+  const _BottomBar({
+    required this.expired,
+    required this.isChecking,
+    required this.onCheck,
+    required this.onHome,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.white,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.sm, AppSpacings.md, AppSpacings.md),
+          child: expired
+              ? AppButton(label: 'Kembali ke Beranda', borderRadius: AppRadius.full, onPressed: onHome)
+              : AppButton(
+                  label: 'Cek Status Pembayaran',
+                  borderRadius: AppRadius.full,
+                  isLoading: isChecking,
+                  onPressed: onCheck,
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GuideSkeleton extends StatelessWidget {
+  const _GuideSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacings.md),
+      physics: const NeverScrollableScrollPhysics(),
+      children: const [
+        SkeletonBox(width: double.infinity, height: 64, borderRadius: AppRadius.lg),
+        SizedBox(height: AppSpacings.md),
+        SkeletonBox(width: double.infinity, height: 150, borderRadius: AppRadius.lg),
+        SizedBox(height: AppSpacings.md),
+        SkeletonBox(width: double.infinity, height: 56, borderRadius: AppRadius.lg),
+        SizedBox(height: AppSpacings.sm),
+        SkeletonBox(width: double.infinity, height: 56, borderRadius: AppRadius.lg),
+        SizedBox(height: AppSpacings.sm),
+        SkeletonBox(width: double.infinity, height: 56, borderRadius: AppRadius.lg),
+      ],
     );
   }
 }

@@ -47,3 +47,39 @@ const paymentGuideChannels = [
     ],
   ),
 ];
+
+/// Panduan bayar virtual account generik per bank (dummy — ganti dengan
+/// konten dari API bila tersedia).
+List<PaymentGuideChannel> vaGuideChannels(String bankName) => [
+      PaymentGuideChannel(
+        title: 'ATM $bankName',
+        steps: [
+          'Masukkan kartu ATM dan PIN **$bankName** Anda',
+          'Pilih menu **Transaksi Lainnya** lalu **Transfer**',
+          'Pilih **Virtual Account**',
+          'Masukkan nomor virtual account di atas',
+          'Periksa nama & nominal tagihan, lalu konfirmasi',
+          'Simpan struk sebagai bukti pembayaran',
+        ],
+      ),
+      PaymentGuideChannel(
+        title: 'Mobile Banking $bankName',
+        steps: [
+          'Login ke aplikasi **Mobile Banking $bankName**',
+          'Pilih menu **Transfer** lalu **Virtual Account**',
+          'Masukkan nomor virtual account di atas',
+          'Periksa nama & nominal tagihan',
+          'Masukkan PIN untuk menyelesaikan pembayaran',
+        ],
+      ),
+      PaymentGuideChannel(
+        title: 'Internet Banking $bankName',
+        steps: [
+          'Login ke **Internet Banking $bankName**',
+          'Pilih menu **Pembayaran** lalu **Virtual Account**',
+          'Masukkan nomor virtual account di atas',
+          'Periksa nominal tagihan, lalu konfirmasi dengan token/OTP',
+          'Simpan bukti pembayaran',
+        ],
+      ),
+    ];

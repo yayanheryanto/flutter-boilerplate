@@ -18,19 +18,25 @@ class PurchasedNpl extends Equatable {
   List<Object?> get props => [nplNumber, productId, branchName, scheduleStartAt];
 }
 
-/// Hasil `POST /npl/orders`.
+/// Pesanan NPL (`POST /npl/orders`, `GET /npl/orders/{order_id}`).
 class NplOrder extends Equatable {
   final String orderId;
 
-  /// `paid` / `pending`.
+  /// Tagihan VA-nya (`GET /payments/{payment_id}`).
+  final String paymentId;
+
+  /// `pending` / `paid` / `expired`.
   final String status;
   final int totalAmount;
   final String paymentMethodName;
   final DateTime? paidAt;
+
+  /// Nomor NPL — baru terisi setelah `paid`.
   final List<PurchasedNpl> npls;
 
   const NplOrder({
     required this.orderId,
+    required this.paymentId,
     required this.status,
     required this.totalAmount,
     required this.paymentMethodName,
@@ -41,5 +47,5 @@ class NplOrder extends Equatable {
   bool get isPaid => status == 'paid';
 
   @override
-  List<Object?> get props => [orderId, status, totalAmount, paymentMethodName, paidAt, npls];
+  List<Object?> get props => [orderId, paymentId, status, totalAmount, paymentMethodName, paidAt, npls];
 }

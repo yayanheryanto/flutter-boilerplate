@@ -2,7 +2,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/features/npl/domain/entities/npl_cart_item.dart';
-import 'package:emas/features/npl/domain/entities/npl_order.dart';
 import 'package:emas/features/npl/presentation/pages/buy_npl_confirmation_page.dart';
 import 'package:emas/features/npl/presentation/pages/buy_npl_detail_page.dart';
 import 'package:emas/features/npl/presentation/pages/buy_npl_page.dart';
@@ -30,7 +29,7 @@ final List<RouteBase> nplRoutes = [
   GoRoute(
     path: AppRoutes.buyNplSuccess,
     name: 'buy-npl-success',
-    // extra = NplOrder hasil pembayaran.
-    builder: (context, state) => BuyNplSuccessPage(order: state.extra! as NplOrder),
+    // ?order_id=… (dibuka dari Cara Pembayaran setelah tagihan dibayar).
+    builder: (context, state) => BuyNplSuccessPage(orderId: state.uri.queryParameters['order_id'] ?? ''),
   ),
 ];

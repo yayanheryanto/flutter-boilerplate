@@ -18,7 +18,7 @@ class GetPaymentMethodsUseCase extends UseCaseNoParams<List<PaymentMethod>> {
   Future<Either<AppFailure, List<PaymentMethod>>> call() => _repository.getPaymentMethods();
 }
 
-/// Buat pesanan NPL dari keranjang dan bayar.
+/// Buat pesanan NPL dari keranjang (menghasilkan tagihan VA).
 @injectable
 class CreateNplOrderUseCase extends UseCase<NplOrder, ({List<NplCartItem> items, String paymentMethodId})> {
   final NplRepository _repository;
@@ -27,4 +27,14 @@ class CreateNplOrderUseCase extends UseCase<NplOrder, ({List<NplCartItem> items,
   @override
   Future<Either<AppFailure, NplOrder>> call(({List<NplCartItem> items, String paymentMethodId}) params) =>
       _repository.createOrder(items: params.items, paymentMethodId: params.paymentMethodId);
+}
+
+/// Detail pesanan NPL (halaman Pembelian NPL Berhasil).
+@injectable
+class GetNplOrderUseCase extends UseCase<NplOrder, String> {
+  final NplRepository _repository;
+  GetNplOrderUseCase(this._repository);
+
+  @override
+  Future<Either<AppFailure, NplOrder>> call(String orderId) => _repository.getOrder(orderId);
 }

@@ -150,6 +150,19 @@ import '../../features/npl/presentation/bloc/buy_npl_confirmation/buy_npl_confir
     as _i607;
 import '../../features/npl/presentation/bloc/npl_product/npl_product_cubit.dart'
     as _i683;
+import '../../features/npl/presentation/bloc/npl_order/npl_order_cubit.dart'
+    as _i9101;
+import '../../features/payment/data/datasources/payment_remote_datasource.dart'
+    as _i9102;
+import '../../features/payment/data/repositories/payment_repository_impl.dart'
+    as _i9103;
+import '../../features/payment/di/payment_module.dart' as _i9104;
+import '../../features/payment/domain/repositories/payment_repository.dart'
+    as _i9105;
+import '../../features/payment/domain/usecases/get_payment_usecase.dart'
+    as _i9106;
+import '../../features/payment/presentation/bloc/payment_guide/payment_guide_cubit.dart'
+    as _i9107;
 import '../../features/profile/data/datasources/profile_local_datasource.dart'
     as _i1046;
 import '../../features/profile/data/datasources/profile_remote_datasource.dart'
@@ -215,6 +228,7 @@ extension GetItInjectableX on _i174.GetIt {
     final inboxModule = _$InboxModule();
     final kycModule = _$KycModule();
     final nplModule = _$NplModule();
+    final paymentModule = _$PaymentModule();
     final profileModule = _$ProfileModule();
     final promoModule = _$PromoModule();
     gh.factory<_i814.BuyNplCubit>(() => _i814.BuyNplCubit());
@@ -300,6 +314,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i631.NplRemoteDataSource>(
       () => nplModule.nplRemoteDataSource(gh<_i667.DioClient>()),
     );
+    gh.lazySingleton<_i9102.PaymentRemoteDataSource>(
+      () => paymentModule.paymentRemoteDataSource(gh<_i667.DioClient>()),
+    );
     gh.lazySingleton<_i327.ProfileRemoteDataSource>(
       () => profileModule.profileRemoteDataSource(gh<_i667.DioClient>()),
     );
@@ -362,6 +379,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i186.NplRepository>(
       () => _i1022.NplRepositoryImpl(gh<_i631.NplRemoteDataSource>()),
+    );
+    gh.lazySingleton<_i9105.PaymentRepository>(
+      () => _i9103.PaymentRepositoryImpl(gh<_i9102.PaymentRemoteDataSource>()),
     );
     gh.factory<_i662.InboxDetailCubit>(
       () => _i662.InboxDetailCubit(
@@ -603,6 +623,18 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i683.NplProductCubit>(
       () => _i683.NplProductCubit(gh<_i993.GetNplProductUseCase>()),
     );
+    gh.factory<_i190.GetNplOrderUseCase>(
+      () => _i190.GetNplOrderUseCase(gh<_i186.NplRepository>()),
+    );
+    gh.factory<_i9101.NplOrderCubit>(
+      () => _i9101.NplOrderCubit(gh<_i190.GetNplOrderUseCase>()),
+    );
+    gh.factory<_i9106.GetPaymentUseCase>(
+      () => _i9106.GetPaymentUseCase(gh<_i9105.PaymentRepository>()),
+    );
+    gh.factory<_i9107.PaymentGuideCubit>(
+      () => _i9107.PaymentGuideCubit(gh<_i9106.GetPaymentUseCase>()),
+    );
     gh.factory<_i891.WatchLiveAuctionEventsUseCase>(
       () =>
           _i891.WatchLiveAuctionEventsUseCase(gh<_i57.LiveAuctionRepository>()),
@@ -656,6 +688,8 @@ class _$InboxModule extends _i876.InboxModule {}
 class _$KycModule extends _i671.KycModule {}
 
 class _$NplModule extends _i371.NplModule {}
+
+class _$PaymentModule extends _i9104.PaymentModule {}
 
 class _$ProfileModule extends _i1052.ProfileModule {}
 

@@ -10,7 +10,7 @@ import 'package:emas/features/payment/domain/entities/payment_method.dart';
 part 'buy_npl_confirmation_state.dart';
 
 /// Pembayaran NPL: metode pembayaran (`GET /payment-methods`), persetujuan
-/// syarat & ketentuan, lalu bayar (`POST /npl/orders`).
+/// syarat & ketentuan, lalu buat pesanan + tagihan VA (`POST /npl/orders`).
 @injectable
 class BuyNplConfirmationCubit extends Cubit<BuyNplConfirmationState> {
   final GetPaymentMethodsUseCase _getMethods;

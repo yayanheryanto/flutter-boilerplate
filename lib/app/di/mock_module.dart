@@ -10,6 +10,7 @@ import 'package:emas/features/kyc/data/mock/kyc_mock_api.dart';
 import 'package:emas/features/live_auction/data/mock/live_auction_mock_socket.dart';
 import 'package:emas/features/profile/data/mock/profile_mock_api.dart';
 import 'package:emas/features/npl/data/mock/npl_mock_api.dart';
+import 'package:emas/features/payment/data/mock/payment_mock_api.dart';
 import 'package:emas/features/promo/data/mock/promo_mock_api.dart';
 
 /// Mendaftarkan seluruh backend palsu per fitur ke `MockInterceptor`.
@@ -23,7 +24,9 @@ abstract class MockModule {
   @singleton
   MockRegistry get mockRegistry => MockRegistry([
         ...AuthMockApi().routes,
-        ...NplMockApi().routes,
+        // Pesanan NPL membuat tagihan VA di mock pembayaran.
+        ...NplMockApi(createPayment: PaymentMockApi.create, paidAtOf: PaymentMockApi.paidAtOf).routes,
+        ...PaymentMockApi().routes,
         ...PromoMockApi().routes,
         ...ArticleMockApi().routes,
         ...AuctionMockApi(isPurchasedNpl: NplMockApi.isIssued).routes,

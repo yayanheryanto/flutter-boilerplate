@@ -9,7 +9,6 @@ import 'package:emas/core/utils/navigator_key.dart';
 import 'package:emas/app/router/npl_extra.dart';
 import 'package:emas/app/router/user_profile_extra.dart';
 import 'package:emas/features/npl/domain/entities/npl_cart_item.dart';
-import 'package:emas/features/npl/domain/entities/npl_order.dart';
 import 'package:emas/features/auction/presentation/routes/auction_routes.dart';
 import 'package:emas/features/auth/domain/usecases/auth/get_cached_usecase.dart';
 import 'package:emas/features/auth/presentation/routes/auth_routes.dart';
@@ -125,7 +124,6 @@ class _AppExtraEncoder extends Converter<Object?, Object?> {
 
     if (input is UserProfile) return UserProfileExtra.encode(input);
     if (input is List<NplCartItem>) return NplExtra.encodeCart(input);
-    if (input is NplOrder) return NplExtra.encodeOrder(input);
 
     if (input is Map<String, dynamic>) return input;
     if (input is String || input is int || input is double || input is bool) {
@@ -152,7 +150,6 @@ class _AppExtraDecoder extends Converter<Object?, Object?> {
 
       if (type == UserProfileExtra.type) return UserProfileExtra.decode(input);
       if (type == NplExtra.cartType) return NplExtra.decodeCart(input);
-      if (type == NplExtra.orderType) return NplExtra.decodeOrder(input);
 
       return input;
     }

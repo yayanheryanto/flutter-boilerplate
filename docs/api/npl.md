@@ -11,7 +11,10 @@ Tab NPL ── "Beli NPL di sini" ──▶ /buy-npl  (kartu Mobil & Motor: stat
   "Lanjut Pembayaran {total}" ──▶ /buy-npl-detail        Konfirmasi Pembelian NPL (per baris keranjang)
   "Lanjut Pembayaran Rp …"    ──▶ /buy-npl-confirmation  Total Tagihan + Metode Pembayaran
        pilih metode ──GET /payment-methods──▶ popup Metode Pembayaran
-       centang S&K + "Bayar" ──POST /npl/orders──▶ /buy-npl-success (Pembelian NPL Berhasil)
+       centang S&K + "Bayar" ──POST /npl/orders (pending + tagihan VA)──▶
+  /payment-guide?payment_id=…&next=/buy-npl-success?order_id=…   Cara Pembayaran (payment.md)
+       GET /payments/{payment_id} tiap 5 dtk / "Cek Status Pembayaran" → paid ──▶
+  /buy-npl-success?order_id=… ──GET /npl/orders/{order_id}──▶ Pembelian NPL Berhasil + nomor NPL
 ```
 
 ## GET /npl/products/{product_id}
@@ -76,19 +79,18 @@ Body:
 }
 ```
 
-Response 200:
+Response 200 — pesanan `pending` + tagihan VA (detail VA di `GET /payments/{payment_id}`):
 ```json
 {
   "reff_no": "…",
   "response": {
     "order_id": "ORD-NPL-1765337000000-1",
-    "status": "paid",
+    "payment_id": "PAY-1765337000000-1",
+    "status": "pending",
     "total_amount": 8000000,
     "payment_method": { "id": "bca_va", "name": "BCA Virtual Account" },
-    "paid_at": "2026-12-10T10:05:00+07:00",
-    "npls": [
-      { "npl_number": "48213097", "product_id": "MM4", "branch_name": "Jakarta Selatan", "schedule_start_at": "2026-12-15T10:00:00+07:00" }
-    ]
+    "paid_at": null,
+    "npls": []
   }
 }
 ```
@@ -99,8 +101,25 @@ Response 200:
 | `INVALID_PAYMENT_METHOD` | Metode pembayaran tidak dikenal |
 | `INVALID_ITEM` | Produk / cabang / jadwal tidak valid atau jumlah di luar 1–`max_quantity` |
 
-> Pembayaran VA sungguhan biasanya `pending` dulu (nomor VA + batas bayar) lalu
-> `paid` lewat callback. Mock langsung `paid` untuk mensimulasikan pembayaran berhasil.
+## GET /npl/orders/{order_id}
+
+Bentuk sama dengan respons `POST /npl/orders`. Setelah tagihan dibayar
+(callback bank ke backend): `status: "paid"`, `paid_at` terisi, dan `npls` berisi
+nomor NPL yang terbit:
+
+```json
+"npls": [
+  { "npl_number": "48213097", "product_id": "MM4", "branch_name": "Jakarta Selatan", "schedule_start_at": "2026-12-15T10:00:00+07:00" }
+]
+```
+
+| `status` | Arti |
+|---|---|
+| `pending` | Menunggu pembayaran VA; `npls` kosong |
+| `paid` | Lunas; nomor NPL terbit |
+| `expired` | Tagihan lewat batas bayar; pesanan batal |
+
+404 bila `order_id` tidak dikenal.
 
 ## Perilaku Aplikasi
 **Beli NPL**
@@ -120,8 +139,11 @@ Subtotal (kuning); tombol **Lanjut Pembayaran Rp {total}**.
 **Pembayaran** — Total Tagihan; **Metode Pembayaran** membuka popup daftar metode
 (dari API, skeleton saat memuat); centang **syarat dan ketentuan EMAS**; **Bayar**
 aktif bila metode dipilih & S&K dicentang, loading selama proses; gagal → toast.
+Berhasil membuat pesanan → **Cara Pembayaran** (menggantikan alur beli, jadi back
+tidak membuat pesanan ganda) — lihat [payment.md](payment.md).
 
-**Pembelian NPL Berhasil** — ikon centang, Total Dibayar, Metode, Waktu
+**Pembelian NPL Berhasil** — dibuka setelah tagihan `paid`; memuat
+`GET /npl/orders/{order_id}` (loading; gagal → Coba lagi). Ikon centang, Total Dibayar, Metode, Waktu
 Pembayaran, No. Pesanan, daftar **Nomor NPL** (salin per nomor); tombol / back →
 Beranda.
 
@@ -130,6 +152,9 @@ Beranda.
 - `MM2`: Rp1.000.000 / NPL; Jakarta Selatan, Depok, Bekasi, Tangerang.
 - Tiap cabang 2 jadwal: 5 hari lagi 10.00 & 12 hari lagi 13.00. Maks. 10 NPL per jadwal.
 - `GET /payment-methods`: 6 VA (Mega, BCA, BRI, Mandiri, CIMB Niaga, DKI).
-- `POST /npl/orders`: jeda 1,5 detik, langsung `paid`, menerbitkan nomor NPL
-  8 digit acak per NPL. Nomor ini juga diterima dialog NPL di **Ikut Lelang**
-  (selain `12345678`) selama aplikasi berjalan.
+- `POST /npl/orders`: jeda 1,5 detik, pesanan `pending` + tagihan VA di mock
+  pembayaran (`PaymentMockApi.create`, disambungkan di `mock_module`).
+- Tagihan otomatis dianggap **dibayar 15 detik** setelah dibuat (lihat payment.md).
+- `GET /npl/orders/{order_id}`: `paid` begitu tagihannya terbayar; saat itu nomor
+  NPL 8 digit acak diterbitkan per NPL. Nomor ini juga diterima dialog NPL di
+  **Ikut Lelang** (selain `12345678`) selama aplikasi berjalan.

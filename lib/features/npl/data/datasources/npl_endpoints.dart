@@ -6,6 +6,9 @@ abstract final class NplEndpoints {
   /// Metode pembayaran yang tersedia.
   static const String paymentMethods = '/payment-methods';
 
-  /// Membuat pesanan NPL + membayar.
+  /// Membuat pesanan NPL (status `pending` + tagihan VA).
   static const String orders = '/npl/orders';
+
+  /// Detail pesanan; nomor NPL terisi setelah `paid`.
+  static const String orderDetail = '/npl/orders/{order_id}';
 }

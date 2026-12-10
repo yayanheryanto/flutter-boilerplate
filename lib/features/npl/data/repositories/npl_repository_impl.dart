@@ -48,6 +48,10 @@ class NplRepositoryImpl implements NplRepository {
         return (await _remote.createOrder(body)).toEntity();
       });
 
+  @override
+  Future<Either<AppFailure, NplOrder>> getOrder(String orderId) =>
+      _guard(() async => (await _remote.getOrder(orderId)).toEntity());
+
   Future<Either<AppFailure, T>> _guard<T>(Future<T> Function() action) async {
     try {
       return Right(await action());
