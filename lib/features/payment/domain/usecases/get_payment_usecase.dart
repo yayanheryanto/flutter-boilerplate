@@ -15,3 +15,13 @@ class GetPaymentUseCase extends UseCase<Payment, String> {
   @override
   Future<Either<AppFailure, Payment>> call(String paymentId) => _repository.getPayment(paymentId);
 }
+
+/// Sandbox: tandai tagihan lunas (tombol "Simulasi Bayar" saat mock).
+@injectable
+class SimulatePaymentUseCase extends UseCase<Payment, String> {
+  final PaymentRepository _repository;
+  SimulatePaymentUseCase(this._repository);
+
+  @override
+  Future<Either<AppFailure, Payment>> call(String paymentId) => _repository.simulatePaid(paymentId);
+}

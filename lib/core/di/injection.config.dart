@@ -570,8 +570,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i190.CreateNplOrderUseCase>(),
       ),
     );
+    gh.factory<_i166.SimulatePaymentUseCase>(
+      () => _i166.SimulatePaymentUseCase(gh<_i639.PaymentRepository>()),
+    );
     gh.factory<_i159.PaymentGuideCubit>(
-      () => _i159.PaymentGuideCubit(gh<_i166.GetPaymentUseCase>()),
+      () => _i159.PaymentGuideCubit(
+        gh<_i166.GetPaymentUseCase>(),
+        gh<_i166.SimulatePaymentUseCase>(),
+      ),
     );
     gh.factory<_i56.ResetPasswordCubit>(
       () => _i56.ResetPasswordCubit(gh<_i911.ResetPasswordUseCase>()),

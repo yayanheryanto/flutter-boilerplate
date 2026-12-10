@@ -203,8 +203,8 @@ Beranda.
 - `GET /payment-methods`: 6 VA (Mega, BCA, BRI, Mandiri, CIMB Niaga, DKI).
 - `POST /npl/orders`: jeda 1,5 detik, pesanan `pending` + tagihan VA di mock
   pembayaran (`PaymentMockApi.create`, disambungkan di `mock_module`).
-- Tagihan dianggap **dibayar 15 detik setelah halaman Cara Pembayaran pertama
-  kali dibuka** (lihat payment.md).
+- Tagihan tetap `pending` sampai ditekan **Simulasi Bayar (mock)** di halaman
+  Cara Pembayaran (lihat payment.md).
 - Status pesanan mengikuti tagihannya; begitu `paid`, nomor NPL 8 digit acak
   diterbitkan per NPL (berlaku untuk semua endpoint pesanan/NPL).
 - **Data awal** (sekali per app berjalan):

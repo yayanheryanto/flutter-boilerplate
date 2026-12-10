@@ -7,9 +7,10 @@ import 'package:emas/features/payment/data/datasources/payment_endpoints.dart';
 ///
 /// Tagihan dibuat oleh mock fitur lain lewat [create] (mis. `POST /npl/orders`,
 /// disambungkan di `mock_module`). Simulasi:
-/// - status `pending` saat dibuat; **otomatis `paid` [payAfter] setelah detail
-///   tagihan pertama kali dibuka** (halaman Cara Pembayaran — anggap nasabah
-///   lalu transfer ke VA). Tagihan yang tidak pernah dibuka tetap `pending`.
+/// - status `pending` sampai **disimulasikan bayar** lewat
+///   `POST /payments/{payment_id}/simulate-paid` (tombol "Simulasi Bayar" di
+///   halaman Cara Pembayaran, hanya saat mock). Membuka halaman saja tidak
+///   mengubah status.
 /// - batas bayar default 24 jam; lewat dari itu dan belum bayar → `expired`
 ///
 /// `GET /payments/{payment_id}` → detail + status + `reference` (pemilik
@@ -17,8 +18,6 @@ import 'package:emas/features/payment/data/datasources/payment_endpoints.dart';
 class PaymentMockApi {
   static const _delay = Duration(milliseconds: 400);
 
-  /// Lama simulasi sampai tagihan dianggap dibayar (sejak pertama dibuka).
-  static const payAfter = Duration(seconds: 15);
 
   /// Nama bank & prefix VA per metode pembayaran.
   static const _banks = {
@@ -34,7 +33,10 @@ class PaymentMockApi {
   static final _rng = Random();
   static int _counter = 0;
 
-  List<MockRoute> get routes => [MockRoute.get(PaymentEndpoints.detail, _detail)];
+  List<MockRoute> get routes => [
+        MockRoute.get(PaymentEndpoints.detail, _detail),
+        MockRoute.post(PaymentEndpoints.simulatePaid, _simulatePaid),
+      ];
 
   /// Membuat tagihan VA baru dan mengembalikan `payment_id`.
   static String create({
@@ -61,7 +63,7 @@ class PaymentMockApi {
       referenceId: referenceId,
       createdAt: now,
       expiredAt: now.add(expiresIn),
-    )..forcedPaidAt = paid ? now : null;
+    )..paidAt = paid ? now : null;
     return id;
   }
 
@@ -69,33 +71,37 @@ class PaymentMockApi {
   static ({String status, DateTime? paidAt, DateTime expiredAt})? stateOf(String paymentId) {
     final p = _payments[paymentId];
     if (p == null) return null;
-    final now = DateTime.now();
-    final paidAt = p.paidAt(now);
-    return (status: p.statusAt(now), paidAt: paidAt, expiredAt: p.expiredAt);
+    return (status: p.statusAt(DateTime.now()), paidAt: p.paidAt, expiredAt: p.expiredAt);
   }
 
   MockResponse _detail(MockRequest req) {
     final p = _payments[req.pathParams['payment_id'] ?? ''];
     if (p == null) return MockResponse.error(404, 'Tagihan tidak ditemukan', delay: _delay);
+    return MockResponse.ok(_json(p), delay: _delay);
+  }
+
+  MockResponse _simulatePaid(MockRequest req) {
+    final p = _payments[req.pathParams['payment_id'] ?? ''];
+    if (p == null) return MockResponse.error(404, 'Tagihan tidak ditemukan', delay: _delay);
     final now = DateTime.now();
-    p.firstViewedAt ??= now;
-    final paidAt = p.paidAt(now);
-    final status = p.statusAt(now);
-    return MockResponse.ok(
-      {
+    if (p.statusAt(now) == 'expired') {
+      return MockResponse.error(422, 'Tagihan sudah kedaluwarsa', code: 'PAYMENT_EXPIRED', delay: _delay);
+    }
+    p.paidAt ??= now;
+    return MockResponse.ok(_json(p), delay: _delay);
+  }
+
+  Map<String, dynamic> _json(_MockPayment p) => {
         'payment_id': p.id,
-        'status': status,
+        'status': p.statusAt(DateTime.now()),
         'payment_method': {'id': p.methodId, 'name': p.methodName},
         'bank_name': p.bankName,
         'va_number': p.vaNumber,
         'amount': p.amount,
         'expired_at': p.expiredAt.toIso8601String(),
-        'paid_at': paidAt?.toIso8601String(),
+        'paid_at': p.paidAt?.toIso8601String(),
         'reference': {'type': p.referenceType, 'id': p.referenceId},
-      },
-      delay: _delay,
-    );
-  }
+      };
 }
 
 class _MockPayment {
@@ -110,11 +116,8 @@ class _MockPayment {
   final DateTime createdAt;
   final DateTime expiredAt;
 
-  /// Pertama kali `GET /payments/{id}` (halaman Cara Pembayaran dibuka).
-  DateTime? firstViewedAt;
-
-  /// Tagihan seed yang sudah lunas sejak dibuat.
-  DateTime? forcedPaidAt;
+  /// Waktu lunas (seed lunas, atau setelah simulasi bayar).
+  DateTime? paidAt;
 
   _MockPayment({
     required this.id,
@@ -129,14 +132,5 @@ class _MockPayment {
     required this.expiredAt,
   });
 
-  DateTime? paidAt(DateTime now) {
-    if (forcedPaidAt != null) return forcedPaidAt;
-    final viewed = firstViewedAt;
-    if (viewed == null) return null;
-    final at = viewed.add(PaymentMockApi.payAfter);
-    return now.isBefore(at) || at.isAfter(expiredAt) ? null : at;
-  }
-
-  String statusAt(DateTime now) =>
-      paidAt(now) != null ? 'paid' : (now.isAfter(expiredAt) ? 'expired' : 'pending');
+  String statusAt(DateTime now) => paidAt != null ? 'paid' : (now.isAfter(expiredAt) ? 'expired' : 'pending');
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:emas/core/config/app_config.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/app_radius.dart';
@@ -118,6 +119,9 @@ class PaymentGuidePage extends StatelessWidget {
                         expired: payment.isExpired,
                         isChecking: state.isChecking,
                         onCheck: () => unawaited(context.read<PaymentGuideCubit>().checkStatus()),
+                        onSimulatePaid: AppConfig.useMock
+                            ? () => unawaited(context.read<PaymentGuideCubit>().simulatePaid())
+                            : null,
                         onHome: () => context.go(AppRoutes.dashboard),
                       ),
                     ],
@@ -243,11 +247,15 @@ class _BottomBar extends StatelessWidget {
   final VoidCallback onCheck;
   final VoidCallback onHome;
 
+  /// Hanya saat mock: anggap tagihan sudah ditransfer.
+  final VoidCallback? onSimulatePaid;
+
   const _BottomBar({
     required this.expired,
     required this.isChecking,
     required this.onCheck,
     required this.onHome,
+    this.onSimulatePaid,
   });
 
   @override
@@ -260,11 +268,22 @@ class _BottomBar extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.sm, AppSpacings.md, AppSpacings.md),
           child: expired
               ? AppButton(label: 'Kembali ke Beranda', borderRadius: AppRadius.full, onPressed: onHome)
-              : AppButton(
-                  label: 'Cek Status Pembayaran',
-                  borderRadius: AppRadius.full,
-                  isLoading: isChecking,
-                  onPressed: onCheck,
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (onSimulatePaid != null)
+                      TextButton.icon(
+                        onPressed: isChecking ? null : onSimulatePaid,
+                        icon: const Icon(Icons.science_outlined, size: 18, color: AppColors.info500),
+                        label: const AppText('Simulasi Bayar (mock)', color: AppColors.info500),
+                      ),
+                    AppButton(
+                      label: 'Cek Status Pembayaran',
+                      borderRadius: AppRadius.full,
+                      isLoading: isChecking,
+                      onPressed: onCheck,
+                    ),
+                  ],
                 ),
         ),
       ),

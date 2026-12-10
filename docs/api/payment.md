@@ -57,6 +57,13 @@ atau daftar tagihan aktif yang hanya tahu `payment_id`.
 > hanya membaca statusnya (polling ringan selama halaman terbuka). Push
 > notification "Pembayaran berhasil" bisa menyusul agar tidak perlu polling.
 
+## POST /payments/{payment_id}/simulate-paid  (sandbox/staging saja)
+
+Meniru "simulate payment" payment gateway: tandai tagihan lunas tanpa transfer.
+Respons sama dengan `GET /payments/{payment_id}` (status `paid`). 422
+`PAYMENT_EXPIRED` bila tagihan sudah kedaluwarsa. **Tidak ada di production**;
+di aplikasi tombolnya hanya muncul saat mock.
+
 ## Perilaku Aplikasi
 - Back: dibuka dengan push (tombol **Bayar** di tab Tagihan) → kembali ke tab itu;
   dibuka dengan `go` dari alur beli → **Beranda** (tagihan tetap tersimpan di backend).
@@ -68,8 +75,9 @@ atau daftar tagihan aktif yang hanya tahu `payment_id`.
   `referenceType` & `referenceId`, mis. `npl_order` + `order_id`).
 - Prefix VA per bank: Mega `8899`, BCA `3901`, BRI `2620`, Mandiri `8960`,
   CIMB Niaga `7015`, DKI `9300`, diikuti 8 digit acak.
-- Otomatis **`paid` 15 detik setelah detail tagihan pertama kali dibuka**
-  (halaman Cara Pembayaran; simulasi nasabah lalu transfer). Sebelum itu
-  "Cek Status Pembayaran" → toast "Pembayaran belum diterima". Tagihan yang
-  belum pernah dibuka tetap `pending` (contoh di tab Tagihan tidak hilang sendiri).
+- Tagihan tetap **`pending`** sampai disimulasikan bayar: tombol **Simulasi
+  Bayar (mock)** di halaman Cara Pembayaran (hanya tampil saat `USE_MOCK`)
+  memanggil `POST /payments/{payment_id}/simulate-paid` → `paid` → halaman
+  sesuai `reference`. Membuka halaman / Cek Status saja tidak mengubah status
+  ("Pembayaran belum diterima").
 - Batas bayar default 24 jam; lewat dan belum dibayar → `expired`.

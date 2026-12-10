@@ -15,13 +15,14 @@ part 'payment_guide_state.dart';
 @injectable
 class PaymentGuideCubit extends Cubit<PaymentGuideState> {
   final GetPaymentUseCase _getPayment;
+  final SimulatePaymentUseCase _simulatePaid;
 
   static const pollInterval = Duration(seconds: 5);
 
   Timer? _poll;
   String _paymentId = '';
 
-  PaymentGuideCubit(this._getPayment) : super(const PaymentGuideState());
+  PaymentGuideCubit(this._getPayment, this._simulatePaid) : super(const PaymentGuideState());
 
   Future<void> load(String paymentId) async {
     _paymentId = paymentId;
@@ -59,6 +60,22 @@ class PaymentGuideCubit extends Cubit<PaymentGuideState> {
         ));
         _schedulePoll();
       },
+    );
+  }
+
+  /// Sandbox: anggap nasabah sudah transfer, lalu status jadi `paid`.
+  Future<void> simulatePaid() async {
+    if (state.payment == null || state.isChecking) return;
+    emit(state.copyWith(isChecking: true));
+    final result = await _simulatePaid(_paymentId);
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(state.copyWith(
+        isChecking: false,
+        noticeMessage: failure.message,
+        noticeId: state.noticeId + 1,
+      )),
+      (payment) => emit(state.copyWith(payment: payment, isChecking: false)),
     );
   }
 

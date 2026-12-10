@@ -12,4 +12,7 @@ abstract class PaymentRemoteDataSource {
 
   @GET(PaymentEndpoints.detail)
   Future<PaymentModel> getPayment(@Path('payment_id') String paymentId);
+
+  @POST(PaymentEndpoints.simulatePaid)
+  Future<PaymentModel> simulatePaid(@Path('payment_id') String paymentId);
 }

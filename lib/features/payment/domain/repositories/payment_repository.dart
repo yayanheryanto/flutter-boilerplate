@@ -6,4 +6,8 @@ import 'package:emas/features/payment/domain/entities/payment.dart';
 abstract class PaymentRepository {
   /// `GET /payments/{payment_id}` — nomor VA, nominal, batas waktu & status.
   Future<Either<AppFailure, Payment>> getPayment(String paymentId);
+
+  /// `POST /payments/{payment_id}/simulate-paid` — **sandbox saja**: tandai
+  /// tagihan lunas untuk mencoba alur tanpa transfer sungguhan.
+  Future<Either<AppFailure, Payment>> simulatePaid(String paymentId);
 }

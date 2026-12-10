@@ -17,9 +17,16 @@ class PaymentRepositoryImpl implements PaymentRepository {
   PaymentRepositoryImpl(this._remote);
 
   @override
-  Future<Either<AppFailure, Payment>> getPayment(String paymentId) async {
+  Future<Either<AppFailure, Payment>> getPayment(String paymentId) =>
+      _guard(() async => (await _remote.getPayment(paymentId)).toEntity());
+
+  @override
+  Future<Either<AppFailure, Payment>> simulatePaid(String paymentId) =>
+      _guard(() async => (await _remote.simulatePaid(paymentId)).toEntity());
+
+  Future<Either<AppFailure, T>> _guard<T>(Future<T> Function() action) async {
     try {
-      return Right((await _remote.getPayment(paymentId)).toEntity());
+      return Right(await action());
     } on DioException catch (e) {
       return Left(ErrorMapper.mapDioException(e));
     } on AppException catch (e) {
