@@ -17,7 +17,7 @@ import 'package:emas/shared/widgets/design_system.dart';
 /// Cara Pembayaran setelah tagihan `paid` dengan `?type={reference.type}`;
 /// judul, pesan & tombol mengikuti jenisnya ([_SuccessContent.of]).
 ///
-/// Tanpa request. Back → Beranda.
+/// Tanpa request. Tombol back (app bar & HP) → Beranda.
 class PaymentSuccessPage extends StatelessWidget {
   final PaymentReferenceType type;
 
@@ -37,7 +37,11 @@ class PaymentSuccessPage extends StatelessWidget {
       },
       child: AppScaffoldWrapper(
         backgroundColor: AppColors.white,
-        appBar: AppPageBar(title: content.appBarTitle, showBackButton: false, elevation: AppElevations.xs),
+        appBar: AppPageBar(
+          title: content.appBarTitle,
+          elevation: AppElevations.xs,
+          onBack: () => context.go(AppRoutes.dashboard),
+        ),
         body: SafeArea(
           top: false,
           child: Padding(
