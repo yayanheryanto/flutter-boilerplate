@@ -34,9 +34,10 @@ class DashboardPage extends StatelessWidget {
 
   const DashboardPage({super.key, this.initialTab = 0, this.nplTab = NplTab.bills});
 
-  /// Query `tab` di `/dashboard` → index tab bawah. Saat ini: `npl`.
+  /// Query `tab` di `/dashboard` → index tab bawah: `npl`, `transaction`.
   static int tabFromQuery(String? value) => switch (value) {
         'npl' => 1,
+        'transaction' => 3,
         _ => 0,
       };
 

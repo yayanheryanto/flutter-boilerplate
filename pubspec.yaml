@@ -55,6 +55,7 @@ dependencies:
   shimmer: ^4.0.0
   cached_network_image: ^4.0.7
   flutter_svg: ^2.0.10+1
+  lottie: ^3.3.0
 
   # Utilities
   image_picker: ^1.1.2

@@ -53,11 +53,15 @@ membuat tagihan VA dan mengembalikan `payment_id`; aplikasi lalu membuka halaman
 | `reference.type` / `id` | Pemilik tagihan; menentukan halaman setelah lunas |
 | `instructions[]` | Panduan bayar per kanal (`title`, `steps`); markup `**tebal**`, `[[tautan]]`; bagian pertama terbuka otomatis |
 
-| `reference.type` | `id` | Setelah lunas |
-|---|---|---|
-| `npl_order` | `order_id` pesanan NPL | `/buy-npl-success` |
-| `auction_settlement` | id pelunasan lelang (alur belum dibuat) | Beranda (sementara) |
-| lainnya | — | Beranda |
+Setelah lunas → halaman sukses bersama `/payment-success?type={reference.type}`
+(animasi Lottie `assets/animations/success.json`, tanpa request; back → Beranda).
+Isinya mengikuti jenis tagihan:
+
+| `reference.type` | `id` | Judul | Tombol |
+|---|---|---|---|
+| `npl_order` | `order_id` pesanan NPL | Pembelian NPL Berhasil | **Lihat NPL Aktif** → `/dashboard?tab=npl&npl_tab=active` |
+| `auction_settlement` | id pelunasan lelang (alur belum dibuat) | Pelunasan Berhasil | **Lihat Transaksi** → `/dashboard?tab=transaction` |
+| lainnya | — | Pembayaran Berhasil | **Kembali ke Beranda** |
 
 Tujuan setelah lunas sengaja diambil dari `reference` (data backend), bukan dari
 parameter URL, supaya tetap benar walau halaman dibuka dari notifikasi, riwayat

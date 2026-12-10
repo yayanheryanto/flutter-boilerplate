@@ -15,7 +15,7 @@ Tab NPL ── "Beli NPL di sini" ──▶ /buy-npl  (kartu Mobil & Motor: stat
   /payment-guide?payment_id=…   Cara Pembayaran (payment.md)
        GET /payments/{payment_id} tiap 5 dtk / "Cek Status Pembayaran" → paid,
        reference { type: npl_order, id: order_id } ──▶
-  /buy-npl-success ──▶ Pembelian NPL Berhasil (tanpa request) ──"Lihat NPL Aktif"──▶ /dashboard?tab=npl&npl_tab=active
+  /payment-success?type=npl_order ──▶ Pembelian NPL Berhasil (tanpa request) ──"Lihat NPL Aktif"──▶ /dashboard?tab=npl&npl_tab=active
 ```
 
 ## GET /npl/products/{product_id}
@@ -188,9 +188,10 @@ aktif bila metode dipilih & S&K dicentang, loading selama proses; gagal → toas
 Berhasil membuat pesanan → **Cara Pembayaran** (menggantikan alur beli, jadi back
 tidak membuat pesanan ganda) — lihat [payment.md](payment.md).
 
-**Pembelian NPL Berhasil** — dibuka setelah tagihan `paid`; halaman sederhana
-tanpa request: ikon centang, "Pembelian NPL Berhasil", info bahwa nomor NPL bisa
-dilihat di NPL Aktif. Tombol **Lihat NPL Aktif** → `/dashboard?tab=npl&npl_tab=active`;
+**Pembelian NPL Berhasil** — halaman sukses pembayaran bersama
+(`/payment-success?type=npl_order`, lihat payment.md), dibuka setelah tagihan
+`paid`; tanpa request: animasi Lottie centang, "Pembelian NPL Berhasil", info
+bahwa nomor NPL bisa dilihat di NPL Aktif. Tombol **Lihat NPL Aktif** → `/dashboard?tab=npl&npl_tab=active`;
 back → Beranda.
 
 ## Mock

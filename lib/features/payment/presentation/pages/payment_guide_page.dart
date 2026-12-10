@@ -7,6 +7,7 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/payment/domain/entities/payment.dart';
 import 'package:emas/features/payment/presentation/bloc/payment_guide/payment_guide_cubit.dart';
+import 'package:emas/features/payment/presentation/pages/payment_success_page.dart';
 import 'package:emas/features/payment/domain/entities/payment_instruction.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -146,13 +147,9 @@ void _leave(BuildContext context) {
   }
 }
 
-/// Halaman setelah lunas, menurut pemilik tagihan. Jenis tagihan baru
-/// (mis. pelunasan lelang) cukup ditambah satu `case` di sini.
-String _routeAfterPaid(PaymentReference reference) => switch (reference.type) {
-      PaymentReferenceType.nplOrder => AppRoutes.buyNplSuccess,
-      // TODO: halaman pelunasan berhasil setelah alur pelunasan lelang dibuat.
-      PaymentReferenceType.auctionSettlement || PaymentReferenceType.unknown => AppRoutes.dashboard,
-    };
+/// Setelah lunas → halaman sukses bersama; isinya mengikuti jenis tagihan
+/// (lihat `PaymentSuccessPage`).
+String _routeAfterPaid(PaymentReference reference) => PaymentSuccessPage.routeFor(reference.type);
 
 class _GuideList extends StatelessWidget {
   final String bankName;

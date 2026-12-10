@@ -5,7 +5,6 @@ import 'package:emas/features/npl/domain/entities/npl_cart_item.dart';
 import 'package:emas/features/npl/presentation/pages/buy_npl_confirmation_page.dart';
 import 'package:emas/features/npl/presentation/pages/buy_npl_detail_page.dart';
 import 'package:emas/features/npl/presentation/pages/buy_npl_page.dart';
-import 'package:emas/features/npl/presentation/pages/buy_npl_success_page.dart';
 
 /// Route fitur pembelian NPL. Digabungkan oleh `AppRouter`.
 final List<RouteBase> nplRoutes = [
@@ -25,11 +24,5 @@ final List<RouteBase> nplRoutes = [
     name: 'buy-npl-confirmation',
     // extra = keranjang (List<NplCartItem>).
     builder: (context, state) => BuyNplConfirmationPage(items: state.extra as List<NplCartItem>? ?? const []),
-  ),
-  GoRoute(
-    path: AppRoutes.buyNplSuccess,
-    name: 'buy-npl-success',
-    // Dibuka dari Cara Pembayaran setelah tagihan dibayar.
-    builder: (context, state) => const BuyNplSuccessPage(),
   ),
 ];

@@ -51,7 +51,6 @@ class AppRoutes {
   static const String settings = '/settings';
   static const String buyNplDetail = '/buy-npl-detail';
   static const String buyNplConfirmation = '/buy-npl-confirmation';
-  static const String buyNplSuccess = '/buy-npl-success';
   static const String notifications = '/notifications';
 
   /// Detail notifikasi. Pakai [notificationDetailPath] untuk navigasi.
@@ -66,6 +65,9 @@ class AppRoutes {
 
   static const String payment = '/payment';
   static const String paymentGuide = '/payment-guide';
+
+  /// Pembayaran berhasil (NPL, pelunasan, …); `?type={reference.type}`.
+  static const String paymentSuccess = '/payment-success';
 
   static const String buyNpl = '/buy-npl';
 
