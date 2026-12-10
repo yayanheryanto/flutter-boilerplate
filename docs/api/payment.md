@@ -79,9 +79,8 @@ di aplikasi tombolnya hanya muncul saat mock.
 ## Perilaku Aplikasi
 - Back: dibuka dengan push (tombol **Bayar** di tab Tagihan) → kembali ke tab itu;
   dibuka dengan `go` dari alur beli → **Beranda** (tagihan tetap tersimpan di backend).
-- Tanpa `payment_id`, halaman tampil statis seperti sebelumnya (alur lama).
-- Panduan per kanal dari `instructions` di respons tagihan. Mode statis (tanpa
-  `payment_id`, alur lama) masih memakai konten lokal `paymentGuideChannels`.
+- Panduan per kanal dari `instructions` di respons tagihan. Tanpa `payment_id`
+  (alur lama / dummy pelunasan) hanya kartu bank statis, tanpa panduan.
 
 ## Mock
 - Tagihan dibuat oleh mock fitur lain lewat `PaymentMockApi.create` (dengan

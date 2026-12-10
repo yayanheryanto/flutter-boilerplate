@@ -7,7 +7,7 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/payment/domain/entities/payment.dart';
 import 'package:emas/features/payment/presentation/bloc/payment_guide/payment_guide_cubit.dart';
-import 'package:emas/features/payment/presentation/models/payment_guide_channel.dart';
+import 'package:emas/features/payment/domain/entities/payment_instruction.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
@@ -30,8 +30,8 @@ String _formatCurrency(int value) => NumberFormat.currency(locale: 'id_ID', symb
 ///   "Cek Status Pembayaran". Begitu `paid` → halaman sesuai `reference`
 ///   tagihan ([_routeAfterPaid]). Back → halaman sebelumnya bila dibuka dengan
 ///   push (mis. tab Tagihan), selain itu Beranda (tagihan tetap bisa dibayar).
-/// - Tanpa [paymentId]: tampilan statis dari parameter (konten panduan dummy
-///   [paymentGuideChannels]) — dipakai alur lama.
+/// - Tanpa [paymentId]: hanya kartu bank statis dari parameter, tanpa panduan
+///   (dipakai alur lama/dummy pelunasan sampai memakai `payment_id`).
 class PaymentGuidePage extends StatelessWidget {
   final String? paymentId;
 
@@ -58,7 +58,8 @@ class PaymentGuidePage extends StatelessWidget {
           bankName: bankName,
           accountNumber: accountNumber,
           totalPayment: totalPayment,
-          channels: paymentGuideChannels,
+          // Tanpa tagihan tidak ada panduan dari API.
+          channels: const [],
         ),
       );
     }
@@ -111,9 +112,7 @@ class PaymentGuidePage extends StatelessWidget {
                           bankName: payment!.methodName,
                           accountNumber: payment.vaNumber,
                           totalPayment: payment.amount,
-                          channels: [
-                            for (final i in payment.instructions) PaymentGuideChannel(title: i.title, steps: i.steps),
-                          ],
+                          channels: payment.instructions,
                           header: _DeadlineBanner(payment: payment),
                         ),
                       ),
@@ -159,7 +158,7 @@ class _GuideList extends StatelessWidget {
   final String bankName;
   final String accountNumber;
   final int totalPayment;
-  final List<PaymentGuideChannel> channels;
+  final List<PaymentInstruction> channels;
   final Widget? header;
 
   const _GuideList({
