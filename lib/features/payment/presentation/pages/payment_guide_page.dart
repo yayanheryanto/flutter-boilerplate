@@ -81,7 +81,6 @@ class PaymentGuidePage extends StatelessWidget {
               prev.payment?.status != curr.payment?.status || prev.noticeId != curr.noticeId,
           listener: (context, state) {
             if (state.payment?.isPaid ?? false) {
-              AppToast.show('Pembayaran berhasil', type: AppToastType.success);
               context.go(_routeAfterPaid(state.payment!.reference));
             } else if (state.noticeMessage != null) {
               AppToast.show(state.noticeMessage!);

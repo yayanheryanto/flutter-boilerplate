@@ -8,7 +8,7 @@ membuat tagihan VA dan mengembalikan `payment_id`; aplikasi lalu membuka halaman
 /payment-guide?payment_id={payment_id}
   GET /payments/{payment_id} ──▶ batas bayar, bank + nomor VA (Salin), total (Salin), panduan per kanal
   status pending: cek otomatis tiap 5 detik + tombol "Cek Status Pembayaran"
-  status paid   ──▶ toast "Pembayaran berhasil" → halaman sesuai `reference.type`
+  status paid   ──▶ halaman sukses sesuai `reference.type`
   status expired ──▶ banner merah "Tagihan kedaluwarsa" + tombol "Kembali ke Beranda"
 ```
 
@@ -54,7 +54,7 @@ membuat tagihan VA dan mengembalikan `payment_id`; aplikasi lalu membuka halaman
 | `instructions[]` | Panduan bayar per kanal (`title`, `steps`); markup `**tebal**`, `[[tautan]]`; bagian pertama terbuka otomatis |
 
 Setelah lunas → halaman sukses bersama `/payment-success?type={reference.type}`
-(animasi Lottie `assets/animations/success.json`, tanpa request; back → Beranda).
+(animasi Lottie `assets/animations/success.json` berulang, tanpa request; back → Beranda).
 Isinya mengikuti jenis tagihan:
 
 | `reference.type` | `id` | Judul | Tombol |

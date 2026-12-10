@@ -49,7 +49,6 @@ class PaymentSuccessPage extends StatelessWidget {
                   AppAnimations.success,
                   width: 180,
                   height: 180,
-                  repeat: false,
                   // File gagal dimuat → ikon centang biasa.
                   errorBuilder: (_, _, _) =>
                       const Icon(Icons.check_circle_rounded, size: 120, color: AppColors.success500),
