@@ -463,6 +463,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i166.GetPaymentUseCase>(
       () => _i166.GetPaymentUseCase(gh<_i639.PaymentRepository>()),
     );
+    gh.factory<_i166.SimulatePaymentUseCase>(
+      () => _i166.SimulatePaymentUseCase(gh<_i639.PaymentRepository>()),
+    );
     gh.lazySingleton<_i904.ArticleRepository>(
       () => _i473.ArticleRepositoryImpl(gh<_i787.ArticleRemoteDataSource>()),
     );
@@ -565,15 +568,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i190.CreateNplOrderUseCase>(),
       ),
     );
-    gh.factory<_i166.SimulatePaymentUseCase>(
-      () => _i166.SimulatePaymentUseCase(gh<_i639.PaymentRepository>()),
-    );
-    gh.factory<_i159.PaymentGuideCubit>(
-      () => _i159.PaymentGuideCubit(
-        gh<_i166.GetPaymentUseCase>(),
-        gh<_i166.SimulatePaymentUseCase>(),
-      ),
-    );
     gh.factory<_i56.ResetPasswordCubit>(
       () => _i56.ResetPasswordCubit(gh<_i911.ResetPasswordUseCase>()),
     );
@@ -603,6 +597,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i191.AuctionListBloc>(
       () => _i191.AuctionListBloc(gh<_i297.GetAuctionListUseCase>()),
+    );
+    gh.factory<_i159.PaymentGuideCubit>(
+      () => _i159.PaymentGuideCubit(
+        gh<_i166.GetPaymentUseCase>(),
+        gh<_i166.SimulatePaymentUseCase>(),
+      ),
     );
     gh.factory<_i57.LiveAuctionRepository>(
       () => _i439.LiveAuctionRepositoryImpl(
