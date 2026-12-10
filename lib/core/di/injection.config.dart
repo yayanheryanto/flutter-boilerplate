@@ -46,18 +46,6 @@ import '../../features/auction/domain/usecases/get_auction_schedule_usecase.dart
     as _i694;
 import '../../features/auction/domain/usecases/get_auctions_by_category_usecase.dart'
     as _i687;
-import '../../features/npl/data/datasources/npl_remote_datasource.dart'
-    as _i9901;
-import '../../features/npl/data/repositories/npl_repository_impl.dart'
-    as _i9902;
-import '../../features/npl/di/npl_module.dart' as _i9903;
-import '../../features/npl/domain/repositories/npl_repository.dart' as _i9904;
-import '../../features/npl/domain/usecases/get_npl_product_usecase.dart'
-    as _i9905;
-import '../../features/npl/presentation/bloc/npl_product/npl_product_cubit.dart'
-    as _i9907;
-import '../../features/npl/presentation/bloc/buy_npl/buy_npl_cubit.dart'
-    as _i9906;
 import '../../features/auction/domain/usecases/verify_npl_usecase.dart'
     as _i420;
 import '../../features/auction/presentation/bloc/auction_detail/auction_detail_cubit.dart'
@@ -147,10 +135,22 @@ import '../../features/live_auction/domain/usecases/live_auction_usecases.dart'
     as _i891;
 import '../../features/live_auction/presentation/bloc/live_auction_bloc.dart'
     as _i470;
+import '../../features/npl/data/datasources/npl_remote_datasource.dart'
+    as _i631;
+import '../../features/npl/data/repositories/npl_repository_impl.dart'
+    as _i1022;
+import '../../features/npl/di/npl_module.dart' as _i371;
+import '../../features/npl/domain/repositories/npl_repository.dart' as _i186;
+import '../../features/npl/domain/usecases/get_npl_product_usecase.dart'
+    as _i993;
+import '../../features/npl/presentation/bloc/buy_npl/buy_npl_cubit.dart'
+    as _i814;
 import '../../features/npl/presentation/bloc/buy_npl_confirmation/buy_npl_confirmation_cubit.dart'
     as _i607;
 import '../../features/npl/presentation/bloc/buy_npl_detail/buy_npl_detail_cubit.dart'
     as _i688;
+import '../../features/npl/presentation/bloc/npl_product/npl_product_cubit.dart'
+    as _i683;
 import '../../features/profile/data/datasources/profile_local_datasource.dart'
     as _i1046;
 import '../../features/profile/data/datasources/profile_remote_datasource.dart'
@@ -212,12 +212,13 @@ extension GetItInjectableX on _i174.GetIt {
     final socketModule = _$SocketModule();
     final articleModule = _$ArticleModule();
     final auctionModule = _$AuctionModule();
-    final nplModule = _$NplModule();
     final authModule = _$AuthModule();
     final inboxModule = _$InboxModule();
     final kycModule = _$KycModule();
+    final nplModule = _$NplModule();
     final profileModule = _$ProfileModule();
     final promoModule = _$PromoModule();
+    gh.factory<_i814.BuyNplCubit>(() => _i814.BuyNplCubit());
     gh.factory<_i607.BuyNplConfirmationCubit>(
       () => _i607.BuyNplConfirmationCubit(),
     );
@@ -292,19 +293,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i605.AuctionRemoteDataSource>(
       () => auctionModule.auctionRemoteDataSource(gh<_i667.DioClient>()),
     );
-    gh.lazySingleton<_i9901.NplRemoteDataSource>(
-      () => nplModule.nplRemoteDataSource(gh<_i667.DioClient>()),
-    );
-    gh.lazySingleton<_i9904.NplRepository>(
-      () => _i9902.NplRepositoryImpl(gh<_i9901.NplRemoteDataSource>()),
-    );
-    gh.factory<_i9905.GetNplProductUseCase>(
-      () => _i9905.GetNplProductUseCase(gh<_i9904.NplRepository>()),
-    );
-    gh.factory<_i9906.BuyNplCubit>(() => _i9906.BuyNplCubit());
-    gh.factory<_i9907.NplProductCubit>(
-      () => _i9907.NplProductCubit(gh<_i9905.GetNplProductUseCase>()),
-    );
     gh.lazySingleton<_i161.AuthRemoteDataSource>(
       () => authModule.authRemoteDataSource(gh<_i667.DioClient>()),
     );
@@ -313,6 +301,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i619.KycRemoteDataSource>(
       () => kycModule.kycRemoteDataSource(gh<_i667.DioClient>()),
+    );
+    gh.lazySingleton<_i631.NplRemoteDataSource>(
+      () => nplModule.nplRemoteDataSource(gh<_i667.DioClient>()),
     );
     gh.lazySingleton<_i327.ProfileRemoteDataSource>(
       () => profileModule.profileRemoteDataSource(gh<_i667.DioClient>()),
@@ -373,6 +364,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i227.TokenService>(),
         gh<_i148.DeviceIdService>(),
       ),
+    );
+    gh.lazySingleton<_i186.NplRepository>(
+      () => _i1022.NplRepositoryImpl(gh<_i631.NplRemoteDataSource>()),
     );
     gh.factory<_i662.InboxDetailCubit>(
       () => _i662.InboxDetailCubit(
@@ -512,6 +506,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i420.GetVerifiedNplUseCase>(),
       ),
     );
+    gh.factory<_i993.GetNplProductUseCase>(
+      () => _i993.GetNplProductUseCase(gh<_i186.NplRepository>()),
+    );
     gh.factory<_i208.LoginBloc>(
       () => _i208.LoginBloc(
         gh<_i985.LoginUseCase>(),
@@ -596,6 +593,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i454.CrashlyticsService>(),
       ),
     );
+    gh.factory<_i683.NplProductCubit>(
+      () => _i683.NplProductCubit(gh<_i993.GetNplProductUseCase>()),
+    );
     gh.factory<_i891.WatchLiveAuctionEventsUseCase>(
       () =>
           _i891.WatchLiveAuctionEventsUseCase(gh<_i57.LiveAuctionRepository>()),
@@ -642,13 +642,13 @@ class _$ArticleModule extends _i1030.ArticleModule {}
 
 class _$AuctionModule extends _i271.AuctionModule {}
 
-class _$NplModule extends _i9903.NplModule {}
-
 class _$AuthModule extends _i433.AuthModule {}
 
 class _$InboxModule extends _i876.InboxModule {}
 
 class _$KycModule extends _i671.KycModule {}
+
+class _$NplModule extends _i371.NplModule {}
 
 class _$ProfileModule extends _i1052.ProfileModule {}
 
