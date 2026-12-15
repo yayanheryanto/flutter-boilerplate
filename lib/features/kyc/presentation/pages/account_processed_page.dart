@@ -46,12 +46,17 @@ class _AccountProcessedPageContent extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Spacer(),
-                // Ilustrasi beranimasi (berulang); gagal dimuat → gambar statis.
+                // Ilustrasi beranimasi (berulang); gagal dimuat → frame diamnya.
                 Lottie.asset(
                   AppAnimations.accountVerified,
                   width: 207,
                   height: 196,
-                  errorBuilder: (_, _, _) => AppImage(src: Images.accountProcessed),
+                  errorBuilder: (_, _, _) => AppImage(
+                    src: Images.accountVerified,
+                    width: 207,
+                    height: 196,
+                    fit: BoxFit.contain,
+                  ),
                 ),
                 const AppSpacer.lg(),
                 const AppText(

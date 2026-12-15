@@ -57,9 +57,9 @@ class $AssetsImagesGen {
 class $AssetsImagesPngGen {
   const $AssetsImagesPngGen();
 
-  /// File path: assets/images/png/account_proccessed.png
-  AssetGenImage get accountProccessed =>
-      const AssetGenImage('assets/images/png/account_proccessed.png');
+  /// File path: assets/images/png/account_verified.png
+  AssetGenImage get accountVerified =>
+      const AssetGenImage('assets/images/png/account_verified.png');
 
   /// File path: assets/images/png/feature_unavailable.png
   AssetGenImage get featureUnavailable =>
@@ -101,9 +101,13 @@ class $AssetsImagesPngGen {
   AssetGenImage get sampleIncorrectIdcard =>
       const AssetGenImage('assets/images/png/sample_incorrect_idcard.png');
 
+  /// File path: assets/images/png/success.png
+  AssetGenImage get success =>
+      const AssetGenImage('assets/images/png/success.png');
+
   /// List of all assets
   List<AssetGenImage> get values => [
-    accountProccessed,
+    accountVerified,
     featureUnavailable,
     icAlert,
     icCar,
@@ -114,6 +118,7 @@ class $AssetsImagesPngGen {
     placeholderIdcard,
     sampleCorrectIdcard,
     sampleIncorrectIdcard,
+    success,
   ];
 }
 

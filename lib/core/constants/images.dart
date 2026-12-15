@@ -13,7 +13,12 @@ class Images{
   static String sampleCorrectIdCard = Assets.images.png.sampleCorrectIdcard.path;
   static String placeholderIdCard = Assets.images.png.placeholderIdcard.path;
   static String sampleIncorrectIdCard = Assets.images.png.sampleIncorrectIdcard.path;
-  static String accountProcessed = Assets.images.png.accountProccessed.path;
+
+  /// Frame diam dari Lottie `AppAnimations.accountVerified` (cadangan).
+  static String accountVerified = Assets.images.png.accountVerified.path;
+
+  /// Frame diam dari Lottie `AppAnimations.success` (cadangan).
+  static String success = Assets.images.png.success.path;
 
   static String personalIcon = Assets.images.svg.personal.path;
   static String companyIcon = Assets.images.svg.company.path;

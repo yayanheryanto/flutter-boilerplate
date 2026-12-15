@@ -7,6 +7,7 @@ import 'package:emas/core/constants/app_elevations.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
+import 'package:emas/core/constants/images.dart';
 import 'package:emas/features/payment/domain/entities/payment.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
@@ -53,9 +54,18 @@ class PaymentSuccessPage extends StatelessWidget {
                   AppAnimations.success,
                   width: 180,
                   height: 180,
-                  // File gagal dimuat → ikon centang biasa.
-                  errorBuilder: (_, _, _) =>
-                      const Icon(Icons.check_circle_rounded, size: 120, color: AppColors.success500),
+                  // Gagal dimuat → frame diamnya (PNG), lalu ikon centang.
+                  errorBuilder: (_, _, _) => AppImage(
+                    src: Images.success,
+                    width: 180,
+                    height: 180,
+                    fit: BoxFit.contain,
+                    errorWidget: const Icon(
+                      Icons.check_circle_rounded,
+                      size: 120,
+                      color: AppColors.success500,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: AppSpacings.md),
                 AppText(
