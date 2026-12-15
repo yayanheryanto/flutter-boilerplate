@@ -33,11 +33,12 @@ class FeatureUnavailablePage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Ukuran tetap (persegi) agar teks tidak bergeser.
+                // Ukuran tetap (rasio kanvas animasi 400x350) agar teks tidak
+                // bergeser.
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 280),
                   child: AspectRatio(
-                    aspectRatio: 1,
+                    aspectRatio: 400 / 350,
                     // Animasi berulang; bila gagal dimuat, kembali ke gambar.
                     child: Lottie.asset(
                       AppAnimations.featureUnavailable,
