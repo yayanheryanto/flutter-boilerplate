@@ -17,11 +17,17 @@ import 'package:vector_graphics/vector_graphics.dart' as _vg;
 class $AssetsAnimationsGen {
   const $AssetsAnimationsGen();
 
+  /// File path: assets/animations/account_verified.json
+  String get accountVerified => 'assets/animations/account_verified.json';
+
+  /// File path: assets/animations/feature_unavailable.json
+  String get featureUnavailable => 'assets/animations/feature_unavailable.json';
+
   /// File path: assets/animations/success.json
   String get success => 'assets/animations/success.json';
 
   /// List of all assets
-  List<String> get values => [success];
+  List<String> get values => [accountVerified, featureUnavailable, success];
 }
 
 class $AssetsCertsGen {
