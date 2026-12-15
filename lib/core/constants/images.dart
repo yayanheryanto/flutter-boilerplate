@@ -7,10 +7,9 @@ class Images{
   static String motorcycleIcon = Assets.images.png.icMotorcycle.path;
   static String electronicIcon = Assets.images.png.icElectronic.path;
 
-  /// Ilustrasi halaman "Fitur ini belum tersedia". Ditulis sebagai path biasa
-  /// (bukan `Assets.…`) agar tetap compile walau file belum ditambahkan;
-  /// halaman menampilkan ikon cadangan bila file tidak ada.
-  static const String featureUnavailable = 'assets/images/jpg/feature_unavailable.jpg';
+  /// Frame diam dari Lottie `AppAnimations.featureUnavailable`; cadangan
+  /// bila animasinya gagal dimuat agar ilustrasi tetap sama.
+  static String featureUnavailable = Assets.images.png.featureUnavailable.path;
   static String sampleCorrectIdCard = Assets.images.png.sampleCorrectIdcard.path;
   static String placeholderIdCard = Assets.images.png.placeholderIdcard.path;
   static String sampleIncorrectIdCard = Assets.images.png.sampleIncorrectIdcard.path;

@@ -108,7 +108,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/png/
-    - assets/images/jpg/
     - assets/images/svg/
     - assets/icons/
     - assets/animations/

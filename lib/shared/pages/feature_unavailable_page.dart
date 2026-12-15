@@ -2,7 +2,6 @@ import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:emas/core/constants/app_animations.dart';
-import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/images.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
@@ -39,15 +38,15 @@ class FeatureUnavailablePage extends StatelessWidget {
                   constraints: const BoxConstraints(maxWidth: 280),
                   child: AspectRatio(
                     aspectRatio: 400 / 350,
-                    // Animasi berulang; bila gagal dimuat, kembali ke gambar.
+                    // Animasi berulang; bila gagal dimuat, tampilkan frame
+                    // diamnya (PNG) agar ilustrasinya tetap sama.
                     child: Lottie.asset(
                       AppAnimations.featureUnavailable,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => const AppImage(
+                      errorBuilder: (_, _, _) => AppImage(
                         src: Images.featureUnavailable,
                         fit: BoxFit.contain,
-                        defaultRadius: AppRadius.lg,
-                        errorWidget: Icon(
+                        errorWidget: const Icon(
                           Icons.construction_rounded,
                           size: 96,
                           color: AppColors.neutral400,
