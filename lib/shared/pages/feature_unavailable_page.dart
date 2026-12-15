@@ -1,5 +1,7 @@
+import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:emas/core/constants/app_animations.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/constants/images.dart';
@@ -31,22 +33,24 @@ class FeatureUnavailablePage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Ukuran tetap (gambar persegi) agar teks tidak bergeser saat
-                // gambar selesai dimuat.
+                // Ukuran tetap (persegi) agar teks tidak bergeser.
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 280),
-                  child: const AspectRatio(
+                  child: AspectRatio(
                     aspectRatio: 1,
-                    // AppImage: skeleton (shimmer) sampai gambar siap.
-                    child: AppImage(
-                      src: Images.featureUnavailable,
+                    // Animasi berulang; bila gagal dimuat, kembali ke gambar.
+                    child: Lottie.asset(
+                      AppAnimations.featureUnavailable,
                       fit: BoxFit.contain,
-                      defaultRadius: AppRadius.lg,
-                      // Cadangan bila file gambar belum ada di assets.
-                      errorWidget: Icon(
-                        Icons.construction_rounded,
-                        size: 96,
-                        color: AppColors.neutral400,
+                      errorBuilder: (_, _, _) => const AppImage(
+                        src: Images.featureUnavailable,
+                        fit: BoxFit.contain,
+                        defaultRadius: AppRadius.lg,
+                        errorWidget: Icon(
+                          Icons.construction_rounded,
+                          size: 96,
+                          color: AppColors.neutral400,
+                        ),
                       ),
                     ),
                   ),
