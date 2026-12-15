@@ -12,9 +12,10 @@ abstract final class AppAnimations {
   /// `scripts/animations/account_verified/`.
   static const String accountVerified = 'assets/animations/account_verified.json';
 
-  /// Pekerja mengecat dinding di atas tangga — "Under construction"
+  /// Pekerja mengecat dinding di atas tangga — "Page en construction"
   /// (LottieFiles, diunggah user). Layer teks kosong & font Montserrat-nya
-  /// dibuang. Dipakai di halaman Fitur Belum Tersedia.
+  /// dibuang, kanvas di-crop ke 400x350. Dipakai di halaman Fitur Belum
+  /// Tersedia.
   static const String featureUnavailable =
       'assets/animations/feature_unavailable.json';
 }
