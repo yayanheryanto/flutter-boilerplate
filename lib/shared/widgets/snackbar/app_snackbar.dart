@@ -2,8 +2,6 @@ import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_spacings.dart';
 import 'package:material_ui/material_ui.dart';
 
-// ─── AppSnackbar ──────────────────────────────────────────────────────────────
-
 enum AppSnackbarType { info, success, warning, error }
 
 /// Centralised snackbar helper. Call from anywhere with a [BuildContext].
@@ -16,8 +14,6 @@ enum AppSnackbarType { info, success, warning, error }
 /// ```
 class AppSnackbar {
   AppSnackbar._();
-
-  // ── Named constructors ──────────────────────────────────────────────────────
 
   static void success(
     BuildContext context,
@@ -81,8 +77,6 @@ class AppSnackbar {
         onAction: onAction,
         duration: duration,
       );
-
-  // ── Core show method ────────────────────────────────────────────────────────
 
   static void show(
     BuildContext context,

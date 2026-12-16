@@ -105,8 +105,6 @@ class _CategoryPageState extends State<CategoryPage> {
   }
 }
 
-// ── Sliver App Bar ────────────────────────────────────────────────────────────
-
 class _CategorySliverAppBar extends StatelessWidget {
   final AuctionCategory category;
   final TextEditingController searchCtrl;
@@ -215,8 +213,6 @@ class _CategorySliverAppBar extends StatelessWidget {
   }
 }
 
-// ── Sort Pill Row ─────────────────────────────────────────────────────────────
-
 class _SortPillRow extends StatelessWidget {
   final CategorySort selected;
   final Color color;
@@ -278,8 +274,6 @@ class _SortPillRow extends StatelessWidget {
   }
 }
 
-// ── Sort Bottom Sheet ─────────────────────────────────────────────────────────
-
 class _SortSheet extends StatelessWidget {
   final CategorySort selected;
   final Color color;
@@ -298,7 +292,6 @@ class _SortSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const AppSpacer.md(),
-          // Handle bar
           Container(
             width: 36,
             height: 4,
@@ -339,8 +332,6 @@ class _SortSheet extends StatelessWidget {
     );
   }
 }
-
-// ── Empty State ───────────────────────────────────────────────────────────────
 
 class _EmptyState extends StatelessWidget {
   final String query;

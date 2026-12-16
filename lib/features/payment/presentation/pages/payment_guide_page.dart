@@ -191,8 +191,6 @@ class _GuideList extends StatelessWidget {
   }
 }
 
-// ─── Deadline banner & bottom bar (mode tagihan) ─────────────────────────────
-
 class _DeadlineBanner extends StatelessWidget {
   final Payment payment;
 
@@ -310,8 +308,6 @@ class _GuideSkeleton extends StatelessWidget {
   }
 }
 
-// ─── Bank account card ──────────────────────────────────────────────────────────
-
 class _BankAccountCard extends StatelessWidget {
   final String bankName;
   final String accountNumber;
@@ -403,8 +399,6 @@ class _BankAccountCard extends StatelessWidget {
   }
 }
 
-// ─── Accordion section ────────────────────────────────────────────────────────
-
 class _AccordionSection extends StatefulWidget {
   final String title;
   final List<String> steps;
@@ -483,8 +477,6 @@ class _AccordionSectionState extends State<_AccordionSection> {
     );
   }
 }
-
-// ─── Step text (bold `**..**` & link `[[..]]` mini-markup) ────────────────────
 
 class _StepText extends StatefulWidget {
   final int number;

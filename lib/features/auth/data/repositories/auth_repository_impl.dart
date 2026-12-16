@@ -187,8 +187,6 @@ class AuthRepositoryImpl implements AuthRepository {
     });
   }
 
-  // ── Helpers ────────────────────────────────────────────────────────────────
-
   /// Satu tempat untuk mengubah exception menjadi [AppFailure], supaya tiap
   /// method repository cukup berisi "jalur bahagia".
   Future<Either<AppFailure, T>> _guard<T>(Future<T> Function() action) async {

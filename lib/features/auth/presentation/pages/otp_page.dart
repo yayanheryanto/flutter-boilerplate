@@ -215,8 +215,6 @@ class _OtpPageContentState extends State<_OtpPageContent> {
       destination.contains('*') ? destination : PhoneNumberMasker.mask(destination);
 }
 
-// ─── OTP Row Component ────────────────────────────────────────────────────────
-
 class _OtpBoxRow extends StatelessWidget {
   final List<TextEditingController> controllers;
   final List<FocusNode> focusNodes;
@@ -230,7 +228,6 @@ class _OtpBoxRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Figma: 6 kotak 48×60 berjarak 8, di tengah.
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -249,8 +246,6 @@ class _OtpBoxRow extends StatelessWidget {
 }
 
 const Color _kOtpBoxColor = Color(0xFFE5E7EB);
-
-// ─── Individual OTP Box Component ─────────────────────────────────────────────
 
 class _OtpBox extends StatefulWidget {
   final TextEditingController controller;
@@ -340,8 +335,6 @@ class _OtpBoxState extends State<_OtpBox> {
     );
   }
 }
-
-// ─── Resend Button Component ──────────────────────────────────────────────────
 
 class _ResendButton extends StatelessWidget {
   final int secondsLeft;

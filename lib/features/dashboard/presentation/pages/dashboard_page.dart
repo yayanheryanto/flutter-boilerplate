@@ -191,8 +191,6 @@ class _DashboardViewState extends State<_DashboardView> {
   }
 }
 
-// ─── Bottom Navigation ────────────────────────────────────────────────────────
-
 class _DashboardBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -232,7 +230,6 @@ class _DashboardBottomNav extends StatelessWidget {
                 onTap: onTap,
               ),
 
-              // Gap tengah untuk FAB + label
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -272,8 +269,6 @@ class _DashboardBottomNav extends StatelessWidget {
   }
 }
 
-// ─── Nav Item ─────────────────────────────────────────────────────────────────
-
 class _NavItem extends StatelessWidget {
   final String svgOutline;
   final String svgFilled;
@@ -301,7 +296,6 @@ class _NavItem extends StatelessWidget {
         onTap: () => onTap(index),
         child: Column(
           children: [
-            // Active indicator bar di atas
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               height: 4,
@@ -332,8 +326,6 @@ class _NavItem extends StatelessWidget {
     );
   }
 }
-
-// ─── Center FAB ───────────────────────────────────────────────────────────────
 
 class _CenterFAB extends StatelessWidget {
   final bool selected;

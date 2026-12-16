@@ -52,8 +52,6 @@ class AuctionDetailPage extends StatelessWidget {
   }
 }
 
-// ─── Konten ───────────────────────────────────────────────────────────────────
-
 class _DetailContent extends StatelessWidget {
   final AuctionDetail detail;
 
@@ -575,8 +573,6 @@ class _BottomBar extends StatelessWidget {
     );
   }
 }
-
-// ─── Skeleton ─────────────────────────────────────────────────────────────────
 
 /// Urutan & jarak sama dengan [_DetailContent].
 class _DetailSkeleton extends StatelessWidget {

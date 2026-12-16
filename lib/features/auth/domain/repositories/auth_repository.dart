@@ -46,7 +46,6 @@ abstract class AuthRepository {
 
   Future<Either<AppFailure, AuthEntity?>> getCachedAuth();
 
-  // ── Lupa password ──────────────────────────────────────────────────────────
   // Alur: [forgotPassword] → [resendOtp] (opsional) → [verifyResetOtp] →
   // [resetPassword].
 

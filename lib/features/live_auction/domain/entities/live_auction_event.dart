@@ -4,8 +4,6 @@ import 'package:equatable/equatable.dart';
 // `data/models/live_auction_event_mapper.dart` — domain tidak tahu format wire.
 // Protokol lengkap: docs/api/live_auction.md.
 
-// ─── Bidder type ──────────────────────────────────────────────────────────────
-
 /// Jenis penawar untuk tampilan. `yourBid` ditentukan aplikasi dengan
 /// membandingkan `bidder_id` dan `my_bidder_id` dari snapshot.
 enum BidderType { floorBidder, onlineBidder, yourBid }
@@ -22,8 +20,6 @@ extension BidderTypeX on BidderType {
     }
   }
 }
-
-// ─── Bid entry ────────────────────────────────────────────────────────────────
 
 class BidEntry extends Equatable {
   final String id;
@@ -58,8 +54,6 @@ class BidEntry extends Equatable {
   List<Object?> get props => [id, amount, bidderId, type, bidderName, timestamp];
 }
 
-// ─── Status ───────────────────────────────────────────────────────────────────
-
 /// Status untuk UI (gabungan status room + koneksi). `endingSoon` dihitung
 /// aplikasi dari `ends_at` (sisa waktu ≤ ambang), bukan dikirim server.
 enum LiveAuctionStatus { connecting, live, endingSoon, ended, disconnected, error }
@@ -70,8 +64,6 @@ enum LiveRoomStatus { live, ended }
 
 /// Alasan server menolak penawaran.
 enum BidRejectReason { bidTooLow, auctionEnded, notEligible, rateLimited, unknown }
-
-// ─── Socket events (server → client) ─────────────────────────────────────────
 
 abstract class LiveAuctionSocketEvent extends Equatable {
   /// Nomor urut event broadcast room (naik 1 per event). `null` untuk pesan

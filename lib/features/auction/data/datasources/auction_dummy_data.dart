@@ -3,10 +3,7 @@ import 'package:emas/features/auction/domain/entities/auction_item.dart';
 // TODO(api): sumber data dummy untuk `AuctionDummyDataSource` — hapus begitu
 // datasource remote tersedia.
 
-// ── Data per kategori ─────────────────────────────────────────────────────────
-
 const List<AuctionItem> dummyAllItems = [
-  // Motor
   AuctionItem(title: 'Honda PCX 160 2022', image: '🏍️', bid: 22500000, secs: 925, category: AuctionCategory.motor),
   AuctionItem(title: 'Yamaha NMAX 155 ABS', image: '🏍️', bid: 19800000, secs: 312, category: AuctionCategory.motor),
   AuctionItem(title: 'Suzuki GSX-R150 2022', image: '🏍️', bid: 24500000, secs: 18340, category: AuctionCategory.motor),
@@ -14,7 +11,6 @@ const List<AuctionItem> dummyAllItems = [
   AuctionItem(title: 'Kawasaki KLX 150 BF', image: '🏍️', bid: 21000000, secs: 3600, category: AuctionCategory.motor),
   AuctionItem(title: 'Yamaha R15 V4 2023', image: '🏍️', bid: 32500000, secs: 54000, category: AuctionCategory.motor),
 
-  // Mobil
   AuctionItem(title: 'Toyota Avanza 2021', image: '🚗', bid: 195000000, secs: 7890, category: AuctionCategory.mobil),
   AuctionItem(title: 'Honda Brio RS 2023', image: '🚗', bid: 168000000, secs: 1543, category: AuctionCategory.mobil),
   AuctionItem(title: 'Mitsubishi Xpander 2023', image: '🚗', bid: 218000000, secs: 43200, category: AuctionCategory.mobil),
@@ -22,7 +18,6 @@ const List<AuctionItem> dummyAllItems = [
   AuctionItem(title: 'Honda HR-V 1.5 SE CVT', image: '🚗', bid: 245000000, secs: 21600, category: AuctionCategory.mobil),
   AuctionItem(title: 'Toyota Innova Zenix 2023', image: '🚗', bid: 390000000, secs: 86400, category: AuctionCategory.mobil),
 
-  // Elektronik
   AuctionItem(title: 'iPhone 15 Pro Max 256GB', image: '📱', bid: 18750000, secs: 3210, category: AuctionCategory.elektronik),
   AuctionItem(title: 'MacBook Air M2 256GB', image: '💻', bid: 14200000, secs: 874, category: AuctionCategory.elektronik),
   AuctionItem(title: 'Samsung S24 Ultra 512GB', image: '📱', bid: 16400000, secs: 2211, category: AuctionCategory.elektronik),
@@ -30,19 +25,16 @@ const List<AuctionItem> dummyAllItems = [
   AuctionItem(title: 'Sony WH-1000XM5', image: '🎧', bid: 3800000, secs: 14400, category: AuctionCategory.elektronik),
   AuctionItem(title: 'Samsung QLED 65" 4K', image: '📺', bid: 11500000, secs: 28800, category: AuctionCategory.elektronik),
 
-  // Properti
   AuctionItem(title: 'Kavling Ciputat 120m²', image: '🏠', bid: 450000000, secs: 86400, category: AuctionCategory.properti),
   AuctionItem(title: 'Rumah Depok 2KT 90m²', image: '🏠', bid: 620000000, secs: 72000, category: AuctionCategory.properti),
   AuctionItem(title: 'Ruko Fatmawati 4 Lantai', image: '🏢', bid: 1800000000, secs: 43200, category: AuctionCategory.properti),
   AuctionItem(title: 'Apartemen Kuningan 28m²', image: '🏙️', bid: 380000000, secs: 54000, category: AuctionCategory.properti),
 
-  // Mewah
   AuctionItem(title: 'Rolex Submariner Date', image: '⌚', bid: 125000000, secs: 7200, category: AuctionCategory.mewah),
   AuctionItem(title: 'Tas Hermes Birkin 30', image: '👜', bid: 220000000, secs: 18000, category: AuctionCategory.mewah),
   AuctionItem(title: 'Berlian 1.5 Ct VVS1', image: '💎', bid: 95000000, secs: 28800, wishlisted: true, category: AuctionCategory.mewah),
   AuctionItem(title: 'Louis Vuitton Neverfull', image: '👜', bid: 18500000, secs: 3600, category: AuctionCategory.mewah),
 
-  // Lainnya
   AuctionItem(title: 'Sepeda Brompton C Line', image: '🚲', bid: 28000000, secs: 9000, category: AuctionCategory.lainnya),
   AuctionItem(title: 'Kamera Sony A7 IV', image: '📷', bid: 32000000, secs: 21600, category: AuctionCategory.lainnya),
   AuctionItem(title: 'Set Golf Titleist 2023', image: '⛳', bid: 15000000, secs: 43200, category: AuctionCategory.lainnya),

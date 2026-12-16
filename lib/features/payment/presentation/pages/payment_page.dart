@@ -335,7 +335,6 @@ class _MethodWarningBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      // color: AppColors.blue100,
       decoration: const BoxDecoration(
         color: AppColors.blue100,
         borderRadius: BorderRadius.only(
@@ -451,9 +450,7 @@ class _PaymentMethodTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                // ───────────────────────────────────────────────────────────
                 // Bank Logo
-                // ───────────────────────────────────────────────────────────
 
                 _BankLogo(
                   logoAsset: method.logoAsset,
@@ -463,9 +460,7 @@ class _PaymentMethodTile extends StatelessWidget {
                   width: AppSpacings.md,
                 ),
 
-                // ───────────────────────────────────────────────────────────
                 // Bank Name
-                // ───────────────────────────────────────────────────────────
 
                 Expanded(
                   child: AppText(
@@ -476,9 +471,7 @@ class _PaymentMethodTile extends StatelessWidget {
                   ),
                 ),
 
-                // ───────────────────────────────────────────────────────────
                 // Selected Indicator
-                // ───────────────────────────────────────────────────────────
 
                 if (selected)
                   const Icon(

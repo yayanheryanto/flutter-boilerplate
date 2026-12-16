@@ -16,8 +16,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:emas/core/utils/navigation_extension.dart';
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
-//
 // Live bidding: [LiveAuctionBloc] + `AppSocketService` (mock saat
 // `AppConfig.useMock`, WebSocket sungguhan selain itu). Protokol:
 // docs/api/live_auction.md.
@@ -126,13 +124,11 @@ class _LiveAuctionViewState extends State<_LiveAuctionView> with WidgetsBindingO
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
-                    // ── Lokasi + viewer count ────────────────────
                     _LocationBar(
                       location: state.location.isEmpty ? '-' : state.location,
                       viewerCount: state.viewerCount,
                     ),
 
-                    // ── Lot + nama ──────────────────────────────
                     _LotHeader(
                       lot: state.lotNumber.isEmpty ? '-' : state.lotNumber,
                       itemName: state.auctionName.isEmpty ? '-' : state.auctionName,
@@ -141,7 +137,6 @@ class _LiveAuctionViewState extends State<_LiveAuctionView> with WidgetsBindingO
 
                     const SizedBox(height: AppSpacings.xs),
 
-                    // ── Main card ───────────────────────────────
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacings.md),
                       child: _MainInfoCard(state: state),
@@ -149,7 +144,6 @@ class _LiveAuctionViewState extends State<_LiveAuctionView> with WidgetsBindingO
 
                     const SizedBox(height: AppSpacings.lg),
 
-                    // ── Penawaran Saat Ini ───────────────────────
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacings.md),
                       child: Column(
@@ -199,8 +193,6 @@ class _LiveAuctionViewState extends State<_LiveAuctionView> with WidgetsBindingO
   }
 }
 
-// ─── Connection status chip ─────────────────────────────────────────────────
-
 class _ConnectionStatusChip extends StatelessWidget {
   final LiveAuctionState state;
 
@@ -233,8 +225,6 @@ class _ConnectionStatusChip extends StatelessWidget {
     );
   }
 }
-
-// ─── Ending soon banner ──────────────────────────────────────────────────────
 
 /// Hitung mundur dari `ends_at` (jam server, dikoreksi selisih jam HP).
 class _EndingSoonBanner extends StatefulWidget {
@@ -294,8 +284,6 @@ class _EndingSoonBannerState extends State<_EndingSoonBanner> {
   }
 }
 
-// ─── Lokasi bar ───────────────────────────────────────────────────────────────
-
 class _LocationBar extends StatelessWidget {
   final String location;
   final int viewerCount;
@@ -326,24 +314,11 @@ class _LocationBar extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          // const Icon(
-          //   Icons.visibility_outlined,
-          //   size: 16,
-          //   color: AppColors.textSecondary,
-          // ),
-          // const SizedBox(width: 4),
-          // AppText(
-          //   '$viewerCount menonton',
-          //   variant: AppTextVariant.bodySmall,
-          //   color: AppColors.textSecondary,
-          // ),
         ],
       ),
     );
   }
 }
-
-// ─── Lot header ───────────────────────────────────────────────────────────────
 
 class _LotHeader extends StatelessWidget {
   final String lot;
@@ -367,7 +342,6 @@ class _LotHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // LOT
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 14,
@@ -390,7 +364,6 @@ class _LotHeader extends StatelessWidget {
 
           const SizedBox(width: 10),
 
-          // NAMA + TAHUN
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -417,8 +390,6 @@ class _LotHeader extends StatelessWidget {
     );
   }
 }
-
-// ─── Main info card ───────────────────────────────────────────────────────────
 
 class _MainInfoCard extends StatelessWidget {
   final LiveAuctionState state;
@@ -523,7 +494,6 @@ class _MainInfoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // TITLE
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(
@@ -661,8 +631,6 @@ class _MainInfoCard extends StatelessWidget {
   }
 }
 
-// ─── Spec item ────────────────────────────────────────────────────────────────
-
 class _SpecItem extends StatelessWidget {
   final String label;
   final String value;
@@ -697,8 +665,6 @@ class _SpecItem extends StatelessWidget {
     );
   }
 }
-
-// ─── Grade item ───────────────────────────────────────────────────────────────
 
 class _GradeItem extends StatelessWidget {
   final String label;
@@ -735,8 +701,6 @@ class _GradeItem extends StatelessWidget {
   }
 }
 
-// ─── Bid table skeleton (dipakai saat status connecting) ──────────────────────
-
 class _BidTableSkeleton extends StatelessWidget {
   const _BidTableSkeleton();
 
@@ -769,8 +733,6 @@ class _BidTableSkeleton extends StatelessWidget {
     );
   }
 }
-
-// ─── Bid table ────────────────────────────────────────────────────────────────
 
 /// "Tawar dengan kelipatan Rp500.000 dari nilai top bidder" (`min_increment`).
 class _IncrementInfo extends StatelessWidget {
@@ -927,72 +889,6 @@ class _BidRow extends StatelessWidget {
     );
   }
 }
-
-// class _BidHistoryRow extends StatelessWidget {
-//   final BidEntry bid;
-//   final bool isLast;
-//
-//   const _BidHistoryRow({
-//     required this.bid,
-//     required this.isLast,
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final isYourBid = bid.type == BidderType.yourBid;
-//
-//     return Container(
-//       width: double.infinity,
-//       decoration: BoxDecoration(
-//         color: isYourBid ? const Color(0xFFF8F1E9) : AppColors.white,
-//         border: isLast
-//             ? null
-//             : const Border(
-//                 top: BorderSide(
-//                   color: AppColors.neutral200,
-//                 ),
-//               ),
-//       ),
-//       padding: const EdgeInsets.symmetric(
-//         horizontal: 14,
-//         vertical: 10,
-//       ),
-//       child: Row(
-//         children: [
-//           // LEFT EMPTY SPACE
-//           const Expanded(
-//             flex: 2,
-//             child: SizedBox(),
-//           ),
-//
-//           // BID AMOUNT
-//           Expanded(
-//             flex: 3,
-//             child: AppText(
-//               _rp(bid.amount),
-//               variant: AppTextVariant.labelLarge,
-//               fontWeight: FontWeight.w700,
-//             ),
-//           ),
-//
-//           // BIDDER
-//           Expanded(
-//             flex: 2,
-//             child: Align(
-//               alignment: Alignment.centerRight,
-//               child: AppText(
-//                 isYourBid ? 'Your Bid' : 'Online Bidder',
-//                 variant: AppTextVariant.bodySmall,
-//                 color: AppColors.textPrimary,
-//               ),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
-// ─── Bottom CTA ───────────────────────────────────────────────────────────────
 
 class _BottomCTA extends StatelessWidget {
   final LiveAuctionState state;

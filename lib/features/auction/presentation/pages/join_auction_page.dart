@@ -21,8 +21,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-// ─── Icons & warna per kategori ───────────────────────────────────────────────
-
 const _categoryIcons = {
   AuctionCategory.mobil: Icons.directions_car_rounded,
   AuctionCategory.motor: Icons.two_wheeler_rounded,
@@ -48,8 +46,6 @@ AuctionCategory _categoryOf(AuctionListItem auction) =>
         .map((e) => e.key)
         .firstOrNull ??
     AuctionCategory.lainnya;
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
 
 /// Tab Ikut Lelang: pilih objek lelang, lalu lelangnya dari
 /// `GET /auctions?product_id=` (sama dengan daftar dari dashboard) dibagi Sedang Berlangsung / Akan Datang.
@@ -88,7 +84,6 @@ class JoinAuctionPage extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.zero,
                 children: [
-                  // ── Objek Lelang ──────────────────────────────────────
                   _SectionContainer(
                     padding: const EdgeInsets.fromLTRB(AppSpacings.md, AppSpacings.md, AppSpacings.md, AppSpacings.lg),
                     child: Column(
@@ -143,8 +138,6 @@ class JoinAuctionPage extends StatelessWidget {
     );
   }
 }
-
-// ─── Section lelang───────────────────────────────────────────────────────────
 
 class _AuctionSection extends StatelessWidget {
   final String title;
@@ -232,8 +225,6 @@ class _ErrorView extends StatelessWidget {
   }
 }
 
-// ─── Category Selector ────────────────────────────────────────────────────────
-
 class _CategorySelector extends StatelessWidget {
   final AuctionCategory selected;
   final ValueChanged<AuctionCategory> onSelected;
@@ -277,7 +268,6 @@ class _CategoryChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = _categoryIcons[category] ?? Icons.category_rounded;
     final iconColor = _categoryIconColors[category] ?? AppColors.primary500;
-    // final bgColor = _categoryIconBg[category] ?? AppColors.neutral100;
 
     return GestureDetector(
       onTap: onTap,
@@ -300,7 +290,6 @@ class _CategoryChip extends StatelessWidget {
               width: 52,
               height: 44,
               decoration: BoxDecoration(
-                // color: bgColor,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Center(
@@ -320,8 +309,6 @@ class _CategoryChip extends StatelessWidget {
     );
   }
 }
-
-// ─── Kartu lelang─────────────────────────────────────────────────────────────
 
 class _AuctionListCard extends StatelessWidget {
   final AuctionListItem auction;
@@ -469,8 +456,6 @@ class _AuctionCardSkeleton extends StatelessWidget {
     );
   }
 }
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 class _SectionContainer extends StatelessWidget {
   final Widget child;

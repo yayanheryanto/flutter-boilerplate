@@ -76,7 +76,6 @@ class InboxMockApi {
   }
 
   static final List<Map<String, dynamic>> _baseItems = [
-    // 1. Waktu lelang terbaru
     {
       'id': 'notif-1',
       'type': 'auction_schedule',
@@ -87,7 +86,6 @@ class InboxMockApi {
       'is_read': false,
       'data': {'auction_id': 'auc-101', 'auction_name': 'Lelang Motor Mega Finance Fatmawati', 'starts_at': '2026-12-12T10:00:00.000'},
     },
-    // 2a. Pemenang lelang — menang
     {
       'id': 'notif-2',
       'type': 'auction_won',
@@ -98,7 +96,6 @@ class InboxMockApi {
       'is_read': false,
       'data': {'auction_id': 'auc-88', 'auction_name': 'HONDA BEAT 2022', 'amount': '12500000', 'payment_due_at': '2026-12-05T23:59:00.000'},
     },
-    // 2b. Pemenang lelang — tidak menang
     {
       'id': 'notif-3',
       'type': 'auction_lost',
@@ -109,7 +106,6 @@ class InboxMockApi {
       'is_read': false,
       'data': {'auction_id': 'auc-77', 'auction_name': 'TOYOTA AVANZA 1.5'},
     },
-    // 3. Pengembalian deposit (karena tidak menang)
     {
       'id': 'notif-4',
       'type': 'deposit_refund',

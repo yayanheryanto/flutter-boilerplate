@@ -5,7 +5,6 @@ import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 
-// EmptyStateWidget
 class EmptyStateWidget extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -66,7 +65,6 @@ class EmptyStateWidget extends StatelessWidget {
   }
 }
 
-// ErrorStateWidget
 class ErrorStateWidget extends StatelessWidget {
   final String? message;
   final VoidCallback? onRetry;
@@ -113,7 +111,6 @@ class ErrorStateWidget extends StatelessWidget {
   }
 }
 
-// LoadingSection
 class LoadingSection extends StatelessWidget {
   final String? message;
 
@@ -127,7 +124,6 @@ class LoadingSection extends StatelessWidget {
   }
 }
 
-// ConfirmationDialog
 class ConfirmationDialog extends StatelessWidget {
   final String title;
   final String? message;
@@ -197,7 +193,6 @@ class ConfirmationDialog extends StatelessWidget {
   }
 }
 
-// InfoCard molecule
 class InfoCard extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -262,7 +257,6 @@ class InfoCard extends StatelessWidget {
   }
 }
 
-// PaginationFooter
 class PaginationFooter extends StatelessWidget {
   final bool isLoading;
   final bool hasMore;
@@ -307,7 +301,6 @@ class PaginationFooter extends StatelessWidget {
   }
 }
 
-// OTPInputGroup
 class OTPInputGroup extends StatefulWidget {
   final int length;
   final void Function(String) onCompleted;

@@ -34,14 +34,12 @@ class _ProfileHeaderContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Judul halaman — konsisten dengan DashboardHeader style
           const AppText(
             'Profil Saya',
             variant: AppTextVariant.headlineSmall,
             fontWeight: FontWeight.w700,
           ),
           const AppSpacer.lg(),
-          // Avatar row
           Row(
             children: [
               _Avatar(),

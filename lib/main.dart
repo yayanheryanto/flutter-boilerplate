@@ -25,11 +25,9 @@ Future<void> main() async {
     DeviceOrientation.landscapeRight,
   ]);
 
-  // Initialize environment
   const env = Environment.prod;
   AppConfig.initialize(env);
 
-  // Initialize Firebase
   if (AppConfig.isFirebaseEnabled) {
     await Firebase.initializeApp(
       options: ProdFirebaseOptions.currentPlatform,
@@ -39,10 +37,8 @@ Future<void> main() async {
   // Root CA tambahan (DigiCert G5) sebelum HttpClient/Dio pertama dibuat.
   await TrustedCertificates.install();
 
-  // Configure dependency injection
   await configureDependencies(env.name);
 
-  // Initialize notification service
   await getIt<NotificationService>().initialize();
   // Remote Config (base URL, feature flag) sebelum request pertama.
   await setupRemoteConfig();

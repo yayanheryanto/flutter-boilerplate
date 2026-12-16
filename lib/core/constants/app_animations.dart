@@ -8,8 +8,7 @@ abstract final class AppAnimations {
   static const String success = 'assets/animations/success.json';
 
   /// Ilustrasi "akun terverifikasi" (Figma) yang dianimasikan: centang muncul
-  /// berurutan, perisai pop, gembok bergoyang. Sumber & skrip pembuatnya:
-  /// `scripts/animations/account_verified/`.
+  /// berurutan, perisai pop, gembok bergoyang.
   static const String accountVerified = 'assets/animations/account_verified.json';
 
   /// Pekerja mengecat dinding di atas tangga — "Page en construction"

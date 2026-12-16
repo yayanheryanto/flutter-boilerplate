@@ -4,8 +4,6 @@ import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-// ─── Base Bottom Sheet Shell ──────────────────────────────────────────────────
-
 /// Shared configuration that all bottom sheet variants use.
 class _AppBottomSheetShell extends StatelessWidget {
   final String? title;
@@ -18,7 +16,6 @@ class _AppBottomSheetShell extends StatelessWidget {
   final double? initialChildSize;
   final double maxChildSize;
   final double minChildSize;
-  // final bool expand;
   final EdgeInsetsGeometry? contentPadding;
 
   const _AppBottomSheetShell({
@@ -52,7 +49,6 @@ class _AppBottomSheetShell extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Handle
           if (showHandle)
             Center(
               child: Container(
@@ -66,7 +62,6 @@ class _AppBottomSheetShell extends StatelessWidget {
               ),
             ),
 
-          // Header
           if (title != null || showCloseButton)
             Padding(
               padding: EdgeInsets.fromLTRB(
@@ -109,7 +104,6 @@ class _AppBottomSheetShell extends StatelessWidget {
               ),
             ),
 
-          // Content
           Flexible(
             child: SingleChildScrollView(
               padding: contentPadding ??
@@ -123,7 +117,6 @@ class _AppBottomSheetShell extends StatelessWidget {
             ),
           ),
 
-          // Footer actions
           if (actions != null && actions!.isNotEmpty)
             Padding(
               padding: EdgeInsets.fromLTRB(
@@ -152,8 +145,6 @@ class _AppBottomSheetShell extends StatelessWidget {
     );
   }
 }
-
-// ─── 1. AppCustomBottomSheet ──────────────────────────────────────────────────
 
 /// The most flexible bottom sheet. Pass any content widget.
 ///
@@ -210,8 +201,6 @@ class AppCustomBottomSheet {
     );
   }
 }
-
-// ─── 2. AppOptionsBottomSheet ─────────────────────────────────────────────────
 
 /// A list of tappable option tiles. Returns the selected [AppSheetOption.value].
 ///
@@ -329,8 +318,6 @@ class AppSheetOption<T> {
   });
 }
 
-// ─── 3. AppConfirmBottomSheet ─────────────────────────────────────────────────
-
 /// A confirmation-style bottom sheet (alternative to a dialog).
 /// Returns `true` on confirm, `false`/`null` on cancel/dismiss.
 ///
@@ -432,8 +419,6 @@ class AppConfirmBottomSheet {
     }
   }
 }
-
-// ─── 4. AppFormBottomSheet ────────────────────────────────────────────────────
 
 /// A bottom sheet that wraps a [Form] and stays above the keyboard.
 /// Returns the form result [T] on submit, or null on cancel.
@@ -550,8 +535,6 @@ class _FormBottomSheetContentState<T> extends State<_FormBottomSheetContent<T>> 
     );
   }
 }
-
-// ─── 5. AppDraggableBottomSheet ───────────────────────────────────────────────
 
 /// A bottom sheet that can be dragged to different sizes.
 /// Good for large content like maps, photo grids, etc.

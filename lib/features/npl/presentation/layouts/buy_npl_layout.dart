@@ -202,8 +202,6 @@ class _TabItem extends StatelessWidget {
   }
 }
 
-// ─── Daftar berhalaman ────────────────────────────────────────────────────────
-
 class _NplListView<C extends NplListCubit<T>, T> extends StatelessWidget {
   final String emptyText;
   final Widget Function(T item) itemBuilder;
@@ -293,8 +291,6 @@ class _ListSkeleton extends StatelessWidget {
     );
   }
 }
-
-// ─── Kartu ────────────────────────────────────────────────────────────────────
 
 class _CardShell extends StatelessWidget {
   final Widget child;

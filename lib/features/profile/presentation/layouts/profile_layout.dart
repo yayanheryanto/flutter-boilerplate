@@ -38,7 +38,6 @@ class ProfileLayout extends StatelessWidget {
 
   List<_ProfileMenuSection> _buildSections(BuildContext context) {
     void notImplemented() {
-      //dummy implemented
     }
 
     return [
@@ -115,7 +114,6 @@ class ProfileLayout extends StatelessWidget {
       appBar: const AppPageBar(title: 'Profil'),
       body: ListView.separated(
         padding: const EdgeInsets.symmetric(
-          // horizontal: Spacings.md,
           vertical: AppSpacings.xs,
         ),
         // +1 untuk tombol Keluar di paling bawah.
@@ -139,8 +137,6 @@ class ProfileLayout extends StatelessWidget {
     );
   }
 }
-
-// ─── Section card ─────────────────────────────────────────────────────────────
 
 class _ProfileMenuCard extends StatelessWidget {
   final _ProfileMenuSection section;
@@ -185,8 +181,6 @@ class _ProfileMenuCard extends StatelessWidget {
     );
   }
 }
-
-// ─── Menu row ─────────────────────────────────────────────────────────────────
 
 class _ProfileMenuRow extends StatelessWidget {
   final _ProfileMenuItem item;

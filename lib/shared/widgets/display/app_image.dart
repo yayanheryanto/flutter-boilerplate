@@ -7,8 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shimmer/shimmer.dart';
 
-// ─── Source type (auto-detected dari path/url) ────────────────────────────────
-
 enum _ImageSourceType { network, localAsset, localSvg, networkSvg, unknown }
 
 _ImageSourceType _detectSource(String? src) {
@@ -21,8 +19,6 @@ _ImageSourceType _detectSource(String? src) {
   if (isSvg) return _ImageSourceType.localSvg;
   return _ImageSourceType.localAsset;
 }
-
-// ─── AppImage ─────────────────────────────────────────────────────────────────
 
 /// Widget gambar serbaguna yang mendukung:
 /// - **Network image** (http/https) dengan cache via `cached_network_image`
@@ -80,11 +76,9 @@ class AppImage extends StatelessWidget {
   final Widget? loadingWidget;
   final Widget? errorWidget;
 
-  // ── SVG-specific ────────────────────────────────────────────────────────────
   final ColorFilter? svgColorFilter;
   final Color? svgPlaceholderColor;
 
-  // ── Network-specific ────────────────────────────────────────────────────────
   final Map<String, String>? httpHeaders;
   final int? maxWidthDiskCache;
 

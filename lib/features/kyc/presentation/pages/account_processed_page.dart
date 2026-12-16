@@ -82,7 +82,6 @@ class _AccountProcessedPageContent extends StatelessWidget {
                   label: 'Kembali ke Beranda',
                   onPressed: () {
                     context.go(AppRoutes.login);
-                    // _onSubmit
                   },
                   borderRadius: 25,
                 ),

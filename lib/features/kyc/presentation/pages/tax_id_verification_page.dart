@@ -34,7 +34,6 @@ class TaxIdVerificationPage extends StatefulWidget {
 }
 
 class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppFormMixin<TaxIdVerificationPage> {
-  // ── Controllers ────────────────────────────────────────────────────────────
   final _namaPerusahaanController = TextEditingController();
   final _alamatController = TextEditingController();
   final _npwpController = TextEditingController();
@@ -43,7 +42,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
   final _namaPicController = TextEditingController();
   final _nitkuController = TextEditingController();
 
-  // ── State ──────────────────────────────────────────────────────────────────
   String? _jenisPerusahaan;
   String? _provinsi;
   String? _kota;
@@ -79,8 +77,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
     super.dispose();
   }
 
-  // ── File picker ────────────────────────────────────────────────────────────
-
   /// Image: uses [CameraService.pickFromGallery] (jpg/jpeg/png)
   Future<void> _pickImage(void Function(File) onPicked) async {
     try {
@@ -109,8 +105,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
 
   Future<void> _pickAktaPerubahan() => _pickPdf((f) => setState(() => _aktaPerubahan = f));
 
-  // ── Submit ─────────────────────────────────────────────────────────────────
-
   void _onSubmit() {
     if (!validateForm()) return;
     if (_fotoNpwp == null) {
@@ -129,8 +123,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
     context.go(AppRoutes.dashboard);
   }
 
-  // ── Build ──────────────────────────────────────────────────────────────────
-
   @override
   Widget build(BuildContext context) {
     return AppScaffoldWrapper(
@@ -144,13 +136,11 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
           key: formKey,
           child: Column(
             children: [
-              // ── Stepper ──────────────────────────────────────────────────
               VerificationStepper(
                 currentStep: 0,
                 accountType: widget.accountType,
               ),
 
-              // ── Form ─────────────────────────────────────────────────────
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
@@ -162,7 +152,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                     children: [
                       const AppSpacer.sm(),
 
-                      // Nama Perusahaan
                       AppTextField(
                         controller: _namaPerusahaanController,
                         label: 'Nama Perusahaan',
@@ -173,7 +162,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Jenis Perusahaan
                       AppDropdownField<String>(
                         label: 'Jenis Kelamin',
                         hint: 'Pilih jenis perusahaan',
@@ -184,7 +172,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Provinsi
                       AppDropdownField<String>(
                         label: 'Provinsi',
                         hint: 'Pilih provinsi',
@@ -198,7 +185,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Kota
                       AppDropdownField<String>(
                         label: 'Kota',
                         hint: 'Pilih kota',
@@ -209,7 +195,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Alamat Perusahaan
                       AppTextField(
                         controller: _alamatController,
                         label: 'Alamat Perusahaan',
@@ -220,7 +205,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Nomor NPWP
                       AppTextField(
                         controller: _npwpController,
                         label: 'Nomor NPWP Perusahaan',
@@ -232,7 +216,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Foto NPWP
                       _UploadPhotoField(
                         label: 'Foto NPWP Perusahaan',
                         file: _fotoNpwp,
@@ -241,7 +224,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Foto Rekening Koran
                       _UploadPhotoField(
                         label: 'Foto Halaman Depan Rekening Koran',
                         file: _fotoRekeningKoran,
@@ -250,7 +232,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Akta Pendirian
                       _UploadPhotoField(
                         label: 'Akta Pendirian Perusahaan',
                         file: _aktaPendirian,
@@ -260,7 +241,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Akta Perubahan Terakhir
                       _UploadPhotoField(
                         label: 'Akta Perubahan Terakhir',
                         file: _aktaPerubahan,
@@ -270,7 +250,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Nomor NIB
                       AppTextField(
                         controller: _nibController,
                         label: 'Nomor NIB',
@@ -282,7 +261,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Nomor KTP PIC
                       AppTextField(
                         controller: _ktpPicController,
                         label: 'Nomor KTP PIC',
@@ -297,7 +275,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Nama PIC
                       AppTextField(
                         controller: _namaPicController,
                         label: 'Nama PIC',
@@ -309,7 +286,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
                       ),
                       const AppSpacer.md(),
 
-                      // Nomor NITKU
                       AppTextField(
                         controller: _nitkuController,
                         label: 'Nomor NITKU',
@@ -338,8 +314,6 @@ class _TaxIdVerificationPageState extends State<TaxIdVerificationPage> with AppF
     );
   }
 }
-
-// ─── Upload Photo/PDF Field ───────────────────────────────────────────────────
 
 class _UploadPhotoField extends StatelessWidget {
   final String label;

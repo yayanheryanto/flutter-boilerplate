@@ -8,8 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:emas/shared/widgets/display/app_image.dart';
 
-// ─── AppColorPicker ───────────────────────────────────────────────────────────
-
 /// Inline color swatch picker as a form field.
 ///
 /// ```dart
@@ -317,8 +315,6 @@ class _HexColorDialogState extends State<_HexColorDialog> {
     );
   }
 }
-
-// ─── AppImagePickerField ──────────────────────────────────────────────────────
 
 /// Form field that lets user pick an image from camera or gallery.
 ///

@@ -22,7 +22,6 @@ class AppRoutes {
   static const String confirmationVerification = '/confirmation-verification';
   static const String dashboard = '/dashboard';
 
-  // ── Category ──────────────────────────────────────────────────────────────
   /// Param: :slug  (nilai `AuctionCategory.slug` dari fitur auction)
   static const categoryDetail = '/dashboard/category/:slug';
   static String category(String slug) => '/dashboard/category/$slug';

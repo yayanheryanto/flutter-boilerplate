@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-// ─── NotificationBadge ────────────────────────────────────────────────────────
-
 /// Badge jumlah notifikasi belum dibaca di atas [child].
 ///
 /// [count] dari server (`unread_count`, lihat `InboxUnreadCubit`); 0 → tanpa

@@ -2,15 +2,11 @@ import 'package:emas/features/auction/domain/entities/auction_item.dart';
 
 // TODO(api): data dummy tab beranda — ganti dengan data dari BLoC/repository.
 
-// ── Tawaran aktif saya ────────────────────────────────────────────────────────
-
 const List<AuctionItem> dummyMyBids = [
   AuctionItem(title: 'Honda PCX 160 2022',      image: '🏍️', bid: 22500000,  secs: 925,  winning: true,  category: AuctionCategory.motor),
   AuctionItem(title: 'iPhone 15 Pro Max 256GB', image: '📱', bid: 18750000,  secs: 3210,                  category: AuctionCategory.elektronik),
   AuctionItem(title: 'Toyota Avanza 2021',      image: '🚗', bid: 195000000, secs: 7890, winning: true,  category: AuctionCategory.mobil),
 ];
-
-// ── Segera berakhir ───────────────────────────────────────────────────────────
 
 const List<AuctionItem> dummyEndingSoon = [
   AuctionItem(title: 'Yamaha NMAX 155 ABS',     image: '🏍️', bid: 19800000,  secs: 312,  category: AuctionCategory.motor),
@@ -18,8 +14,6 @@ const List<AuctionItem> dummyEndingSoon = [
   AuctionItem(title: 'Honda Brio RS 2023',      image: '🚗', bid: 168000000, secs: 1543, category: AuctionCategory.mobil),
   AuctionItem(title: 'Samsung S24 Ultra 512GB', image: '📱', bid: 16400000,  secs: 2211, category: AuctionCategory.elektronik),
 ];
-
-// ── Rekomendasi ───────────────────────────────────────────────────────────────
 
 const List<AuctionItem> dummyRecommended = [
   AuctionItem(title: 'Suzuki GSX-R150 2022',    image: '🏍️', bid: 24500000,  secs: 18340, tint: 0xFF1565C0, category: AuctionCategory.motor),

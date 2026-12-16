@@ -11,7 +11,6 @@ enum AuctionCategory {
   mewah,
   lainnya;
 
-  /// Label tampil ke pengguna.
   String get label => const {
     AuctionCategory.motor: 'Motor',
     AuctionCategory.mobil: 'Mobil',
@@ -24,7 +23,6 @@ enum AuctionCategory {
   /// Slug untuk GoRouter path param (:slug).
   String get slug => name; // 'motor', 'mobil', dst.
 
-  /// Parse dari slug path param.
   static AuctionCategory fromSlug(String slug) =>
       AuctionCategory.values.firstWhere(
             (e) => e.slug == slug,

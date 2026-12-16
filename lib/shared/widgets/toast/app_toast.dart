@@ -5,13 +5,9 @@ import 'package:emas/core/constants/app_spacings.dart';
 import 'package:emas/core/utils/navigator_key.dart';
 import 'package:material_ui/material_ui.dart';
 
-// ─── Toast Type ───────────────────────────────────────────────────────────────
-
 enum AppToastType { info, success, warning, error }
 
 enum AppToastPosition { top, center, bottom }
-
-// ─── Toast Entry Model ────────────────────────────────────────────────────────
 
 class _ToastEntry {
   final String message;
@@ -28,8 +24,6 @@ class _ToastEntry {
     required this.entry,
   });
 }
-
-// ─── AppToast ─────────────────────────────────────────────────────────────────
 
 /// Pure overlay toast — no Scaffold/BuildContext needed after app init.
 ///
@@ -53,8 +47,6 @@ class AppToast {
 
   static final List<_ToastEntry> _queue = [];
   static bool _isShowing = false;
-
-  // ── Named shortcuts ─────────────────────────────────────────────────────────
 
   static void success(
     String message, {
@@ -98,8 +90,6 @@ class AppToast {
     Duration duration = const Duration(seconds: 2),
   }) =>
       show(message, position: position, duration: duration);
-
-  // ── Core show ───────────────────────────────────────────────────────────────
 
   static void show(
     String message, {
@@ -162,8 +152,6 @@ class AppToast {
     });
   }
 }
-
-// ─── Toast Widget ─────────────────────────────────────────────────────────────
 
 class _ToastWidget extends StatefulWidget {
   final String message;

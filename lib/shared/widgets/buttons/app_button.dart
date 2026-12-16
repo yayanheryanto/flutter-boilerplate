@@ -26,14 +26,12 @@ class AppButton extends StatelessWidget {
   /// Override the default corner radius. Defaults to [AppRadius.md].
   final double? borderRadius;
 
-  /// Custom inner content padding override.
   final EdgeInsetsGeometry? padding;
 
   final Color? backgroundColor;
   final Color? foregroundColor;
   final Color? borderColor;
   final double? borderWidth;
-  // final Color? colorSide;
 
   const AppButton({
     super.key,
@@ -53,7 +51,6 @@ class AppButton extends StatelessWidget {
     this.foregroundColor,
     this.borderColor,
     this.borderWidth,
-    // this.colorSide,
   });
 
   @override
@@ -151,7 +148,6 @@ class AppButton extends StatelessWidget {
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
 
-    // dangerOverride wins over variant
     if (dangerOverride || variant == AppButtonVariant.danger) {
       return ElevatedButton.styleFrom(
         backgroundColor: backgroundColor ?? colorScheme.error,

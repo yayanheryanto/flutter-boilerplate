@@ -12,8 +12,6 @@ import 'package:injectable/injectable.dart';
 
 // ignore_for_file: unreachable_from_main
 
-// ─── Notification Payload Model ───────────────────────────────────────────────
-
 /// Isi push notification (FCM). Daftar notifikasi tetap diambil dari
 /// `GET /notifications`; push hanya "bel" + jalan pintas ke detailnya.
 ///
@@ -102,8 +100,6 @@ class NotificationChannels {
       };
 }
 
-// ─── Abstract Interface ────────────────────────────────────────────────────────
-
 abstract class NotificationService {
   Future<void> initialize();
 
@@ -175,7 +171,6 @@ class AppNotificationService implements NotificationService {
   final FirebaseMessaging? _fcm;
   final FlutterLocalNotificationsPlugin _localPlugin;
 
-  // Stream controllers
   final _tapController = StreamController<AppNotificationPayload>.broadcast();
   final _foregroundController = StreamController<AppNotificationPayload>.broadcast();
   final _tokenController = StreamController<String>.broadcast();
@@ -311,7 +306,6 @@ class AppNotificationService implements NotificationService {
       final payload = AppNotificationPayload.fromMessage(message);
       _foregroundController.add(payload);
 
-      // Tampilkan sebagai local notification
       await _showLocalNotification(message);
     });
   }
@@ -347,8 +341,6 @@ class AppNotificationService implements NotificationService {
       _launchNotification = AppNotificationPayload.fromMessage(initialMessage);
     }
   }
-
-  // ── Private: Local Notifications ───────────────────────────────────────────
 
   Future<void> _showLocalNotification(RemoteMessage message) async {
     final payload = AppNotificationPayload.fromMessage(message);

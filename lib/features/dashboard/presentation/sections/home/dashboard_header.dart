@@ -28,7 +28,6 @@ class DashboardHeader extends StatelessWidget {
           ),
         ],
       ),
-      // ── Notification bell ─────────────────────────────────────────
     );
   }
 }

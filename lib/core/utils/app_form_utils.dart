@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-// ─── AppValidators ────────────────────────────────────────────────────────────
-
 /// Composable validators for [TextFormField.validator].
 ///
 /// ```dart
@@ -174,8 +172,6 @@ class AppValidators {
   }
 }
 
-// ─── AppInputFormatters ───────────────────────────────────────────────────────
-
 /// Ready-to-use [TextInputFormatter] list builders.
 ///
 /// ```dart
@@ -184,7 +180,6 @@ class AppValidators {
 class AppInputFormatters {
   AppInputFormatters._();
 
-  /// Allows only digits
   static List<TextInputFormatter> digitsOnly() => [
         FilteringTextInputFormatter.digitsOnly,
       ];
@@ -206,7 +201,6 @@ class AppInputFormatters {
         LengthLimitingTextInputFormatter(16),
       ];
 
-  /// Allows only letters (no digits, no specials)
   static List<TextInputFormatter> lettersOnly() => [
         FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]')),
       ];
@@ -225,19 +219,16 @@ class AppInputFormatters {
         _ExpiryDateFormatter(),
       ];
 
-  /// Uppercase only
   static List<TextInputFormatter> uppercase() => [
         TextInputFormatter.withFunction(
           (oldValue, newValue) => newValue.copyWith(text: newValue.text.toUpperCase()),
         ),
       ];
 
-  /// Decimal numbers (e.g. price)
   static List<TextInputFormatter> decimal({int decimalPlaces = 2}) => [
         FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,' + decimalPlaces.toString() + r'}$')),
       ];
 
-  /// Limits words count
   static List<TextInputFormatter> maxWords(int max) => [
         TextInputFormatter.withFunction((old, newVal) {
           final words = newVal.text.trim().split(RegExp(r'\s+'));
@@ -302,8 +293,6 @@ class _ExpiryDateFormatter extends TextInputFormatter {
     );
   }
 }
-
-// ─── AppFormState ─────────────────────────────────────────────────────────────
 
 /// Simple mixin to add standard form key + submit helpers to any StatefulWidget.
 ///

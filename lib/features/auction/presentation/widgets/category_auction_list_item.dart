@@ -65,7 +65,6 @@ class _CategoryAuctionListItemState extends State<CategoryAuctionListItem> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Thumbnail ──────────────────────────────────────────
             ClipRRect(
               borderRadius: const BorderRadius.horizontal(
                 left: Radius.circular(AppRadius.lg),
@@ -95,7 +94,6 @@ class _CategoryAuctionListItemState extends State<CategoryAuctionListItem> {
               ),
             ),
 
-            // ── Detail ─────────────────────────────────────────────
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -107,7 +105,6 @@ class _CategoryAuctionListItemState extends State<CategoryAuctionListItem> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Title + wishlist button
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -143,7 +140,6 @@ class _CategoryAuctionListItemState extends State<CategoryAuctionListItem> {
 
                     const SizedBox(height: AppSpacings.xs),
 
-                    // Bid info
                     AppText(
                       'Tawaran tertinggi',
                       variant: AppTextVariant.labelSmall,
@@ -158,7 +154,6 @@ class _CategoryAuctionListItemState extends State<CategoryAuctionListItem> {
 
                     const SizedBox(height: AppSpacings.sm),
 
-                    // CTA
                     AppButton(
                       label: 'Pasang Tawaran',
                       onPressed: () {},
@@ -175,8 +170,6 @@ class _CategoryAuctionListItemState extends State<CategoryAuctionListItem> {
     );
   }
 }
-
-// ── Countdown chip ────────────────────────────────────────────────────────────
 
 class _TimerChip extends StatelessWidget {
   final int secs;

@@ -4,14 +4,10 @@ import 'package:go_router/go_router.dart';
 class AppNavigator {
   AppNavigator._();
 
-  // ── Navigator Key ──────────────────────────────────────────────────────────
-
   /// Key tunggal yang dipakai oleh GoRouter, AppToast, AppPopover,
   /// AppProgressOverlay, dan semua overlay lainnya.
   static final GlobalKey<NavigatorState> navigatorKey =
   GlobalKey<NavigatorState>();
-
-  // ── Internal GoRouter accessor ─────────────────────────────────────────────
 
   /// Mendapatkan GoRouter dari context aktif.
   /// Mengembalikan null jika navigator belum siap.
@@ -21,12 +17,9 @@ class AppNavigator {
     return GoRouter.of(ctx);
   }
 
-  // ── Context & State ────────────────────────────────────────────────────────
-
   /// BuildContext aktif dari navigator. Gunakan untuk show dialog, snackbar, dll.
   static BuildContext? get currentContext => navigatorKey.currentContext;
 
-  /// Apakah navigator bisa pop (ada route di stack).
   static bool get canPop => navigatorKey.currentState?.canPop() ?? false;
 
   /// Location path saat ini, e.g. '/dashboard'.
@@ -35,8 +28,6 @@ class AppNavigator {
     if (router == null) return '/';
     return router.routeInformationProvider.value.uri.path;
   }
-
-  // ── Go (replace current stack) ─────────────────────────────────────────────
 
   /// Navigate ke [path] dan hapus semua route sebelumnya dari stack.
   /// Gunakan untuk navigasi setelah login/logout.
@@ -66,8 +57,6 @@ class AppNavigator {
       extra: extra,
     );
   }
-
-  // ── Push (tambah ke stack) ─────────────────────────────────────────────────
 
   /// Push [path] ke atas stack navigasi.
   ///
@@ -101,8 +90,6 @@ class AppNavigator {
     );
   }
 
-  // ── Push Replacement (ganti route teratas) ─────────────────────────────────
-
   /// Ganti route teratas dengan [path].
   ///
   /// ```dart
@@ -114,7 +101,6 @@ class AppNavigator {
     return router.pushReplacement<T>(path, extra: extra);
   }
 
-  /// Ganti route teratas dengan named route.
   static Future<T?> pushReplacementNamed<T>(
       String name, {
         Map<String, String> pathParameters = const {},
@@ -130,8 +116,6 @@ class AppNavigator {
       extra: extra,
     );
   }
-
-  // ── Pop ────────────────────────────────────────────────────────────────────
 
   /// Kembali ke route sebelumnya dengan optional [result].
   ///
@@ -155,8 +139,6 @@ class AppNavigator {
     if (state == null) return;
     state.popUntil((route) => route.isFirst);
   }
-
-  // ── Refresh ────────────────────────────────────────────────────────────────
 
   /// Paksa GoRouter untuk re-evaluate redirect guards.
   /// Berguna setelah login/logout agar guard bisa mengarahkan ulang.

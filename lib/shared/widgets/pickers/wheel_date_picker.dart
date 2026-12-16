@@ -158,7 +158,6 @@ class _WheelDatePickerState extends State<WheelDatePicker> {
                 ),
                 Row(
                   children: [
-                    /// DAY
                     Expanded(
                       child: CupertinoPicker(
                         scrollController: dayController,
@@ -180,7 +179,6 @@ class _WheelDatePickerState extends State<WheelDatePicker> {
                       ),
                     ),
 
-                    /// MONTH
                     Expanded(
                       child: CupertinoPicker(
                         scrollController: monthController,
@@ -204,7 +202,6 @@ class _WheelDatePickerState extends State<WheelDatePicker> {
                       ),
                     ),
 
-                    /// YEAR
                     Expanded(
                       child: CupertinoPicker(
                         scrollController: yearController,

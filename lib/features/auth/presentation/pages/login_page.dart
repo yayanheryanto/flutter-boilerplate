@@ -105,7 +105,6 @@ class _LoginPageContentState extends State<_LoginPageContent> with AppFormMixin<
 
           return Stack(
             children: [
-              // ── Form ────────────────────────────────────────────────
               AppScaffoldWrapper(
                 backgroundColor: AppColors.background,
                 appBar: const AppPageBar(showBackButton: false),
@@ -215,7 +214,6 @@ class _LoginPageContentState extends State<_LoginPageContent> with AppFormMixin<
                 ),
               ),
 
-              // ── Full-screen loading overlay ──────────────────────────
               if (isLoading) const AppLoading(),
             ],
           );

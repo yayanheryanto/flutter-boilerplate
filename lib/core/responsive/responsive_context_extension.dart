@@ -24,7 +24,6 @@ extension ResponsiveContext on BuildContext {
     return ScreenSize.expanded;
   }
 
-  /// Returns value based on screen size
   T responsive<T>({
     required T mobile,
     T? tablet,
@@ -35,22 +34,18 @@ extension ResponsiveContext on BuildContext {
     return mobile;
   }
 
-  /// Responsive padding
   EdgeInsets get responsivePadding => EdgeInsets.symmetric(
         horizontal: responsive(mobile: 16, tablet: 24, desktop: 32),
         vertical: responsive(mobile: 16, tablet: 20, desktop: 24),
       );
 
-  /// Responsive max-width container
   double get contentMaxWidth => responsive(
         mobile: double.infinity,
         tablet: 720.0,
         desktop: 1200.0,
       );
 
-  /// Responsive grid columns
   int get gridColumns => responsive(mobile: 1, tablet: 2, desktop: 4);
 
-  /// Responsive font scale
   double get fontScale => responsive(mobile: 1.0, tablet: 1.05, desktop: 1.1);
 }

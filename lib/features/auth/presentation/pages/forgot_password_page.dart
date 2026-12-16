@@ -107,8 +107,6 @@ class _ForgotPasswordPageContentState extends State<_ForgotPasswordPageContent>
   }
 }
 
-// ─── Form View ────────────────────────────────────────────────────────────────
-
 class _FormView extends StatelessWidget {
   final TextEditingController phoneController;
   final GlobalKey<FormState> formKey;

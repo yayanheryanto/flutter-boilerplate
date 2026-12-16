@@ -12,7 +12,6 @@ abstract final class AuthEndpoints {
   static const String logout = '/auth/logout';
   static const String refresh = '/auth/refresh';
 
-  // ── Lupa password ──────────────────────────────────────────────────────────
   /// Kirim OTP reset ke nomor HP → `OtpChallenge`.
   static const String forgotPassword = '/auth/password/forgot';
 

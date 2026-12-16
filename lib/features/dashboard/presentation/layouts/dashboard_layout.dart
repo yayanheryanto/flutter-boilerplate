@@ -50,7 +50,6 @@ class DashboardLayout extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Banner → verification
                   AppSpacer.lg(),
 
                   // Sesuai kyc_status dari GET /profile.
@@ -58,7 +57,6 @@ class DashboardLayout extends StatelessWidget {
 
                   CategorySection(),
 
-                  // Category → auction header
                   AppSpacer.md(),
                 ],
               ),
@@ -108,7 +106,6 @@ class _VerificationBannerSlot extends StatelessWidget {
     return Column(
       children: [
         banner,
-        // Verification → category
         const AppSpacer.md(),
       ],
     );

@@ -145,7 +145,6 @@ class _ConfirmationVerificationPageState extends State<ConfirmationVerificationP
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Header
                     const AppText(
                       'Cek kembali apakah data di bawah ini sudah benar?',
                       variant: AppTextVariant.titleMedium,
@@ -172,7 +171,6 @@ class _ConfirmationVerificationPageState extends State<ConfirmationVerificationP
               ),
             ),
 
-            // ── Bottom section ────────────────────────────────────────────
             Container(
               color: AppColors.white,
               padding: const EdgeInsets.fromLTRB(
@@ -270,7 +268,6 @@ class _ReviewItem extends StatelessWidget {
           ),
           child: Row(
             children: [
-              // Checkmark badge
               Container(
                 width: 28,
                 height: 28,
@@ -286,7 +283,6 @@ class _ReviewItem extends StatelessWidget {
               ),
               const AppSpacer.md(horizontal: true),
 
-              // Label
               Expanded(
                 child: AppText(
                   label,
@@ -294,7 +290,6 @@ class _ReviewItem extends StatelessWidget {
                 ),
               ),
 
-              // Chevron
               Icon(
                 Icons.chevron_right_rounded,
                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),

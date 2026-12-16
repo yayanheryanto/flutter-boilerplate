@@ -5,8 +5,6 @@ import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
-// ─── AppDatePicker ────────────────────────────────────────────────────────────
-
 /// Full-featured date/time/range picker system.
 ///
 /// ## Single date
@@ -43,8 +41,6 @@ enum AppDatePickerStyle {
 
 class AppDatePicker {
   AppDatePicker._();
-
-  // ── Single Date ─────────────────────────────────────────────────────────────
 
   static Future<DateTime?> pickDate(
     BuildContext context, {
@@ -98,8 +94,6 @@ class AppDatePicker {
     );
   }
 
-  // ── Time ────────────────────────────────────────────────────────────────────
-
   static Future<TimeOfDay?> pickTime(
     BuildContext context, {
     TimeOfDay? initialTime,
@@ -122,8 +116,6 @@ class AppDatePicker {
       ),
     );
   }
-
-  // ── DateTime (date + time combined) ─────────────────────────────────────────
 
   static Future<DateTime?> pickDateTime(
     BuildContext context, {
@@ -154,8 +146,6 @@ class AppDatePicker {
     return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 
-  // ── Date Range ──────────────────────────────────────────────────────────────
-
   static Future<DateTimeRange?> pickDateRange(
     BuildContext context, {
     DateTimeRange? initialDateRange,
@@ -177,8 +167,6 @@ class AppDatePicker {
     );
   }
 
-  // ── Month + Year picker (custom bottom-sheet UI) ──────────────────────────
-
   static Future<DateTime?> pickMonthYear(
     BuildContext context, {
     DateTime? initialDate,
@@ -198,8 +186,6 @@ class AppDatePicker {
     );
   }
 
-  // ── Theme wrapper ────────────────────────────────────────────────────────────
-
   static Widget _themeWrapper(BuildContext context, Widget? child) {
     final scheme = Theme.of(context).colorScheme;
     return Theme(
@@ -218,8 +204,6 @@ class AppDatePicker {
     );
   }
 }
-
-// ─── Month/Year Picker UI ─────────────────────────────────────────────────────
 
 class _MonthYearPicker extends StatefulWidget {
   final DateTime initialDate;
@@ -271,7 +255,6 @@ class _MonthYearPickerState extends State<_MonthYearPicker> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Handle
             Container(
               margin: const EdgeInsets.only(top: 12, bottom: 4),
               width: 40,
@@ -282,7 +265,6 @@ class _MonthYearPickerState extends State<_MonthYearPicker> {
               ),
             ),
 
-            // Header
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacings.lg,
@@ -305,7 +287,6 @@ class _MonthYearPickerState extends State<_MonthYearPicker> {
               ),
             ),
 
-            // Year selector
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacings.lg),
               child: Row(
@@ -348,7 +329,6 @@ class _MonthYearPickerState extends State<_MonthYearPicker> {
 
             const SizedBox(height: AppSpacings.sm),
 
-            // Month grid
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacings.md),
               child: GridView.count(
@@ -398,7 +378,6 @@ class _MonthYearPickerState extends State<_MonthYearPicker> {
 
             const SizedBox(height: AppSpacings.md),
 
-            // Confirm button
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacings.lg,
@@ -479,8 +458,6 @@ class _MonthYearPickerState extends State<_MonthYearPicker> {
     if (picked != null) setState(() => _selectedYear = picked);
   }
 }
-
-// ─── AppDateField ─────────────────────────────────────────────────────────────
 
 /// A form field that opens [AppDatePicker.pickDate] on tap.
 ///
@@ -600,8 +577,6 @@ class _AppDateFieldState extends State<AppDateField> {
   }
 }
 
-// ─── AppDateRangeField ────────────────────────────────────────────────────────
-
 /// Form field for a date range selection.
 ///
 /// ```dart
@@ -705,8 +680,6 @@ class _AppDateRangeFieldState extends State<AppDateRangeField> {
     );
   }
 }
-
-// ─── AppTimeField ─────────────────────────────────────────────────────────────
 
 /// Form field that opens time picker on tap.
 class AppTimeField extends StatefulWidget {

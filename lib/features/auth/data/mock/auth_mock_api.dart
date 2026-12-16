@@ -125,8 +125,6 @@ class AuthMockApi {
         MockRoute.post(AuthEndpoints.resetPassword, _resetPassword),
       ];
 
-  // ── POST /auth/login ───────────────────────────────────────────────────────
-
   MockResponse _login(MockRequest req) {
     final phone = (req.body['phone'] as String? ?? '').trim();
     final password = req.body['password'] as String? ?? '';
@@ -199,8 +197,6 @@ class AuthMockApi {
     return MockResponse.ok(_sessionJson(user));
   }
 
-  // ── POST /auth/register ────────────────────────────────────────────────────
-
   MockResponse _register(MockRequest req) {
     final body = req.body;
     final name = (body['name'] as String? ?? '').trim();
@@ -249,8 +245,6 @@ class AuthMockApi {
     return MockResponse.ok(user.toJson());
   }
 
-  // ── POST /auth/otp/request ─────────────────────────────────────────────────
-
   MockResponse _requestOtp(MockRequest req) {
     final phone = (req.body['phone'] as String? ?? '').trim();
 
@@ -273,8 +267,6 @@ class AuthMockApi {
     _sessions[id] = _OtpSession(phone: phone, purpose: 'register');
     return MockResponse.ok(_challengeJson(id, phone));
   }
-
-  // ── POST /auth/otp/verify ──────────────────────────────────────────────────
 
   MockResponse _verifyOtp(MockRequest req) {
     final id = req.body['verification_id'] as String? ?? '';
@@ -336,8 +328,6 @@ class AuthMockApi {
     };
   }
 
-  // ── POST /auth/otp/resend ──────────────────────────────────────────────────
-
   MockResponse _resendOtp(MockRequest req) {
     final id = req.body['verification_id'] as String? ?? '';
     final session = _sessions[id];
@@ -353,13 +343,9 @@ class AuthMockApi {
     return MockResponse.ok(_challengeJson(id, session.phone));
   }
 
-  // ── POST /auth/logout ──────────────────────────────────────────────────────
-
   // Selalu sukses: sesi lokal tetap dihapus aplikasi apa pun respons server.
   // Backend asli juga menghapus token push untuk `device_id` di body.
   MockResponse _logout(MockRequest req) => const MockResponse.ok({'message': 'Berhasil keluar'});
-
-  // ── POST /auth/password/forgot ─────────────────────────────────────────────
 
   MockResponse _forgotPassword(MockRequest req) {
     final phone = (req.body['phone'] as String? ?? '').trim();
@@ -392,8 +378,6 @@ class AuthMockApi {
     return MockResponse.ok(_challengeJson(id, phone));
   }
 
-  // ── POST /auth/password/verify-otp ─────────────────────────────────────────
-
   MockResponse _verifyResetOtp(MockRequest req) {
     final id = req.body['verification_id'] as String? ?? '';
     final code = req.body['otp_code'] as String? ?? '';
@@ -416,8 +400,6 @@ class AuthMockApi {
       'expires_in': _resetTokenTtl.inSeconds,
     });
   }
-
-  // ── POST /auth/password/reset ──────────────────────────────────────────────
 
   MockResponse _resetPassword(MockRequest req) {
     final token = req.body['reset_token'] as String? ?? '';

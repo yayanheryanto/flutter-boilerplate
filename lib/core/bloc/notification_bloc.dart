@@ -6,8 +6,6 @@ import 'package:injectable/injectable.dart';
 import 'package:emas/core/firebase/notification_service.dart';
 import 'package:emas/core/utils/app_logger.dart';
 
-// ─── Events ───────────────────────────────────────────────────────────────────
-
 sealed class NotificationEvent {}
 
 class NotificationStartListening extends NotificationEvent {}
@@ -23,8 +21,6 @@ class NotificationTapped extends NotificationEvent {
 
   NotificationTapped(this.payload);
 }
-
-// ─── State ────────────────────────────────────────────────────────────────────
 
 /// Event push terakhir. Sengaja **tidak** menyimpan daftar / jumlah belum
 /// dibaca: sumbernya server (`GET /notifications`). Widget memakai

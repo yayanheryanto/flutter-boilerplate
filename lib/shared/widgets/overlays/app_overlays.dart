@@ -6,8 +6,6 @@ import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:emas/core/utils/navigator_key.dart';
 import 'package:material_ui/material_ui.dart';
 
-// ─── 1. AppBanner ─────────────────────────────────────────────────────────────
-
 /// A non-blocking top banner backed by [MaterialBanner].
 ///
 /// ```dart
@@ -30,13 +28,11 @@ class AppBanner {
         bool autoDismiss = false,
         Duration autoDismissDuration = const Duration(seconds: 5),
       }) {
-    // Cancel any previous auto-dismiss timer
     _autoDismissTimer?.cancel();
 
     final (bgColor, iconData) = _style(context, type);
     final messenger = ScaffoldMessenger.of(context);
 
-    // Always hide current before showing a new one
     messenger.hideCurrentMaterialBanner();
 
     messenger.showMaterialBanner(
@@ -115,8 +111,6 @@ class AppBanner {
   }
 }
 
-// ─── 2. AppProgressOverlay ────────────────────────────────────────────────────
-
 /// Full-screen loading overlay with optional determinate progress bar.
 /// Uses [AppNavigator.navigatorKey] internally — no BuildContext needed for
 /// [update] and [hide] calls.
@@ -139,7 +133,6 @@ class AppProgressOverlay {
         String? message,
         double? progress,
       }) {
-    // Remove any existing overlay first
     _entry?.remove();
     _entry = null;
 
@@ -234,8 +227,6 @@ class _ProgressOverlayWidget extends StatelessWidget {
   }
 }
 
-// ─── 3. AppTooltipWrapper ─────────────────────────────────────────────────────
-
 /// Wraps any widget with a styled tooltip.
 ///
 /// ```dart
@@ -276,8 +267,6 @@ class AppTooltipWrapper extends StatelessWidget {
     );
   }
 }
-
-// ─── 4. AppPopover ────────────────────────────────────────────────────────────
 
 /// A rich popover card anchored to any widget via [GlobalKey].
 /// Uses [AppNavigator.navigatorKey] internally.
@@ -397,8 +386,6 @@ class AppPopover {
     }
   }
 }
-
-// ─── 5. AppStepperOverlay ─────────────────────────────────────────────────────
 
 /// Onboarding coach marks / feature tour.
 /// Membutuhkan [BuildContext] saat [[show]] — context di-capture dan digunakan

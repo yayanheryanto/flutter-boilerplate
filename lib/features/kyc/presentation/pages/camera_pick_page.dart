@@ -64,7 +64,6 @@ class _CameraPickPageState extends State<CameraPickPage> with WidgetsBindingObse
     try {
       _cameras = await availableCameras();
 
-      // Prefer front camera
       final front = _cameras.firstWhere(
         (c) => c.lensDirection == CameraLensDirection.front,
         orElse: () => _cameras.first,

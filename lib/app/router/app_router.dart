@@ -99,8 +99,6 @@ class AppRouter {
   }
 }
 
-// ── Extra codec — handles complex types passed via context.go/push ─────────────
-
 class _AppExtraCodec extends Codec<Object?, Object?> {
   const _AppExtraCodec();
 
@@ -157,8 +155,6 @@ class _AppExtraDecoder extends Converter<Object?, Object?> {
     return input;
   }
 }
-
-// ── Placeholder pages (replace with real pages) ───────────────────────────────
 
 class _PlaceholderPage extends StatelessWidget {
   final String title;

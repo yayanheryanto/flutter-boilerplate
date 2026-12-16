@@ -90,8 +90,6 @@ class ProfileMenuSection extends StatelessWidget {
   }
 }
 
-// ── _MenuGroup ─────────────────────────────────────────────────────────────────
-
 class _MenuGroup extends StatelessWidget {
   const _MenuGroup({required this.title, required this.items});
 
@@ -115,7 +113,6 @@ class _MenuGroup extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        // AppCard handles the white surface + border-radius + shadow
         AppCard(
           padding: EdgeInsets.zero,
           child: Column(
@@ -142,8 +139,6 @@ class _MenuGroup extends StatelessWidget {
   }
 }
 
-// ── _MenuItem ──────────────────────────────────────────────────────────────────
-
 class _MenuItem extends StatelessWidget {
   const _MenuItem({
     required this.icon,
@@ -159,7 +154,6 @@ class _MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // AppCard with onTap provides the InkWell splash + rounded clip
     return AppCard(
       onTap: onTap,
       borderRadius: BorderRadius.zero,
@@ -169,7 +163,6 @@ class _MenuItem extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Icon badge — reuses AppCard's surface pattern at small scale
           AppCard(
             padding: const EdgeInsets.all(AppSpacings.xs),
             backgroundColor: const Color(0xFFF4F6F9),

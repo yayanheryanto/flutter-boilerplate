@@ -68,7 +68,6 @@ class DashboardSkeleton extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
           const Row(
             children: [
               SkeletonAvatar(size: 48),
@@ -87,7 +86,6 @@ class DashboardSkeleton extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          // Stats row
           Row(
             children: List.generate(
               3,

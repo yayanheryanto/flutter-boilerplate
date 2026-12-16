@@ -48,14 +48,12 @@ class IdCardVerificationPage extends StatefulWidget {
 }
 
 class IdCardVerificationPageState extends State<IdCardVerificationPage> with AppFormMixin<IdCardVerificationPage> {
-  // ── Controllers ──────────────────────────────────────────────────────────────
   final _nikController = TextEditingController();
   final _namaController = TextEditingController();
   final _tempatLahirController = TextEditingController();
   final _dobController = TextEditingController();
   final _pekerjaanController = TextEditingController();
 
-  // ── State ─────────────────────────────────────────────────────────────────────
   File? _ktpPhoto;
   DateTime? _selectedDob;
   String? _jenisKelamin;
@@ -134,8 +132,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
     super.dispose();
   }
 
-  // ── Photo picker ──────────────────────────────────────────────────────────────
-
   Future<void> _showPhotoPicker() async {
     await AppCustomBottomSheet.show<void>(
       context,
@@ -179,8 +175,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
     }
   }
 
-  // ── OCR ───────────────────────────────────────────────────────────────────────
-
   Future<void> _onOcrState(BuildContext context, KtpOcrState state) async {
     switch (state) {
       case KtpOcrSuccess(:final data, :final imagePath):
@@ -220,8 +214,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
     }
   }
 
-  // ── Date picker ───────────────────────────────────────────────────────────────
-
   Future<void> _pickDob() async {
     final picked = await showModalBottomSheet<DateTime>(
       context: context,
@@ -242,8 +234,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
       });
     }
   }
-
-  // ── Submit ────────────────────────────────────────────────────────────────────
 
   Future<void> _onSubmit() async {
     // Semua field wajib diisi; error tampil di bawah field yang kosong.
@@ -321,7 +311,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const AppSpacer.sm(),
-                      // Card with photo
                       if (_isProfileEdit)
                         _KtpPhotoReadOnlyCard(photoUrl: widget.editProfile?.profile?.ktpPhotoUrl)
                       else
@@ -334,7 +323,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                         ),
                       const AppSpacer.lg(),
 
-                      // NIK
                       AppTextField(
                         controller: _nikController,
                         label: 'NIK KTP',
@@ -351,7 +339,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                       ),
                       const AppSpacer.md(),
 
-                      // Nama
                       AppTextField(
                         controller: _namaController,
                         label: 'Nama Lengkap Sesuai KTP',
@@ -367,7 +354,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                       ),
                       const AppSpacer.md(),
 
-                      // Jenis Kelamin
                       AppDropdownField(
                         label: 'Jenis Kelamin',
                         hint: 'Pilih jenis kelamin',
@@ -379,7 +365,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                       ),
                       const AppSpacer.md(),
 
-                      // Tempat Lahir
                       AppTextField(
                         controller: _tempatLahirController,
                         label: 'Tempat Lahir',
@@ -391,7 +376,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                       ),
                       const AppSpacer.md(),
 
-                      // Tanggal Lahir
                       AppTextField(
                         controller: _dobController,
                         label: 'Tanggal Lahir',
@@ -404,7 +388,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                       ),
                       const AppSpacer.md(),
 
-                      // Pekerjaan
                       AppTextField(
                         controller: _pekerjaanController,
                         label: 'Pekerjaan',
@@ -416,7 +399,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                       ),
                       const AppSpacer.md(),
 
-                      // Kewarganegaraan
                       AppDropdownField(
                         label: 'Kewarganegaraan',
                         hint: 'Pilih kewarganegaraan',
@@ -448,8 +430,6 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
     );
   }
 }
-
-// ─── KTP Photo Card ───────────────────────────────────────────────────────────
 
 class _KtpPhotoCard extends StatelessWidget {
   final File? photo;
@@ -518,7 +498,6 @@ class _KtpPhotoCard extends StatelessWidget {
           ),
           const AppSpacer.md(),
 
-          // Foto Ulang button
           AppButton(
             label: isLoading
                 ? 'Memproses...'
@@ -539,8 +518,6 @@ class _KtpPhotoCard extends StatelessWidget {
     );
   }
 }
-
-// ─── KTP Photo (Ubah Profil, tidak bisa diganti) ──────────────────────────────
 
 class _KtpPhotoReadOnlyCard extends StatelessWidget {
   final String? photoUrl;
@@ -592,8 +569,6 @@ class _KtpPhotoReadOnlyCard extends StatelessWidget {
   }
 }
 
-// ─── Photo Picker Bottom Sheet Content ───────────────────────────────────────
-
 class _PhotoPickerContent extends StatelessWidget {
   final VoidCallback onCamera;
   final VoidCallback onGallery;
@@ -609,7 +584,6 @@ class _PhotoPickerContent extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Close button
         Align(
           alignment: Alignment.centerLeft,
           child: IconButton(
@@ -632,7 +606,6 @@ class _PhotoPickerContent extends StatelessWidget {
         ),
         const AppSpacer.xl(),
 
-        // Options row
         Row(
           children: [
             Expanded(

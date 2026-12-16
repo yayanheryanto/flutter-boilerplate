@@ -242,8 +242,6 @@ class _TransactionCard extends StatelessWidget {
   }
 }
 
-// ─── Actions for "unpaid" status ───────────────────────────────────────────────
-
 class _UnpaidActions extends StatelessWidget {
   final TransactionItem item;
 
@@ -281,8 +279,6 @@ class _UnpaidActions extends StatelessWidget {
   }
 }
 
-// ─── Section for "pending payment" status ──────────────────────────────────────
-
 class _PendingPaymentSection extends StatelessWidget {
   final TransactionItem item;
 
@@ -297,7 +293,6 @@ class _PendingPaymentSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ── Top Information (Bayar sebelum & Total Tagihan) ──
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -339,7 +334,6 @@ class _PendingPaymentSection extends StatelessWidget {
 
         const SizedBox(height: AppSpacings.md),
 
-        // ── Divider Line ──
         const Divider(
           height: 1,
           thickness: 1,
@@ -348,7 +342,6 @@ class _PendingPaymentSection extends StatelessWidget {
 
         const SizedBox(height: AppSpacings.md),
 
-        // ── Bottom Section (Countdown & Action Button) ──
         Row(
           children: [
             Expanded(

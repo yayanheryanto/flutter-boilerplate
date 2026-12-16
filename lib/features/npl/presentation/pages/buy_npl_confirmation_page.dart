@@ -457,9 +457,7 @@ class _BottomSection extends StatelessWidget {
             height: AppSpacings.md,
           ),
 
-          // ─────────────────────────────────────────────────────────────────
           // Bayar Button
-          // ─────────────────────────────────────────────────────────────────
 
           AppButton(
             label: 'Bayar',

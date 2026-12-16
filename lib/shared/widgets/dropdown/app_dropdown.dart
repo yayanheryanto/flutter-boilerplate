@@ -128,11 +128,9 @@ class _AppDropdownFieldState<T> extends State<AppDropdownField<T>> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // ── Label (sama dengan AppTextField) ─────────────────────────────
             Text(widget.label, style: AppFieldStyle.label),
             const SizedBox(height: AppFieldStyle.labelGap),
 
-            // ── DropdownMenu ─────────────────────────────────────────────────
             DropdownMenu<T>(
               controller: _controller,
               enabled: widget.enabled,
@@ -142,7 +140,6 @@ class _AppDropdownFieldState<T> extends State<AppDropdownField<T>> {
               enableSearch: false,
               requestFocusOnTap: false,
 
-              // Popup menu style — margin is fully controllable here
               menuStyle: MenuStyle(
                 padding: WidgetStatePropertyAll(widget.menuMargin),
                 backgroundColor: WidgetStatePropertyAll(scheme.surface),
@@ -182,7 +179,6 @@ class _AppDropdownFieldState<T> extends State<AppDropdownField<T>> {
                   .toList(),
             ),
 
-            // ── Error text ───────────────────────────────────────────────────
             if (state.hasError) ...[
               const SizedBox(height: AppFieldStyle.labelGap),
               Text(state.errorText!, style: AppFieldStyle.error),

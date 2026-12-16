@@ -9,8 +9,6 @@ import 'package:emas/features/auth/domain/entities/otp_challenge.dart';
 import 'package:emas/features/auth/domain/repositories/auth_repository.dart';
 import 'package:emas/features/auth/domain/usecases/auth/register_usecase.dart';
 
-// ─── RequestOtpUseCase ───────────────────────────────────────────────────────
-
 class RequestOtpParams extends Equatable {
   final String phone;
 
@@ -32,8 +30,6 @@ class RequestOtpUseCase extends UseCase<OtpChallenge, RequestOtpParams> {
     return _repository.requestOtp(phone: normalizePhone(params.phone));
   }
 }
-
-// ─── VerifyOtpUseCase ────────────────────────────────────────────────────────
 
 class VerifyOtpParams extends Equatable {
   final String verificationId;
@@ -60,8 +56,6 @@ class VerifyOtpUseCase extends UseCase<AuthEntity, VerifyOtpParams> {
     );
   }
 }
-
-// ─── ResendOtpUseCase ────────────────────────────────────────────────────────
 
 @injectable
 class ResendOtpUseCase extends UseCase<OtpChallenge, String> {

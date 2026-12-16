@@ -19,10 +19,8 @@ enum SocketConnectionStatus {
 }
 
 abstract class AppSocketService {
-  /// Status koneksi saat ini.
   SocketConnectionStatus get status;
 
-  /// Stream perubahan status koneksi.
   Stream<SocketConnectionStatus> get connectionStatus;
 
   /// Stream pesan dari server (JSON sudah didecode; pesan rusak dibuang,

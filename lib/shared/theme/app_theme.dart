@@ -109,7 +109,6 @@ class AppTheme {
 
   static TextTheme _buildTextTheme(ColorScheme colorScheme) {
     return TextTheme(
-      // ── Display ──────────────────────────────────────────────────────────────
       displayLarge: TextStyle(
         fontSize: TypographyTokens.displayLarge,
         fontWeight: TypographyTokens.bold,
@@ -126,7 +125,6 @@ class AppTheme {
         color: colorScheme.onSurface,
       ),
 
-      // ── Headline ─────────────────────────────────────────────────────────────
       headlineLarge: TextStyle(
         fontSize: TypographyTokens.headlineLarge,
         fontWeight: TypographyTokens.bold,
@@ -143,7 +141,6 @@ class AppTheme {
         color: colorScheme.onSurface,
       ),
 
-      // ── Title ────────────────────────────────────────────────────────────────
       titleLarge: TextStyle(
         fontSize: TypographyTokens.titleLarge,
         fontWeight: TypographyTokens.semiBold,
@@ -160,7 +157,6 @@ class AppTheme {
         color: colorScheme.onSurface,
       ),
 
-      // ── Body ─────────────────────────────────────────────────────────────────
       bodyLarge: TextStyle(
         fontSize: TypographyTokens.bodyLarge,
         fontWeight: TypographyTokens.regular,
@@ -177,7 +173,6 @@ class AppTheme {
         color: colorScheme.onSurface.withValues(alpha: 0.7),
       ),
 
-      // ── Label ────────────────────────────────────────────────────────────────
       labelLarge: TextStyle(
         fontSize: TypographyTokens.labelLarge,
         fontWeight: TypographyTokens.medium,

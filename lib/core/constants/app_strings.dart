@@ -46,7 +46,6 @@ class AppStrings {
   static const String passwordRequired = 'Password belum diisi';
 
 
-  //title
   static const String loginTitle = 'Masuk ke Akun';
   static const String loginDescription = 'Yuk masuk ke akun EMAS kamu sekarang';
   static const String noAccountTitle = 'Belum punya akun? ';

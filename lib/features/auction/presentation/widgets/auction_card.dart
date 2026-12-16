@@ -85,8 +85,6 @@ class _AuctionCardState extends State<AuctionCard> {
   }
 }
 
-// ── Image area ────────────────────────────────────────────────────────────────
-
 class _CardImage extends StatelessWidget {
   final AuctionItem item;
   final Color tint;
@@ -206,8 +204,6 @@ class _CountdownChip extends StatelessWidget {
     );
   }
 }
-
-// ── Info area ─────────────────────────────────────────────────────────────────
 
 class _CardInfo extends StatelessWidget {
   final AuctionItem item;

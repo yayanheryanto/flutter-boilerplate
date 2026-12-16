@@ -5,8 +5,6 @@ import 'package:emas/shared/widgets/buttons/app_button.dart';
 import 'package:emas/shared/widgets/typography/app_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-// ─── Base Dialog Shell ────────────────────────────────────────────────────────
-
 /// Low-level dialog container. Use [AppDialog.show] or the typed subclasses.
 class AppDialog extends StatelessWidget {
   final Widget? header;
@@ -27,8 +25,6 @@ class AppDialog extends StatelessWidget {
     this.showCloseButton = true,
     this.maxWidth = 480,
   });
-
-  // ── Static helpers ──────────────────────────────────────────────────────────
 
   /// Generic show – lets callers pass an arbitrary [child] widget.
   static Future<T?> show<T>(
@@ -80,8 +76,6 @@ class AppDialog extends StatelessWidget {
     );
   }
 }
-
-// ─── Confirmation Dialog ──────────────────────────────────────────────────────
 
 /// [error] = ikon alert kuning (`assets/images/png/ic_alert.png`), untuk pesan
 /// kesalahan ([AppErrorDialog]).
@@ -156,7 +150,6 @@ class AppConfirmDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Icon
               if (type == AppDialogType.error)
                 Assets.images.png.icAlert.image(width: 56, height: 56)
               else
@@ -171,7 +164,6 @@ class AppConfirmDialog extends StatelessWidget {
                 ),
               const SizedBox(height: AppSpacings.md),
 
-              // Title
               AppText(
                 title,
                 variant: AppTextVariant.titleLarge,
@@ -179,7 +171,6 @@ class AppConfirmDialog extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
 
-              // Message / custom content
               if (message != null) ...[
                 const SizedBox(height: AppSpacings.sm),
                 AppText(
@@ -195,7 +186,6 @@ class AppConfirmDialog extends StatelessWidget {
 
               const SizedBox(height: AppSpacings.xl),
 
-              // Actions
               Row(
                 children: [
                   if (showCancel) ...[
@@ -212,7 +202,6 @@ class AppConfirmDialog extends StatelessWidget {
                     child: AppButton(
                       label: confirmLabel,
                       onPressed: () => Navigator.of(context).pop(true),
-                      // Override color for danger via style extension
                       dangerOverride: type == AppDialogType.danger,
                     ),
                   ),
@@ -241,8 +230,6 @@ class AppConfirmDialog extends StatelessWidget {
     }
   }
 }
-
-// ─── Info / Alert Dialog ──────────────────────────────────────────────────────
 
 class AppAlertDialog extends StatelessWidget {
   final String title;
@@ -290,8 +277,6 @@ class AppAlertDialog extends StatelessWidget {
   }
 }
 
-// ─── Error Dialog ─────────────────────────────────────────────────────────────
-
 /// Popup kesalahan standar aplikasi: judul "Kesalahan", ikon alert, satu
 /// tombol tutup. Pakai ini untuk semua pesan error ke user.
 abstract final class AppErrorDialog {
@@ -311,8 +296,6 @@ abstract final class AppErrorDialog {
     );
   }
 }
-
-// ─── Input Dialog ─────────────────────────────────────────────────────────────
 
 class AppInputDialog extends StatefulWidget {
   final String title;
@@ -470,8 +453,6 @@ class _AppInputDialogState extends State<AppInputDialog> {
   }
 }
 
-// ─── Loading Dialog ───────────────────────────────────────────────────────────
-
 class AppLoadingDialog extends StatelessWidget {
   final String? message;
 
@@ -528,8 +509,6 @@ class AppLoadingDialog extends StatelessWidget {
   }
 }
 
-// ─── Custom Content Dialog ────────────────────────────────────────────────────
-
 class AppCustomDialog extends StatelessWidget {
   final String? title;
   final Widget content;
@@ -582,7 +561,6 @@ class AppCustomDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Header
             if (title != null || showCloseButton)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -611,7 +589,6 @@ class AppCustomDialog extends StatelessWidget {
                 ),
               ),
 
-            // Content
             Flexible(
               child: SingleChildScrollView(
                 padding: contentPadding ??
@@ -625,7 +602,6 @@ class AppCustomDialog extends StatelessWidget {
               ),
             ),
 
-            // Footer actions
             if (actions != null && actions!.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -664,8 +640,6 @@ class AppCustomDialog extends StatelessWidget {
     );
   }
 }
-
-// ─── Shared data class ────────────────────────────────────────────────────────
 
 class AppDialogAction {
   final String label;

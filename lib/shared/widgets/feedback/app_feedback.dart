@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-// AppLoader
 class AppLoader extends StatelessWidget {
   final double size;
   final Color? color;
@@ -41,7 +40,6 @@ class AppLoader extends StatelessWidget {
   }
 }
 
-// AppProgressIndicator
 class AppProgressIndicator extends StatelessWidget {
   final double? value;
   final Color? color;
@@ -76,7 +74,6 @@ class AppProgressIndicator extends StatelessWidget {
   }
 }
 
-// AppSnackBar helper
 class AppSnackBar {
   AppSnackBar._();
 

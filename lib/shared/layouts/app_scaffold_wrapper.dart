@@ -53,7 +53,6 @@ class AppScaffoldWrapper extends StatelessWidget {
     final hasNavigation =
         navigationItems != null && navigationItems!.isNotEmpty;
 
-    // ── Custom bottom nav: bypass NavigationBar/NavigationRail entirely ──────
     if (hasCustomBottomNav) {
       return Scaffold(
         appBar: appBar,

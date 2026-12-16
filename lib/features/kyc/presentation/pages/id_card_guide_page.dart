@@ -73,7 +73,6 @@ class IdCardGuidePage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // ── Card header ──────────────────────────────────────
                       AppText(
                         'Panduan Foto ${accountType == AccountType.personal ? 'KTP' : 'NPWP'}',
                         variant: AppTextVariant.titleMedium,
@@ -88,7 +87,6 @@ class IdCardGuidePage extends StatelessWidget {
                       ),
                       const AppSpacer.md(),
 
-                      // ── KTP example images ───────────────────────────────
                       Row(
                         children: [
                           Expanded(
@@ -164,8 +162,6 @@ class IdCardGuidePage extends StatelessWidget {
   }
 }
 
-// ─── Tip Item ─────────────────────────────────────────────────────────────────
-
 class _TipItem extends StatelessWidget {
   final String text;
   final List<String> boldParts;
@@ -200,7 +196,6 @@ class _TipItem extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Orange check circle
         Padding(
           padding: const EdgeInsets.only(top: 1),
           child: Container(
