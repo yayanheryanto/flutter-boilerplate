@@ -272,12 +272,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1046.ProfileLocalDataSource>(
       () => _i1046.HiveProfileLocalDataSource(),
     );
-    gh.singleton<_i745.AuthInterceptor>(
-      () => _i745.AuthInterceptor(
-        gh<_i227.TokenService>(),
-        gh<_i148.DeviceIdService>(),
-      ),
-    );
     gh.factory<_i1015.NotificationBloc>(
       () => _i1015.NotificationBloc(gh<_i650.NotificationService>()),
     );
@@ -287,6 +281,21 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i227.TokenService>(),
       ),
     );
+    gh.lazySingleton<_i860.CameraService>(
+      () => _i860.CameraServiceImpl(gh<_i183.ImagePicker>()),
+    );
+    gh.lazySingleton<_i47.ConnectivityService>(
+      () => _i47.ConnectivityServiceImpl(gh<_i895.Connectivity>()),
+    );
+    gh.singleton<_i745.AuthInterceptor>(
+      () => _i745.AuthInterceptor(
+        gh<_i227.TokenService>(),
+        gh<_i148.DeviceIdService>(),
+      ),
+    );
+    gh.factory<_i302.LiveAuctionSocketDataSource>(
+      () => _i302.LiveAuctionSocketDataSourceImpl(gh<_i145.AppSocketService>()),
+    );
     gh.singleton<_i667.DioClient>(
       () => _i667.DioClient(
         gh<_i745.AuthInterceptor>(),
@@ -295,9 +304,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i392.MockInterceptor>(),
         gh<_i1053.ApiEnvelopeInterceptor>(),
       ),
-    );
-    gh.lazySingleton<_i860.CameraService>(
-      () => _i860.CameraServiceImpl(gh<_i183.ImagePicker>()),
     );
     gh.lazySingleton<_i787.ArticleRemoteDataSource>(
       () => articleModule.articleRemoteDataSource(gh<_i667.DioClient>()),
@@ -344,9 +350,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i965.CacheKycStatusUseCase>(
       () => _i965.CacheKycStatusUseCase(gh<_i894.ProfileRepository>()),
     );
-    gh.lazySingleton<_i47.ConnectivityService>(
-      () => _i47.ConnectivityServiceImpl(gh<_i895.Connectivity>()),
-    );
     gh.lazySingleton<_i1017.KycRepository>(
       () => _i832.KycRepositoryImpl(gh<_i619.KycRemoteDataSource>()),
     );
@@ -386,6 +389,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i186.NplRepository>(
       () => _i1022.NplRepositoryImpl(gh<_i631.NplRemoteDataSource>()),
     );
+    gh.factory<_i57.LiveAuctionRepository>(
+      () => _i439.LiveAuctionRepositoryImpl(
+        gh<_i302.LiveAuctionSocketDataSource>(),
+      ),
+    );
     gh.factory<_i662.InboxDetailCubit>(
       () => _i662.InboxDetailCubit(
         gh<_i355.GetNotificationDetailUseCase>(),
@@ -394,9 +402,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i206.ProfileCubit>(
       () => _i206.ProfileCubit(gh<_i965.GetProfileUseCase>()),
-    );
-    gh.factory<_i302.LiveAuctionSocketDataSource>(
-      () => _i302.LiveAuctionSocketDataSourceImpl(gh<_i145.AppSocketService>()),
     );
     gh.factory<_i827.InboxUnreadCubit>(
       () =>
@@ -586,6 +591,27 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i841.PromoListCubit>(
       () => _i841.PromoListCubit(gh<_i999.GetPromosUseCase>()),
     );
+    gh.factory<_i891.WatchLiveAuctionEventsUseCase>(
+      () =>
+          _i891.WatchLiveAuctionEventsUseCase(gh<_i57.LiveAuctionRepository>()),
+    );
+    gh.factory<_i891.WatchLiveAuctionConnectionUseCase>(
+      () => _i891.WatchLiveAuctionConnectionUseCase(
+        gh<_i57.LiveAuctionRepository>(),
+      ),
+    );
+    gh.factory<_i891.JoinLiveAuctionUseCase>(
+      () => _i891.JoinLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()),
+    );
+    gh.factory<_i891.PlaceLiveBidUseCase>(
+      () => _i891.PlaceLiveBidUseCase(gh<_i57.LiveAuctionRepository>()),
+    );
+    gh.factory<_i891.ResyncLiveAuctionUseCase>(
+      () => _i891.ResyncLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()),
+    );
+    gh.factory<_i891.LeaveLiveAuctionUseCase>(
+      () => _i891.LeaveLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()),
+    );
     gh.factory<_i831.AuctionScheduleCubit>(
       () => _i831.AuctionScheduleCubit(gh<_i694.GetAuctionScheduleUseCase>()),
     );
@@ -605,11 +631,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i159.PaymentGuideCubit(
         gh<_i166.GetPaymentUseCase>(),
         gh<_i166.SimulatePaymentUseCase>(),
-      ),
-    );
-    gh.factory<_i57.LiveAuctionRepository>(
-      () => _i439.LiveAuctionRepositoryImpl(
-        gh<_i302.LiveAuctionSocketDataSource>(),
       ),
     );
     gh.factory<_i830.ArticleDetailCubit>(
@@ -649,27 +670,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i211.ActiveNplsCubit>(
       () => _i211.ActiveNplsCubit(gh<_i190.GetActiveNplsUseCase>()),
-    );
-    gh.factory<_i891.WatchLiveAuctionEventsUseCase>(
-      () =>
-          _i891.WatchLiveAuctionEventsUseCase(gh<_i57.LiveAuctionRepository>()),
-    );
-    gh.factory<_i891.WatchLiveAuctionConnectionUseCase>(
-      () => _i891.WatchLiveAuctionConnectionUseCase(
-        gh<_i57.LiveAuctionRepository>(),
-      ),
-    );
-    gh.factory<_i891.JoinLiveAuctionUseCase>(
-      () => _i891.JoinLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()),
-    );
-    gh.factory<_i891.PlaceLiveBidUseCase>(
-      () => _i891.PlaceLiveBidUseCase(gh<_i57.LiveAuctionRepository>()),
-    );
-    gh.factory<_i891.ResyncLiveAuctionUseCase>(
-      () => _i891.ResyncLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()),
-    );
-    gh.factory<_i891.LeaveLiveAuctionUseCase>(
-      () => _i891.LeaveLiveAuctionUseCase(gh<_i57.LiveAuctionRepository>()),
     );
     gh.factory<_i470.LiveAuctionBloc>(
       () => _i470.LiveAuctionBloc(

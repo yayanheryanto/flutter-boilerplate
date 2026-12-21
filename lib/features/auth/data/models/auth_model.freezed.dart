@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthModel {
 
-@JsonKey(name: 'user_id') String get userId; String get email;@JsonKey(name: 'display_name') String? get displayName;@JsonKey(name: 'photo_url') String? get photoUrl;@JsonKey(name: 'access_token') String get accessToken;@JsonKey(name: 'refresh_token') String? get refreshToken;@JsonKey(name: 'token_expiry') DateTime? get tokenExpiry;
+@JsonKey(name: 'user_id') String get userId;@JsonKey(defaultValue: '') String get email;@JsonKey(name: 'display_name') String? get displayName;@JsonKey(name: 'photo_url') String? get photoUrl;@JsonKey(name: 'access_token') String get accessToken;@JsonKey(name: 'refresh_token') String? get refreshToken;@JsonKey(name: 'token_expiry') DateTime? get tokenExpiry;
 /// Create a copy of AuthModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $AuthModelCopyWith<$Res>  {
   factory $AuthModelCopyWith(AuthModel value, $Res Function(AuthModel) _then) = _$AuthModelCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'user_id') String userId, String email,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'photo_url') String? photoUrl,@JsonKey(name: 'access_token') String accessToken,@JsonKey(name: 'refresh_token') String? refreshToken,@JsonKey(name: 'token_expiry') DateTime? tokenExpiry
+@JsonKey(name: 'user_id') String userId,@JsonKey(defaultValue: '') String email,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'photo_url') String? photoUrl,@JsonKey(name: 'access_token') String accessToken,@JsonKey(name: 'refresh_token') String? refreshToken,@JsonKey(name: 'token_expiry') DateTime? tokenExpiry
 });
 
 
@@ -165,7 +165,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'user_id')  String userId,  String email, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'photo_url')  String? photoUrl, @JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'refresh_token')  String? refreshToken, @JsonKey(name: 'token_expiry')  DateTime? tokenExpiry)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'user_id')  String userId, @JsonKey(defaultValue: '')  String email, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'photo_url')  String? photoUrl, @JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'refresh_token')  String? refreshToken, @JsonKey(name: 'token_expiry')  DateTime? tokenExpiry)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthModel() when $default != null:
 return $default(_that.userId,_that.email,_that.displayName,_that.photoUrl,_that.accessToken,_that.refreshToken,_that.tokenExpiry);case _:
@@ -186,7 +186,7 @@ return $default(_that.userId,_that.email,_that.displayName,_that.photoUrl,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'user_id')  String userId,  String email, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'photo_url')  String? photoUrl, @JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'refresh_token')  String? refreshToken, @JsonKey(name: 'token_expiry')  DateTime? tokenExpiry)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'user_id')  String userId, @JsonKey(defaultValue: '')  String email, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'photo_url')  String? photoUrl, @JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'refresh_token')  String? refreshToken, @JsonKey(name: 'token_expiry')  DateTime? tokenExpiry)  $default,) {final _that = this;
 switch (_that) {
 case _AuthModel():
 return $default(_that.userId,_that.email,_that.displayName,_that.photoUrl,_that.accessToken,_that.refreshToken,_that.tokenExpiry);case _:
@@ -206,7 +206,7 @@ return $default(_that.userId,_that.email,_that.displayName,_that.photoUrl,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'user_id')  String userId,  String email, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'photo_url')  String? photoUrl, @JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'refresh_token')  String? refreshToken, @JsonKey(name: 'token_expiry')  DateTime? tokenExpiry)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'user_id')  String userId, @JsonKey(defaultValue: '')  String email, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'photo_url')  String? photoUrl, @JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'refresh_token')  String? refreshToken, @JsonKey(name: 'token_expiry')  DateTime? tokenExpiry)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthModel() when $default != null:
 return $default(_that.userId,_that.email,_that.displayName,_that.photoUrl,_that.accessToken,_that.refreshToken,_that.tokenExpiry);case _:
@@ -221,11 +221,11 @@ return $default(_that.userId,_that.email,_that.displayName,_that.photoUrl,_that.
 @JsonSerializable()
 
 class _AuthModel implements AuthModel {
-  const _AuthModel({@JsonKey(name: 'user_id') required this.userId, required this.email, @JsonKey(name: 'display_name') this.displayName, @JsonKey(name: 'photo_url') this.photoUrl, @JsonKey(name: 'access_token') required this.accessToken, @JsonKey(name: 'refresh_token') this.refreshToken, @JsonKey(name: 'token_expiry') this.tokenExpiry});
+  const _AuthModel({@JsonKey(name: 'user_id') required this.userId, @JsonKey(defaultValue: '') required this.email, @JsonKey(name: 'display_name') this.displayName, @JsonKey(name: 'photo_url') this.photoUrl, @JsonKey(name: 'access_token') required this.accessToken, @JsonKey(name: 'refresh_token') this.refreshToken, @JsonKey(name: 'token_expiry') this.tokenExpiry});
   factory _AuthModel.fromJson(Map<String, dynamic> json) => _$AuthModelFromJson(json);
 
 @override@JsonKey(name: 'user_id') final  String userId;
-@override final  String email;
+@override@JsonKey(defaultValue: '') final  String email;
 @override@JsonKey(name: 'display_name') final  String? displayName;
 @override@JsonKey(name: 'photo_url') final  String? photoUrl;
 @override@JsonKey(name: 'access_token') final  String accessToken;
@@ -267,7 +267,7 @@ abstract mixin class _$AuthModelCopyWith<$Res> implements $AuthModelCopyWith<$Re
   factory _$AuthModelCopyWith(_AuthModel value, $Res Function(_AuthModel) _then) = __$AuthModelCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'user_id') String userId, String email,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'photo_url') String? photoUrl,@JsonKey(name: 'access_token') String accessToken,@JsonKey(name: 'refresh_token') String? refreshToken,@JsonKey(name: 'token_expiry') DateTime? tokenExpiry
+@JsonKey(name: 'user_id') String userId,@JsonKey(defaultValue: '') String email,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'photo_url') String? photoUrl,@JsonKey(name: 'access_token') String accessToken,@JsonKey(name: 'refresh_token') String? refreshToken,@JsonKey(name: 'token_expiry') DateTime? tokenExpiry
 });
 
 
