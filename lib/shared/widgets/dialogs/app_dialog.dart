@@ -280,7 +280,7 @@ class AppAlertDialog extends StatelessWidget {
 /// Popup kesalahan standar aplikasi: judul "Kesalahan", ikon alert, satu
 /// tombol tutup. Pakai ini untuk semua pesan error ke user.
 abstract final class AppErrorDialog {
-  static const String title = 'Kesalahan';
+  static const String title = 'Terjadi Kesalahan';
 
   static Future<void> show(
     BuildContext context, {
