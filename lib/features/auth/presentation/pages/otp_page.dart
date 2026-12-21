@@ -104,7 +104,9 @@ class _OtpPageContentState extends State<_OtpPageContent> {
         if (!mounted) return;
         // Verifikasi OTP tidak memberi token → user login dengan akun aktif.
         AppToast.success('Nomor berhasil diverifikasi. Silakan masuk.');
-        context.go(AppRoutes.login);
+        // `extra` baru → LoginPage dibuat ulang, form kosong (bukan isian
+        // sebelum daftar).
+        context.go(AppRoutes.login, extra: DateTime.now().millisecondsSinceEpoch);
       case OtpPurpose.forgotPassword:
         if (!mounted) return;
         // Ganti halaman OTP: kembali dari halaman password baru tidak boleh

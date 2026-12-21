@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:emas/core/constants/app_routes.dart';
@@ -14,7 +15,8 @@ final List<RouteBase> authRoutes = [
   GoRoute(
     path: AppRoutes.login,
     name: 'login',
-    builder: (context, state) => const LoginPage(),
+    // `extra` int (dari OTP register) → key baru agar form login kosong.
+    builder: (context, state) => LoginPage(key: state.extra is int ? ValueKey(state.extra) : null),
   ),
   GoRoute(
     path: AppRoutes.register,

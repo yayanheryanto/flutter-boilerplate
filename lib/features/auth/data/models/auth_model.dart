@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:emas/core/utils/date_converter.dart';
 import 'package:emas/features/auth/domain/entities/auth_entity.dart';
 
 part 'auth_model.freezed.dart';
@@ -15,12 +16,15 @@ abstract class AuthModel with _$AuthModel {
     @JsonKey(name: 'photo_url') String? photoUrl,
     @JsonKey(name: 'access_token') required String accessToken,
     @JsonKey(name: 'refresh_token') String? refreshToken,
-    @JsonKey(name: 'token_expiry') DateTime? tokenExpiry,
+    @JsonKey(name: 'token_expiry', fromJson: _parseExpiry) DateTime? tokenExpiry,
   }) = _AuthModel;
 
   factory AuthModel.fromJson(Map<String, dynamic> json) =>
       _$AuthModelFromJson(json);
 }
+
+/// `token_expiry` backend tanpa offset = UTC.
+DateTime? _parseExpiry(String? value) => DateConverter.parseServer(value);
 
 extension AuthModelMapper on AuthModel {
   AuthEntity toEntity() {

@@ -19,7 +19,7 @@ _AuthModel _$AuthModelFromJson(Map<String, dynamic> json) => $checkedCreate(
       refreshToken: $checkedConvert('refresh_token', (v) => v as String?),
       tokenExpiry: $checkedConvert(
         'token_expiry',
-        (v) => v == null ? null : DateTime.parse(v as String),
+        (v) => _parseExpiry(v as String?),
       ),
     );
     return val;

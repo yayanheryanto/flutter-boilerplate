@@ -19,6 +19,14 @@ class DateConverter {
     return date.toIso8601String();
   }
 
+  /// Waktu dari backend asli: tanpa offset (`2026-12-21T03:54:49.910`)
+  /// berarti UTC. Hasil dalam waktu lokal; `null` bila kosong/tidak valid.
+  static DateTime? parseServer(String? value) {
+    if (value == null || value.isEmpty) return null;
+    final hasOffset = RegExp(r'(Z|[+-]\d{2}:?\d{2})$').hasMatch(value);
+    return DateTime.tryParse(hasOffset ? value : '${value}Z')?.toLocal();
+  }
+
   static DateTime? fromIso8601(String? dateString) {
     if (dateString == null || dateString.isEmpty) return null;
     return DateTime.tryParse(dateString);

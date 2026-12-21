@@ -1,5 +1,9 @@
 import 'dart:convert';
 
+import 'package:hive_ce_flutter/hive_flutter.dart';
+
+import 'package:emas/core/constants/constants.dart';
+
 import 'package:emas/core/network/mock/mock_api.dart';
 
 /// Status akun bersama antar mock fitur (auth, KYC, profil), agar perubahan di
@@ -40,20 +44,35 @@ abstract final class MockAccountState {
   }
 
   /// `user_id` dari access token: token mock lama
-  /// (`mock-access-<user_id>-<timestamp>`) atau JWT backend asli (klaim
-  /// `sub` / `user_id`, tanpa verifikasi tanda tangan — hanya untuk mock).
+  /// (`mock-access-<user_id>-<timestamp>`), JWT (klaim `sub` / `user_id`,
+  /// tanpa verifikasi tanda tangan), atau — untuk token opak backend asli
+  /// (`at_...`) — `user_id` sesi yang tersimpan di Hive. Hanya untuk mock.
   static String? userIdFromToken(String token) {
+    if (token.isEmpty) return null;
     final match = RegExp(r'^mock-access-(.+)-\d+$').firstMatch(token);
     if (match != null) return match.group(1);
 
     final parts = token.split('.');
-    if (parts.length != 3) return null;
+    if (parts.length != 3) return _cachedUserId();
     try {
       final payload = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
       if (payload is! Map<String, dynamic>) return null;
       final id = payload['user_id'] ?? payload['sub'];
       return id is String && id.isNotEmpty ? id : null;
     } on FormatException {
+      return null;
+    }
+  }
+
+  /// `user_id` sesi login yang disimpan `AuthLocalDataSource`.
+  static String? _cachedUserId() {
+    try {
+      final raw = Hive.box<dynamic>(Constants.authBox).get(Constants.userKey);
+      if (raw is! String) return null;
+      final json = jsonDecode(raw);
+      final id = json is Map<String, dynamic> ? json['user_id'] : null;
+      return id is String && id.isNotEmpty ? id : null;
+    } catch (_) {
       return null;
     }
   }
