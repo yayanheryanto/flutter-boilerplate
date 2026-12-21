@@ -24,7 +24,8 @@ Endpoint berikut **sudah ke backend asli**, walau `AppConfig.useMock` aktif
 - HTTP (bukan HTTPS) ke IP lokal diizinkan hanya di flavor dev Android
   (`android/app/src/dev/res/xml/network_security_config.xml`) dan untuk
   jaringan lokal di iOS (`NSAllowsLocalNetworking`).
-- Error FastAPI `{"detail": "..."}` / `{"detail": [{"loc": [...], "msg": "..."}]}`
+- Error backend `{"reff_no": ..., "error": {"code": ..., "message": ...}}`
+  dan error FastAPI `{"detail": "..."}` / `{"detail": [{"loc": [...], "msg": "..."}]}`
   juga dibaca `ErrorMapper` (lihat di bawah).
 - `GET /auth/me` dan `POST /profile/verify-data` belum dipakai aplikasi
   (profil masih mock). Mock profil/NPL/lelang membaca `user_id` dari klaim

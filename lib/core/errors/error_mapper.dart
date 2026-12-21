@@ -9,7 +9,8 @@ import 'package:emas/core/errors/app_failure.dart';
 /// ```json
 /// { "message": "...", "code": "OTP_EXPIRED", "errors": { "field": ["..."] } }
 /// ```
-/// Format FastAPI juga diterima: `{"detail": "..."}`, `{"detail": {message,
+/// Format backend asli `{"error": {"code", "message", "errors"}}` dan
+/// format FastAPI juga diterima: `{"detail": "..."}`, `{"detail": {message,
 /// code, errors}}`, dan validasi `{"detail": [{"loc": [..., "field"], "msg":
 /// "..."}]}` (→ `errors` per field).
 /// Bila `message` kosong, dipakai pesan bawaan per status (bahasa Indonesia).
@@ -111,12 +112,19 @@ class ErrorMapper {
     return UnknownFailure(message: e.message);
   }
 
-  /// Menyamakan body error FastAPI (`detail`) dengan format standar.
+  /// Menyamakan body error backend (`error` objek) & FastAPI (`detail`)
+  /// dengan format standar `{message, code, errors}`.
   static dynamic _normalize(dynamic data) {
-    if (data is! Map<String, dynamic> || !data.containsKey('detail')) return data;
+    if (data is! Map<String, dynamic>) return data;
+    // Backend asli: `{"reff_no": ..., "error": {"code": ..., "message": ...}}`.
+    final error = data['error'];
+    if (error is Map<String, dynamic>) {
+      data = {...data, ..._normalize(error) as Map<String, dynamic>}..remove('error');
+    }
+    if (!data.containsKey('detail')) return data;
     final detail = data['detail'];
     if (detail is String) return {...data, 'message': data['message'] ?? detail};
-    if (detail is Map<String, dynamic>) return {...data, ...detail};
+    if (detail is Map<String, dynamic>) return {...data, ..._normalize(detail) as Map<String, dynamic>};
     if (detail is List) {
       final errors = <String, List<String>>{};
       for (final item in detail.whereType<Map<String, dynamic>>()) {
@@ -133,7 +141,8 @@ class ErrorMapper {
   /// `message` (atau `error`) dari body; `null` bila tidak ada/kosong.
   static String? _extractMessage(dynamic data) {
     if (data is! Map<String, dynamic>) return null;
-    final value = (data['message'] ?? data['error'])?.toString().trim();
+    final error = data['error'];
+    final value = (data['message'] ?? (error is String ? error : null))?.toString().trim();
     return value == null || value.isEmpty ? null : value;
   }
 
