@@ -149,7 +149,7 @@ Nomor NPL milik pengguna (urut jadwal terdekat). Tab **NPL Aktif** memakai
   "reff_no": "…",
   "response": {
     "items": [
-      { "npl_number": "48213097", "order_id": "ORD-NPL-…", "product_id": "MM4", "product_name": "Mobil", "branch_name": "Jakarta Timur", "schedule_start_at": "2026-12-15T09:30:00+07:00" }
+      { "npl_number": "48213097", "order_id": "ORD-NPL-…", "product_id": "MM4", "product_name": "Mobil", "branch_name": "Fatmawati", "schedule_start_at": "2026-12-15T09:30:00+07:00" }
     ],
     "pagination": { "page": 1, "per_page": 10, "total": 3, "has_more": false }
   }
@@ -165,8 +165,11 @@ lagi; pindah tab memuat ulang tab tujuan.
   Lelang; dipisah garis), kotak biru Bayar sebelum + Total Tagihan, hitung mundur
   "Bayar dalam hh:mm:ss dengan {metode}", tombol **Bayar** → Cara Pembayaran
   (`?payment_id=`). Kembali dari sana → kedua tab dimuat ulang.
-- **NPL Aktif** (`GET /npls?status=active`): kartu per NPL — jenis, Nomor NPL
-  (salin), Jadwal, Lokasi.
+- **NPL Aktif** (`GET /npls?status=active`): kartu per NPL — "Live Auction
+  {product_name}", Nomor NPL, Lokasi, Tanggal & Waktu Lelang, lalu "Lelang dalam
+  hh:mm:ss" (lebih dari sehari: "N hari hh:mm:ss") hingga `schedule_start_at`.
+  Tombol **Pakai NPL** nonaktif sebelum jadwal; setelah lelang dimulai teks
+  menjadi "Lelang sedang berlangsung" dan tombol membuka tab Ikut Lelang.
 - Kosong: "Belum ada tagihan" / "Belum ada NPL aktif".
 
 **Beli NPL**

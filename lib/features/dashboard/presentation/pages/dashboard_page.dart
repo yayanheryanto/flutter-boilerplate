@@ -34,9 +34,10 @@ class DashboardPage extends StatelessWidget {
 
   const DashboardPage({super.key, this.initialTab = 0, this.nplTab = NplTab.bills});
 
-  /// Query `tab` di `/dashboard` → index tab bawah: `npl`, `transaction`.
+  /// Query `tab` di `/dashboard` → index tab bawah: `npl`, `auction`, `transaction`.
   static int tabFromQuery(String? value) => switch (value) {
         'npl' => 1,
+        'auction' => 2,
         'transaction' => 3,
         _ => 0,
       };
@@ -182,7 +183,10 @@ class _DashboardViewState extends State<_DashboardView> {
       index: state.navigationIndex,
       children: [
         DashboardLayout(onRefresh: _refreshHome),
-        BuyNPLLayout(initialTab: widget.nplTab),
+        BuyNPLLayout(
+          initialTab: widget.nplTab,
+          onUseNpl: () => context.read<DashboardCubit>().changeTab(2),
+        ),
         const JoinAuctionPage(),
         const TransactionLayout(),
         const ProfileLayout(),

@@ -275,8 +275,8 @@ class NplMockApi {
     );
     _addOrder(
       [
-        _lineOf('MM4', 'JKT', sch('MM4', 'JKT', 0), 2)!,
-        _lineOf('MM2', 'DPK', sch('MM2', 'DPK', 1), 1)!,
+        _lineOf('MM4', 'JKS', sch('MM4', 'JKS', 0), 2)!,
+        _lineOf('MM2', 'JKS', sch('MM2', 'JKS', 0), 1)!,
       ],
       mega,
       paid: true,

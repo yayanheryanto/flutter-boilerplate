@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -44,7 +43,11 @@ enum NplTab {
 class BuyNPLLayout extends StatelessWidget {
   final NplTab initialTab;
 
-  const BuyNPLLayout({super.key, this.initialTab = NplTab.bills});
+  /// "Pakai NPL" di NPL Aktif (lelang sudah dimulai) → biasanya pindah ke tab
+  /// Ikut Lelang; disediakan dashboard.
+  final VoidCallback? onUseNpl;
+
+  const BuyNPLLayout({super.key, this.initialTab = NplTab.bills, this.onUseNpl});
 
   @override
   Widget build(BuildContext context) {
@@ -65,15 +68,16 @@ class BuyNPLLayout extends StatelessWidget {
           },
         ),
       ],
-      child: _BuyNplView(initialTab: initialTab),
+      child: _BuyNplView(initialTab: initialTab, onUseNpl: onUseNpl),
     );
   }
 }
 
 class _BuyNplView extends StatefulWidget {
   final NplTab initialTab;
+  final VoidCallback? onUseNpl;
 
-  const _BuyNplView({required this.initialTab});
+  const _BuyNplView({required this.initialTab, this.onUseNpl});
 
   @override
   State<_BuyNplView> createState() => _BuyNplViewState();
@@ -117,7 +121,7 @@ class _BuyNplViewState extends State<_BuyNplView> {
                 ),
               NplTab.active => _NplListView<ActiveNplsCubit, PurchasedNpl>(
                   emptyText: 'Belum ada NPL aktif',
-                  itemBuilder: (npl) => _ActiveNplCard(npl: npl),
+                  itemBuilder: (npl) => _ActiveNplCard(npl: npl, onUse: widget.onUseNpl),
                 ),
             },
           ),
@@ -421,19 +425,7 @@ class _BillItem extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            AppImage(src: _productIcons[item.productId], width: 24),
-            const SizedBox(width: AppSpacings.sm),
-            Expanded(
-              child: AppText(
-                'Live Auction ${item.productName}',
-                fontWeight: FontWeight.w600,
-                variant: AppTextVariant.labelMedium,
-              ),
-            ),
-          ],
-        ),
+        _AuctionHeader(productId: item.productId, productName: item.productName),
         const SizedBox(height: AppSpacings.sm),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,11 +447,13 @@ class _BillItem extends StatelessWidget {
   }
 }
 
-/// Satu nomor NPL aktif.
+/// Satu nomor NPL aktif: jenis lelang, nomor, lokasi & jadwal, hitung mundur
+/// ke jadwal lelang. "Pakai NPL" aktif saat lelang sudah dimulai.
 class _ActiveNplCard extends StatelessWidget {
   final PurchasedNpl npl;
+  final VoidCallback? onUse;
 
-  const _ActiveNplCard({required this.npl});
+  const _ActiveNplCard({required this.npl, this.onUse});
 
   @override
   Widget build(BuildContext context) {
@@ -467,49 +461,138 @@ class _ActiveNplCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              AppImage(src: _productIcons[npl.productId], width: 24),
-              const SizedBox(width: AppSpacings.xs),
-              Expanded(
-                child: AppText(
-                  'NPL ${npl.productName}',
-                  fontWeight: FontWeight.w600,
-                  variant: AppTextVariant.labelMedium,
-                ),
-              ),
-              InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.full),
-                onTap: () async {
-                  await Clipboard.setData(ClipboardData(text: npl.nplNumber));
-                  AppToast.show('Nomor NPL disalin', type: AppToastType.success);
-                },
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(Icons.copy_rounded, size: 18, color: AppColors.neutral500),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacings.md),
+          _AuctionHeader(productId: npl.productId, productName: npl.productName),
+          const SizedBox(height: AppSpacings.sm),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: _Field('Nomor NPL', npl.nplNumber)),
-              Expanded(
-                child: _Field(
-                  'Jadwal',
-                  '${_date.format(npl.scheduleStartAt)}, ${_time.format(npl.scheduleStartAt)} WIB',
-                ),
-              ),
+              Expanded(child: _Field('Lokasi', npl.branchName)),
             ],
           ),
           const SizedBox(height: AppSpacings.sm),
-          _Field('Lokasi', npl.branchName),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _Field('Tanggal Lelang', _date.format(npl.scheduleStartAt))),
+              Expanded(child: _Field('Waktu Lelang', '${_time.format(npl.scheduleStartAt)} WIB')),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacings.sm),
+            child: Divider(height: 1, thickness: 1, color: AppColors.neutral300),
+          ),
+          _Ticker(
+            builder: (now) {
+              final remaining = npl.scheduleStartAt.difference(now);
+              final started = remaining <= Duration.zero;
+              return Row(
+                children: [
+                  Expanded(
+                    child: started
+                        ? const AppText(
+                            'Lelang sedang berlangsung',
+                            variant: AppTextVariant.labelSmall,
+                            color: AppColors.textPrimary,
+                          )
+                        : RichText(
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            text: TextSpan(
+                              style: const TextStyle(fontFamily: 'Inter', fontSize: 12, color: AppColors.textPrimary),
+                              children: [
+                                const TextSpan(text: 'Lelang dalam '),
+                                TextSpan(
+                                  text: _formatRemaining(remaining),
+                                  style: const TextStyle(color: AppColors.info500, fontWeight: FontWeight.w700),
+                                ),
+                              ],
+                            ),
+                          ),
+                  ),
+                  const SizedBox(width: AppSpacings.sm),
+                  SizedBox(
+                    height: 32,
+                    child: AppButton(
+                      label: 'Pakai NPL',
+                      size: AppButtonSize.small,
+                      backgroundColor: AppColors.primary500,
+                      foregroundColor: AppColors.textPrimary,
+                      borderRadius: AppRadius.full,
+                      onPressed: started ? onUse : null,
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ],
       ),
     );
   }
+}
+
+/// Ikon + "Live Auction {jenis}".
+class _AuctionHeader extends StatelessWidget {
+  final String productId;
+  final String productName;
+
+  const _AuctionHeader({required this.productId, required this.productName});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        AppImage(src: _productIcons[productId], width: 24),
+        const SizedBox(width: AppSpacings.sm),
+        Expanded(
+          child: AppText(
+            'Live Auction $productName',
+            fontWeight: FontWeight.w600,
+            variant: AppTextVariant.labelMedium,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// `hh:mm:ss`; lebih dari sehari → `N hari hh:mm:ss`.
+String _formatRemaining(Duration d) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final clock = '${two(d.inHours.remainder(24))}:${two(d.inMinutes.remainder(60))}:${two(d.inSeconds.remainder(60))}';
+  return d.inDays > 0 ? '${d.inDays} hari $clock' : clock;
+}
+
+/// Membangun ulang [builder] setiap detik dengan waktu sekarang.
+class _Ticker extends StatefulWidget {
+  final Widget Function(DateTime now) builder;
+
+  const _Ticker({required this.builder});
+
+  @override
+  State<_Ticker> createState() => _TickerState();
+}
+
+class _TickerState extends State<_Ticker> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(DateTime.now());
 }
 
 class _CountdownLabel extends StatefulWidget {
