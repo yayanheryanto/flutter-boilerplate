@@ -113,7 +113,7 @@ class _TransactionTabBar extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacings.lg),
           _TabItem(
-            label: 'Menunggu Pembayaran',
+            label: 'Pengambilan Unit',
             isSelected: selected == TransactionStatus.pendingPayment,
             onTap: () => onChanged(TransactionStatus.pendingPayment),
           ),
