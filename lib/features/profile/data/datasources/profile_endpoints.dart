@@ -1,5 +1,5 @@
-/// Path endpoint profil pengguna (relatif ke `AppConfig.baseUrl`).
+/// Path endpoint profil pengguna.
 abstract final class ProfileEndpoints {
-  /// Data user yang sedang login — backend asli `GET /api/v1/auth/me`.
-  static const String profile = '/auth/me';
+  /// Data akun, KTP, alamat, dan rekening user yang sedang login.
+  static const String profile = '/profile';
 }

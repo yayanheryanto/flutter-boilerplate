@@ -1,10 +1,10 @@
 # API Profil
 
-Endpoint di `lib/features/profile/data/datasources/profile_endpoints.dart`
-(backend asli, tanpa mock). Format respons
+Endpoint di `lib/features/profile/data/datasources/profile_endpoints.dart`,
+mock di `lib/features/profile/data/mock/profile_mock_api.dart`. Format respons
 mengikuti envelope `{ "reff_no", "response" }` seperti di [auth.md](auth.md).
 
-## `GET /auth/me` (dulu `GET /profile`)
+## `GET /profile`
 
 Sumber data akun **dan status verifikasi akun** (`kyc_status`). Dipanggil
 saat:

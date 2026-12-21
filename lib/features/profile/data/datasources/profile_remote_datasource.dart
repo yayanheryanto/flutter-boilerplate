@@ -6,8 +6,8 @@ import 'package:emas/features/profile/data/models/profile_model.dart';
 
 part 'profile_remote_datasource.g.dart';
 
-/// Kontrak HTTP profil — langsung ke backend asli (`GET /auth/me`), tidak
-/// ada mock.
+/// Kontrak HTTP profil. Selama `AppConfig.useMock` aktif, dijawab oleh
+/// `profile_mock_api.dart` lewat `MockInterceptor`.
 @RestApi()
 abstract class ProfileRemoteDataSource {
   factory ProfileRemoteDataSource(Dio dio, {String baseUrl}) = _ProfileRemoteDataSource;
