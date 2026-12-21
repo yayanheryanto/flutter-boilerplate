@@ -52,7 +52,7 @@ class NplMockApi {
       name: 'Mobil',
       price: 5000000,
       branches: [
-        ('JKS', 'Jakarta Selatan'),
+        ('JKS', 'Fatmawati'),
         ('JKT', 'Jakarta Timur'),
         ('BKS', 'Bekasi'),
         ('TNG', 'Tangerang'),
@@ -63,7 +63,7 @@ class NplMockApi {
       name: 'Motor',
       price: 1000000,
       branches: [
-        ('JKS', 'Jakarta Selatan'),
+        ('JKS', 'Fatmawati'),
         ('DPK', 'Depok'),
         ('BKS', 'Bekasi'),
         ('TNG', 'Tangerang'),
@@ -97,14 +97,14 @@ class NplMockApi {
         MockRoute.get(NplEndpoints.npls, _nplList),
       ];
 
-  /// Jadwal cabang: 5 hari lagi 10.00 & 12 hari lagi 13.00 (id stabil per tanggal).
+  /// Jadwal cabang: 5 hari lagi 09.30 & 12 hari lagi 13.00 (id stabil per tanggal).
   static List<({String id, DateTime startAt})> _schedulesOf(String productId, String branchCode) {
     final today = DateTime.now();
     final base = DateTime(today.year, today.month, today.day);
     return [
-      for (final (days, hour) in const [(5, 10), (12, 13)])
+      for (final (days, hour, minute) in const [(5, 9, 30), (12, 13, 0)])
         () {
-          final start = base.add(Duration(days: days, hours: hour));
+          final start = base.add(Duration(days: days, hours: hour, minutes: minute));
           final ymd = '${start.year}${start.month.toString().padLeft(2, '0')}${start.day.toString().padLeft(2, '0')}';
           return (id: 'SCH-$productId-$branchCode-$ymd', startAt: start);
         }(),
@@ -260,14 +260,18 @@ class NplMockApi {
     final bca = _paymentMethods[1];
     final mandiri = _paymentMethods[3];
 
-    _addOrder([_lineOf('MM4', 'JKS', sch('MM4', 'JKS', 0), 1)!], bca, expiresIn: const Duration(hours: 5));
     _addOrder(
       [
-        _lineOf('MM2', 'BKS', sch('MM2', 'BKS', 1), 2)!,
-        _lineOf('MM4', 'TNG', sch('MM4', 'TNG', 0), 1)!,
+        _lineOf('MM4', 'JKS', sch('MM4', 'JKS', 0), 2)!,
+        _lineOf('MM2', 'JKS', sch('MM2', 'JKS', 0), 1)!,
       ],
+      bca,
+      expiresIn: const Duration(hours: 24),
+    );
+    _addOrder(
+      [_lineOf('MM2', 'BKS', sch('MM2', 'BKS', 1), 2)!],
       mandiri,
-      expiresIn: const Duration(hours: 20),
+      expiresIn: const Duration(hours: 5),
     );
     _addOrder(
       [

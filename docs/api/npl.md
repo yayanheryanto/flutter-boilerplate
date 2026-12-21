@@ -30,9 +30,9 @@ Tab NPL ── "Beli NPL di sini" ──▶ /buy-npl  (kartu Mobil & Motor: stat
     "branches": [
       {
         "code": "JKS",
-        "name": "Jakarta Selatan",
+        "name": "Fatmawati",
         "schedules": [
-          { "schedule_id": "SCH-MM4-JKS-20261215", "start_at": "2026-12-15T10:00:00+07:00" },
+          { "schedule_id": "SCH-MM4-JKS-20261215", "start_at": "2026-12-15T09:30:00+07:00" },
           { "schedule_id": "SCH-MM4-JKS-20261222", "start_at": "2026-12-22T13:00:00+07:00" }
         ]
       }
@@ -93,8 +93,8 @@ Response 200 — pesanan `pending` + tagihan VA (detail VA di `GET /payments/{pa
     "expired_at": "2026-12-11T10:05:00+07:00",
     "paid_at": null,
     "items": [
-      { "product_id": "MM4", "product_name": "Mobil", "branch_name": "Jakarta Selatan", "schedule_start_at": "2026-12-15T10:00:00+07:00", "quantity": 1, "price": 5000000 },
-      { "product_id": "MM2", "product_name": "Motor", "branch_name": "Jakarta Selatan", "schedule_start_at": "2026-12-15T10:00:00+07:00", "quantity": 3, "price": 1000000 }
+      { "product_id": "MM4", "product_name": "Mobil", "branch_name": "Fatmawati", "schedule_start_at": "2026-12-15T09:30:00+07:00", "quantity": 1, "price": 5000000 },
+      { "product_id": "MM2", "product_name": "Motor", "branch_name": "Fatmawati", "schedule_start_at": "2026-12-15T09:30:00+07:00", "quantity": 3, "price": 1000000 }
     ],
     "npls": []
   }
@@ -114,7 +114,7 @@ Status pesanan mengikuti tagihannya (callback bank ke backend). Setelah `paid`,
 
 ```json
 "npls": [
-  { "npl_number": "48213097", "order_id": "ORD-NPL-…", "product_id": "MM4", "product_name": "Mobil", "branch_name": "Jakarta Selatan", "schedule_start_at": "2026-12-15T10:00:00+07:00" }
+  { "npl_number": "48213097", "order_id": "ORD-NPL-…", "product_id": "MM4", "product_name": "Mobil", "branch_name": "Fatmawati", "schedule_start_at": "2026-12-15T09:30:00+07:00" }
 ]
 ```
 
@@ -149,7 +149,7 @@ Nomor NPL milik pengguna (urut jadwal terdekat). Tab **NPL Aktif** memakai
   "reff_no": "…",
   "response": {
     "items": [
-      { "npl_number": "48213097", "order_id": "ORD-NPL-…", "product_id": "MM4", "product_name": "Mobil", "branch_name": "Jakarta Timur", "schedule_start_at": "2026-12-15T10:00:00+07:00" }
+      { "npl_number": "48213097", "order_id": "ORD-NPL-…", "product_id": "MM4", "product_name": "Mobil", "branch_name": "Jakarta Timur", "schedule_start_at": "2026-12-15T09:30:00+07:00" }
     ],
     "pagination": { "page": 1, "per_page": 10, "total": 3, "has_more": false }
   }
@@ -160,8 +160,9 @@ Nomor NPL milik pengguna (urut jadwal terdekat). Tab **NPL Aktif** memakai
 **Tab NPL (dashboard)** — "Beli NPL di sini" + dua tab, masing-masing 10 per
 halaman, infinite scroll, pull-to-refresh, skeleton saat muat awal, gagal → Coba
 lagi; pindah tab memuat ulang tab tujuan.
-- **Tagihan** (`GET /npl/orders?status=pending`): kartu per pesanan — jumlah NPL,
-  baris per jenis/cabang/jadwal, Bayar sebelum, Total Tagihan, hitung mundur
+- **Tagihan** (`GET /npl/orders?status=pending`): kartu per pesanan — blok per
+  item ("Live Auction {product_name}": Jumlah NPL, Lokasi, Tanggal Lelang, Waktu
+  Lelang; dipisah garis), kotak biru Bayar sebelum + Total Tagihan, hitung mundur
   "Bayar dalam hh:mm:ss dengan {metode}", tombol **Bayar** → Cara Pembayaran
   (`?payment_id=`). Kembali dari sana → kedua tab dimuat ulang.
 - **NPL Aktif** (`GET /npls?status=active`): kartu per NPL — jenis, Nomor NPL

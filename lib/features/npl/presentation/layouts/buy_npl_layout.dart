@@ -21,7 +21,7 @@ import 'package:emas/shared/widgets/appbar/app_page_bar.dart';
 import 'package:emas/shared/widgets/design_system.dart';
 
 final _productIcons = {'MM4': Images.carIcon, 'MM2': Images.motorcycleIcon};
-final _dateTime = DateFormat('d MMM yyyy, HH.mm', 'id_ID');
+final _due = DateFormat('d MMM yyyy, HH:mm', 'id_ID');
 final _date = DateFormat('d MMM yyyy', 'id_ID');
 final _time = DateFormat('HH.mm', 'id_ID');
 
@@ -328,7 +328,7 @@ class _Field extends StatelessWidget {
   }
 }
 
-/// Satu pesanan `pending`: baris per jenis/cabang/jadwal, batas bayar, total,
+/// Satu pesanan `pending`: blok per jenis lelang, batas bayar & total,
 /// hitung mundur & tombol Bayar.
 class _BillCard extends StatelessWidget {
   final NplOrder order;
@@ -353,55 +353,31 @@ class _BillCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.receipt_long_rounded, color: AppColors.warning500, size: 20),
-              const SizedBox(width: AppSpacings.xs),
-              Expanded(
-                child: AppText(
-                  'Pembelian ${order.totalQuantity} NPL',
-                  fontWeight: FontWeight.w600,
-                  variant: AppTextVariant.labelMedium,
-                ),
+          for (final (index, item) in order.items.indexed) ...[
+            if (index > 0)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacings.sm),
+                child: Divider(height: 1, thickness: 1, color: AppColors.neutral300),
               ),
-            ],
+            _BillItem(item: item),
+          ],
+          const SizedBox(height: AppSpacings.sm),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacings.sm, vertical: AppSpacings.xs),
+            decoration: BoxDecoration(
+              color: AppColors.blue100.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _Field('Bayar sebelum', dueDate != null ? '${_due.format(dueDate)} WIB' : '-')),
+                Expanded(child: _Field('Total Tagihan', CurrencyFormatter.rupiah(order.totalAmount))),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacings.sm),
-          for (final item in order.items)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacings.xs),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppImage(src: _productIcons[item.productId], width: 24),
-                  const SizedBox(width: AppSpacings.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText('${item.productName} · ${item.quantity} NPL', fontWeight: FontWeight.w700),
-                        AppText(
-                          '${item.branchName} · ${_dateTime.format(item.scheduleStartAt)} WIB',
-                          variant: AppTextVariant.labelSmall,
-                          color: AppColors.textSecondary,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: AppSpacings.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: _Field('Bayar sebelum', dueDate != null ? '${_dateTime.format(dueDate)} WIB' : '-')),
-              Expanded(child: _Field('Total Tagihan', CurrencyFormatter.rupiah(order.totalAmount))),
-            ],
-          ),
-          const SizedBox(height: AppSpacings.md),
-          const Divider(height: 1, thickness: 1, color: AppColors.neutral200),
-          const SizedBox(height: AppSpacings.md),
           Row(
             children: [
               Expanded(
@@ -430,6 +406,51 @@ class _BillCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Satu baris pesanan: jenis lelang, jumlah NPL, lokasi & jadwal.
+class _BillItem extends StatelessWidget {
+  final NplOrderItem item;
+
+  const _BillItem({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            AppImage(src: _productIcons[item.productId], width: 24),
+            const SizedBox(width: AppSpacings.sm),
+            Expanded(
+              child: AppText(
+                'Live Auction ${item.productName}',
+                fontWeight: FontWeight.w600,
+                variant: AppTextVariant.labelMedium,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacings.sm),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _Field('Jumlah NPL', '${item.quantity}')),
+            Expanded(child: _Field('Lokasi', item.branchName)),
+          ],
+        ),
+        const SizedBox(height: AppSpacings.sm),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _Field('Tanggal Lelang', _date.format(item.scheduleStartAt))),
+            Expanded(child: _Field('Waktu Lelang', '${_time.format(item.scheduleStartAt)} WIB')),
+          ],
+        ),
+      ],
     );
   }
 }
