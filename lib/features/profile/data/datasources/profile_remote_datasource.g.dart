@@ -30,7 +30,7 @@ class _ProfileRemoteDataSource implements ProfileRemoteDataSource {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/profile',
+            '/auth/me',
             queryParameters: queryParameters,
             data: _data,
           )

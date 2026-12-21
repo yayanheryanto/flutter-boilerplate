@@ -12,7 +12,7 @@ Semua body & respons memakai JSON `snake_case`.
 Endpoint berikut **sudah ke backend asli**, walau `AppConfig.useMock` aktif
 (route mock-nya dihapus, jadi `MockInterceptor` meneruskannya ke jaringan):
 `/auth/register`, `/auth/otp/generate`, `/auth/otp/verify`, `/auth/login`,
-`/auth/refresh`, `/auth/logout`. Lupa password masih mock.
+`/auth/refresh`, `/auth/logout`, `/auth/me`. Lupa password masih mock.
 
 | | Dev | Staging / Prod |
 |---|---|---|
@@ -27,8 +27,8 @@ Endpoint berikut **sudah ke backend asli**, walau `AppConfig.useMock` aktif
 - Error backend `{"reff_no": ..., "error": {"code": ..., "message": ...}}`
   dan error FastAPI `{"detail": "..."}` / `{"detail": [{"loc": [...], "msg": "..."}]}`
   juga dibaca `ErrorMapper` (lihat di bawah).
-- `GET /auth/me` dan `POST /profile/verify-data` belum dipakai aplikasi
-  (profil masih mock). Mock profil/NPL/lelang membaca `user_id` dari klaim
+- `GET /auth/me` dipakai sebagai sumber profil (`ProfileEndpoints.profile`).
+  `POST /profile/verify-data` belum dipakai. Mock profil/NPL/lelang membaca `user_id` dari klaim
   `sub`/`user_id` JWT backend asli.
 
 **Respons sukses (200)** dibungkus amplop berisi `reff_no` (ID pelacakan,

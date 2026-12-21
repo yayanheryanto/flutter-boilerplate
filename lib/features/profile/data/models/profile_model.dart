@@ -2,7 +2,11 @@ import 'package:intl/intl.dart';
 
 import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 
-/// Isi `response` dari `GET ProfileEndpoints.profile`.
+/// Isi `response` dari `GET ProfileEndpoints.profile` (`/auth/me`).
+///
+/// Field yang tidak dikirim backend dibaca toleran: `name` boleh juga
+/// `display_name`/`full_name`, `phone` boleh `phone_number`; tanpa
+/// `kyc_status` → unverified, tanpa `account_status` → active.
 ///
 /// Nama & format field KTP/alamat sama dengan OCR KTP dan submit verifikasi
 /// (`dob` DD-MM-YYYY, `gender` LAKI-LAKI/PEREMPUAN, `neighborhood_unit` = RT,
@@ -70,6 +74,15 @@ class ProfileModel {
 
   static String _str(Map<String, dynamic>? m, String key) => (m?[key]?.toString() ?? '').trim();
 
+  /// Nilai pertama yang tidak kosong dari [keys].
+  static String _first(Map<String, dynamic> m, List<String> keys) {
+    for (final key in keys) {
+      final value = _str(m, key);
+      if (value.isNotEmpty && value != 'null') return value;
+    }
+    return '';
+  }
+
   static Map<String, dynamic>? _obj(Object? v) => v is Map<String, dynamic> ? v : null;
 
   /// `DD-MM-YYYY` → "15 Maret 1995"; format lain dikembalikan apa adanya.
@@ -100,9 +113,9 @@ class ProfileModel {
 
     return UserProfile(
       account: AccountInfo(
-        name: _str(json, 'name'),
+        name: _first(json, const ['name', 'display_name', 'full_name']),
         email: _str(json, 'email'),
-        phoneNumber: _str(json, 'phone'),
+        phoneNumber: _first(json, const ['phone', 'phone_number']),
       ),
       userId: _str(json, 'user_id'),
       kycStatus: switch (_str(json, 'kyc_status').toLowerCase()) {

@@ -8,7 +8,6 @@ import 'package:emas/features/auth/data/mock/auth_mock_api.dart';
 import 'package:emas/features/inbox/data/mock/inbox_mock_api.dart';
 import 'package:emas/features/kyc/data/mock/kyc_mock_api.dart';
 import 'package:emas/features/live_auction/data/mock/live_auction_mock_socket.dart';
-import 'package:emas/features/profile/data/mock/profile_mock_api.dart';
 import 'package:emas/features/npl/data/mock/npl_mock_api.dart';
 import 'package:emas/features/payment/data/mock/payment_mock_api.dart';
 import 'package:emas/features/promo/data/mock/promo_mock_api.dart';
@@ -32,7 +31,6 @@ abstract class MockModule {
         ...AuctionMockApi(isPurchasedNpl: NplMockApi.isIssued).routes,
         ...InboxMockApi().routes,
         ...KycMockApi().routes,
-        ...ProfileMockApi().routes,
       ]);
 
   /// Room socket palsu per fitur (dipakai `MockSocketService`). Koneksi
