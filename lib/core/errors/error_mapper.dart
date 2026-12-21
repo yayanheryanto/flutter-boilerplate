@@ -9,6 +9,9 @@ import 'package:emas/core/errors/app_failure.dart';
 /// ```json
 /// { "message": "...", "code": "OTP_EXPIRED", "errors": { "field": ["..."] } }
 /// ```
+/// Format FastAPI juga diterima: `{"detail": "..."}`, `{"detail": {message,
+/// code, errors}}`, dan validasi `{"detail": [{"loc": [..., "field"], "msg":
+/// "..."}]}` (→ `errors` per field).
 /// Bila `message` kosong, dipakai pesan bawaan per status (bahasa Indonesia).
 class ErrorMapper {
   ErrorMapper._();
@@ -36,7 +39,7 @@ class ErrorMapper {
 
   static AppFailure _mapResponse(Response<dynamic>? response) {
     final statusCode = response?.statusCode;
-    final data = response?.data;
+    final data = _normalize(response?.data);
     final message = _extractMessage(data);
     final code = _extractCode(data);
     final errors = _extractValidationErrors(data);
@@ -106,6 +109,25 @@ class ErrorMapper {
       return const TimeoutFailure();
     }
     return UnknownFailure(message: e.message);
+  }
+
+  /// Menyamakan body error FastAPI (`detail`) dengan format standar.
+  static dynamic _normalize(dynamic data) {
+    if (data is! Map<String, dynamic> || !data.containsKey('detail')) return data;
+    final detail = data['detail'];
+    if (detail is String) return {...data, 'message': data['message'] ?? detail};
+    if (detail is Map<String, dynamic>) return {...data, ...detail};
+    if (detail is List) {
+      final errors = <String, List<String>>{};
+      for (final item in detail.whereType<Map<String, dynamic>>()) {
+        final loc = item['loc'];
+        final field = loc is List && loc.isNotEmpty ? loc.last.toString() : 'body';
+        final msg = item['msg']?.toString();
+        if (msg != null && msg.isNotEmpty) (errors[field] ??= []).add(msg);
+      }
+      return {...data, 'errors': data['errors'] ?? errors};
+    }
+    return data;
   }
 
   /// `message` (atau `error`) dari body; `null` bila tidak ada/kosong.

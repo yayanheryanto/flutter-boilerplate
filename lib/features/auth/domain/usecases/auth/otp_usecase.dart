@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 
 import 'package:emas/core/errors/app_failure.dart';
 import 'package:emas/core/usecases/base_usecase.dart';
-import 'package:emas/features/auth/domain/entities/auth_entity.dart';
+import 'package:emas/features/auth/domain/entities/registered_user.dart';
 import 'package:emas/features/auth/domain/entities/otp_challenge.dart';
 import 'package:emas/features/auth/domain/repositories/auth_repository.dart';
 import 'package:emas/features/auth/domain/usecases/auth/register_usecase.dart';
@@ -41,17 +41,18 @@ class VerifyOtpParams extends Equatable {
   List<Object?> get props => [verificationId, code];
 }
 
-/// Memverifikasi OTP pendaftaran; bila benar user langsung login.
+/// Memverifikasi OTP pendaftaran; bila benar akun aktif (user lalu login).
+/// [VerifyOtpParams.verificationId] = nomor HP (lihat `OtpChallenge`).
 @injectable
-class VerifyOtpUseCase extends UseCase<AuthEntity, VerifyOtpParams> {
+class VerifyOtpUseCase extends UseCase<RegisteredUser, VerifyOtpParams> {
   final AuthRepository _repository;
 
   VerifyOtpUseCase(this._repository);
 
   @override
-  Future<Either<AppFailure, AuthEntity>> call(VerifyOtpParams params) {
+  Future<Either<AppFailure, RegisteredUser>> call(VerifyOtpParams params) {
     return _repository.verifyOtp(
-      verificationId: params.verificationId,
+      phone: normalizePhone(params.verificationId),
       code: params.code,
     );
   }

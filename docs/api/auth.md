@@ -7,6 +7,29 @@ Kontrak ini dipakai bersama oleh aplikasi (`AuthRemoteDataSource`) dan mock
 
 Semua body & respons memakai JSON `snake_case`.
 
+## Backend asli (Mega Lelang API, FastAPI)
+
+Endpoint berikut **sudah ke backend asli**, walau `AppConfig.useMock` aktif
+(route mock-nya dihapus, jadi `MockInterceptor` meneruskannya ke jaringan):
+`/auth/register`, `/auth/otp/generate`, `/auth/otp/verify`, `/auth/login`,
+`/auth/refresh`, `/auth/logout`. Lupa password masih mock.
+
+| | Dev | Staging / Prod |
+|---|---|---|
+| Base URL | `http://192.168.17.244:8000/api/v1` | TODO di `AppConfig` |
+| Header `apikey` | konstanta di `AppConfig` (flavor dev) | TODO (secret CI) |
+
+- Header `apikey` dikirim di semua request (`DioClient`), termasuk refresh
+  token. Endpoint terproteksi juga memakai `Authorization: Bearer …`.
+- HTTP (bukan HTTPS) ke IP lokal diizinkan hanya di flavor dev Android
+  (`android/app/src/dev/res/xml/network_security_config.xml`) dan untuk
+  jaringan lokal di iOS (`NSAllowsLocalNetworking`).
+- Error FastAPI `{"detail": "..."}` / `{"detail": [{"loc": [...], "msg": "..."}]}`
+  juga dibaca `ErrorMapper` (lihat di bawah).
+- `GET /auth/me` dan `POST /profile/verify-data` belum dipakai aplikasi
+  (profil masih mock). Mock profil/NPL/lelang membaca `user_id` dari klaim
+  `sub`/`user_id` JWT backend asli.
+
 **Respons sukses (200)** dibungkus amplop berisi `reff_no` (ID pelacakan,
 UUID) dan `response` (data):
 
@@ -21,7 +44,10 @@ UUID) dan `response` (data):
 datasource hanya memetakan isi `response`. `reff_no` disimpan di
 `Response.extra['reff_no']` dan dicatat di log.
 
-**Respons error** memakai bentuk standar yang dibaca `ErrorMapper`, plus `reff_no`:
+**Respons error** memakai bentuk standar yang dibaca `ErrorMapper`, plus `reff_no`
+(format FastAPI `detail` dinormalisasi ke bentuk ini: `detail` string →
+`message`; `detail` objek → digabung; `detail` list validasi → `errors` per
+field dari elemen terakhir `loc`):
 
 ```json
 {
@@ -139,10 +165,13 @@ OTP). Backend diharapkan mengirim `message` berikut:
 RegisterPage ──POST /auth/register──────▶ akun dibuat (pending_verification)
      │                                     (respons: data user)
      ▼
-OtpPage dibuka ──POST /auth/otp/request──▶ OTP terkirim (verification_id)
-     ├────────────POST /auth/otp/verify──▶ token disimpan ──▶ /dashboard
-     └────────────POST /auth/otp/resend──▶ OTP baru + cooldown
+OtpPage dibuka ──POST /auth/otp/generate──▶ OTP terkirim (verificationId = nomor HP)
+     ├────────────POST /auth/otp/verify────▶ akun aktif ──▶ toast ──▶ /login
+     └────────────POST /auth/otp/generate──▶ OTP baru + cooldown 60 detik
 ```
+
+Verifikasi OTP **tidak** memberi token: user kembali ke halaman login dengan
+toast "Nomor berhasil diverifikasi. Silakan masuk.".
 
 Request OTP dilakukan `OtpBloc` saat halaman OTP terbuka, terpisah dari
 register. Bila gagal (mis. SMS gateway down), user cukup menekan "Kirim ulang"
@@ -192,7 +221,7 @@ Respons `200`
 | 422 | Validasi gagal / email atau HP sudah terdaftar / password tidak memenuhi aturan / konfirmasi password beda / S&K belum disetujui (`errors` per field) |
 | 500 | Server error |
 
-### `POST /auth/otp/request`
+### `POST /auth/otp/generate`
 
 Request
 
@@ -200,7 +229,8 @@ Request
 { "phone": "081234567889" }
 ```
 
-Khusus OTP register. Lupa password memakai endpoint sendiri, lihat
+Khusus OTP register; juga dipakai untuk kirim ulang (cooldown 60 detik,
+maksimal 3x per jam). Lupa password memakai endpoint sendiri, lihat
 [Alur lupa password](#alur-lupa-password).
 
 Respons `200`
@@ -209,71 +239,49 @@ Respons `200`
 {
   "reff_no": "79465b44-3f8e-4b9c-b43b-1626cea61ee6",
   "response": {
-    "verification_id": "otp_1717000000000",
-    "destination": "08******7889",
-    "expires_in": 300,
-    "resend_in": 60
+    "purpose": "REGISTER",
+    "expires_at": "2026-12-21T10:40:00+07:00",
+    "debug_otp": "123456"
   }
 }
 ```
 
-| Status | Kapan |
-|---|---|
-| 404 | Nomor belum terdaftar |
-| 409 | Nomor sudah terverifikasi |
-| 503 | Gagal mengirim SMS (`"code": "OTP_DELIVERY_FAILED"`) |
+`debug_otp` hanya ada di development. Aplikasi (`OtpGenerateResponseModel`)
+memakai nomor HP sebagai `verificationId`, menyamarkan nomor untuk teks
+tujuan, menghitung masa berlaku dari `expires_at`, dan memakai cooldown 60
+detik.
 
 ### `POST /auth/otp/verify`
 
 Request
 
 ```json
-{ "verification_id": "otp_1717000000000", "otp_code": "123456" }
+{ "phone": "081234567889", "code": "123456" }
 ```
 
-Respons `200` — sesi login (sama dengan respons login):
+Respons `200` — akun aktif, tanpa token:
 
 ```json
 {
   "reff_no": "79465b44-3f8e-4b9c-b43b-1626cea61ee6",
-  "response": {
-    "user_id": "usr_1717000000000",
-    "email": "dinar@gmail.com",
-    "display_name": "Dinar Daniswara",
-    "photo_url": null,
-    "access_token": "…",
-    "refresh_token": "…",
-    "token_expiry": "2026-11-27T14:00:00.000"
-  }
+  "response": { "status": "active", "user_id": "usr_1717000000000" }
 }
 ```
 
-| Status | Kapan |
-|---|---|
-| 422 | Kode salah (`"code": "OTP_INVALID"`, `errors.otp_code`) → popup *Kode OTP anda belum sesuai. Silahkan kirim ulang kode OTP* |
-| 422 | Kode kedaluwarsa (`"code": "OTP_EXPIRED"`, `errors.otp_code`) → popup *Kode OTP anda sudah kadaluarsa. Silahkan kirim ulang kode OTP* |
-| 404 | `verification_id` tidak dikenal |
+---
 
-### `POST /auth/otp/resend`
-
-Request
+### `POST /auth/refresh`
 
 ```json
-{ "verification_id": "otp_1717000000000" }
+{ "refresh_token": "…", "device_id": "8f14e45f-ceea-467f-a0e6-3f1c2f5a8b21" }
 ```
 
-Respons `200` — bentuk sama dengan respons `/auth/otp/request`.
-
-| Status | Kapan |
-|---|---|
-| 429 | Batas kirim ulang (3x) tercapai |
-| 404 | `verification_id` tidak dikenal |
-
----
+Dipanggil otomatis `AuthInterceptor` saat respons 401; token lama dirotasi.
 
 ### `POST /auth/logout`
 
-Token dikirim lewat header `Authorization: Bearer …`.
+Token dikirim lewat header `Authorization: Bearer …`. Backend asli tidak
+membutuhkan body (body `device_id` di bawah diabaikan).
 
 ```json
 { "device_id": "8f14e45f-ceea-467f-a0e6-3f1c2f5a8b21" }
@@ -312,7 +320,7 @@ POST /auth/password/forgot ──200──▶ OtpPage (purpose forgotPassword, v
      ▼
 POST /auth/password/verify-otp ──200──▶ reset_token ──▶ ChangePasswordPage
      ├──422 OTP_INVALID / OTP_EXPIRED──▶ popup, input OTP dikosongkan
-     └──"Kirim ulang"──▶ POST /auth/otp/resend (verification_id sama, maks 3x)
+     └──"Kirim ulang"──▶ POST /auth/otp/resend (mock, verification_id sama, maks 3x)
      │
      ▼
 POST /auth/password/reset ──200──▶ snackbar sukses ──▶ /login (password baru)
@@ -349,7 +357,7 @@ Request
 { "phone": "081234567890" }
 ```
 
-Respons `200` — bentuk sama dengan `/auth/otp/request`:
+Respons `200` — (mock):
 
 ```json
 {
@@ -421,32 +429,17 @@ Respons `200`
 
 ---
 
-## Skenario mock
+## Skenario mock (lupa password)
 
 | Input | Hasil |
 |---|---|
-| Login `081234567890` / `Rahasia123` | Berhasil → dashboard (akun demo aktif, `kyc_status` unverified → kartu verifikasi tampil) |
-| Login `081222222222` / `Rahasia123` | Berhasil → dashboard tanpa kartu verifikasi (`kyc_status` verified); profil lengkap |
-| Login `081255555555` / `Rahasia123` | Berhasil (dibekukan setelah login) → dashboard; menu lelang menampilkan popup akun dibekukan (`account_status` suspended di `GET /profile`) |
-| Login `081211111111` / `Rahasia123` | 403 → halaman OTP (akun demo belum verifikasi) |
-| Login password salah | 401 `INVALID_CREDENTIALS` — popup "Nomor ponsel atau Kata sandi yang dimasukkan salah" |
-| Login nomor belum terdaftar, mis. `081277777777` | 404 `PHONE_NOT_REGISTERED` — popup |
-| Login `081233333333` / `Rahasia123` | 403 `ACCOUNT_SUSPENDED` — popup akun dibekukan |
-| Login password salah 3x | 429 — terkunci 1 menit |
-| Login HP `081299999999` | 500 — server error |
-| Login dengan akun hasil register | Berhasil setelah OTP diverifikasi; sebelum itu 403 |
-| Email `terdaftar@emas.id` | 422 — email sudah terdaftar |
-| HP `081200000000` | 422 — nomor sudah terdaftar |
-| HP `081299999999` | 500 — server error saat register |
-| HP `081288888888` | Register berhasil, request OTP gagal 503 → tekan "Kirim ulang" |
-| OTP `123456` | Berhasil, login, masuk dashboard |
-| OTP `000000` | 422 `OTP_EXPIRED` — popup kadaluarsa |
-| OTP lain | 422 `OTP_INVALID` — popup belum sesuai |
-| Kirim ulang ke-4 | 429 — batas tercapai |
-| Lupa password `081234567890` → OTP `123456` → password baru | Berhasil → login dengan password baru |
+| Lupa password `081234567890` → OTP `123456` → password baru | Berhasil → login dengan password baru (di backend asli belum berlaku) |
 | Lupa password nomor belum terdaftar | 404 — popup "Nomor ponsel tidak terdaftar!" |
 | Lupa password `081288888888` | 503 — SMS gagal |
 | Lupa password `081299999999` | 500 — server error |
+| OTP `000000` | 422 `OTP_EXPIRED` — popup kadaluarsa |
+| OTP lain selain `123456` | 422 `OTP_INVALID` — popup belum sesuai |
+| Kirim ulang ke-4 | 429 — batas tercapai |
 | Password baru = `Rahasia123` (akun demo) | 422 — sama dengan password lama |
 
 Latensi mock default 800 ms (`MockRegistry.defaultDelay`).

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:emas/core/network/mock/mock_api.dart';
 
 /// Status akun bersama antar mock fitur (auth, KYC, profil), agar perubahan di
@@ -31,10 +33,28 @@ abstract final class MockAccountState {
   /// Body submit KYC terakhir milik [userId] (tanpa foto); `null` bila belum.
   static Map<String, dynamic>? kycDataOf(String userId) => _kycData[userId];
 
-  /// User yang login, dibaca dari access token mock
-  /// (`Bearer mock-access-<user_id>-<timestamp>`, dibuat `AuthMockApi`).
+  /// User yang login, dibaca dari header `Authorization`.
   static String? userIdFrom(MockRequest req) {
-    final match = RegExp(r'mock-access-(.+)-\d+$').firstMatch(req.header('Authorization') ?? '');
-    return match?.group(1);
+    final header = req.header('Authorization') ?? '';
+    return userIdFromToken(header.replaceFirst(RegExp(r'^Bearer\s+'), ''));
+  }
+
+  /// `user_id` dari access token: token mock lama
+  /// (`mock-access-<user_id>-<timestamp>`) atau JWT backend asli (klaim
+  /// `sub` / `user_id`, tanpa verifikasi tanda tangan — hanya untuk mock).
+  static String? userIdFromToken(String token) {
+    final match = RegExp(r'^mock-access-(.+)-\d+$').firstMatch(token);
+    if (match != null) return match.group(1);
+
+    final parts = token.split('.');
+    if (parts.length != 3) return null;
+    try {
+      final payload = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+      if (payload is! Map<String, dynamic>) return null;
+      final id = payload['user_id'] ?? payload['sub'];
+      return id is String && id.isNotEmpty ? id : null;
+    } on FormatException {
+      return null;
+    }
   }
 }

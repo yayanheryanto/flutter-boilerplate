@@ -7,6 +7,7 @@ class AppConfig {
   static late String _defaultBaseUrl;
   static late String _baseUrl;
   static late String _appName;
+  static late String _apiKey;
   static late bool _isFirebaseEnabled;
   static late bool _isLoggingEnabled;
   static late LogLevel _logLevel;
@@ -21,21 +22,26 @@ class AppConfig {
 
     switch (env) {
       case Environment.dev:
-        _defaultBaseUrl = 'https://api-dev.example.com';
+        // Backend lokal (FastAPI) di jaringan kantor; HP/emulator harus satu
+        // jaringan. Path `/api/v1` bagian dari base URL.
+        _defaultBaseUrl = 'http://192.168.17.244:8000/api/v1';
+        _apiKey = 'a1c7e9f3b2d4e6f8091a2b3c4d5e6f70';
         _appName = '[DEV] Emas';
         _isFirebaseEnabled = false;
         _isLoggingEnabled = true;
         _logLevel = LogLevel.verbose;
         _useMock = true;
       case Environment.stag:
-        _defaultBaseUrl = 'https://api-staging.example.com';
+        _defaultBaseUrl = 'https://api-staging.example.com/api/v1';
+        _apiKey = ''; // TODO: apikey staging
         _appName = '[STG] Emas';
         _isFirebaseEnabled = true;
         _isLoggingEnabled = true;
         _logLevel = LogLevel.debug;
         _useMock = true; // TODO: false begitu backend staging tersedia
       case Environment.prod:
-        _defaultBaseUrl = 'https://api.example.com';
+        _defaultBaseUrl = 'https://api.example.com/api/v1';
+        _apiKey = ''; // TODO: apikey production (jangan di-commit; pakai CI secret)
         _appName = 'Emas';
         _isFirebaseEnabled = true;
         _isLoggingEnabled = false;
@@ -62,6 +68,9 @@ class AppConfig {
   /// Base URL bawaan environment (default Remote Config `base_url`).
   static String get defaultBaseUrl => _defaultBaseUrl;
   static String get appName => _appName;
+
+  /// Header `apikey` yang wajib dikirim ke setiap request backend.
+  static String get apiKey => _apiKey;
   static bool get isFirebaseEnabled => _isFirebaseEnabled;
   static bool get isLoggingEnabled => _isLoggingEnabled;
   static LogLevel get logLevel => _logLevel;

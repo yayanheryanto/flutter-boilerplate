@@ -10,7 +10,7 @@ part 'auth_model.g.dart';
 abstract class AuthModel with _$AuthModel {
   const factory AuthModel({
     @JsonKey(name: 'user_id') required String userId,
-    required String email,
+    @JsonKey(defaultValue: '') required String email,
     @JsonKey(name: 'display_name') String? displayName,
     @JsonKey(name: 'photo_url') String? photoUrl,
     @JsonKey(name: 'access_token') required String accessToken,

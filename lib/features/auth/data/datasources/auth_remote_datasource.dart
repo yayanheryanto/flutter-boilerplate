@@ -5,6 +5,7 @@ import 'package:emas/features/auth/data/datasources/auth_endpoints.dart';
 import 'package:emas/features/auth/data/models/auth_model.dart';
 import 'package:emas/features/auth/data/models/login_request_model.dart';
 import 'package:emas/features/auth/data/models/otp_challenge_model.dart';
+import 'package:emas/features/auth/data/models/otp_generate_response_model.dart';
 import 'package:emas/features/auth/data/models/otp_request_model.dart';
 import 'package:emas/features/auth/data/models/password_reset_models.dart';
 import 'package:emas/features/auth/data/models/register_request_model.dart';
@@ -26,14 +27,15 @@ abstract class AuthRemoteDataSource {
   @POST(AuthEndpoints.register)
   Future<RegisterResponseModel> register(@Body() RegisterRequestModel body);
 
-  /// Meminta OTP dikirim ke nomor HP untuk keperluan tertentu.
-  @POST(AuthEndpoints.requestOtp)
-  Future<OtpChallengeModel> requestOtp(@Body() RequestOtpRequestModel body);
+  /// Kirim (atau kirim ulang) OTP registrasi ke nomor HP.
+  @POST(AuthEndpoints.generateOtp)
+  Future<OtpGenerateResponseModel> generateOtp(@Body() RequestOtpRequestModel body);
 
-  /// Memverifikasi OTP; bila benar server mengembalikan token (login).
+  /// Verifikasi OTP registrasi → akun `active` (`user_id`, `status`), tanpa token.
   @POST(AuthEndpoints.verifyOtp)
-  Future<AuthModel> verifyOtp(@Body() VerifyOtpRequestModel body);
+  Future<RegisterResponseModel> verifyOtp(@Body() VerifyRegisterOtpRequestModel body);
 
+  /// Kirim ulang OTP lupa password (mock).
   @POST(AuthEndpoints.resendOtp)
   Future<OtpChallengeModel> resendOtp(@Body() ResendOtpRequestModel body);
 

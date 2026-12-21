@@ -1,5 +1,5 @@
-/// Body `POST AuthEndpoints.requestOtp` — minta OTP register dikirim ke
-/// [phone]. Lupa password memakai endpoint sendiri
+/// Body `POST AuthEndpoints.generateOtp` — minta OTP register dikirim ke
+/// [phone] (juga untuk kirim ulang). Lupa password memakai endpoint sendiri
 /// (`AuthEndpoints.forgotPassword`).
 class RequestOtpRequestModel {
   final String phone;
@@ -9,7 +9,17 @@ class RequestOtpRequestModel {
   Map<String, dynamic> toJson() => {'phone': phone};
 }
 
-/// Body `POST AuthEndpoints.verifyOtp` & `AuthEndpoints.verifyResetOtp`.
+/// Body `POST AuthEndpoints.verifyOtp` (OTP registrasi).
+class VerifyRegisterOtpRequestModel {
+  final String phone;
+  final String code;
+
+  const VerifyRegisterOtpRequestModel({required this.phone, required this.code});
+
+  Map<String, dynamic> toJson() => {'phone': phone, 'code': code};
+}
+
+/// Body `POST AuthEndpoints.verifyResetOtp` (lupa password, mock).
 class VerifyOtpRequestModel {
   final String verificationId;
   final String otpCode;
@@ -22,7 +32,7 @@ class VerifyOtpRequestModel {
       };
 }
 
-/// Body `POST AuthEndpoints.resendOtp`.
+/// Body `POST AuthEndpoints.resendOtp` (lupa password, mock).
 class ResendOtpRequestModel {
   final String verificationId;
 

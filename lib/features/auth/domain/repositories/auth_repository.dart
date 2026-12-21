@@ -26,16 +26,18 @@ abstract class AuthRepository {
     required bool termsAccepted,
   });
 
-  /// Meminta server mengirim OTP register ke [phone].
+  /// Meminta server mengirim OTP register ke [phone]. Dipanggil lagi untuk
+  /// kirim ulang (backend tidak punya endpoint resend terpisah).
   Future<Either<AppFailure, OtpChallenge>> requestOtp({required String phone});
 
-  /// Memverifikasi OTP. Bila benar, sesi login disimpan dan dikembalikan.
-  Future<Either<AppFailure, AuthEntity>> verifyOtp({
-    required String verificationId,
+  /// Memverifikasi OTP register. Bila benar akun menjadi aktif; **tidak**
+  /// ada sesi, user login sesudahnya.
+  Future<Either<AppFailure, RegisteredUser>> verifyOtp({
+    required String phone,
     required String code,
   });
 
-  /// Meminta OTP baru untuk sesi verifikasi yang sama.
+  /// Meminta OTP lupa password baru untuk sesi verifikasi yang sama.
   Future<Either<AppFailure, OtpChallenge>> resendOtp({
     required String verificationId,
   });

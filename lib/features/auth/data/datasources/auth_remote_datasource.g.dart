@@ -77,26 +77,28 @@ class _AuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<OtpChallengeModel> requestOtp(RequestOtpRequestModel body) async {
+  Future<OtpGenerateResponseModel> generateOtp(
+    RequestOtpRequestModel body,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<OtpChallengeModel>(
+    final _options = _setStreamType<OtpGenerateResponseModel>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/auth/otp/request',
+            '/auth/otp/generate',
             queryParameters: queryParameters,
             data: _data,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late OtpChallengeModel _value;
+    late OtpGenerateResponseModel _value;
     try {
-      _value = OtpChallengeModel.fromJson(_result.data!);
+      _value = OtpGenerateResponseModel.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
@@ -105,13 +107,15 @@ class _AuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<AuthModel> verifyOtp(VerifyOtpRequestModel body) async {
+  Future<RegisterResponseModel> verifyOtp(
+    VerifyRegisterOtpRequestModel body,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<AuthModel>(
+    final _options = _setStreamType<RegisterResponseModel>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -122,9 +126,9 @@ class _AuthRemoteDataSource implements AuthRemoteDataSource {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late AuthModel _value;
+    late RegisterResponseModel _value;
     try {
-      _value = AuthModel.fromJson(_result.data!);
+      _value = RegisterResponseModel.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;

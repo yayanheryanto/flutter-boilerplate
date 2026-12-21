@@ -12,7 +12,7 @@ _AuthModel _$AuthModelFromJson(Map<String, dynamic> json) => $checkedCreate(
   ($checkedConvert) {
     final val = _AuthModel(
       userId: $checkedConvert('user_id', (v) => v as String),
-      email: $checkedConvert('email', (v) => v as String),
+      email: $checkedConvert('email', (v) => v as String? ?? ''),
       displayName: $checkedConvert('display_name', (v) => v as String?),
       photoUrl: $checkedConvert('photo_url', (v) => v as String?),
       accessToken: $checkedConvert('access_token', (v) => v as String),

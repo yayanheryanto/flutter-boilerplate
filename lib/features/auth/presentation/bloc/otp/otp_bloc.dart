@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import 'package:emas/core/firebase/firebase_services.dart';
-import 'package:emas/features/auth/domain/entities/auth_entity.dart';
 import 'package:emas/features/auth/domain/entities/otp_purpose.dart';
 import 'package:emas/features/auth/domain/usecases/auth/forgot_password_usecase.dart';
 import 'package:emas/features/auth/domain/usecases/auth/otp_usecase.dart';
@@ -18,10 +17,10 @@ part 'otp_state.dart';
 /// ulang (sebelumnya tersebar di `State` widget).
 ///
 /// Alur purpose [OtpPurpose.register]:
-/// 1. [OtpStarted] tanpa `verificationId` → `POST /auth/otp/request`
-/// 2. [OtpCodeSubmitted] → `POST /auth/otp/verify` (login)
-/// 3. [OtpResendRequested] → `/auth/otp/resend`, atau request ulang bila
-///    request pertama gagal.
+/// 1. [OtpStarted] tanpa `verificationId` → `POST /auth/otp/generate`
+///    (`verificationId` = nomor HP)
+/// 2. [OtpCodeSubmitted] → `POST /auth/otp/verify` → akun aktif, user login
+/// 3. [OtpResendRequested] → `POST /auth/otp/generate` lagi
 ///
 /// Purpose [OtpPurpose.forgotPassword] (OTP sudah di-request halaman lupa
 /// password, jadi `verificationId` selalu ada):
@@ -148,12 +147,12 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
         unawaited(_crashlytics.log('OTP verify failed: ${failure.message}'));
         emit(state.copyWith(status: OtpStatus.failure, message: failure.message));
       },
-      (auth) {
+      (user) {
         unawaited(_analytics.logSignUp(method: 'phone'));
-        unawaited(_analytics.setUserId(auth.userId));
-        unawaited(_crashlytics.setUserId(auth.userId));
+        unawaited(_analytics.setUserId(user.userId));
+        unawaited(_crashlytics.setUserId(user.userId));
         _ticker?.cancel();
-        emit(state.copyWith(status: OtpStatus.verified, auth: auth));
+        emit(state.copyWith(status: OtpStatus.verified));
       },
     );
   }
@@ -180,7 +179,11 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
       return;
     }
 
-    final result = await _resendOtp(verificationId);
+    // Register: backend tidak punya endpoint resend → generate ulang dengan
+    // nomor HP (verificationId = nomor HP). Lupa password: endpoint resend.
+    final result = state.purpose == OtpPurpose.register
+        ? await _requestOtp(RequestOtpParams(phone: verificationId))
+        : await _resendOtp(verificationId);
 
     result.fold(
       (failure) => emit(

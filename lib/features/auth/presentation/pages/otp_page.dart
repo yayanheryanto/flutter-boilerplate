@@ -102,8 +102,9 @@ class _OtpPageContentState extends State<_OtpPageContent> {
     switch (state.purpose) {
       case OtpPurpose.register:
         if (!mounted) return;
-        // Sesi sudah disimpan repository → masuk ke aplikasi.
-        context.go(AppRoutes.dashboard);
+        // Verifikasi OTP tidak memberi token → user login dengan akun aktif.
+        AppToast.success('Nomor berhasil diverifikasi. Silakan masuk.');
+        context.go(AppRoutes.login);
       case OtpPurpose.forgotPassword:
         if (!mounted) return;
         // Ganti halaman OTP: kembali dari halaman password baru tidak boleh

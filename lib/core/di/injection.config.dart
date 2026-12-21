@@ -273,7 +273,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i1046.HiveProfileLocalDataSource(),
     );
     gh.singleton<_i745.AuthInterceptor>(
-      () => _i745.AuthInterceptor(gh<_i227.TokenService>()),
+      () => _i745.AuthInterceptor(
+        gh<_i227.TokenService>(),
+        gh<_i148.DeviceIdService>(),
+      ),
     );
     gh.factory<_i1015.NotificationBloc>(
       () => _i1015.NotificationBloc(gh<_i650.NotificationService>()),

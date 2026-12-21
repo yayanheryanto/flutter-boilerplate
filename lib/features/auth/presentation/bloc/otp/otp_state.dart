@@ -11,7 +11,7 @@ enum OtpStatus {
 
   verifying,
 
-  /// OTP benar. Purpose register → [OtpState.auth] berisi sesi login;
+  /// OTP benar. Purpose register → akun aktif, user login ulang;
   /// purpose forgotPassword → [OtpState.resetToken].
   verified,
 
@@ -33,7 +33,6 @@ final class OtpState extends Equatable {
   final int resendCount;
   final bool isResending;
   final String? message;
-  final AuthEntity? auth;
 
   /// Token sekali pakai untuk `POST /auth/password/reset`.
   final String? resetToken;
@@ -47,7 +46,6 @@ final class OtpState extends Equatable {
     required this.resendCount,
     required this.isResending,
     required this.message,
-    required this.auth,
     this.resetToken,
   });
 
@@ -60,7 +58,6 @@ final class OtpState extends Equatable {
         resendCount: 0,
         isResending: false,
         message: null,
-        auth: null,
       );
 
   bool get isVerifying => status == OtpStatus.verifying;
@@ -82,7 +79,6 @@ final class OtpState extends Equatable {
     bool? isResending,
     String? message,
     bool clearMessage = false,
-    AuthEntity? auth,
     String? resetToken,
   }) {
     return OtpState(
@@ -94,7 +90,6 @@ final class OtpState extends Equatable {
       resendCount: resendCount ?? this.resendCount,
       isResending: isResending ?? this.isResending,
       message: clearMessage ? null : (message ?? this.message),
-      auth: auth ?? this.auth,
       resetToken: resetToken ?? this.resetToken,
     );
   }
@@ -109,7 +104,6 @@ final class OtpState extends Equatable {
         resendCount,
         isResending,
         message,
-        auth,
         resetToken,
       ];
 }

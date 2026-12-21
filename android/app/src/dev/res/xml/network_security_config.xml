@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Root CA yang dipercaya koneksi HTTPS native Android (WebView, OkHttp,
+  HttpURLConnection, SDK native). Koneksi dari Dart (Dio, gambar jaringan)
+  diatur terpisah oleh TrustedCertificates di
+  lib/core/network/security/trusted_certificates.dart.
+
+  Sertifikat di res/raw/ harus sama dengan yang ada di assets/certs/.
+
+  Versi flavor dev: sama dengan src/main, ditambah izin HTTP (cleartext)
+  untuk backend lokal. Jangan disalin ke stag/prod.
+-->
+<network-security-config>
+    <base-config>
+        <trust-anchors>
+            <!-- Root CA bawaan Android tetap dipercaya. -->
+            <certificates src="system" />
+            <!-- DigiCert TLS RSA4096 Root G5 (berlaku sampai 2046): belum ada
+                 di trust store Android versi lama. -->
+            <certificates src="@raw/digicert_tls_rsa4096_root_g5" />
+            <!-- Root TLS Mozilla lain yang belum ada di Android 7.0–13
+                 (sama dengan assets/certs/additional_roots.pem, tanpa
+                 komentar). -->
+            <certificates src="@raw/additional_roots" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Backend dev lokal (AppConfig dev: http://192.168.17.244:8000). -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.17.244</domain>
+        <!-- Host komputer dari emulator Android. -->
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+
+    <!-- Hanya build debug: percayai sertifikat yang dipasang user agar traffic
+         bisa diperiksa dengan proxy (Charles, Proxyman, mitmproxy). -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

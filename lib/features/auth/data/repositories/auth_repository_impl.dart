@@ -79,23 +79,22 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<AppFailure, OtpChallenge>> requestOtp({required String phone}) {
     return _guard(() async {
-      final model = await _remoteDataSource.requestOtp(
+      final model = await _remoteDataSource.generateOtp(
         RequestOtpRequestModel(phone: phone),
       );
-      return model.toEntity();
+      return model.toEntity(phone);
     });
   }
 
   @override
-  Future<Either<AppFailure, AuthEntity>> verifyOtp({
-    required String verificationId,
+  Future<Either<AppFailure, RegisteredUser>> verifyOtp({
+    required String phone,
     required String code,
   }) {
     return _guard(() async {
       final model = await _remoteDataSource.verifyOtp(
-        VerifyOtpRequestModel(verificationId: verificationId, otpCode: code),
+        VerifyRegisterOtpRequestModel(phone: phone, code: code),
       );
-      await _saveAuth(model);
       return model.toEntity();
     });
   }
@@ -132,6 +131,7 @@ class AuthRepositoryImpl implements AuthRepository {
     return _guard(() async {
       final model = await _remoteDataSource.refreshToken({
         'refresh_token': refreshToken,
+        'device_id': await _deviceIdService.getDeviceId(),
       });
       await _saveAuth(model);
       return model.toEntity();

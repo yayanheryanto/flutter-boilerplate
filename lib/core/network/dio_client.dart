@@ -36,6 +36,7 @@ class DioClient {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
+          if (AppConfig.apiKey.isNotEmpty) 'apikey': AppConfig.apiKey,
         },
       ),
     );

@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 import 'package:emas/core/network/interceptors/api_envelope_interceptor.dart';
 import 'package:emas/core/network/interceptors/logging_interceptor.dart';
 import 'package:emas/core/network/interceptors/mock_interceptor.dart';
+import 'package:emas/core/services/device_id_service.dart';
 import 'package:emas/core/services/token_service.dart';
 
 /// Menambahkan bearer token dan me-refresh token saat 401.
@@ -17,6 +18,7 @@ class AuthInterceptor extends QueuedInterceptor {
   static const _refreshPath = '/auth/refresh';
 
   final TokenService _tokenService;
+  final DeviceIdService _deviceIdService;
 
   /// Dio untuk mengulang request setelah refresh. Memakai `BaseOptions`
   /// yang sama dengan Dio utama (baseUrl, timeout, header), tapi **tanpa**
@@ -25,7 +27,7 @@ class AuthInterceptor extends QueuedInterceptor {
   /// dan menyebabkan deadlock.
   Dio? _retryDio;
 
-  AuthInterceptor(this._tokenService);
+  AuthInterceptor(this._tokenService, this._deviceIdService);
 
   /// Dipanggil oleh `DioClient` setelah Dio utama dibuat.
   void attach(Dio dio) {
@@ -106,11 +108,16 @@ class AuthInterceptor extends QueuedInterceptor {
     final refreshToken = await _tokenService.getRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) return null;
 
-    // Dio terpisah tanpa interceptor agar tidak terjadi loop refresh.
-    final refreshDio = Dio(BaseOptions(baseUrl: baseUrl));
+    // Dio terpisah tanpa interceptor agar tidak terjadi loop refresh. Header
+    // bawaan (mis. `apikey`) ikut, `Authorization` tidak.
+    final headers = Map<String, dynamic>.of(_retryDio?.options.headers ?? const {})..remove('Authorization');
+    final refreshDio = Dio(BaseOptions(baseUrl: baseUrl, headers: headers));
     final response = await refreshDio.post<Map<String, dynamic>>(
       _refreshPath,
-      data: {'refresh_token': refreshToken},
+      data: {
+        'refresh_token': refreshToken,
+        'device_id': await _deviceIdService.getDeviceId(),
+      },
     );
 
     // Dio refresh tanpa interceptor → buka amplop `{reff_no, response}` di sini.

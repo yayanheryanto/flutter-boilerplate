@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:emas/core/network/mock/mock_account_state.dart';
 import 'package:emas/core/services/socket/app_socket_service.dart';
 import 'package:emas/core/services/socket/mock_socket.dart';
 import 'package:emas/core/services/token_service.dart';
@@ -126,8 +127,7 @@ class MockSocketService implements AppSocketService {
 
   /// Token mock berformat `mock-access-<user_id>-<timestamp>` (lihat AuthMockApi).
   static String _userIdOf(String token) {
-    final match = RegExp(r'^mock-access-(.+)-\d+$').firstMatch(token);
-    return match?.group(1) ?? 'usr_guest';
+    return MockAccountState.userIdFromToken(token) ?? 'usr_guest';
   }
 
   void _deliver(Map<String, dynamic> message) {

@@ -1,16 +1,28 @@
-/// Satu-satunya tempat path endpoint auth.
+/// Satu-satunya tempat path endpoint auth (relatif ke `AppConfig.baseUrl`,
+/// yang sudah berisi `/api/v1`).
 ///
-/// Dipakai oleh Retrofit (`AuthRemoteDataSource`) **dan** mock
-/// (`auth_mock_api.dart`), jadi saat backend tersedia cukup sesuaikan
-/// path di sini (base URL ada di `AppConfig`), lalu matikan mock.
+/// Backend asli (Mega Lelang API): [login], [register], [generateOtp],
+/// [verifyOtp], [refresh], [me], [logout]. Sisanya (lupa password) masih
+/// dijawab mock (`auth_mock_api.dart`).
 abstract final class AuthEndpoints {
   static const String login = '/auth/login';
   static const String register = '/auth/register';
-  static const String requestOtp = '/auth/otp/request';
+
+  /// Kirim OTP registrasi 6 digit. Juga dipakai untuk kirim ulang (cooldown
+  /// 60 detik, maksimal 3x per jam).
+  static const String generateOtp = '/auth/otp/generate';
+
+  /// Verifikasi OTP registrasi → akun `active` (tanpa token; user login).
   static const String verifyOtp = '/auth/otp/verify';
-  static const String resendOtp = '/auth/otp/resend';
+
   static const String logout = '/auth/logout';
   static const String refresh = '/auth/refresh';
+
+  /// Profil pemilik access token.
+  static const String me = '/auth/me';
+
+  /// Kirim ulang OTP lupa password (mock).
+  static const String resendOtp = '/auth/otp/resend';
 
   /// Kirim OTP reset ke nomor HP → `OtpChallenge`.
   static const String forgotPassword = '/auth/password/forgot';
