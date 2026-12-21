@@ -92,7 +92,7 @@ Dicek berurutan berdasarkan status terakhir dari `GET /profile`:
 Nilai lain / tidak ada → dianggap `unverified`. Selama status pertama kali
 dimuat (belum ada cache) kartu tampil sebagai skeleton.
 
-Tidak ada status menunggu review: setelah `POST /profile/verify-data` berhasil akun
+Tidak ada status menunggu review: setelah `POST /kyc/submit` berhasil akun
 langsung `verified`. Aplikasi langsung menyimpan `verified` ke cache sehingga
 kartu verifikasi hilang dan menu lelang terbuka tanpa menunggu `GET /profile`.
 

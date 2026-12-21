@@ -28,7 +28,7 @@ Endpoint berikut **sudah ke backend asli**, walau `AppConfig.useMock` aktif
   dan error FastAPI `{"detail": "..."}` / `{"detail": [{"loc": [...], "msg": "..."}]}`
   juga dibaca `ErrorMapper` (lihat di bawah).
 - `GET /auth/me` dipakai sebagai sumber profil (`ProfileEndpoints.profile`).
-  `POST /profile/verify-data` dipakai untuk submit verifikasi akun. Mock profil/NPL/lelang membaca `user_id` dari klaim
+  `POST /profile/verify-data` belum dipakai. Mock profil/NPL/lelang membaca `user_id` dari klaim
   `sub`/`user_id` JWT backend asli.
 
 **Respons sukses (200)** dibungkus amplop berisi `reff_no` (ID pelacakan,

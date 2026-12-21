@@ -223,12 +223,7 @@ ID induk tidak dikenal → **404**.
 - Mock (`kyc_mock_regions.dart`): DKI Jakarta, Jawa Barat, Banten dengan
   beberapa kota/kecamatan/kelurahan contoh. Induk tidak dikenal → 404.
 
-## `POST /profile/verify-data` (dulu `POST /kyc/submit`)
-
-**Backend asli, tanpa mock.** Body di bawah masih bentuk aplikasi; backend
-akan menyesuaikan (saat ini backend baru menerima `full_name`, `birth_place`,
-`birth_date`, `gender`, `full_address` dan membalas `{full_name, is_complete,
-next_step}` — semua field respons dibaca opsional).
+## `POST /kyc/submit`
 
 Dikirim dari tombol **Verifikasi Akun** di halaman Review (loading layar
 penuh). Nama & format field data KTP mengikuti respons OCR.
@@ -293,4 +288,4 @@ Halaman terakhir berisi tiga item: **Verifikasi KTP**, **Informasi Pribadi**
 (halaman Informasi Alamat), dan **Informasi Data Bank**. Item dibuka dengan
 `?edit=1` (`KycEditMode`): isian terakhir dari `KycDraftStore` sudah terisi
 (foto KTP & hasil OCR tidak perlu diulang), dan tombol Lanjut menyimpan lalu
-kembali ke Review. "Verifikasi Akun" mengirim semua data ke `POST /profile/verify-data`.
+kembali ke Review. "Verifikasi Akun" mengirim semua data ke `POST /kyc/submit`.
