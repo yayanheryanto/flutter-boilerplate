@@ -72,11 +72,13 @@ class KycSubmitRequestModel {
       : '${d.day.toString().padLeft(2, '0')}-${d.month.toString().padLeft(2, '0')}-${d.year}';
 }
 
-/// Isi `response` dari `POST KycEndpoints.submit`.
+/// Isi `response` dari `POST KycEndpoints.submit` (`/profile/verify-data`).
 ///
 /// ```json
 /// { "submission_id": "KYC-20261201-000123", "status": "VERIFIED", "message": "..." }
 /// ```
+/// Semua field opsional: respons backend saat ini
+/// (`{full_name, is_complete, next_step}`) tetap dianggap berhasil.
 class KycSubmitModel {
   final String submissionId;
   final String status;
