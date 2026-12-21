@@ -512,6 +512,7 @@ class _ActiveNplCard extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacings.sm),
                   SizedBox(
+                    width: 96,
                     height: 32,
                     child: AppButton(
                       label: 'Pakai NPL',
