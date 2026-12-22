@@ -4,7 +4,7 @@ import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 /// Body `POST KycEndpoints.submit` — semua data verifikasi akun.
 ///
 /// Nama & format field data KTP sama dengan respons OCR (`dob` DD-MM-YYYY,
-/// `gender` LAKI-LAKI / PEREMPUAN, `neighborhood_unit` = RT,
+/// `gender` L (laki-laki) / P (perempuan), `neighborhood_unit` = RT,
 /// `community_unit` = RW).
 ///
 /// ```json
@@ -12,7 +12,7 @@ import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 ///   "ktp_image_base64": "/9j/4AAQ...",
 ///   "id": "3174015503950001",
 ///   "name": "John Doe",
-///   "gender": "LAKI-LAKI",
+///   "gender": "L",
 ///   "pob": "Jakarta",
 ///   "dob": "15-03-1995",
 ///   "work": "Karyawan Swasta",
@@ -42,8 +42,8 @@ class KycSubmitRequestModel {
         'id': s.nik,
         'name': s.name,
         'gender': switch (s.gender) {
-          KtpGender.male => 'LAKI-LAKI',
-          KtpGender.female => 'PEREMPUAN',
+          KtpGender.male => 'L',
+          KtpGender.female => 'P',
           null => null,
         },
         'pob': s.birthPlace,

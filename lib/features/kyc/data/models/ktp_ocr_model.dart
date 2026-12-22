@@ -134,8 +134,8 @@ class KtpOcrModel {
         nik: id,
         name: name,
         gender: switch (gender?.trim().toUpperCase()) {
-          'LAKI-LAKI' => KtpGender.male,
-          'PEREMPUAN' => KtpGender.female,
+          'LAKI-LAKI' || 'L' => KtpGender.male,
+          'PEREMPUAN' || 'P' => KtpGender.female,
           _ => null,
         },
         birthPlace: pob,

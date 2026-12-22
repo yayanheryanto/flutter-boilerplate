@@ -236,7 +236,7 @@ penuh). Nama & format field data KTP mengikuti respons OCR.
   "ktp_image_base64": "/9j/4AAQ...",
   "id": "3174015503950001",
   "name": "John Doe",
-  "gender": "LAKI-LAKI",
+  "gender": "L",
   "pob": "Jakarta",
   "dob": "15-03-1995",
   "work": "Karyawan Swasta",
@@ -259,7 +259,7 @@ penuh). Nama & format field data KTP mengikuti respons OCR.
 | Field | Sumber |
 |---|---|
 | `ktp_image_base64` | Foto KTP terakhir (base64, di-encode di isolate) |
-| `id` … `nationality` | Halaman Verifikasi KTP (`gender` LAKI-LAKI/PEREMPUAN, `dob` DD-MM-YYYY) |
+| `id` … `nationality` | Halaman Verifikasi KTP (`gender` `L` laki-laki / `P` perempuan, `dob` DD-MM-YYYY) |
 | `address` … `postal_code` | Halaman Informasi Alamat (`neighborhood_unit` = RT, `community_unit` = RW; `*_id` dari `/regions/*`, nama wilayah tidak dikirim) |
 | `bank_*` | Halaman Informasi Data Bank (`bank_account_name` dari cek rekening, atau diisi manual bila cek rekening tidak diwajibkan) |
 
