@@ -239,7 +239,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/kyc/submit',
+            '/profile/verify-data',
             queryParameters: queryParameters,
             data: _data,
           )
