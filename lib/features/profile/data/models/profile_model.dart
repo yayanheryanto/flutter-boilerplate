@@ -45,8 +45,7 @@ import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 ///     "province": "DKI JAKARTA",
 ///     "city": "KOTA JAKARTA SELATAN",
 ///     "district": "SETIABUDI",
-///     "village": "KARET",
-///     "postal_code": "12920"
+///     "village": "KARET"
 ///   },
 ///   "bank": {
 ///     "bank_code": "009",
@@ -148,7 +147,6 @@ class ProfileModel {
               city: _str(address, 'city'),
               district: _str(address, 'district'),
               subDistrict: _str(address, 'village'),
-              postalCode: _str(address, 'postal_code'),
             ),
       bank: bank == null
           ? null

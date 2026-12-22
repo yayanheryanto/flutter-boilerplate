@@ -11,10 +11,7 @@ class Region extends Equatable {
   final String id;
   final String name;
 
-  /// Kode pos; hanya ada di kelurahan (dipakai mengisi otomatis Kode Pos).
-  final String? postalCode;
-
-  const Region({required this.id, required this.name, this.postalCode});
+  const Region({required this.id, required this.name});
 
   @override
   String toString() => name;

@@ -23,7 +23,6 @@ class KycSubmission extends Equatable {
   final String? cityId;
   final String? districtId;
   final String? villageId;
-  final String postalCode;
 
   // Informasi Data Bank
   final String bankCode;
@@ -47,7 +46,6 @@ class KycSubmission extends Equatable {
     required this.cityId,
     required this.districtId,
     required this.villageId,
-    required this.postalCode,
     required this.bankCode,
     required this.bankName,
     required this.bankAccount,
@@ -58,7 +56,7 @@ class KycSubmission extends Equatable {
   List<Object?> get props => [
         ktpPhotoPath, nik, name, gender, birthPlace, birthDate, occupation, nationality,
         address, rt, rw,
-        provinceId, cityId, districtId, villageId, postalCode,
+        provinceId, cityId, districtId, villageId,
         bankCode, bankName, bankAccount, bankAccountName,
       ];
 }

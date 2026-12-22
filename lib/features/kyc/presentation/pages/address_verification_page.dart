@@ -49,7 +49,6 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
   final _addressController = TextEditingController();
   final _rtController = TextEditingController();
   final _rwController = TextEditingController();
-  final _postalCodeController = TextEditingController();
 
   final _draft = getIt<KycDraftStore>();
   final _regionCubit = getIt<AddressRegionCubit>();
@@ -66,7 +65,6 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
       _addressController.text = editAddress.address;
       _rtController.text = editAddress.rt;
       _rwController.text = editAddress.rw;
-      _postalCodeController.text = editAddress.postalCode;
       unawaited(_regionCubit.start(
         province: (id: null, name: editAddress.province),
         city: (id: null, name: editAddress.city),
@@ -77,7 +75,6 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
       _addressController.text = saved.address;
       _rtController.text = saved.rt;
       _rwController.text = saved.rw;
-      _postalCodeController.text = saved.postalCode;
       unawaited(_regionCubit.start(
         province: _pick(saved.province),
         city: _pick(saved.city),
@@ -96,16 +93,8 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
     _addressController.dispose();
     _rtController.dispose();
     _rwController.dispose();
-    _postalCodeController.dispose();
     unawaited(_regionCubit.close());
     super.dispose();
-  }
-
-  /// Kelurahan dipilih → Kode Pos diisi dari data kelurahan (tetap bisa diubah).
-  void _onVillageChanged(Region? village) {
-    _regionCubit.selectVillage(village);
-    final postalCode = village?.postalCode;
-    if (postalCode != null) _postalCodeController.text = postalCode;
   }
 
   Future<void> _onSubmit() async {
@@ -127,7 +116,6 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
       city: regions.city,
       district: regions.district,
       village: regions.village,
-      postalCode: _postalCodeController.text.trim(),
     );
 
     if (KycEditMode.isActive(context)) {
@@ -277,7 +265,7 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
                               label: 'RW',
                               hint: 'Masukkan RW',
                               keyboardType: TextInputType.number,
-                              textInputAction: TextInputAction.next,
+                              textInputAction: TextInputAction.done,
                               inputFormatters: [
                                 ...AppInputFormatters.digitsOnly(),
                                 LengthLimitingTextInputFormatter(3),
@@ -334,27 +322,10 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
                               value: state.village,
                               items: state.villages,
                               parentSelected: state.district != null,
-                              onChanged: _onVillageChanged,
+                              onChanged: _regionCubit.selectVillage,
                             ),
                           ],
                         ),
-                      ),
-                      const AppSpacer.md(),
-
-                      AppTextField(
-                        controller: _postalCodeController,
-                        label: 'Kode Pos',
-                        hint: 'Masukkan kode pos',
-                        keyboardType: TextInputType.number,
-                        textInputAction: TextInputAction.done,
-                        inputFormatters: [
-                          ...AppInputFormatters.digitsOnly(),
-                          LengthLimitingTextInputFormatter(5),
-                        ],
-                        validator: AppValidators.compose([
-                          AppValidators.required(message: 'Kode pos wajib diisi'),
-                          AppValidators.exactLength(5, message: 'Kode pos harus 5 digit'),
-                        ]),
                       ),
                       const AppSpacer.lg(),
 

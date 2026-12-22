@@ -46,8 +46,7 @@ sama dengan OCR KTP dan submit verifikasi ([kyc.md](kyc.md)).
       "province": "DKI JAKARTA",
       "city": "KOTA JAKARTA SELATAN",
       "district": "SETIABUDI",
-      "village": "KARET",
-      "postal_code": "12920"
+      "village": "KARET"
     },
     "bank": {
       "bank_code": "009",

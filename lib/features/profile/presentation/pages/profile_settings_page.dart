@@ -143,8 +143,6 @@ class _ProfileContent extends StatelessWidget {
           _FieldRow(label: 'Kecamatan', value: address.district),
           const AppSpacer.md(),
           _FieldRow(label: 'Kelurahan', value: address.subDistrict),
-          const AppSpacer.md(),
-          _FieldRow(label: 'Kode Pos', value: address.postalCode),
         ],
 
         const AppSpacer.lg(),

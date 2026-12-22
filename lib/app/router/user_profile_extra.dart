@@ -42,7 +42,6 @@ abstract final class UserProfileExtra {
               'city': a.city,
               'district': a.district,
               'sub_district': a.subDistrict,
-              'postal_code': a.postalCode,
             },
         },
         'bank': switch (p.bank) {
@@ -95,7 +94,6 @@ abstract final class UserProfileExtra {
               city: s(address, 'city'),
               district: s(address, 'district'),
               subDistrict: s(address, 'sub_district'),
-              postalCode: s(address, 'postal_code'),
             ),
       bank: bank == null
           ? null

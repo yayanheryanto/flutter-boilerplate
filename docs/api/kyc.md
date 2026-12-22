@@ -198,7 +198,7 @@ Isian terakhir dipulihkan bila halaman dibuka lagi (kembali dari Data Bank /
 
 Field (semua wajib, divalidasi saat Lanjut/Simpan): Alamat, RT & RW (tepat 3
 digit, mis. `001`), Provinsi → Kota → Kecamatan → Kelurahan (dropdown
-bertingkat), **Kode Pos** (tepat 5 digit).
+bertingkat).
 
 Induk wajib, jadi ditulis di **path** (satu tingkat nesting per request).
 Query dipakai untuk parameter opsional (mis. `?search=` bila nanti ada).
@@ -208,13 +208,12 @@ Query dipakai untuk parameter opsional (mis. `?search=` bila nanti ada).
 | `GET /regions/provinces` | `{ "id": "31", "name": "DKI JAKARTA" }` |
 | `GET /regions/provinces/{province_id}/cities` | `{ "id": "3171", "name": "KOTA JAKARTA SELATAN" }` |
 | `GET /regions/cities/{city_id}/districts` | `{ "id": "317101", "name": "SETIABUDI" }` |
-| `GET /regions/districts/{district_id}/villages` | `{ "id": "3171011001", "name": "KARET", "postal_code": "12920" }` |
+| `GET /regions/districts/{district_id}/villages` | `{ "id": "3171011001", "name": "KARET" }` |
 
 ID induk tidak dikenal → **404**.
 
 - Dropdown tingkat bawah aktif setelah tingkat atasnya dipilih; mengganti
   pilihan mengosongkan tingkat di bawahnya lalu memuat daftar berikutnya.
-- Memilih kelurahan mengisi **Kode Pos** dari `postal_code` (tetap bisa diubah).
 - Selama memuat daftar → loading layar penuh (`AppLoading`, sama seperti login).
 - Gagal memuat → hint "Daftar … gagal dimuat" + tombol **Muat ulang**.
 - Daftar disimpan di memori per induk selama aplikasi berjalan.
@@ -258,7 +257,7 @@ penuh).
 |---|---|
 | `ktp_image_base64` | Foto KTP terakhir (base64, di-encode di isolate) |
 | `nik` … `citizenship` | Halaman Verifikasi KTP (`gender` `L` laki-laki / `P` perempuan, `birth_date` YYYY-MM-DD) |
-| `full_address` … `subdistrict_id` | Halaman Informasi Alamat (`*_id` dari `/regions/*`, nama wilayah & kode pos tidak dikirim) |
+| `full_address` … `subdistrict_id` | Halaman Informasi Alamat (`*_id` dari `/regions/*`, nama wilayah tidak dikirim) |
 | `bank_*` | Halaman Informasi Data Bank (`bank_account_holder_name` dari cek rekening, atau diisi manual bila cek rekening tidak diwajibkan) |
 
 > `*_id` wilayah dan `bank_id` berasal dari daftar wilayah/bank yang masih

@@ -69,7 +69,6 @@ class KycAddressForm extends Equatable {
   final Region? city;
   final Region? district;
   final Region? village;
-  final String postalCode;
 
   const KycAddressForm({
     required this.address,
@@ -79,11 +78,10 @@ class KycAddressForm extends Equatable {
     required this.city,
     required this.district,
     required this.village,
-    required this.postalCode,
   });
 
   @override
-  List<Object?> get props => [address, rt, rw, province, city, district, village, postalCode];
+  List<Object?> get props => [address, rt, rw, province, city, district, village];
 }
 
 /// Isian halaman Informasi Data Bank + hasil cek rekening.

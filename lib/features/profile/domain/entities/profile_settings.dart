@@ -89,9 +89,6 @@ class AddressInfo {
   final String district;
   final String subDistrict;
 
-  /// Kode pos (`postal_code`); kosong bila belum ada.
-  final String postalCode;
-
   const AddressInfo({
     required this.address,
     required this.rt,
@@ -100,7 +97,6 @@ class AddressInfo {
     required this.city,
     required this.district,
     required this.subDistrict,
-    this.postalCode = '',
   });
 }
 

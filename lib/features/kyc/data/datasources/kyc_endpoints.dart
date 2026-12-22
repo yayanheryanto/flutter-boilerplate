@@ -17,7 +17,6 @@ abstract final class KycEndpoints {
 
   static const String districts = '/regions/cities/{city_id}/districts';
 
-  /// Item berisi `postal_code`.
   static const String villages = '/regions/districts/{district_id}/villages';
 
   /// Kirim semua data verifikasi akun (langkah Review) — backend asli.
