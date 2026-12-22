@@ -1,34 +1,32 @@
 import 'package:emas/features/kyc/domain/entities/kyc_submission.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 
-/// Body `POST KycEndpoints.submit` — semua data verifikasi akun.
+/// Body `POST KycEndpoints.submit` (`/profile/verify-data`) — semua data
+/// verifikasi akun.
 ///
-/// Nama & format field data KTP sama dengan respons OCR (`dob` DD-MM-YYYY,
-/// `gender` L (laki-laki) / P (perempuan), `neighborhood_unit` = RT,
-/// `community_unit` = RW).
+/// `gender` L (laki-laki) / P (perempuan), `birth_date` YYYY-MM-DD,
+/// `*_id` wilayah & `bank_id` dari daftar wilayah/bank.
 ///
 /// ```json
 /// {
-///   "ktp_image_base64": "/9j/4AAQ...",
-///   "id": "3174015503950001",
-///   "name": "John Doe",
+///   "nik": "0123456789876543",
+///   "full_name": "Budi Santoso",
 ///   "gender": "L",
-///   "pob": "Jakarta",
-///   "dob": "15-03-1995",
-///   "work": "Karyawan Swasta",
-///   "nationality": "WNI",
-///   "address": "Jl. Contoh No. 1",
-///   "neighborhood_unit": "002",
-///   "community_unit": "007",
-///   "province_id": "31",
-///   "city_id": "3171",
-///   "district_id": "317101",
-///   "village_id": "3171011001",
-///   "postal_code": "12920",
-///   "bank_code": "009",
-///   "bank_name": "BANK BNI",
-///   "bank_account": "8760673566",
-///   "bank_account_name": "Jane Doe"
+///   "birth_place": "Jakarta",
+///   "birth_date": "1990-01-01",
+///   "occupation": "Karyawan Swasta",
+///   "citizenship": "WNI",
+///   "ktp_image_base64": "iVBORw0KGgo...",
+///   "full_address": "Jl. Contoh No. 1",
+///   "rt": "001",
+///   "rw": "002",
+///   "province_id": "11111111-1111-4111-8111-111111111111",
+///   "city_id": "22222222-2222-4222-8222-222222222222",
+///   "district_id": "33333333-3333-4333-8333-333333333333",
+///   "subdistrict_id": "44444444-4444-4444-8444-444444444444",
+///   "bank_id": "55555555-5555-4555-8555-555555555555",
+///   "bank_account_number": "1234567890",
+///   "bank_account_holder_name": "Budi Santoso"
 /// }
 /// ```
 class KycSubmitRequestModel {
@@ -38,38 +36,37 @@ class KycSubmitRequestModel {
 
   factory KycSubmitRequestModel.fromEntity(KycSubmission s, {required String ktpImageBase64}) =>
       KycSubmitRequestModel._({
-        'ktp_image_base64': ktpImageBase64,
-        'id': s.nik,
-        'name': s.name,
+        'nik': s.nik,
+        'full_name': s.name,
         'gender': switch (s.gender) {
           KtpGender.male => 'L',
           KtpGender.female => 'P',
           null => null,
         },
-        'pob': s.birthPlace,
-        'dob': _formatDob(s.birthDate),
-        'work': s.occupation,
-        'nationality': s.nationality,
-        'address': s.address,
-        'neighborhood_unit': s.rt,
-        'community_unit': s.rw,
+        'birth_place': s.birthPlace,
+        'birth_date': _formatDate(s.birthDate),
+        'occupation': s.occupation,
+        'citizenship': s.nationality,
+        'ktp_image_base64': ktpImageBase64,
+        'full_address': s.address,
+        'rt': s.rt,
+        'rw': s.rw,
         'province_id': s.provinceId,
         'city_id': s.cityId,
         'district_id': s.districtId,
-        'village_id': s.villageId,
-        'postal_code': s.postalCode,
-        'bank_code': s.bankCode,
-        'bank_name': s.bankName,
-        'bank_account': s.bankAccount,
-        'bank_account_name': s.bankAccountName,
+        'subdistrict_id': s.villageId,
+        // TODO: id bank dari daftar bank backend; sekarang masih kode bank mock.
+        'bank_id': s.bankCode,
+        'bank_account_number': s.bankAccount,
+        'bank_account_holder_name': s.bankAccountName,
       });
 
   Map<String, dynamic> toJson() => _json;
 
-  /// [DateTime] → `DD-MM-YYYY`.
-  static String? _formatDob(DateTime? d) => d == null
+  /// [DateTime] → `YYYY-MM-DD`.
+  static String? _formatDate(DateTime? d) => d == null
       ? null
-      : '${d.day.toString().padLeft(2, '0')}-${d.month.toString().padLeft(2, '0')}-${d.year}';
+      : '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }
 
 /// Isi `response` dari `POST KycEndpoints.submit` (`/profile/verify-data`).
