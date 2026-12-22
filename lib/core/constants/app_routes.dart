@@ -22,6 +22,9 @@ class AppRoutes {
   static const String confirmationVerification = '/confirmation-verification';
   static const String dashboard = '/dashboard';
 
+  /// Server tidak bisa dihubungi saat aplikasi dibuka (`GET /health` gagal).
+  static const String serverUnavailable = '/server-unavailable';
+
   /// Param: :slug  (nilai `AuctionCategory.slug` dari fitur auction)
   static const categoryDetail = '/dashboard/category/:slug';
   static String category(String slug) => '/dashboard/category/$slug';

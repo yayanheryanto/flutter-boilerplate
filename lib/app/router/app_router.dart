@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
 
 import 'package:emas/core/constants/app_routes.dart';
+import 'package:emas/core/services/health_service.dart';
 import 'package:emas/core/utils/navigator_key.dart';
 import 'package:emas/app/router/npl_extra.dart';
 import 'package:emas/app/router/user_profile_extra.dart';
@@ -24,6 +25,7 @@ import 'package:emas/features/promo/presentation/routes/promo_routes.dart';
 import 'package:emas/features/article/presentation/routes/article_routes.dart';
 import 'package:emas/features/inbox/presentation/routes/inbox_routes.dart';
 import 'package:emas/shared/pages/feature_unavailable_page.dart';
+import 'package:emas/shared/pages/server_unavailable_page.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 
 /// Router aplikasi. Setiap fitur mendefinisikan route-nya sendiri di
@@ -34,10 +36,11 @@ import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 @singleton
 class AppRouter {
   final GetCachedAuthUseCase _getCachedAuth;
+  final HealthService _health;
 
   late final GoRouter router;
 
-  AppRouter(this._getCachedAuth) {
+  AppRouter(this._getCachedAuth, this._health) {
     router = GoRouter(
       // Shares the same navigatorKey used by AppToast, AppPopover, etc.
       navigatorKey: AppNavigator.navigatorKey,
@@ -61,6 +64,11 @@ class AppRouter {
           name: 'feature-unavailable',
           builder: (context, state) => FeatureUnavailablePage(title: state.uri.queryParameters['title']),
         ),
+        GoRoute(
+          path: AppRoutes.serverUnavailable,
+          name: 'server-unavailable',
+          builder: (context, state) => const ServerUnavailablePage(),
+        ),
 
         // TODO: ganti placeholder dengan halaman sungguhan.
         GoRoute(
@@ -78,6 +86,11 @@ class AppRouter {
       errorBuilder: (context, state) => _ErrorPage(error: state.error),
 
       redirect: (context, state) async {
+        // Server mati saat aplikasi dibuka (cek `GET /health` di `main`) →
+        // halaman gangguan sampai "Coba Lagi" berhasil.
+        if (_health.isServerDown) {
+          return state.matchedLocation == AppRoutes.serverUnavailable ? null : AppRoutes.serverUnavailable;
+        }
         // Sudah login → jangan tampilkan halaman login. Dicek di sini (bukan di
         // halaman login) supaya saat aplikasi dibuka router langsung membangun
         // dashboard tanpa halaman login sempat terlihat.

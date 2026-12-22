@@ -27,6 +27,10 @@ Endpoint berikut **sudah ke backend asli**, walau `AppConfig.useMock` aktif
 - Error backend `{"reff_no": ..., "error": {"code": ..., "message": ...}}`
   dan error FastAPI `{"detail": "..."}` / `{"detail": [{"loc": [...], "msg": "..."}]}`
   juga dibaca `ErrorMapper` (lihat di bawah).
+- `GET /health` (root host, bukan `/api/v1`) dicek sekali saat aplikasi
+  dibuka (`HealthService`, timeout 5 detik, aktif bila
+  `AppConfig.checkServerHealth`; sekarang hanya dev). Selain HTTP 2xx →
+  halaman "Server sedang gangguan" dengan tombol "Coba Lagi".
 - `GET /auth/me` dipakai sebagai sumber profil (`ProfileEndpoints.profile`).
   `POST /profile/verify-data` belum dipakai. Mock profil/NPL/lelang membaca `user_id` dari klaim
   `sub`/`user_id` JWT backend asli.

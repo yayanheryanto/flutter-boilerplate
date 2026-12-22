@@ -205,6 +205,7 @@ import '../services/camera_service.dart' as _i860;
 import '../services/connectivity_service.dart' as _i47;
 import '../services/device_id_service.dart' as _i148;
 import '../services/file_picker_service.dart' as _i108;
+import '../services/health_service.dart' as _i9001;
 import '../services/permission_service.dart' as _i165;
 import '../services/socket/app_socket_service.dart' as _i145;
 import '../services/socket/mock_socket.dart' as _i701;
@@ -238,6 +239,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i1053.ApiEnvelopeInterceptor(),
     );
     gh.singleton<_i344.LoggingInterceptor>(() => _i344.LoggingInterceptor());
+    gh.lazySingleton<_i9001.HealthService>(
+      () => _i9001.HealthService(gh<_i344.LoggingInterceptor>()),
+    );
     gh.singleton<_i914.RetryInterceptor>(() => _i914.RetryInterceptor());
     gh.lazySingleton<_i183.ImagePicker>(() => appModule.imagePicker);
     gh.lazySingleton<_i895.Connectivity>(() => appModule.connectivity);
@@ -586,7 +590,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i423.CategoryBloc(gh<_i687.GetAuctionsByCategoryUseCase>()),
     );
     gh.singleton<_i180.AppRouter>(
-      () => _i180.AppRouter(gh<_i26.GetCachedAuthUseCase>()),
+      () => _i180.AppRouter(
+        gh<_i26.GetCachedAuthUseCase>(),
+        gh<_i9001.HealthService>(),
+      ),
     );
     gh.factory<_i841.PromoListCubit>(
       () => _i841.PromoListCubit(gh<_i999.GetPromosUseCase>()),

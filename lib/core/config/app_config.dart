@@ -12,6 +12,7 @@ class AppConfig {
   static late bool _isLoggingEnabled;
   static late LogLevel _logLevel;
   static late bool _useMock;
+  static late bool _checkServerHealth;
 
   /// Override mock lewat `--dart-define=USE_MOCK=true|false`.
   /// Kosong = ikuti default environment di [initialize].
@@ -31,6 +32,7 @@ class AppConfig {
         _isLoggingEnabled = true;
         _logLevel = LogLevel.verbose;
         _useMock = true;
+        _checkServerHealth = true;
       case Environment.stag:
         _defaultBaseUrl = 'https://api-staging.example.com/api/v1';
         _apiKey = ''; // TODO: apikey staging
@@ -39,6 +41,7 @@ class AppConfig {
         _isLoggingEnabled = true;
         _logLevel = LogLevel.debug;
         _useMock = true; // TODO: false begitu backend staging tersedia
+        _checkServerHealth = false; // TODO: true begitu backend staging tersedia
       case Environment.prod:
         _defaultBaseUrl = 'https://api.example.com/api/v1';
         _apiKey = ''; // TODO: apikey production (jangan di-commit; pakai CI secret)
@@ -47,6 +50,7 @@ class AppConfig {
         _isLoggingEnabled = false;
         _logLevel = LogLevel.error;
         _useMock = false;
+        _checkServerHealth = false; // TODO: true begitu backend production tersedia
     }
     _baseUrl = _defaultBaseUrl;
   }
@@ -68,6 +72,14 @@ class AppConfig {
   /// Base URL bawaan environment (default Remote Config `base_url`).
   static String get defaultBaseUrl => _defaultBaseUrl;
   static String get appName => _appName;
+
+  /// `true` → saat aplikasi dibuka, `GET /health` dicek dulu; server mati →
+  /// halaman "Server sedang gangguan".
+  static bool get checkServerHealth => _checkServerHealth;
+
+  /// Health check di root host (bukan di bawah `/api/v1`):
+  /// `http://host:8000/api/v1` → `http://host:8000/health`.
+  static String get healthUrl => Uri.parse(_baseUrl).replace(path: '/health', query: null).toString();
 
   /// Header `apikey` yang wajib dikirim ke setiap request backend.
   static String get apiKey => _apiKey;

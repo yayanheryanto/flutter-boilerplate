@@ -12,6 +12,7 @@ import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/network/security/trusted_certificates.dart';
 import 'package:emas/core/firebase/firebase_options_staging.dart';
 import 'package:emas/core/firebase/notification_service.dart';
+import 'package:emas/core/services/health_service.dart';
 import 'package:emas/core/utils/app_bloc_observer.dart';
 
 /// Entry point Staging.
@@ -43,6 +44,9 @@ Future<void> main() async {
   // Remote Config (base URL, feature flag) sebelum request pertama.
   await setupRemoteConfig();
   await initializeDateFormatting('id_ID');
+  // Server hidup? Selama dicek, splash native tetap tampil. Gagal → router
+  // membuka halaman "Server sedang gangguan".
+  await getIt<HealthService>().check();
 
   Bloc.observer = AppBlocObserver();
 
