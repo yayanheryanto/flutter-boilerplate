@@ -21,7 +21,5 @@ abstract final class KycEndpoints {
   static const String villages = '/regions/districts/{district_id}/villages';
 
   /// Kirim semua data verifikasi akun (langkah Review) — backend asli.
-  /// Body masih bentuk aplikasi (`KycSubmitRequestModel`); backend akan
-  /// menyesuaikan.
   static const String submit = '/profile/verify-data';
 }

@@ -77,8 +77,8 @@ class KycSubmitRequestModel {
 /// ```json
 /// { "submission_id": "KYC-20261201-000123", "status": "VERIFIED", "message": "..." }
 /// ```
-/// Semua field opsional: respons backend saat ini
-/// (`{full_name, is_complete, next_step}`) tetap dianggap berhasil.
+/// Semua field opsional: bentuk respons lain dari backend tetap dianggap
+/// berhasil.
 class KycSubmitModel {
   final String submissionId;
   final String status;

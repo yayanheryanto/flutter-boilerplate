@@ -225,10 +225,8 @@ ID induk tidak dikenal → **404**.
 
 ## `POST /profile/verify-data` (dulu `POST /kyc/submit`)
 
-**Backend asli, tanpa mock.** Body di bawah masih bentuk aplikasi; backend
-akan menyesuaikan (saat ini backend baru menerima `full_name`, `birth_place`,
-`birth_date`, `gender`, `full_address` dan membalas `{full_name, is_complete,
-next_step}` — semua field respons dibaca opsional).
+**Backend asli, tanpa mock.** Body dan respons di bawah (field respons dibaca
+opsional).
 
 Dikirim dari tombol **Verifikasi Akun** di halaman Review (loading layar
 penuh). Nama & format field data KTP mengikuti respons OCR.
