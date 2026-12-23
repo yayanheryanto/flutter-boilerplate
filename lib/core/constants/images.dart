@@ -20,6 +20,9 @@ class Images{
   /// Frame diam dari Lottie `AppAnimations.success` (cadangan).
   static String success = Assets.images.png.success.path;
 
+  /// Frame diam dari Lottie `AppAnimations.serverUnavailable` (cadangan).
+  static String serverUnavailable = Assets.images.png.serverUnavailable.path;
+
   static String personalIcon = Assets.images.svg.personal.path;
   static String companyIcon = Assets.images.svg.company.path;
   static String cameraIcon = Assets.images.svg.camera.path;

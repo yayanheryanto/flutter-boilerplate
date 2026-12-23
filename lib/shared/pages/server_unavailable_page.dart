@@ -1,8 +1,11 @@
 import 'package:go_router/go_router.dart';
+import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:emas/core/constants/app_animations.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
+import 'package:emas/core/constants/images.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/services/health_service.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
@@ -52,17 +55,26 @@ class _ServerUnavailablePageState extends State<ServerUnavailablePage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            width: 120,
-                            height: 120,
-                            decoration: const BoxDecoration(
-                              color: AppColors.neutral100,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.cloud_off_rounded,
-                              size: 56,
-                              color: AppColors.neutral400,
+                          // Ukuran tetap (rasio kanvas animasi) agar teks
+                          // tidak bergeser saat animasi dimuat.
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 320),
+                            child: AspectRatio(
+                              aspectRatio: 2418 / 1600,
+                              // Gagal dimuat → frame diamnya (PNG).
+                              child: Lottie.asset(
+                                AppAnimations.serverUnavailable,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, _, _) => AppImage(
+                                  src: Images.serverUnavailable,
+                                  fit: BoxFit.contain,
+                                  errorWidget: const Icon(
+                                    Icons.cloud_off_rounded,
+                                    size: 96,
+                                    color: AppColors.neutral400,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                           const AppSpacer.lg(),

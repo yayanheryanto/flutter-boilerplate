@@ -23,11 +23,19 @@ class $AssetsAnimationsGen {
   /// File path: assets/animations/feature_unavailable.json
   String get featureUnavailable => 'assets/animations/feature_unavailable.json';
 
+  /// File path: assets/animations/server_unavailable.json
+  String get serverUnavailable => 'assets/animations/server_unavailable.json';
+
   /// File path: assets/animations/success.json
   String get success => 'assets/animations/success.json';
 
   /// List of all assets
-  List<String> get values => [accountVerified, featureUnavailable, success];
+  List<String> get values => [
+    accountVerified,
+    featureUnavailable,
+    serverUnavailable,
+    success,
+  ];
 }
 
 class $AssetsCertsGen {
@@ -101,6 +109,10 @@ class $AssetsImagesPngGen {
   AssetGenImage get sampleIncorrectIdcard =>
       const AssetGenImage('assets/images/png/sample_incorrect_idcard.png');
 
+  /// File path: assets/images/png/server_unavailable.png
+  AssetGenImage get serverUnavailable =>
+      const AssetGenImage('assets/images/png/server_unavailable.png');
+
   /// File path: assets/images/png/success.png
   AssetGenImage get success =>
       const AssetGenImage('assets/images/png/success.png');
@@ -118,6 +130,7 @@ class $AssetsImagesPngGen {
     placeholderIdcard,
     sampleCorrectIdcard,
     sampleIncorrectIdcard,
+    serverUnavailable,
     success,
   ];
 }
