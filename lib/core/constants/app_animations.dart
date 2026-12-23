@@ -19,7 +19,7 @@ abstract final class AppAnimations {
       'assets/animations/feature_unavailable.json';
 
   /// Forklift mengangkat server berasap — "Server maintenance" (diunggah
-  /// user), kanvas 2418x1600. Dipakai di halaman Server Sedang Gangguan.
+  /// user), kanvas 2418x1600. Dipakai di halaman Server Sedang Dalam Perbaikan.
   static const String serverUnavailable =
       'assets/animations/server_unavailable.json';
 }

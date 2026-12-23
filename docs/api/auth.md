@@ -30,7 +30,7 @@ Endpoint berikut **sudah ke backend asli**, walau `AppConfig.useMock` aktif
 - `GET /health` (root host, bukan `/api/v1`) dicek sekali saat aplikasi
   dibuka (`HealthService`, timeout 5 detik, aktif bila
   `AppConfig.checkServerHealth`; sekarang hanya dev). Selain HTTP 2xx →
-  halaman "Server sedang gangguan" dengan tombol "Coba Lagi".
+  halaman "Server Sedang Dalam Perbaikan" dengan tombol "Coba Lagi".
 - `GET /auth/me` dipakai sebagai sumber profil (`ProfileEndpoints.profile`).
   `POST /profile/verify-data` dipakai untuk submit verifikasi akun. Mock profil/NPL/lelang membaca `user_id` dari klaim
   `sub`/`user_id` JWT backend asli.

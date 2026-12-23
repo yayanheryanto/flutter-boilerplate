@@ -74,7 +74,7 @@ class AppConfig {
   static String get appName => _appName;
 
   /// `true` → saat aplikasi dibuka, `GET /health` dicek dulu; server mati →
-  /// halaman "Server sedang gangguan".
+  /// halaman "Server Sedang Dalam Perbaikan".
   static bool get checkServerHealth => _checkServerHealth;
 
   /// Health check di root host (bukan di bawah `/api/v1`):

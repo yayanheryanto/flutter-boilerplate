@@ -45,7 +45,7 @@ Future<void> main() async {
   await setupRemoteConfig();
   await initializeDateFormatting('id_ID');
   // Server hidup? Selama dicek, splash native tetap tampil. Gagal → router
-  // membuka halaman "Server sedang gangguan".
+  // membuka halaman "Server Sedang Dalam Perbaikan".
   await getIt<HealthService>().check();
 
   Bloc.observer = AppBlocObserver();
