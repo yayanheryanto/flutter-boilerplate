@@ -5,19 +5,17 @@ import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 /// Isi `response` dari `GET ProfileEndpoints.profile` (`/auth/me`).
 ///
 /// Field yang tidak dikirim backend dibaca toleran: `name` boleh juga
-/// `display_name`/`full_name`, `phone` boleh `phone_number`; tanpa
-/// `kyc_status` → unverified, tanpa `account_status` → active.
+/// `display_name`/`full_name`, `phone` boleh `phone_number`.
 ///
 /// Nama & format field KTP/alamat sama dengan OCR KTP dan submit verifikasi
 /// (`dob` DD-MM-YYYY, `gender` LAKI-LAKI/PEREMPUAN, `neighborhood_unit` = RT,
 /// `community_unit` = RW). `ktp`, `address`, `bank` bernilai `null` bila data
 /// verifikasi belum ada.
 ///
-/// `account_status`: `active` | `suspended` — akun dibekukan setelah login
-/// (login akun yang sudah dibekukan ditolak `/auth/login` 403).
-///
-/// `kyc_status`: `unverified` | `verified` — satu-
-/// satunya sumber status verifikasi akun (tidak lagi ada di respons login).
+/// `status` — satu-satunya sumber status akun & verifikasi:
+/// - `active`: sudah terverifikasi
+/// - `unverified`: belum terverifikasi (juga dipakai bila kosong/tidak dikenal)
+/// - `suspended`: dibekukan
 ///
 /// ```json
 /// {
@@ -25,8 +23,7 @@ import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 ///   "name": "John Doe",
 ///   "email": "test@gmail.com",
 ///   "phone": "081222222222",
-///   "account_status": "active",
-///   "kyc_status": "verified",
+///   "status": "active",
 ///   "registered_as": "personal",
 ///   "ktp": {
 ///     "photo_url": null,
@@ -66,8 +63,20 @@ class ProfileModel {
 
   String get userId => _str(json, 'user_id');
 
-  /// Salinan dengan `kyc_status` baru (untuk memperbarui cache lokal).
-  ProfileModel withKycStatus(String status) => ProfileModel({...json, 'kyc_status': status});
+  String get _status => _str(json, 'status').toLowerCase();
+
+  /// Salinan dengan `status` sesuai [kycStatus] (untuk memperbarui cache
+  /// lokal). Akun yang dibekukan tetap `suspended`.
+  ProfileModel withKycStatus(KycStatus kycStatus) {
+    if (_status == 'suspended') return this;
+    return ProfileModel({
+      ...json,
+      'status': switch (kycStatus) {
+        KycStatus.verified => 'active',
+        KycStatus.unverified => 'unverified',
+      },
+    });
+  }
 
   static final DateFormat _displayDate = DateFormat('d MMMM yyyy', 'id_ID');
 
@@ -117,13 +126,13 @@ class ProfileModel {
         phoneNumber: _first(json, const ['phone', 'phone_number']),
       ),
       userId: _str(json, 'user_id'),
-      kycStatus: switch (_str(json, 'kyc_status').toLowerCase()) {
-        'verified' => KycStatus.verified,
+      // `suspended` tidak dianggap belum verifikasi, agar akun yang dibekukan
+      // tidak diminta verifikasi; menu lelang diblok lewat accountStatus.
+      kycStatus: switch (_status) {
+        'active' || 'suspended' => KycStatus.verified,
         _ => KycStatus.unverified,
       },
-      accountStatus: _str(json, 'account_status').toLowerCase() == 'suspended'
-          ? AccountStatus.suspended
-          : AccountStatus.active,
+      accountStatus: _status == 'suspended' ? AccountStatus.suspended : AccountStatus.active,
       profile: ktp == null
           ? null
           : ProfileInfo(

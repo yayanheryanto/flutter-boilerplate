@@ -6,7 +6,7 @@ mengikuti envelope `{ "reff_no", "response" }` seperti di [auth.md](auth.md).
 
 ## `GET /auth/me` (dulu `GET /profile`)
 
-Sumber data akun **dan status verifikasi akun** (`kyc_status`). Dipanggil
+Sumber data akun **dan status verifikasi akun** (`status`). Dipanggil
 saat:
 
 - halaman **Pengaturan Profil** dibuka (bisa tarik untuk memuat ulang);
@@ -26,8 +26,7 @@ sama dengan OCR KTP dan submit verifikasi ([kyc.md](kyc.md)).
     "name": "John Doe",
     "email": "test@gmail.com",
     "phone": "081222222222",
-    "account_status": "active",
-    "kyc_status": "verified",
+    "status": "active",
     "registered_as": "personal",
     "ktp": {
       "photo_url": null,
@@ -58,42 +57,34 @@ sama dengan OCR KTP dan submit verifikasi ([kyc.md](kyc.md)).
 }
 ```
 
-Respons 200 (belum verifikasi): `kyc_status` `unverified`, `registered_as`,
+Respons 200 (belum verifikasi): `status` `unverified`, `registered_as`,
 `ktp`, `address`, `bank` bernilai `null`.
 
-### `account_status`
+### `status`
 
-| Nilai | Arti |
-|---|---|
-| `active` | Akun aktif |
-| `suspended` | Akun dibekukan **setelah login** (sesi masih aktif). Akun yang sudah dibekukan sebelum login ditolak `/auth/login` dengan 403 `ACCOUNT_SUSPENDED` |
-
-Nilai lain / tidak ada → dianggap `active`.
-
-### Akses menu lelang di dashboard (Mobil / Motor / Elektronik)
-
-Dicek berurutan berdasarkan status terakhir dari `GET /profile`:
-
-| Kondisi | Popup |
-|---|---|
-| `account_status` = `suspended` | Kesalahan: "Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat" (sama seperti login) |
-| `kyc_status` = `unverified` | "Anda tidak bisa menggunakan fitur ini, silahkan melakukan verifikasi terlebih dahulu" — tombol **Tutup** & **Verifikasi** (→ panduan foto KTP) |
-| Status belum termuat | Muat ulang status + popup "coba lagi" |
-| `verified` & `active` | Lanjut (Mobil/Motor → daftar lelang, Elektronik → halaman fitur belum tersedia) |
-
-### `kyc_status`
-
-| Nilai | Arti | Kartu di dashboard |
-|---|---|---|
-| `unverified` | Belum pernah submit verifikasi | "Verifikasi Akun Sekarang!" + tombol Verifikasi |
-| `verified` | Lolos verifikasi (langsung setelah submit KYC berhasil, tanpa review) | Disembunyikan |
+| Nilai | Arti | Kartu verifikasi di dashboard | Menu lelang |
+|---|---|---|---|
+| `active` | Sudah terverifikasi | Disembunyikan | Terbuka |
+| `unverified` | Belum terverifikasi | "Verifikasi Akun Sekarang!" + tombol Verifikasi | Popup minta verifikasi |
+| `suspended` | Dibekukan setelah login | Disembunyikan | Popup akun dibekukan |
 
 Nilai lain / tidak ada → dianggap `unverified`. Selama status pertama kali
 dimuat (belum ada cache) kartu tampil sebagai skeleton.
 
-Tidak ada status menunggu review: setelah `POST /profile/verify-data` berhasil akun
-langsung `verified`. Aplikasi langsung menyimpan `verified` ke cache sehingga
-kartu verifikasi hilang dan menu lelang terbuka tanpa menunggu `GET /profile`.
+Setelah `POST /profile/verify-data` berhasil, aplikasi langsung menyimpan
+`active` ke cache sehingga kartu verifikasi hilang dan menu lelang terbuka
+tanpa menunggu `GET /auth/me`; pemuatan berikutnya mengikuti backend.
+
+### Akses menu lelang di dashboard (Mobil / Motor / Elektronik)
+
+Dicek berurutan berdasarkan status terakhir dari `GET /auth/me`:
+
+| Kondisi | Popup |
+|---|---|
+| `status` = `suspended` | Kesalahan: "Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat" (sama seperti login) |
+| `status` = `unverified` | "Anda tidak bisa menggunakan fitur ini, silahkan melakukan verifikasi terlebih dahulu" — tombol **Tutup** & **Verifikasi** (→ panduan foto KTP) |
+| Status belum termuat | Muat ulang status + popup "coba lagi" |
+| `status` = `active` | Lanjut (Mobil/Motor → daftar lelang, Elektronik → halaman fitur belum tersedia) |
 
 ### Pemetaan ke halaman Pengaturan Profil
 
@@ -108,16 +99,3 @@ kartu verifikasi hilang dan menu lelang terbuka tanpa menunggu `GET /profile`.
   itu menampilkan "Belum ada data. Lengkapi verifikasi akun terlebih dahulu."
   dan tombol Ubah-nya nonaktif.
 - Error → tampilan error dengan tombol coba lagi.
-
-## Skenario mock
-
-User dibaca dari access token mock (`mock-access-<user_id>-…`); status
-disimpan bersama di `MockAccountState` (memori).
-
-| Login | Hasil `GET /profile` |
-|---|---|
-| `081222222222` / `Rahasia123` | `verified`, profil lengkap (John Doe) |
-| `081234567890` / `Rahasia123` | `unverified`, hanya data akun; KTP/alamat/bank `null` |
-| `081255555555` / `Rahasia123` | `verified` + `account_status` `suspended` → menu lelang menampilkan popup akun dibekukan |
-| `081234567890` setelah submit KYC | langsung `verified`, KTP/alamat/bank dari data submit |
-| Tanpa token | 401 |

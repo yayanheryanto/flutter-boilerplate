@@ -135,7 +135,7 @@ Respons `200` — sesi login (sama dengan respons `/auth/otp/verify`):
 ```
 
 Status verifikasi akun **tidak** ada di respons login — diambil dari
-`kyc_status` di [`GET /profile`](profile.md) agar selalu terbaru (mis. setelah
+`status` di [`GET /auth/me`](profile.md) agar selalu terbaru (mis. setelah
 submit verifikasi tanpa login ulang). Respons OTP verify (register) memakai
 format sesi yang sama.
 

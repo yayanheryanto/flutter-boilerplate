@@ -52,7 +52,7 @@ class DashboardLayout extends StatelessWidget {
                 children: [
                   AppSpacer.lg(),
 
-                  // Sesuai kyc_status dari GET /profile.
+                  // Sesuai `status` dari GET /auth/me.
                   _VerificationBannerSlot(),
 
                   CategorySection(),
@@ -83,7 +83,7 @@ class DashboardLayout extends StatelessWidget {
 // ===========================================================================
 
 /// Kartu ajakan verifikasi akun + jarak di bawahnya, dari `GET /profile`
-/// (`kyc_status`):
+/// (`status`):
 /// - memuat & belum ada cache → skeleton
 /// - `unverified` → "Verifikasi Akun Sekarang!" + tombol Verifikasi
 /// - `verified` / status tidak diketahui → disembunyikan

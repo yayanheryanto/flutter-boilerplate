@@ -45,7 +45,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<Either<AppFailure, Unit>> cacheKycStatus(KycStatus status) {
     return _guard(() async {
       final model = await _local.get();
-      if (model != null) await _local.save(model.withKycStatus(status.name));
+      if (model != null) await _local.save(model.withKycStatus(status));
       return unit;
     });
   }

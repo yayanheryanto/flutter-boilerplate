@@ -1,4 +1,4 @@
-/// Status verifikasi akun (KYC) dari `GET /profile` (`kyc_status`).
+/// Status verifikasi akun (KYC) dari `GET /auth/me` (`status`).
 enum KycStatus {
   /// Belum pernah submit verifikasi.
   unverified,
@@ -7,7 +7,7 @@ enum KycStatus {
   verified,
 }
 
-/// Status akun dari `GET /profile` (`account_status`).
+/// Status akun dari `GET /auth/me` (`status`).
 enum AccountStatus {
   active,
 

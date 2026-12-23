@@ -276,7 +276,7 @@ Respons sukses:
 }
 ```
 
-- 200 → akun langsung terverifikasi (`kyc_status` `verified`, tanpa review),
+- 200 → akun langsung terverifikasi (`status` `active`, tanpa review),
   draft dikosongkan, lalu ke halaman "Verifikasi Akun Anda Berhasil".
 - 409 `KTP_ALREADY_USED` → popup "KTP sudah pernah digunakan…" (lihat OCR).
 - Error → popup Kesalahan berisi `message` dari server.
