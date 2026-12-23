@@ -99,7 +99,6 @@ class _ServerUnavailablePageState extends State<ServerUnavailablePage> {
                   label: 'Coba Lagi',
                   onPressed: _isChecking ? null : _retry,
                   isLoading: _isChecking,
-                  isExpanded: true,
                 ),
               ],
             ),
