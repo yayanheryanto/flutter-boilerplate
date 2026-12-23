@@ -79,7 +79,7 @@ class _ServerUnavailablePageState extends State<ServerUnavailablePage> {
                           ),
                           const AppSpacer.lg(),
                           const AppText(
-                            'Server Sedang Dalam Perbaikan',
+                            'Yah, Ada Gangguan Sebentar',
                             variant: AppTextVariant.titleMedium,
                             fontWeight: FontWeight.w700,
                             textAlign: TextAlign.center,
