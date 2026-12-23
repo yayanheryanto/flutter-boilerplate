@@ -42,7 +42,7 @@ class ArticleSection extends StatelessWidget {
                     onRetry: () => unawaited(context.read<ArticleListCubit>().load(perPage: dashboardLimit)),
                   ),
                 ],
-              ArticleListLoaded(:final articles) => articles.map((a) => ArticleCard(article: a)),
+              ArticleListLoaded(:final articles) => articles.take(dashboardLimit).map((a) => ArticleCard(article: a)),
             },
             const AppSpacer.lg(),
           ],

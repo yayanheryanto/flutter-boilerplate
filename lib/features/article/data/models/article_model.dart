@@ -1,12 +1,12 @@
-import 'package:emas/core/network/models/pagination_model.dart';
 import 'package:emas/features/article/domain/entities/article.dart';
 
-/// Isi `response` endpoint artikel (amplop `{reff_no, response}` sudah dibuka
+/// Satu artikel: item array `response` di `GET /articles`, atau `response`
+/// di `GET /articles/{id}` (amplop `{reff_no, response}` sudah dibuka
 /// `ApiEnvelopeInterceptor`).
 ///
 /// ```json
 /// {
-///   "id": "article-1",
+///   "id": "01a2a1c4-60be-712b-9612-ca9ea6232569",
 ///   "category": "FINANSIAL",
 ///   "title": "Tips Aman Ikut Lelang Kendaraan Online",
 ///   "summary": "Langkah sederhana sebelum menawar…",
@@ -76,31 +76,5 @@ class ArticleModel {
         publishedAt: publishedAt,
         readMinutes: readMinutes,
         content: content,
-      );
-}
-
-/// Isi `response` dari `GET ArticleEndpoints.list`:
-/// `{ "items": [...], "pagination": { "page": 1, "per_page": 10, "total": 25, "has_more": true } }`.
-class ArticleListModel {
-  final List<ArticleModel> items;
-  final PaginationModel pagination;
-
-  const ArticleListModel({required this.items, required this.pagination});
-
-  factory ArticleListModel.fromJson(Map<String, dynamic> json) {
-    final raw = (json['items'] as List<dynamic>?) ?? const [];
-    final items = raw.map((e) => ArticleModel.fromJson(e as Map<String, dynamic>)).toList();
-    return ArticleListModel(
-      items: items,
-      pagination: PaginationModel.fromJson(json['pagination'], itemCount: items.length),
-    );
-  }
-
-  ArticlePage toEntity() => ArticlePage(
-        items: items.map((e) => e.toEntity()).toList(growable: false),
-        page: pagination.page,
-        perPage: pagination.perPage,
-        total: pagination.total,
-        hasMore: pagination.hasMore,
       );
 }

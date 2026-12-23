@@ -11,9 +11,10 @@ part 'article_remote_datasource.g.dart';
 abstract class ArticleRemoteDataSource {
   factory ArticleRemoteDataSource(Dio dio, {String baseUrl}) = _ArticleRemoteDataSource;
 
-  /// Artikel terbaru per halaman ([page] mulai 1, [perPage] item per halaman).
+  /// Artikel terbaru; `response` langsung berupa array. [page] & [perPage]
+  /// tetap dikirim, tapi backend belum membagi halaman (semua dikirim).
   @GET(ArticleEndpoints.list)
-  Future<ArticleListModel> getArticles(@Query('page') int page, @Query('per_page') int perPage);
+  Future<List<ArticleModel>> getArticles(@Query('page') int page, @Query('per_page') int perPage);
 
   @GET(ArticleEndpoints.detail)
   Future<ArticleModel> getArticleDetail(@Path('id') String id);

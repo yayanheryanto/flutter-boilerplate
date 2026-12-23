@@ -21,7 +21,7 @@ class _ArticleRemoteDataSource implements ArticleRemoteDataSource {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<ArticleListModel> getArticles(int page, int perPage) async {
+  Future<List<ArticleModel>> getArticles(int page, int perPage) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'page': page,
@@ -29,7 +29,7 @@ class _ArticleRemoteDataSource implements ArticleRemoteDataSource {
     };
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<ArticleListModel>(
+    final _options = _setStreamType<List<ArticleModel>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -39,10 +39,12 @@ class _ArticleRemoteDataSource implements ArticleRemoteDataSource {
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
-    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late ArticleListModel _value;
+    final _result = await _dio.fetch<List<dynamic>>(_options);
+    late List<ArticleModel> _value;
     try {
-      _value = ArticleListModel.fromJson(_result.data!);
+      _value = _result.data!
+          .map((dynamic i) => ArticleModel.fromJson(i as Map<String, dynamic>))
+          .toList();
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;

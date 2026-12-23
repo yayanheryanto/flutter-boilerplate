@@ -23,11 +23,13 @@ class ArticleRepositoryImpl implements ArticleRepository {
   @override
   Future<Either<AppFailure, ArticlePage>> getArticles({required int page, required int perPage}) {
     return _guard(() async {
-      final result = (await _remote.getArticles(page, perPage)).toEntity();
-      for (final article in result.items) {
+      final models = await _remote.getArticles(page, perPage);
+      final items = models.map((e) => e.toEntity()).toList(growable: false);
+      for (final article in items) {
         if (article.content.trim().isNotEmpty) _fullArticles[article.id] = article;
       }
-      return result;
+      // Backend mengirim semua artikel sekaligus tanpa info pagination.
+      return ArticlePage(items: items, page: page, perPage: perPage, total: items.length, hasMore: false);
     });
   }
 
