@@ -2,7 +2,6 @@ import 'package:injectable/injectable.dart';
 
 import 'package:emas/core/network/mock/mock_api.dart';
 import 'package:emas/core/services/socket/mock_socket.dart';
-import 'package:emas/features/article/data/mock/article_mock_api.dart';
 import 'package:emas/features/auction/data/mock/auction_mock_api.dart';
 import 'package:emas/features/auth/data/mock/auth_mock_api.dart';
 import 'package:emas/features/inbox/data/mock/inbox_mock_api.dart';
@@ -27,7 +26,6 @@ abstract class MockModule {
         ...NplMockApi(createPayment: PaymentMockApi.create, paymentStateOf: PaymentMockApi.stateOf).routes,
         ...PaymentMockApi().routes,
         ...PromoMockApi().routes,
-        ...ArticleMockApi().routes,
         ...AuctionMockApi(isPurchasedNpl: NplMockApi.isIssued).routes,
         ...InboxMockApi().routes,
         ...KycMockApi().routes,

@@ -14,16 +14,28 @@ import 'package:emas/features/article/domain/repositories/article_repository.dar
 class ArticleRepositoryImpl implements ArticleRepository {
   final ArticleRemoteDataSource _remote;
 
+  /// Artikel dari daftar yang sudah berisi `content`, per id. Dipakai halaman
+  /// detail agar tidak perlu request lagi.
+  final Map<String, Article> _fullArticles = {};
+
   ArticleRepositoryImpl(this._remote);
 
   @override
   Future<Either<AppFailure, ArticlePage>> getArticles({required int page, required int perPage}) {
-    return _guard(() async => (await _remote.getArticles(page, perPage)).toEntity());
+    return _guard(() async {
+      final result = (await _remote.getArticles(page, perPage)).toEntity();
+      for (final article in result.items) {
+        if (article.content.trim().isNotEmpty) _fullArticles[article.id] = article;
+      }
+      return result;
+    });
   }
 
   @override
   Future<Either<AppFailure, Article>> getArticleDetail(String id) {
     return _guard(() async {
+      final cached = _fullArticles[id];
+      if (cached != null) return cached;
       final model = await _remote.getArticleDetail(id);
       return model.toEntity();
     });

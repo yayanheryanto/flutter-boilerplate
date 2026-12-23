@@ -7,8 +7,8 @@ import 'package:emas/features/article/domain/usecases/article_usecases.dart';
 
 part 'article_detail_state.dart';
 
-/// Detail satu artikel. Selalu mengambil dari API berdasarkan id agar halaman
-/// juga bisa dibuka langsung lewat deep link `/article/:id`.
+/// Detail satu artikel berdasarkan id: isi dari daftar bila sudah ada, selain
+/// itu dari API (mis. dibuka langsung lewat deep link `/article/:id`).
 @injectable
 class ArticleDetailCubit extends Cubit<ArticleDetailState> {
   final GetArticleDetailUseCase _getArticleDetail;

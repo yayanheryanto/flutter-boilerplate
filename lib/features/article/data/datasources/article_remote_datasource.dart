@@ -6,8 +6,7 @@ import 'package:emas/features/article/data/models/article_model.dart';
 
 part 'article_remote_datasource.g.dart';
 
-/// Kontrak HTTP artikel. Selama `AppConfig.useMock` aktif, dijawab oleh
-/// `article_mock_api.dart` lewat `MockInterceptor`.
+/// Kontrak HTTP artikel — langsung ke backend asli, tanpa mock.
 @RestApi()
 abstract class ArticleRemoteDataSource {
   factory ArticleRemoteDataSource(Dio dio, {String baseUrl}) = _ArticleRemoteDataSource;

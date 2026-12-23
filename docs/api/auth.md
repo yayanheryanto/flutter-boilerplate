@@ -12,7 +12,8 @@ Semua body & respons memakai JSON `snake_case`.
 Endpoint berikut **sudah ke backend asli**, walau `AppConfig.useMock` aktif
 (route mock-nya dihapus, jadi `MockInterceptor` meneruskannya ke jaringan):
 `/auth/register`, `/auth/otp/generate`, `/auth/otp/verify`, `/auth/login`,
-`/auth/refresh`, `/auth/logout`, `/auth/me`. Lupa password masih mock.
+`/auth/refresh`, `/auth/logout`, `/auth/me`, `/profile/verify-data`,
+`/articles`. Lupa password masih mock.
 
 | | Dev | Staging / Prod |
 |---|---|---|

@@ -1,7 +1,7 @@
-# API Artikel — Kontrak & Mock
+# API Artikel — Kontrak
 
-Path: `lib/features/article/data/datasources/article_endpoints.dart` · Mock:
-`lib/features/article/data/mock/article_mock_api.dart`.
+Path: `lib/features/article/data/datasources/article_endpoints.dart`.
+**Backend asli, tanpa mock** (`/api/v1/articles`).
 
 Respons sukses memakai amplop `{ "reff_no", "response" }` (lihat
 [`auth.md`](auth.md) → format respons).
@@ -12,7 +12,7 @@ Respons sukses memakai amplop `{ "reff_no", "response" }` (lihat
 Dashboard (tab Beranda) ──GET /articles?page=1&per_page=5──▶ bagian "Artikel" (5 artikel terbaru)
      │  tap kartu
      ▼
-/article/:id ──GET /articles/{id}──▶ gambar, kategori, judul, penulis, tanggal, isi
+/article/:id ──(isi dari daftar, atau GET /articles/{id})──▶ gambar, kategori, judul, penulis, tanggal, isi
 
 Dashboard ── "Lihat Semua" ──▶ /articles ──GET /articles?page=1&per_page=10──▶ 10 artikel pertama
      scroll ke bawah ──GET /articles?page=2&per_page=10──▶ ditambahkan di bawah (dst. selama has_more)
@@ -28,8 +28,9 @@ Dashboard ── "Lihat Semua" ──▶ /articles ──GET /articles?page=1&pe
   berikutnya dimuat saat scroll mendekati bawah, skeleton di bawah daftar
   selama memuat, gagal → "Coba lagi" di bawah daftar. Pull-to-refresh
   memuat ulang dari halaman 1.
-- Halaman detail selalu mengambil data berdasarkan `id`, jadi bisa dibuka
-  langsung lewat deep link `/article/article-1`.
+- Halaman detail memakai artikel dari daftar bila `content`-nya sudah ikut di
+  `GET /articles`. Bila tidak (atau dibuka langsung lewat deep link
+  `/article/article-1`), data diambil dari `GET /articles/{id}`.
 
 ## `GET /articles`
 
@@ -38,7 +39,8 @@ Dashboard ── "Lihat Semua" ──▶ /articles ──GET /articles?page=1&pe
 | `page` | Halaman, mulai `1` (default `1`) |
 | `per_page` | Item per halaman (default `10`, maks. `50`); dashboard `5`, halaman semua artikel `10` |
 
-Respons `200` — urut dari yang terbaru, **tanpa** `content`:
+Respons `200` — urut dari yang terbaru. `content` opsional: bila ikut dikirim,
+halaman detail tidak memanggil `GET /articles/{id}`.
 
 ```json
 {
@@ -98,20 +100,3 @@ Respons `200` — objek artikel seperti di atas **plus** `content`:
 | Status | `code` | Kapan |
 |---|---|---|
 | 404 | `ARTICLE_NOT_FOUND` | Artikel tidak ditemukan |
-
-## Data mock
-
-| id | Kategori | Judul | Terbit |
-|---|---|---|---|
-| `article-1` | TIPS | Tips Aman Ikut Lelang Kendaraan Online untuk Pemula | 28 Nov 2026 |
-| `article-2` | FINANSIAL | Mengenal Aset NPL dan Peluangnya bagi Pembeli | 20 Nov 2026 |
-| `article-3` | EDUKASI | Cara Membaca Laporan Kondisi Kendaraan Lelang | 12 Nov 2026 |
-| `article-4` | FINANSIAL | Atur Anggaran Sebelum Menawar: Hitung Biaya Tambahan | 5 Nov 2026 |
-| `article-5` | TIPS | 5 Kesalahan yang Sering Dilakukan Peserta Lelang Baru | 29 Okt 2026 |
-| `article-6` | EDUKASI | Apa Itu Deposit Lelang dan Kapan Dikembalikan? | 21 Okt 2026 |
-| `article-7` | FINANSIAL | Membandingkan Harga Lelang dengan Harga Pasar | 14 Okt 2026 |
-| `article-8` | TIPS | Persiapan Dokumen Setelah Memenangkan Lelang | 6 Okt 2026 |
-
-Ditambah 17 artikel singkat `article-9` … `article-25` (terbit mundur seminggu
-sekali dari 29 Sep 2026) agar pagination terlihat: total 25 → halaman 1–2 berisi
-10, halaman 3 berisi 5. Dashboard menampilkan 5 teratas. Gambar dari `picsum.photos` (butuh internet).

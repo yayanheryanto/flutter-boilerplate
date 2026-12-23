@@ -16,7 +16,8 @@ class Article extends Equatable {
   /// Estimasi waktu baca (menit).
   final int readMinutes;
 
-  /// Isi lengkap; paragraf dipisah baris kosong (`\n\n`). Kosong di daftar.
+  /// Isi lengkap; paragraf dipisah baris kosong (`\n\n`). Bisa kosong di
+  /// daftar.
   final String content;
 
   const Article({

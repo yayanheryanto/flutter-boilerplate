@@ -17,7 +17,8 @@ import 'package:emas/features/article/domain/entities/article.dart';
 ///   "content": "Paragraf 1…\n\nParagraf 2…"
 /// }
 /// ```
-/// `content` hanya ada di detail (`GET /articles/{id}`).
+/// `content` boleh ikut di daftar; bila tidak ada, diambil dari
+/// `GET /articles/{id}`.
 class ArticleModel {
   final String id;
   final String category;
@@ -42,7 +43,7 @@ class ArticleModel {
   });
 
   factory ArticleModel.fromJson(Map<String, dynamic> json) => ArticleModel(
-        id: json['id'] as String,
+        id: json['id']?.toString() ?? '',
         category: json['category'] as String? ?? '',
         title: json['title'] as String? ?? '',
         summary: json['summary'] as String? ?? '',
@@ -79,8 +80,6 @@ class ArticleModel {
 }
 
 /// Isi `response` dari `GET ArticleEndpoints.list`:
-/// `{ "items": [ {…artikel tanpa content…}, … ] }`.
-/// `response` dari `GET /articles?page=&per_page=`:
 /// `{ "items": [...], "pagination": { "page": 1, "per_page": 10, "total": 25, "has_more": true } }`.
 class ArticleListModel {
   final List<ArticleModel> items;
