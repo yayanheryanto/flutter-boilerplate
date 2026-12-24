@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:emas/core/network/mock/mock_api.dart';
 import 'package:emas/features/kyc/data/datasources/kyc_endpoints.dart';
 import 'package:emas/features/kyc/data/mock/kyc_mock_banks.dart';
@@ -7,11 +5,6 @@ import 'package:emas/features/kyc/data/mock/kyc_mock_regions.dart';
 import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 
 /// Backend palsu verifikasi akun (KYC). Dipakai selama `AppConfig.useMock`.
-///
-/// `POST /kyc/ktp/ocr` — body `{ "image_base64": "..." }`:
-/// - base64 kosong / tidak valid → 422 `errors.image_base64`
-/// - selain itu → 200 data KTP contoh ([sampleKtp]) setelah jeda 1,5 detik
-///   (meniru proses OCR)
 ///
 /// `POST /kyc/bank/inquiry` — body `{ "nik", "bank_code", "bank_account" }`:
 /// - format tidak valid → 422 `errors.*`
@@ -27,7 +20,8 @@ import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 /// (`kyc_mock_regions.dart`: DKI Jakarta, Jawa Barat, Banten). Induk tidak
 /// dikenal → 404.
 ///
-/// Submit verifikasi (`POST /profile/verify-data`) langsung ke backend asli.
+/// OCR KTP (`POST /auth/ocr-ktp`) & submit verifikasi
+/// (`POST /profile/verify-data`) langsung ke backend asli.
 class KycMockApi {
   static const notFoundAccount = '0000000000';
   static const serverErrorAccount = '9999999999';
@@ -52,27 +46,7 @@ class KycMockApi {
     'signature': 'c3ee41ff6f6ed75189d2f850ac67647e355db15f',
   };
 
-  static const Map<String, dynamic> sampleKtp = {
-    'name': 'John Doe',
-    'id': '3174015503950001',
-    'pob': 'Jakarta',
-    'dob': '15-03-1995',
-    'gender': 'PEREMPUAN',
-    'address': 'Jl. Pilar Baru',
-    'neighborhood_unit': '002',
-    'community_unit': '007',
-    'village': 'Kedoya',
-    'district': 'Kedoya Selatan',
-    'religion': 'ISLAM',
-    'marital_status': 'BELUM KAWIN',
-    'work': 'PELAJAR/MAHASISWA',
-    'city': 'Jakarta Barat',
-    'province': 'DKI Jakarta',
-    'nationality': 'WNI',
-  };
-
   List<MockRoute> get routes => [
-        MockRoute.post(KycEndpoints.ktpOcr, _scanKtp),
         MockRoute.post(KycEndpoints.bankInquiry, _inquireBank),
         MockRoute.get(KycEndpoints.banks, (_) => const MockResponse.ok(kycMockBanks)),
         MockRoute.get(KycEndpoints.provinces, (_) => const MockResponse.ok(kycMockProvinces, delay: _regionDelay)),
@@ -90,30 +64,6 @@ class KycMockApi {
       return MockResponse.error(404, 'Wilayah tidak ditemukan', delay: _regionDelay);
     }
     return MockResponse.ok(children, delay: _regionDelay);
-  }
-
-  MockResponse _scanKtp(MockRequest req) {
-    final raw = (req.body['image_base64'] as String? ?? '').trim();
-
-    List<int>? bytes;
-    if (raw.isNotEmpty) {
-      try {
-        bytes = base64.decode(raw);
-      } on FormatException {
-        bytes = null;
-      }
-    }
-    if (bytes == null || bytes.isEmpty) {
-      return MockResponse.error(
-        422,
-        'Foto KTP wajib dilampirkan',
-        errors: {
-          'image_base64': ['Foto KTP tidak valid'],
-        },
-      );
-    }
-
-    return const MockResponse.ok(sampleKtp, delay: Duration(milliseconds: 1500));
   }
 
   MockResponse _inquireBank(MockRequest req) {

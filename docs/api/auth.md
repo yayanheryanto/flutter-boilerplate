@@ -13,7 +13,7 @@ Endpoint berikut **sudah ke backend asli**, walau `AppConfig.useMock` aktif
 (route mock-nya dihapus, jadi `MockInterceptor` meneruskannya ke jaringan):
 `/auth/register`, `/auth/otp/generate`, `/auth/otp/verify`, `/auth/login`,
 `/auth/refresh`, `/auth/logout`, `/auth/me`, `/profile/verify-data`,
-`/articles`. Lupa password masih mock.
+`/articles`, `/auth/ocr-ktp`. Lupa password masih mock.
 
 | | Dev | Staging / Prod |
 |---|---|---|

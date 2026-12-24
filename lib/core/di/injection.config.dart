@@ -355,7 +355,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i965.CacheKycStatusUseCase(gh<_i894.ProfileRepository>()),
     );
     gh.lazySingleton<_i1017.KycRepository>(
-      () => _i832.KycRepositoryImpl(gh<_i619.KycRemoteDataSource>()),
+      () => _i832.KycRepositoryImpl(
+        gh<_i619.KycRemoteDataSource>(),
+        gh<_i148.DeviceIdService>(),
+      ),
     );
     gh.factory<_i355.GetNotificationsUseCase>(
       () => _i355.GetNotificationsUseCase(gh<_i717.InboxRepository>()),

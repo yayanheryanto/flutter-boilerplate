@@ -13,7 +13,7 @@ Dashboard "Verifikasi" ──▶ Panduan Foto KTP ──▶ Verifikasi KTP
                                                    │
                        Ambil foto (kamera / galeri, maks. lebar 1600 px, JPEG 85)
                                                    │
-                     POST /kyc/ktp/ocr  (foto dikirim sebagai base64)
+                     POST /auth/ocr-ktp  (foto dikirim sebagai base64)
                      ├── 200 ──▶ form terisi; NIK terkunci, field lain bisa diedit,
                      │           tombol Lanjut aktif ──▶ Informasi Alamat (kosong,
                      │           diisi user) ──▶ Data Bank ──▶ Review
@@ -34,12 +34,18 @@ Data Bank → Review Informasi Data**. Verifikasi wajah sudah dihapus.
   alamat KTP, jadi halaman itu kosong saat pertama dibuka (lihat
   [Informasi Alamat](#informasi-alamat--regions)).
 
-## `POST /kyc/ktp/ocr`
+## `POST /auth/ocr-ktp`
 
-Request — isi base64 murni, **tanpa** prefix `data:image/jpeg;base64,`:
+**Backend asli, tanpa mock.** Butuh login (`Authorization: Bearer …`).
+
+Request — `device_id` sama dengan yang dikirim saat login; `image_base64` murni,
+**tanpa** prefix `data:image/jpeg;base64,`:
 
 ```json
-{ "image_base64": "/9j/4AAQSkZJRgABAQAAAQABAAD..." }
+{
+  "device_id": "8cdd4557-6ffb-49a6-a29c-e1bfe9570e95",
+  "image_base64": "/9j/4AAQSkZJRgABAQAAAQABAAD..."
+}
 ```
 
 Respons `200`
@@ -95,17 +101,6 @@ Error
 berisi `message` dari backend, yang diharapkan: *KTP sudah pernah digunakan.
 Silakan gunakan KTP lain atau hubungi kantor Mega Finance terdekat.* Di halaman
 KTP, foto kembali ke foto terakhir yang berhasil dibaca dan form tetap terkunci.
-
-## Skenario mock
-
-| Input | Hasil |
-|---|---|
-| Foto KTP dari kamera / galeri | 200 setelah ±1,5 detik — data contoh di atas (John Doe, NIK `3174015503950001`) |
-| Foto KTP lagi setelah pernah submit berhasil (NIK `3174015503950001`) | 409 `KTP_ALREADY_USED` — popup "KTP sudah pernah digunakan…" |
-
-Daftar NIK terpakai di mock hanya di memori: hilang saat aplikasi ditutup.
-
-Mock selalu mengembalikan data yang sama, apa pun isi fotonya.
 
 ## `POST /kyc/bank/inquiry`
 

@@ -9,6 +9,7 @@ import 'package:injectable/injectable.dart';
 import 'package:emas/core/errors/app_exception.dart';
 import 'package:emas/core/errors/app_failure.dart';
 import 'package:emas/core/errors/error_mapper.dart';
+import 'package:emas/core/services/device_id_service.dart';
 import 'package:emas/core/utils/app_logger.dart';
 import 'package:emas/core/utils/cancel_signal.dart';
 import 'package:emas/features/kyc/data/datasources/kyc_remote_datasource.dart';
@@ -25,8 +26,9 @@ import 'package:emas/features/kyc/domain/repositories/kyc_repository.dart';
 @LazySingleton(as: KycRepository)
 class KycRepositoryImpl implements KycRepository {
   final KycRemoteDataSource _remote;
+  final DeviceIdService _deviceIdService;
 
-  KycRepositoryImpl(this._remote);
+  KycRepositoryImpl(this._remote, this._deviceIdService);
 
   /// Daftar bank jarang berubah; cukup dimuat sekali per sesi aplikasi.
   List<Bank>? _banks;
@@ -38,11 +40,12 @@ class KycRepositoryImpl implements KycRepository {
   @override
   Future<Either<AppFailure, KtpData>> scanKtp(String imagePath, {CancelSignal? cancel}) {
     return _guard(() async {
+      final deviceId = await _deviceIdService.getDeviceId();
       final imageBase64 = await _encodeFile(imagePath);
       final cancelToken = CancelToken();
       cancel?.onCancel(cancelToken.cancel);
       final model = await _remote.scanKtp(
-        KtpOcrRequestModel(imageBase64: imageBase64),
+        KtpOcrRequestModel(deviceId: deviceId, imageBase64: imageBase64),
         cancelToken: cancelToken,
       );
       return model.toEntity();

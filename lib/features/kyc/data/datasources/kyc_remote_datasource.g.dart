@@ -35,7 +35,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/kyc/ktp/ocr',
+            '/auth/ocr-ktp',
             queryParameters: queryParameters,
             data: _data,
             cancelToken: cancelToken,

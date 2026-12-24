@@ -3,15 +3,22 @@ import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 /// Body `POST KycEndpoints.ktpOcr`.
 ///
 /// ```json
-/// { "image_base64": "/9j/4AAQSkZJRgABAQ..." }
+/// {
+///   "device_id": "8cdd4557-6ffb-49a6-a29c-e1bfe9570e95",
+///   "image_base64": "/9j/4AAQSkZJRgABAQ..."
+/// }
 /// ```
-/// Isi base64 murni (tanpa prefix `data:image/jpeg;base64,`), format JPEG.
+/// `device_id` sama dengan yang dikirim saat login. `image_base64` murni (tanpa prefix `data:image/jpeg;base64,`), format JPEG.
 class KtpOcrRequestModel {
+  final String deviceId;
   final String imageBase64;
 
-  const KtpOcrRequestModel({required this.imageBase64});
+  const KtpOcrRequestModel({required this.deviceId, required this.imageBase64});
 
-  Map<String, dynamic> toJson() => {'image_base64': imageBase64};
+  Map<String, dynamic> toJson() => {
+        'device_id': deviceId,
+        'image_base64': imageBase64,
+      };
 }
 
 /// Isi `response` dari `POST KycEndpoints.ktpOcr`.
