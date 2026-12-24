@@ -99,10 +99,14 @@ Dicek berurutan berdasarkan status terakhir dari `GET /auth/me`:
 ### Ubah data
 
 Ubah Profil, Ubah Alamat, dan Ubah Data Bank disimpan ke endpoint yang sama
-dengan verifikasi, `POST /profile/verify-data` ([kyc.md](kyc.md)). Yang dikirim:
-semua data profil saat ini, dengan bagian yang diubah diganti nilai baru.
+dengan verifikasi, `POST /profile/verify-data` ([kyc.md](kyc.md)). **Hanya field
+yang berubah** yang dikirim, mis. mengganti pekerjaan:
 
-- `ktp_image_base64` tidak dikirim (foto KTP & NIK tidak bisa diubah).
-- Field kosong tidak dikirim, mis. `nik` & `bank_account_number` selama belum
-  ada di `GET /auth/me`.
+```json
+{ "occupation": "WIRASWASTA" }
+```
+
+- NIK & foto KTP tidak bisa diubah, jadi tidak pernah dikirim.
+- Tidak ada yang berubah → tidak ada request, tampil toast "Tidak ada data yang
+  diubah."
 - Berhasil → toast, kembali ke Pengaturan Profil, data dimuat ulang.

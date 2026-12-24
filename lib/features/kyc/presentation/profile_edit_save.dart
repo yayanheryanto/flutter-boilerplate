@@ -22,9 +22,13 @@ import 'package:emas/shared/widgets/loading/app_loading.dart';
 mixin ProfileEditSave<W extends StatefulWidget> on State<W> {
   late final KycSubmitCubit _saveCubit = getIt<KycSubmitCubit>();
 
-  Future<void> saveProfile(KycSubmission submission) {
+  Future<void> saveProfile(KycSubmission submission) async {
     FocusScope.of(context).unfocus();
-    return _saveCubit.submit(submission);
+    if (submission == submission.previous) {
+      AppToast.info('Tidak ada data yang diubah.');
+      return;
+    }
+    await _saveCubit.submit(submission);
   }
 
   @override
@@ -63,14 +67,16 @@ mixin ProfileEditSave<W extends StatefulWidget> on State<W> {
 }
 
 extension ProfileEditSubmission on UserProfile {
-  /// Semua data profil saat ini, dengan bagian yang diubah diganti
-  /// [identity] / [address] / [bank]. Foto KTP tidak ikut dikirim.
+  /// Data profil dengan bagian yang diubah diganti [identity] / [address] /
+  /// [bank]. Yang dikirim hanya field yang berbeda dari data saat ini.
   KycSubmission toSubmission({KycIdentityForm? identity, KycAddressForm? address, KycBankForm? bank}) {
+    final isEdited = identity != null || address != null || bank != null;
     final info = profile;
     final currentAddress = this.address;
     final currentBank = this.bank;
 
     return KycSubmission(
+      previous: isEdited ? toSubmission() : null,
       nik: info?.nik ?? '',
       name: identity?.name ?? info?.fullName ?? '',
       gender: identity != null

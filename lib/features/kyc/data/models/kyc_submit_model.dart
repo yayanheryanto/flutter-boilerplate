@@ -7,8 +7,8 @@ import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 /// `gender` L (laki-laki) / P (perempuan), `birth_date` YYYY-MM-DD,
 /// `*_id` wilayah & `bank_id` dari daftar wilayah/bank.
 ///
-/// Field kosong tidak dikirim. Saat ubah data dari Pengaturan Profil,
-/// `ktp_image_base64` tidak dikirim (foto tidak berubah).
+/// Field kosong tidak dikirim. Saat ubah data dari Pengaturan Profil
+/// (`KycSubmission.previous` terisi), hanya field yang berubah yang dikirim.
 ///
 /// ```json
 /// {
@@ -37,8 +37,16 @@ class KycSubmitRequestModel {
 
   const KycSubmitRequestModel._(this._json);
 
-  factory KycSubmitRequestModel.fromEntity(KycSubmission s, {required String? ktpImageBase64}) =>
-      KycSubmitRequestModel._({
+  factory KycSubmitRequestModel.fromEntity(KycSubmission s, {required String? ktpImageBase64}) {
+    final previous = s.previous;
+    final saved = previous == null ? const <String, dynamic>{} : _fields(previous, null);
+    return KycSubmitRequestModel._(
+      _fields(s, ktpImageBase64)
+        ..removeWhere((key, value) => value == null || value == '' || value == saved[key]),
+    );
+  }
+
+  static Map<String, dynamic> _fields(KycSubmission s, String? ktpImageBase64) => {
         'nik': s.nik,
         'full_name': s.name,
         'gender': switch (s.gender) {
@@ -61,7 +69,7 @@ class KycSubmitRequestModel {
         'bank_id': s.bankId,
         'bank_account_number': s.bankAccount,
         'bank_account_holder_name': s.bankAccountName,
-      }..removeWhere((_, value) => value == null || value == ''));
+      };
 
   Map<String, dynamic> toJson() => _json;
 
