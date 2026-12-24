@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import 'package:emas/core/config/app_config.dart';
 import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 
 /// Isi `response` dari `GET ProfileEndpoints.profile` (`/auth/me`).
@@ -96,12 +97,6 @@ class ProfileModel {
         _ => value,
       };
 
-  /// Hanya URL lengkap yang bisa ditampilkan; path relatif → `null`
-  /// (placeholder).
-  // TODO(api): susun URL dari `ktp_image_path` begitu alamat file diketahui.
-  static String? _imageUrl(String value) =>
-      value.startsWith('http://') || value.startsWith('https://') ? value : null;
-
   static String _registeredAs(String value) => switch (value.toLowerCase()) {
         'personal' => 'Personal',
         'company' => 'Perusahaan',
@@ -132,7 +127,7 @@ class ProfileModel {
           ? null
           : ProfileInfo(
               registeredAs: _registeredAs(_str(json, 'registered_as')),
-              ktpPhotoUrl: _imageUrl(_str(json, 'ktp_image_path')),
+              ktpPhotoUrl: AppConfig.fileUrl(_str(json, 'ktp_image_path')),
               nik: _str(json, 'nik'),
               fullName: _str(json, 'full_name'),
               gender: _gender(_str(json, 'gender')),

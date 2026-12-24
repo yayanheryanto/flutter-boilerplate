@@ -81,6 +81,18 @@ class AppConfig {
   /// `http://host:8000/api/v1` → `http://host:8000/health`.
   static String get healthUrl => Uri.parse(_baseUrl).replace(path: '/health', query: null).toString();
 
+  /// Alamat dasar file/gambar yang path-nya dikirim backend, mis.
+  /// `ktp_image_path` di `GET /auth/me`. Sama untuk semua environment.
+  static const String fileBaseUrl = 'https://api.example.com/tmp';
+
+  /// URL lengkap untuk [path] dari backend. Kosong → `null`; yang sudah
+  /// berupa URL dikembalikan apa adanya.
+  static String? fileUrl(String path) {
+    if (path.isEmpty) return null;
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    return Uri.encodeFull('$fileBaseUrl${path.startsWith('/') ? '' : '/'}$path');
+  }
+
   /// Header `apikey` yang wajib dikirim ke setiap request backend.
   static String get apiKey => _apiKey;
   static bool get isFirebaseEnabled => _isFirebaseEnabled;
