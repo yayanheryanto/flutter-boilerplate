@@ -11,6 +11,7 @@ import 'package:emas/features/kyc/domain/entities/bank_account_inquiry.dart';
 import 'package:emas/features/kyc/presentation/bloc/bank_inquiry/bank_inquiry_cubit.dart';
 import 'package:emas/features/kyc/presentation/bloc/bank_list/bank_list_cubit.dart';
 import 'package:emas/features/kyc/presentation/kyc_navigation.dart';
+import 'package:emas/features/kyc/presentation/profile_edit_save.dart';
 import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
 import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 import 'package:emas/shared/widgets/loading/app_loading.dart';
@@ -46,7 +47,8 @@ class _BankVerificationContent extends StatefulWidget {
   State<_BankVerificationContent> createState() => _BankVerificationContentState();
 }
 
-class _BankVerificationContentState extends State<_BankVerificationContent> with AppFormMixin<_BankVerificationContent> {
+class _BankVerificationContentState extends State<_BankVerificationContent>
+    with AppFormMixin<_BankVerificationContent>, ProfileEditSave<_BankVerificationContent> {
   final _accountNameController = TextEditingController();
   final _accountNoController = TextEditingController();
   final _draft = getIt<KycDraftStore>();
@@ -134,7 +136,7 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
     _requireHolder = false;
     if (!validateForm()) return;
     final nik = widget.editProfile?.profile?.nik ?? _draft.nik;
-    if (nik == null) {
+    if (nik == null || nik.isEmpty) {
       await AppErrorDialog.show(context, message: 'Data KTP belum lengkap. Silakan ulangi verifikasi KTP.');
       return;
     }
@@ -149,24 +151,27 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
   Future<void> _onSubmit() async {
     _requireHolder = true;
     if (!validateForm()) return;
-    if (_isProfileEdit) {
-      // TODO(api): kirim perubahan rekening, lalu kembali & muat ulang profil.
-      AppSnackbar.info(context, KycProfileEdit.saveUnavailableMessage);
-      return;
-    }
     final inquiry = _requiresCheck ? _inquiry : null;
-    if (_requiresCheck && inquiry == null) {
+    if (_requiresCheck && inquiry == null && !_holderFromProfile) {
       // Cadangan bila error di field Atas Nama (nonaktif) tidak tampil.
       await AppErrorDialog.show(context, message: 'Silakan cek rekening terlebih dahulu.');
       return;
     }
 
-    _draft.bank = KycBankForm(
+    final form = KycBankForm(
       bank: _bank!,
       accountNumber: _accountNoController.text.trim(),
       accountHolder: inquiry?.accountHolder ?? _accountNameController.text.trim(),
       inquiry: inquiry,
     );
+
+    final profile = widget.editProfile;
+    if (profile != null) {
+      await saveProfile(profile.toSubmission(bank: form));
+      return;
+    }
+    _draft.bank = form;
+
     if (KycEditMode.isActive(context)) {
       context.pop();
     } else {
@@ -192,7 +197,7 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
   @override
   Widget build(BuildContext context) {
     final keepOnBack = _isProfileEdit || KycEditMode.isActive(context);
-    return PopScope(
+    final page = PopScope(
       // Kembali ke Informasi Alamat → isian bank dihapus (kecuali "Ubah" dari
       // Review / profil).
       onPopInvokedWithResult: (didPop, _) {
@@ -216,6 +221,7 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
         ),
       ),
     );
+    return _isProfileEdit ? profileSaveScope(child: page) : page;
   }
 
   Bank? _bankInList(List<Bank> banks) {

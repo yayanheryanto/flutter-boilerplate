@@ -110,7 +110,8 @@ class KycRepositoryImpl implements KycRepository {
   @override
   Future<Either<AppFailure, KycSubmissionResult>> submit(KycSubmission submission) {
     return _guard(() async {
-      final ktpImageBase64 = await _encodeFile(submission.ktpPhotoPath);
+      final photoPath = submission.ktpPhotoPath;
+      final ktpImageBase64 = photoPath == null ? null : await _encodeFile(photoPath);
       final model = await _remote.submit(
         KycSubmitRequestModel.fromEntity(submission, ktpImageBase64: ktpImageBase64),
       );

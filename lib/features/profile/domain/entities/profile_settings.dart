@@ -65,8 +65,6 @@ class AccountInfo {
 }
 
 class ProfileInfo {
-  final String registeredAs;
-
   /// URL foto KTP; `null` = tampilkan placeholder.
   final String? ktpPhotoUrl;
   final String nik;
@@ -78,7 +76,6 @@ class ProfileInfo {
   final String nationality;
 
   const ProfileInfo({
-    required this.registeredAs,
     this.ktpPhotoUrl,
     required this.nik,
     required this.fullName,

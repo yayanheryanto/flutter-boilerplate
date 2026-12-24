@@ -52,10 +52,11 @@ class _ProfileContent extends StatelessWidget {
 
   const _ProfileContent({required this.profile});
 
-  /// Buka form KYC dalam mode ubah, terisi data [profile] saat ini.
-  // TODO(api): setelah penyimpanan tersedia, muat ulang profil saat kembali.
-  void _openEdit(BuildContext context, String route) {
-    unawaited(context.push(route, extra: profile));
+  /// Buka form KYC dalam mode ubah, terisi data [profile] saat ini. Berhasil
+  /// disimpan → profil dimuat ulang.
+  Future<void> _openEdit(BuildContext context, String route) async {
+    final saved = await context.push<bool>(route, extra: profile);
+    if (saved == true && context.mounted) await context.read<ProfileCubit>().load();
   }
 
   @override
@@ -88,14 +89,12 @@ class _ProfileContent extends StatelessWidget {
           title: 'Informasi Profil',
           actionLabel: 'Ubah Profil',
           // Form KYC mode ubah (NIK & foto KTP terkunci).
-          onAction: info == null ? null : () => _openEdit(context, AppRoutes.idCardVerification),
+          onAction: info == null ? null : () => unawaited(_openEdit(context, AppRoutes.idCardVerification)),
         ),
         const AppSpacer.md(),
         if (info == null)
           const _NotVerifiedNote()
         else ...[
-          _FieldRow(label: 'Mendaftar Lelang Sebagai', value: info.registeredAs),
-          const AppSpacer.md(),
           _KtpPhotoField(photoUrl: info.ktpPhotoUrl),
           const AppSpacer.md(),
           _FieldRow(label: 'NIK KTP', value: info.nik),
@@ -120,7 +119,7 @@ class _ProfileContent extends StatelessWidget {
         _SectionHeader(
           title: 'Informasi Alamat',
           actionLabel: 'Ubah Alamat',
-          onAction: address == null ? null : () => _openEdit(context, AppRoutes.addressVerification),
+          onAction: address == null ? null : () => unawaited(_openEdit(context, AppRoutes.addressVerification)),
         ),
         const AppSpacer.md(),
         if (address == null)
@@ -152,7 +151,7 @@ class _ProfileContent extends StatelessWidget {
         _SectionHeader(
           title: 'Informasi Data Bank',
           actionLabel: 'Ubah Data Bank',
-          onAction: bank == null ? null : () => _openEdit(context, AppRoutes.bankVerification),
+          onAction: bank == null ? null : () => unawaited(_openEdit(context, AppRoutes.bankVerification)),
         ),
         const AppSpacer.md(),
         if (bank == null)
@@ -190,8 +189,6 @@ class _ProfileSkeleton extends StatelessWidget {
 
         // Informasi Profil
         _SectionHeaderSkeleton(titleWidth: 0.6),
-        AppSpacer.md(),
-        _FieldRowSkeleton(labelWidth: 0.42, valueWidth: 0.3),
         AppSpacer.md(),
         _KtpPhotoSkeleton(),
         AppSpacer.md(),

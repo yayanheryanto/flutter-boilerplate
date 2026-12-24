@@ -21,7 +21,6 @@ abstract final class UserProfileExtra {
         'profile': switch (p.profile) {
           null => null,
           final i => {
-              'registered_as': i.registeredAs,
               'ktp_photo_url': i.ktpPhotoUrl,
               'nik': i.nik,
               'full_name': i.fullName,
@@ -38,6 +37,10 @@ abstract final class UserProfileExtra {
               'address': a.address,
               'rt': a.rt,
               'rw': a.rw,
+              'province_id': a.provinceId,
+              'city_id': a.cityId,
+              'district_id': a.districtId,
+              'sub_district_id': a.subDistrictId,
               'province': a.province,
               'city': a.city,
               'district': a.district,
@@ -74,7 +77,6 @@ abstract final class UserProfileExtra {
       profile: profile == null
           ? null
           : ProfileInfo(
-              registeredAs: s(profile, 'registered_as'),
               ktpPhotoUrl: profile['ktp_photo_url'] as String?,
               nik: s(profile, 'nik'),
               fullName: s(profile, 'full_name'),
@@ -90,6 +92,10 @@ abstract final class UserProfileExtra {
               address: s(address, 'address'),
               rt: s(address, 'rt'),
               rw: s(address, 'rw'),
+              provinceId: s(address, 'province_id'),
+              cityId: s(address, 'city_id'),
+              districtId: s(address, 'district_id'),
+              subDistrictId: s(address, 'sub_district_id'),
               province: s(address, 'province'),
               city: s(address, 'city'),
               district: s(address, 'district'),

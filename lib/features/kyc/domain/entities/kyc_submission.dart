@@ -5,7 +5,8 @@ import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 /// Seluruh data verifikasi akun yang dikirim di langkah Review.
 class KycSubmission extends Equatable {
   // Verifikasi KTP
-  final String ktpPhotoPath;
+  /// `null` = foto tidak dikirim (ubah data dari Pengaturan Profil).
+  final String? ktpPhotoPath;
   final String nik;
   final String name;
   final KtpGender? gender;
@@ -31,7 +32,7 @@ class KycSubmission extends Equatable {
   final String bankAccountName;
 
   const KycSubmission({
-    required this.ktpPhotoPath,
+    this.ktpPhotoPath,
     required this.nik,
     required this.name,
     required this.gender,

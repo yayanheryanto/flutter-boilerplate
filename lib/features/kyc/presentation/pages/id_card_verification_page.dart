@@ -10,6 +10,7 @@ import 'package:emas/features/kyc/domain/entities/account_type.dart';
 import 'package:emas/features/kyc/domain/entities/ktp_data.dart';
 import 'package:emas/features/kyc/presentation/bloc/ktp_ocr/ktp_ocr_cubit.dart';
 import 'package:emas/features/kyc/presentation/kyc_navigation.dart';
+import 'package:emas/features/kyc/presentation/profile_edit_save.dart';
 import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
 import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -47,7 +48,7 @@ class IdCardVerificationPage extends StatefulWidget {
   State<IdCardVerificationPage> createState() => IdCardVerificationPageState();
 }
 
-class IdCardVerificationPageState extends State<IdCardVerificationPage> with AppFormMixin<IdCardVerificationPage> {
+class IdCardVerificationPageState extends State<IdCardVerificationPage> with AppFormMixin<IdCardVerificationPage>, ProfileEditSave<IdCardVerificationPage> {
   final _nikController = TextEditingController();
   final _namaController = TextEditingController();
   final _tempatLahirController = TextEditingController();
@@ -258,13 +259,7 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
     // Semua field wajib diisi; error tampil di bawah field yang kosong.
     if (!validateForm()) return;
 
-    if (_isProfileEdit) {
-      // TODO(api): kirim perubahan profil, lalu kembali & muat ulang profil.
-      AppSnackbar.info(context, KycProfileEdit.saveUnavailableMessage);
-      return;
-    }
-
-    _draft.identity = KycIdentityForm(
+    final identity = KycIdentityForm(
       nik: _nikController.text.trim(),
       name: _namaController.text.trim(),
       gender: switch (_jenisKelamin) {
@@ -278,6 +273,13 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
       nationality: _kewarganegaraan,
     );
 
+    final profile = widget.editProfile;
+    if (profile != null) {
+      await saveProfile(profile.toSubmission(identity: identity));
+      return;
+    }
+    _draft.identity = identity;
+
     if (KycEditMode.isActive(context)) {
       context.pop();
     } else {
@@ -287,11 +289,12 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<KtpOcrCubit, KtpOcrState>(
+    final page = BlocConsumer<KtpOcrCubit, KtpOcrState>(
       bloc: _ocrCubit,
       listener: _onOcrState,
       builder: _buildPage,
     );
+    return _isProfileEdit ? profileSaveScope(child: page) : page;
   }
 
   Widget _buildPage(BuildContext context, KtpOcrState ocrState) {
@@ -351,10 +354,13 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
                         keyboardType: TextInputType.number,
                         textInputAction: TextInputAction.next,
                         inputFormatters: AppInputFormatters.digitsOnly(),
-                        validator: AppValidators.compose([
-                          AppValidators.required(message: 'NIK KTP wajib diisi'),
-                          AppValidators.exactLength(16, message: 'NIK harus 16 digit'),
-                        ]),
+                        // Ubah Profil: NIK tidak bisa diubah, jadi tidak divalidasi.
+                        validator: _isProfileEdit
+                            ? null
+                            : AppValidators.compose([
+                                AppValidators.required(message: 'NIK KTP wajib diisi'),
+                                AppValidators.exactLength(16, message: 'NIK harus 16 digit'),
+                              ]),
                       ),
                       const AppSpacer.md(),
 

@@ -27,7 +27,4 @@ abstract final class KycProfileEdit {
     final extra = state.extra;
     return extra is UserProfile ? extra : null;
   }
-
-  /// Pesan sementara sampai endpoint ubah data tersedia.
-  static const String saveUnavailableMessage = 'Penyimpanan perubahan data belum tersedia.';
 }

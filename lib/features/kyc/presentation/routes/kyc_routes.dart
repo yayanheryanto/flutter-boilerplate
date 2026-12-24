@@ -12,13 +12,10 @@ import 'package:emas/features/kyc/presentation/pages/id_card_guide_page.dart';
 import 'package:emas/features/kyc/presentation/pages/id_card_verification_page.dart';
 import 'package:emas/features/kyc/presentation/pages/ktp_camera_page.dart';
 import 'package:emas/features/kyc/presentation/pages/tax_id_verification_page.dart';
-import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 
 /// Tanpa `extra` → akun personal (alur verifikasi dimulai dari panduan KTP).
-/// Mode ubah profil (`extra: UserProfile`) → jenis akun dari data profil.
 AccountType _accountTypeOf(GoRouterState state) => switch (state.extra) {
       final AccountType type => type,
-      final UserProfile profile when profile.profile?.registeredAs == 'Perusahaan' => AccountType.company,
       _ => AccountType.personal,
     };
 

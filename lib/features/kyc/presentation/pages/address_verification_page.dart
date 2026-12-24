@@ -8,6 +8,7 @@ import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/kyc/domain/entities/region.dart';
 import 'package:emas/features/kyc/presentation/bloc/address_region/address_region_cubit.dart';
 import 'package:emas/features/kyc/presentation/kyc_navigation.dart';
+import 'package:emas/features/kyc/presentation/profile_edit_save.dart';
 import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
 import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
@@ -31,21 +32,23 @@ class AddressVerificationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _AddressVerificationContent(editAddress: editProfile?.address, isProfileEdit: editProfile != null);
+    return _AddressVerificationContent(editProfile: editProfile);
   }
 }
 
 class _AddressVerificationContent extends StatefulWidget {
-  final AddressInfo? editAddress;
-  final bool isProfileEdit;
+  final UserProfile? editProfile;
 
-  const _AddressVerificationContent({this.editAddress, this.isProfileEdit = false});
+  const _AddressVerificationContent({this.editProfile});
+
+  bool get isProfileEdit => editProfile != null;
 
   @override
   State<_AddressVerificationContent> createState() => _AddressVerificationContentState();
 }
 
-class _AddressVerificationContentState extends State<_AddressVerificationContent> with AppFormMixin<_AddressVerificationContent> {
+class _AddressVerificationContentState extends State<_AddressVerificationContent>
+    with AppFormMixin<_AddressVerificationContent>, ProfileEditSave<_AddressVerificationContent> {
   final _addressController = TextEditingController();
   final _rtController = TextEditingController();
   final _rwController = TextEditingController();
@@ -59,17 +62,17 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
     // Isian awal: alamat profil (Ubah Alamat) atau isian terakhir (dibuka lagi
     // dari Review / kembali dari Data Bank). Tidak diambil dari OCR KTP:
     // alamat domisili bisa berbeda dengan alamat di KTP.
-    final editAddress = widget.editAddress;
+    final editAddress = widget.editProfile?.address;
     final saved = _draft.address;
     if (editAddress != null) {
       _addressController.text = editAddress.address;
       _rtController.text = editAddress.rt;
       _rwController.text = editAddress.rw;
       unawaited(_regionCubit.start(
-        province: (id: null, name: editAddress.province),
-        city: (id: null, name: editAddress.city),
-        district: (id: null, name: editAddress.district),
-        village: (id: null, name: editAddress.subDistrict),
+        province: (id: editAddress.provinceId, name: editAddress.province),
+        city: (id: editAddress.cityId, name: editAddress.city),
+        district: (id: editAddress.districtId, name: editAddress.district),
+        village: (id: editAddress.subDistrictId, name: editAddress.subDistrict),
       ));
     } else if (saved != null) {
       _addressController.text = saved.address;
@@ -101,14 +104,8 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
     // Semua field wajib; error tampil di bawah field yang belum valid.
     if (!validateForm()) return;
 
-    if (widget.isProfileEdit) {
-      // TODO(api): kirim perubahan alamat, lalu kembali & muat ulang profil.
-      AppSnackbar.info(context, KycProfileEdit.saveUnavailableMessage);
-      return;
-    }
-
     final regions = _regionCubit.state;
-    _draft.address = KycAddressForm(
+    final address = KycAddressForm(
       address: _addressController.text.trim(),
       rt: _rtController.text.trim(),
       rw: _rwController.text.trim(),
@@ -117,6 +114,13 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
       district: regions.district,
       village: regions.village,
     );
+
+    final profile = widget.editProfile;
+    if (profile != null) {
+      await saveProfile(profile.toSubmission(address: address));
+      return;
+    }
+    _draft.address = address;
 
     if (KycEditMode.isActive(context)) {
       context.pop();
@@ -178,7 +182,7 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
   @override
   Widget build(BuildContext context) {
     final keepOnBack = widget.isProfileEdit || KycEditMode.isActive(context);
-    return PopScope(
+    final page = PopScope(
       // Kembali ke Verifikasi KTP → isian alamat dihapus (kecuali "Ubah" dari
       // Review / profil).
       onPopInvokedWithResult: (didPop, _) {
@@ -196,6 +200,7 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
         ],
       ),
     );
+    return widget.isProfileEdit ? profileSaveScope(child: page) : page;
   }
 
   Widget _buildForm(BuildContext context) {

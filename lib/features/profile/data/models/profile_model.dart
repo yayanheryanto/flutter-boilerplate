@@ -97,12 +97,6 @@ class ProfileModel {
         _ => value,
       };
 
-  static String _registeredAs(String value) => switch (value.toLowerCase()) {
-        'personal' => 'Personal',
-        'company' => 'Perusahaan',
-        _ => value,
-      };
-
   UserProfile toEntity() {
     final hasKycData = _str(json, 'profile_id').isNotEmpty;
     final provinceId = _str(json, 'province_id');
@@ -126,7 +120,6 @@ class ProfileModel {
       profile: !hasKycData
           ? null
           : ProfileInfo(
-              registeredAs: _registeredAs(_str(json, 'registered_as')),
               ktpPhotoUrl: AppConfig.fileUrl(_str(json, 'ktp_image_path')),
               nik: _str(json, 'nik'),
               fullName: _str(json, 'full_name'),

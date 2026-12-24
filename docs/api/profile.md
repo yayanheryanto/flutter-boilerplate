@@ -86,7 +86,7 @@ Dicek berurutan berdasarkan status terakhir dari `GET /auth/me`:
 | Bagian di halaman | Sumber |
 |---|---|
 | Informasi Akun | `email`, `phone` |
-| Informasi Profil | `full_name`, `birth_place`, `birth_date` (→ "15 Maret 1995"), `gender` (L/P → Laki-laki/Perempuan), `occupation`, `citizenship`; `nik` & `registered_as` belum dikirim backend → "-" |
+| Informasi Profil | `full_name`, `birth_place`, `birth_date` (→ "15 Maret 1995"), `gender` (L/P → Laki-laki/Perempuan), `occupation`, `citizenship`; `nik` belum dikirim backend → "-" |
 | Foto KTP | `AppConfig.fileBaseUrl` (per environment, dev: `https://api.example.com/tmp`) + `ktp_image_path`; kosong / gagal dimuat → placeholder |
 | Informasi Alamat | `full_address`, `rt`, `rw`; nama wilayah dicari dari `*_id` di daftar wilayah (`/profile/provinces` dst.) |
 | Informasi Data Bank | nama bank dicari dari `bank_id` di daftar bank; `bank_account_holder_name`; `bank_account_number` belum dikirim backend → "-" |
@@ -95,3 +95,14 @@ Dicek berurutan berdasarkan status terakhir dari `GET /auth/me`:
   itu menampilkan "Belum ada data. Lengkapi verifikasi akun terlebih dahulu."
   dan tombol Ubah-nya nonaktif.
 - Error → tampilan error dengan tombol coba lagi.
+
+### Ubah data
+
+Ubah Profil, Ubah Alamat, dan Ubah Data Bank disimpan ke endpoint yang sama
+dengan verifikasi, `POST /profile/verify-data` ([kyc.md](kyc.md)). Yang dikirim:
+semua data profil saat ini, dengan bagian yang diubah diganti nilai baru.
+
+- `ktp_image_base64` tidak dikirim (foto KTP & NIK tidak bisa diubah).
+- Field kosong tidak dikirim, mis. `nik` & `bank_account_number` selama belum
+  ada di `GET /auth/me`.
+- Berhasil → toast, kembali ke Pengaturan Profil, data dimuat ulang.
