@@ -17,7 +17,7 @@ Endpoint berikut **sudah ke backend asli**, walau `AppConfig.useMock` aktif
 
 | | Dev | Staging / Prod |
 |---|---|---|
-| Base URL | `http://192.168.17.106:8000/api/v1` | TODO di `AppConfig` |
+| Base URL | `http://192.168.17.220:8000/api/v1` | TODO di `AppConfig` |
 | Header `apikey` | konstanta di `AppConfig` (flavor dev) | TODO (secret CI) |
 
 - Header `apikey` dikirim di semua request (`DioClient`), termasuk refresh
