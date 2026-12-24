@@ -27,7 +27,7 @@ class AppConfig {
         // Backend lokal (FastAPI) di jaringan kantor; HP/emulator harus satu
         // jaringan. Path `/api/v1` bagian dari base URL.
         _defaultBaseUrl = 'http://192.168.17.220:8000/api/v1';
-        _fileBaseUrl = 'https://api.example.com/tmp';
+        _fileBaseUrl = 'https://api.megafinance.co.id/tmp/mfast-uat';
         _apiKey = 'a1c7e9f3b2d4e6f8091a2b3c4d5e6f70';
         _appName = '[DEV] Emas';
         _isFirebaseEnabled = false;
