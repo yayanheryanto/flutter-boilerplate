@@ -6,6 +6,7 @@ class AppConfig {
   static late Environment _environment;
   static late String _defaultBaseUrl;
   static late String _baseUrl;
+  static late String _fileBaseUrl;
   static late String _appName;
   static late String _apiKey;
   static late bool _isFirebaseEnabled;
@@ -26,6 +27,7 @@ class AppConfig {
         // Backend lokal (FastAPI) di jaringan kantor; HP/emulator harus satu
         // jaringan. Path `/api/v1` bagian dari base URL.
         _defaultBaseUrl = 'http://192.168.17.220:8000/api/v1';
+        _fileBaseUrl = 'https://api.example.com/tmp';
         _apiKey = 'a1c7e9f3b2d4e6f8091a2b3c4d5e6f70';
         _appName = '[DEV] Emas';
         _isFirebaseEnabled = false;
@@ -35,6 +37,7 @@ class AppConfig {
         _checkServerHealth = true;
       case Environment.stag:
         _defaultBaseUrl = 'https://api-staging.example.com/api/v1';
+        _fileBaseUrl = 'https://api-staging.example.com/tmp'; // TODO: alamat file UAT
         _apiKey = ''; // TODO: apikey staging
         _appName = '[STG] Emas';
         _isFirebaseEnabled = true;
@@ -44,6 +47,7 @@ class AppConfig {
         _checkServerHealth = false; // TODO: true begitu backend staging tersedia
       case Environment.prod:
         _defaultBaseUrl = 'https://api.example.com/api/v1';
+        _fileBaseUrl = 'https://api.example.com/tmp'; // TODO: alamat file production
         _apiKey = ''; // TODO: apikey production (jangan di-commit; pakai CI secret)
         _appName = 'Emas';
         _isFirebaseEnabled = true;
@@ -82,15 +86,15 @@ class AppConfig {
   static String get healthUrl => Uri.parse(_baseUrl).replace(path: '/health', query: null).toString();
 
   /// Alamat dasar file/gambar yang path-nya dikirim backend, mis.
-  /// `ktp_image_path` di `GET /auth/me`. Sama untuk semua environment.
-  static const String fileBaseUrl = 'https://api.example.com/tmp';
+  /// `ktp_image_path` di `GET /auth/me`. Berbeda per environment.
+  static String get fileBaseUrl => _fileBaseUrl;
 
   /// URL lengkap untuk [path] dari backend. Kosong → `null`; yang sudah
   /// berupa URL dikembalikan apa adanya.
   static String? fileUrl(String path) {
     if (path.isEmpty) return null;
     if (path.startsWith('http://') || path.startsWith('https://')) return path;
-    return Uri.encodeFull('$fileBaseUrl${path.startsWith('/') ? '' : '/'}$path');
+    return Uri.encodeFull('$_fileBaseUrl${path.startsWith('/') ? '' : '/'}$path');
   }
 
   /// Header `apikey` yang wajib dikirim ke setiap request backend.
