@@ -103,9 +103,6 @@ class KycBankForm extends Equatable {
     this.inquiry,
   });
 
-  String get bankCode => bank.code;
-  String get bankName => bank.name;
-
   @override
   List<Object?> get props => [bank, accountNumber, accountHolder, inquiry];
 }

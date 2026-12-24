@@ -47,7 +47,7 @@ abstract final class UserProfileExtra {
         'bank': switch (p.bank) {
           null => null,
           final b => {
-              'bank_code': b.bankCode,
+              'bank_id': b.bankId,
               'bank_name': b.bankName,
               'account_number': b.accountNumber,
               'account_holder_name': b.accountHolderName,
@@ -98,7 +98,7 @@ abstract final class UserProfileExtra {
       bank: bank == null
           ? null
           : BankInfo(
-              bankCode: s(bank, 'bank_code'),
+              bankId: s(bank, 'bank_id'),
               bankName: s(bank, 'bank_name'),
               accountNumber: s(bank, 'account_number'),
               accountHolderName: s(bank, 'account_holder_name'),

@@ -63,7 +63,7 @@ class GetProfileSettingsUseCase extends UseCaseNoParams<UserProfile> {
     final result = await _kycRepository.getBanks();
     return result.fold<BankInfo>((_) => b, (banks) {
       for (final bank in banks) {
-        if (bank.code == b.bankCode) return b.withName(bank.name);
+        if (bank.id == b.bankId) return b.withName(bank.name);
       }
       return b;
     });

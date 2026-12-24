@@ -14,7 +14,7 @@ Endpoint berikut **sudah ke backend asli**, walau `AppConfig.useMock` aktif
 `/auth/register`, `/auth/otp/generate`, `/auth/otp/verify`, `/auth/login`,
 `/auth/refresh`, `/auth/logout`, `/auth/me`, `/profile/verify-data`,
 `/articles`, `/auth/ocr-ktp`, `/profile/provinces`, `/profile/cities`,
-`/profile/districts`, `/profile/subdistricts`. Lupa password masih mock.
+`/profile/districts`, `/profile/subdistricts`, `/master/banks`. Lupa password masih mock.
 
 | | Dev | Staging / Prod |
 |---|---|---|

@@ -7,8 +7,9 @@ abstract final class KycEndpoints {
   /// Cek rekening bank (inquiry) → nama pemilik rekening.
   static const String bankInquiry = '/kyc/bank/inquiry';
 
-  /// Daftar bank untuk pilihan di halaman Informasi Data Bank.
-  static const String banks = '/kyc/banks';
+  /// Daftar bank untuk pilihan di halaman Informasi Data Bank — backend
+  /// asli.
+  static const String banks = '/master/banks';
 
   /// Wilayah untuk alamat domisili (dropdown bertingkat) — backend asli.
   static const String provinces = '/profile/provinces';

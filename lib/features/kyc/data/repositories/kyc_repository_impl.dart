@@ -75,7 +75,7 @@ class KycRepositoryImpl implements KycRepository {
     final result = await _guard(() async {
       final models = await _remote.getBanks();
       return List<Bank>.unmodifiable(
-        models.map((m) => m.toEntity()).where((b) => b.code.isNotEmpty),
+        models.map((m) => m.toEntity()).where((b) => b.id.isNotEmpty),
       );
     });
     result.fold((_) {}, (banks) => _banks = banks);

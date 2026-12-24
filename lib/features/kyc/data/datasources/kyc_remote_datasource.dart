@@ -11,8 +11,8 @@ import 'package:emas/features/kyc/data/models/region_model.dart';
 
 part 'kyc_remote_datasource.g.dart';
 
-/// Kontrak HTTP verifikasi akun. OCR KTP, wilayah & submit ke backend asli;
-/// cek rekening & daftar bank dijawab `kyc_mock_api.dart` lewat `MockInterceptor` selama
+/// Kontrak HTTP verifikasi akun. OCR KTP, wilayah, daftar bank & submit ke
+/// backend asli; cek rekening dijawab `kyc_mock_api.dart` lewat `MockInterceptor` selama
 /// `AppConfig.useMock` aktif.
 @RestApi()
 abstract class KycRemoteDataSource {

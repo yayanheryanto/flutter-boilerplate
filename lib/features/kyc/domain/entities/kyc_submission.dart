@@ -25,8 +25,8 @@ class KycSubmission extends Equatable {
   final String? villageId;
 
   // Informasi Data Bank
-  final String bankCode;
-  final String bankName;
+  /// `id` bank dari `GET /master/banks`.
+  final String bankId;
   final String bankAccount;
   final String bankAccountName;
 
@@ -46,8 +46,7 @@ class KycSubmission extends Equatable {
     required this.cityId,
     required this.districtId,
     required this.villageId,
-    required this.bankCode,
-    required this.bankName,
+    required this.bankId,
     required this.bankAccount,
     required this.bankAccountName,
   });
@@ -57,7 +56,7 @@ class KycSubmission extends Equatable {
         ktpPhotoPath, nik, name, gender, birthPlace, birthDate, occupation, nationality,
         address, rt, rw,
         provinceId, cityId, districtId, villageId,
-        bankCode, bankName, bankAccount, bankAccountName,
+        bankId, bankAccount, bankAccountName,
       ];
 }
 

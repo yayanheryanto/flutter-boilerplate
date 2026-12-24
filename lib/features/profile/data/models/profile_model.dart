@@ -155,7 +155,7 @@ class ProfileModel {
       bank: bankId.isEmpty
           ? null
           : BankInfo(
-              bankCode: bankId,
+              bankId: bankId,
               accountNumber: _str(json, 'bank_account_number'),
               accountHolderName: _str(json, 'bank_account_holder_name'),
             ),

@@ -141,8 +141,8 @@ class AddressInfo {
 }
 
 class BankInfo {
-  /// Id bank (`bank_id`), sama dengan `Bank.code` di daftar bank.
-  final String bankCode;
+  /// Id bank (`bank_id`), sama dengan `Bank.id` di daftar bank.
+  final String bankId;
 
   /// Diisi `GetProfileSettingsUseCase` dari daftar bank.
   final String bankName;
@@ -150,14 +150,14 @@ class BankInfo {
   final String accountHolderName;
 
   const BankInfo({
-    this.bankCode = '',
+    this.bankId = '',
     this.bankName = '',
     required this.accountNumber,
     required this.accountHolderName,
   });
 
   BankInfo withName(String bankName) => BankInfo(
-        bankCode: bankCode,
+        bankId: bankId,
         bankName: bankName,
         accountNumber: accountNumber,
         accountHolderName: accountHolderName,

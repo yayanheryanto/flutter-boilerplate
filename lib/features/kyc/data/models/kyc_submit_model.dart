@@ -55,8 +55,7 @@ class KycSubmitRequestModel {
         'city_id': s.cityId,
         'district_id': s.districtId,
         'subdistrict_id': s.villageId,
-        // TODO: id bank dari daftar bank backend; sekarang masih kode bank mock.
-        'bank_id': s.bankCode,
+        'bank_id': s.bankId,
         'bank_account_number': s.bankAccount,
         'bank_account_holder_name': s.bankAccountName,
       });

@@ -93,7 +93,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/kyc/banks',
+            '/master/banks',
             queryParameters: queryParameters,
             data: _data,
           )

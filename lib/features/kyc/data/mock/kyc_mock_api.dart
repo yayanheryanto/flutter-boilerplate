@@ -1,6 +1,5 @@
 import 'package:emas/core/network/mock/mock_api.dart';
 import 'package:emas/features/kyc/data/datasources/kyc_endpoints.dart';
-import 'package:emas/features/kyc/data/mock/kyc_mock_banks.dart';
 import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 
 /// Backend palsu verifikasi akun (KYC). Dipakai selama `AppConfig.useMock`.
@@ -11,10 +10,8 @@ import 'package:emas/features/kyc/domain/kyc_error_codes.dart';
 /// - rekening [serverErrorAccount] → 500
 /// - selain itu → 200, `customername` "Jane Doe" ([sampleBankInquiry])
 ///
-/// `GET /kyc/banks` → 200 daftar bank ([kycMockBanks], 37 bank).
-///
-/// OCR KTP (`POST /auth/ocr-ktp`), wilayah (`GET /profile/provinces` dst.) &
-/// submit verifikasi
+/// OCR KTP (`POST /auth/ocr-ktp`), wilayah (`GET /profile/provinces` dst.),
+/// daftar bank (`GET /master/banks`) & submit verifikasi
 /// (`POST /profile/verify-data`) langsung ke backend asli.
 class KycMockApi {
   static const notFoundAccount = '0000000000';
@@ -42,7 +39,6 @@ class KycMockApi {
 
   List<MockRoute> get routes => [
         MockRoute.post(KycEndpoints.bankInquiry, _inquireBank),
-        MockRoute.get(KycEndpoints.banks, (_) => const MockResponse.ok(kycMockBanks)),
       ];
 
   MockResponse _inquireBank(MockRequest req) {

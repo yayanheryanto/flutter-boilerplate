@@ -145,7 +145,7 @@ Respons sukses:
 - Mengganti bank atau nomor rekening mengosongkan Atas Nama; rekening harus
   dicek ulang. Lanjut tanpa cek → "Silakan cek rekening terlebih dahulu".
 
-Pilihan bank diambil dari `GET /kyc/banks` (di bawah).
+Pilihan bank diambil dari `GET /master/banks` (di bawah).
 
 | Input (`bank_account`) | Hasil mock |
 |---|---|
@@ -154,7 +154,9 @@ Pilihan bank diambil dari `GET /kyc/banks` (di bawah).
 | `9999999999` | 500 — popup error server |
 | NIK bukan 16 digit / kode bank bukan 3 digit / rekening < 6 digit | 422 |
 
-## `GET /kyc/banks`
+## `GET /master/banks`
+
+**Backend asli, tanpa mock.**
 
 Dimuat saat halaman Informasi Data Bank dibuka. Hasil disimpan di memori
 (`KycRepositoryImpl`), jadi tidak dimuat ulang saat halaman dibuka lagi.
@@ -165,15 +167,14 @@ tombol **Muat ulang**.
 {
   "reff_no": "23112121044510651700575485295",
   "response": [
-    { "bank_code": "037", "bank_name": "BANK ARTHA GRAHA" },
-    { "bank_code": "014", "bank_name": "BANK MEGA" }
+    { "id": "567", "bank_code": "567", "bank_name": "Allo Bank Indonesia" }
   ]
 }
 ```
 
-- Dropdown menampilkan `bank_name`; nama yang sama (mis. BANK MEGA 014 & 426)
-  tampil sekali. `bank_code` dikirim ke cek rekening & submit, `bank_name`
-  dikirim sebagai `bank_name` saat submit.
+- Dropdown menampilkan `bank_name`; nama yang sama tampil sekali.
+- `bank_code` dikirim ke cek rekening; `id` dikirim sebagai `bank_id` saat
+  submit.
 - Wajib cek rekening atau tidak diatur **Firebase Remote Config**
   `is_required_check_account_no` (bool, sama untuk semua bank, default `false`):
   - `true` → tombol **Cek Rekening** tampil, field Atas Nama nonaktif dan
@@ -183,7 +184,6 @@ tombol **Muat ulang**.
   - Dibaca saat halaman dibuka; nilai baru dari console berlaku setelah
     fetch berikutnya (dev: setiap buka aplikasi, prod: maks. 1 jam).
 - Spasi di akhir nilai dari backend di-trim.
-- Mock: 37 bank sesuai contoh (`kyc_mock_banks.dart`).
 
 ## Informasi Alamat & wilayah
 
@@ -253,8 +253,6 @@ penuh).
 | `nik` … `citizenship` | Halaman Verifikasi KTP (`gender` `L` laki-laki / `P` perempuan, `birth_date` YYYY-MM-DD) |
 | `full_address` … `subdistrict_id` | Halaman Informasi Alamat (`*_id` dari endpoint wilayah, nama wilayah tidak dikirim) |
 | `bank_*` | Halaman Informasi Data Bank (`bank_account_holder_name` dari cek rekening, atau diisi manual bila cek rekening tidak diwajibkan) |
-
-> Daftar bank masih mock, jadi `bank_id` sementara diisi kode bank.
 
 Respons sukses:
 

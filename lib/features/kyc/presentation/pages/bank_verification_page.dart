@@ -116,14 +116,14 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
   }
 
   /// Pilih bank profil di dropdown setelah daftar bank dimuat (cocok lewat
-  /// kode bank, atau nama bila kode tidak ada).
+  /// id bank, atau nama bila id tidak ada).
   void _onBankListState(BuildContext context, BankListState state) {
     final profileBank = _profileBank;
     if (profileBank == null || state is! BankListLoaded) return;
     _profileBank = null;
-    // Kode dulu; nama sebagai cadangan (kode bisa tersaring sebagai duplikat).
+    // Id dulu; nama sebagai cadangan (id bisa tersaring sebagai duplikat nama).
     final name = profileBank.bankName.trim().toUpperCase();
-    final match = state.banks.where((b) => profileBank.bankCode.isNotEmpty && b.code == profileBank.bankCode).followedBy(
+    final match = state.banks.where((b) => profileBank.bankId.isNotEmpty && b.id == profileBank.bankId).followedBy(
           state.banks.where((b) => b.name.trim().toUpperCase() == name),
         );
     if (match.isNotEmpty) setState(() => _bank = match.first);

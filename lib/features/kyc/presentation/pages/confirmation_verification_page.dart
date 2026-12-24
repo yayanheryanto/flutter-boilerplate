@@ -64,8 +64,7 @@ class _ConfirmationVerificationPageState extends State<ConfirmationVerificationP
       cityId: address.city?.id,
       districtId: address.district?.id,
       villageId: address.village?.id,
-      bankCode: bank.bankCode,
-      bankName: bank.bankName,
+      bankId: bank.bank.id,
       bankAccount: bank.accountNumber,
       bankAccountName: bank.accountHolder,
     );
