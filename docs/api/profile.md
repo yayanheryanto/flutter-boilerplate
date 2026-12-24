@@ -57,7 +57,7 @@ sama dengan OCR KTP dan submit verifikasi ([kyc.md](kyc.md)).
 }
 ```
 
-Respons 200 (belum verifikasi): `status` `unverified`, `registered_as`,
+Respons 200 (belum verifikasi): `status` `pending_verification`, `registered_as`,
 `ktp`, `address`, `bank` bernilai `null`.
 
 ### `status`
@@ -65,10 +65,10 @@ Respons 200 (belum verifikasi): `status` `unverified`, `registered_as`,
 | Nilai | Arti | Kartu verifikasi di dashboard | Menu lelang |
 |---|---|---|---|
 | `active` | Sudah terverifikasi | Disembunyikan | Terbuka |
-| `unverified` | Belum terverifikasi | "Verifikasi Akun Sekarang!" + tombol Verifikasi | Popup minta verifikasi |
+| `pending_verification` | Belum terverifikasi | "Verifikasi Akun Sekarang!" + tombol Verifikasi | Popup minta verifikasi |
 | `suspended` | Dibekukan setelah login | Disembunyikan | Popup akun dibekukan |
 
-Nilai lain / tidak ada → dianggap `unverified`. Selama status pertama kali
+Nilai lain / tidak ada → dianggap `pending_verification`. Selama status pertama kali
 dimuat (belum ada cache) kartu tampil sebagai skeleton.
 
 Setelah `POST /profile/verify-data` berhasil, aplikasi langsung menyimpan
@@ -82,7 +82,7 @@ Dicek berurutan berdasarkan status terakhir dari `GET /auth/me`:
 | Kondisi | Popup |
 |---|---|
 | `status` = `suspended` | Kesalahan: "Akun anda dibekukan, silahkan hubungi kantor Mega Finance terdekat" (sama seperti login) |
-| `status` = `unverified` | "Anda tidak bisa menggunakan fitur ini, silahkan melakukan verifikasi terlebih dahulu" — tombol **Tutup** & **Verifikasi** (→ panduan foto KTP) |
+| `status` = `pending_verification` | "Anda tidak bisa menggunakan fitur ini, silahkan melakukan verifikasi terlebih dahulu" — tombol **Tutup** & **Verifikasi** (→ panduan foto KTP) |
 | Status belum termuat | Muat ulang status + popup "coba lagi" |
 | `status` = `active` | Lanjut (Mobil/Motor → daftar lelang, Elektronik → halaman fitur belum tersedia) |
 

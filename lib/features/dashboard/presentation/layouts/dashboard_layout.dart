@@ -85,7 +85,7 @@ class DashboardLayout extends StatelessWidget {
 /// Kartu ajakan verifikasi akun + jarak di bawahnya, dari `GET /profile`
 /// (`status`):
 /// - memuat & belum ada cache → skeleton
-/// - `unverified` → "Verifikasi Akun Sekarang!" + tombol Verifikasi
+/// - `pending_verification` → "Verifikasi Akun Sekarang!" + tombol Verifikasi
 /// - `verified` / status tidak diketahui → disembunyikan
 class _VerificationBannerSlot extends StatelessWidget {
   const _VerificationBannerSlot();

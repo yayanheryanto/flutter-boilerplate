@@ -17,9 +17,8 @@ Dashboard "Verifikasi" ──▶ Panduan Foto KTP ──▶ Verifikasi KTP
                      ├── 200 ──▶ form terisi; NIK terkunci, field lain bisa diedit,
                      │           tombol Lanjut aktif ──▶ Informasi Alamat (kosong,
                      │           diisi user) ──▶ Data Bank ──▶ Review
-                     └── error (422 / 409 KTP_ALREADY_USED) ──▶ popup Kesalahan; foto
-                                 kembali ke foto terakhir yang berhasil dibaca (atau
-                                 kosong), form tetap terkunci
+                     └── error (422 / 409 KTP_ALREADY_USED) ──▶ popup Kesalahan; foto &
+                                 semua isian dikosongkan, form terkunci
 ```
 
 Foto ulang memanggil OCR lagi dan menimpa isi form dengan hasil terbaru.
@@ -101,7 +100,7 @@ Error
 `KTP_ALREADY_USED` (di OCR maupun submit) tampil sebagai popup Kesalahan
 berisi `message` dari backend, yang diharapkan: *KTP sudah pernah digunakan.
 Silakan gunakan KTP lain atau hubungi kantor Mega Finance terdekat.* Di halaman
-KTP, foto kembali ke foto terakhir yang berhasil dibaca dan form tetap terkunci.
+KTP, foto & semua isian dikosongkan dan form terkunci sampai foto berhasil dibaca.
 
 ## `POST /kyc/bank/inquiry`
 

@@ -116,7 +116,7 @@ class _CategoryItem extends StatelessWidget {
 /// Syarat memakai menu lelang (Mobil / Motor / Elektronik), dari status akun
 /// di [DashboardCubit] (`GET /profile`):
 /// 1. akun dibekukan → popup akun dibekukan (sama seperti login);
-/// 2. belum verifikasi (`unverified`) → popup ajakan verifikasi
+/// 2. belum verifikasi (`pending_verification`) → popup ajakan verifikasi
 ///    dengan tombol Tutup & Verifikasi;
 /// 3. status belum termuat → muat ulang & minta coba lagi.
 ///

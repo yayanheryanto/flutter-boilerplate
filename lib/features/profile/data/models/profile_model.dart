@@ -14,7 +14,7 @@ import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 ///
 /// `status` — satu-satunya sumber status akun & verifikasi:
 /// - `active`: sudah terverifikasi
-/// - `unverified`: belum terverifikasi (juga dipakai bila kosong/tidak dikenal)
+/// - `pending_verification`: belum verifikasi (nilai lain/kosong dianggap sama)
 /// - `suspended`: dibekukan
 ///
 /// ```json
@@ -73,7 +73,7 @@ class ProfileModel {
       ...json,
       'status': switch (kycStatus) {
         KycStatus.verified => 'active',
-        KycStatus.unverified => 'unverified',
+        KycStatus.unverified => 'pending_verification',
       },
     });
   }

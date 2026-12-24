@@ -11,7 +11,8 @@ part 'ktp_ocr_state.dart';
 /// OCR foto e-KTP di halaman Verifikasi KTP.
 ///
 /// Form terkunci sampai [KtpOcrSuccess]; setelah itu NIK tetap terkunci
-/// (dari OCR), field lain bisa diedit.
+/// (dari OCR), field lain bisa diedit. Gagal → hasil sebelumnya tidak dipakai
+/// lagi; form kosong & terkunci sampai foto berhasil dibaca.
 @injectable
 class KtpOcrCubit extends Cubit<KtpOcrState> {
   final ScanKtpUseCase _scanKtp;
@@ -30,7 +31,6 @@ class KtpOcrCubit extends Cubit<KtpOcrState> {
 
   Future<void> scan(String imagePath) async {
     if (state is KtpOcrScanning) return;
-    final previous = state;
     emit(const KtpOcrScanning());
 
     final cancel = _scanCancel = CancelSignal();
@@ -38,11 +38,7 @@ class KtpOcrCubit extends Cubit<KtpOcrState> {
     if (isClosed || cancel.isCancelled) return;
 
     result.fold(
-      // Gagal → kembali ke kondisi sebelumnya (data OCR lama tetap dipakai
-      // bila ada), plus pesan error untuk ditampilkan.
-      (failure) => emit(
-        KtpOcrFailure(failure.message, previous: previous),
-      ),
+      (failure) => emit(KtpOcrFailure(failure.message)),
       (data) => emit(KtpOcrSuccess(data, imagePath: imagePath)),
     );
   }

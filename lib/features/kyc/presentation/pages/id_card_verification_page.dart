@@ -184,15 +184,34 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
           ..ktpPhotoPath = imagePath;
         _fillFromKtp(data);
       case KtpOcrFailure(:final message):
-        // Kembalikan foto ke yang terakhir berhasil dibaca (atau kosong),
-        // agar foto & NIK yang tampil selalu sesuai.
-        final last = state.lastSuccess;
-        setState(() => _ktpPhoto = last == null ? null : File(last.imagePath));
+        _resetForm();
         await AppErrorDialog.show(context, message: message);
       case KtpOcrInitial():
       case KtpOcrScanning():
         break;
     }
+  }
+
+  /// OCR gagal → foto & semua isian dikosongkan (juga di draft), agar data
+  /// foto sebelumnya tidak ikut terkirim.
+  void _resetForm() {
+    _draft
+      ..ktp = null
+      ..ktpPhotoPath = null
+      ..identity = null;
+    // Hapus juga pesan error validasi yang masih tampil.
+    formKey.currentState?.reset();
+    setState(() {
+      _ktpPhoto = null;
+      _nikController.clear();
+      _namaController.clear();
+      _tempatLahirController.clear();
+      _dobController.clear();
+      _pekerjaanController.clear();
+      _selectedDob = null;
+      _jenisKelamin = null;
+      _kewarganegaraan = null;
+    });
   }
 
   void _fillFromKtp(KtpData data, {bool notify = true}) {
@@ -278,7 +297,7 @@ class IdCardVerificationPageState extends State<IdCardVerificationPage> with App
   Widget _buildPage(BuildContext context, KtpOcrState ocrState) {
     final isScanning = ocrState is KtpOcrScanning;
     // Field (selain foto) baru aktif setelah foto KTP berhasil dibaca.
-    final formEnabled = _isProfileEdit || (!isScanning && ocrState.lastSuccess != null);
+    final formEnabled = _isProfileEdit || ocrState is KtpOcrSuccess;
 
     return Stack(
       children: [
