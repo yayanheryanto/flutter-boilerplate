@@ -28,8 +28,10 @@ Data Bank → Review Informasi Data**. Verifikasi wajah sudah dihapus.
 
 - NIK (`nik`) wajib 16 digit angka. Bila tidak, aplikasi menganggap foto salah
   baca: popup Kesalahan dan user diminta foto ulang (`ScanKtpUseCase`).
-- Kembali dari Verifikasi KTP ke halaman panduan = batal: semua isian (KTP,
-  alamat, bank) dihapus. Kembali antar langkah tidak menghapus isian.
+- Tombol back menghapus isian halaman yang ditinggalkan: Data Bank → bank
+  dihapus, Informasi Alamat → alamat dihapus, Verifikasi KTP → semua isian
+  dihapus (batal verifikasi). Halaman yang dituju tetap terisi. Back dari
+  "Ubah" di Review tidak menghapus apa pun.
 - Hasil OCR disimpan di `KycDraftStore` selama alur verifikasi, tapi **tidak**
   dipakai mengisi halaman Informasi Alamat: alamat domisili bisa berbeda dengan
   alamat KTP, jadi halaman itu kosong saat pertama dibuka (lihat
@@ -190,8 +192,7 @@ tombol **Muat ulang**.
 ## Informasi Alamat & wilayah
 
 Halaman Informasi Alamat kosong saat pertama dibuka setelah Verifikasi KTP.
-Isian terakhir dipulihkan bila halaman dibuka lagi (kembali dari Data Bank /
-"Ubah" di Review); mode Ubah Alamat (profil) terisi dari `GET /profile`.
+Isian terakhir dipulihkan bila dibuka lewat "Ubah" di Review; mode Ubah Alamat (profil) terisi dari `GET /profile`.
 
 Field (semua wajib, divalidasi saat Lanjut/Simpan): Alamat, RT & RW (tepat 3
 digit, mis. `001`), Provinsi → Kota → Kecamatan → Kelurahan (dropdown

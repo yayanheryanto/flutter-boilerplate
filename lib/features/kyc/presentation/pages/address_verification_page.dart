@@ -177,16 +177,24 @@ class _AddressVerificationContentState extends State<_AddressVerificationContent
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        _buildForm(context),
-        // Loading layar penuh saat memuat daftar wilayah, sama seperti login.
-        BlocBuilder<AddressRegionCubit, AddressRegionState>(
-          bloc: _regionCubit,
-          buildWhen: (a, b) => (a.loadingLevel == null) != (b.loadingLevel == null),
-          builder: (context, state) => state.loadingLevel != null ? const AppLoading() : const SizedBox.shrink(),
-        ),
-      ],
+    final keepOnBack = widget.isProfileEdit || KycEditMode.isActive(context);
+    return PopScope(
+      // Kembali ke Verifikasi KTP → isian alamat dihapus (kecuali "Ubah" dari
+      // Review / profil).
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop && !keepOnBack) _draft.address = null;
+      },
+      child: Stack(
+        children: [
+          _buildForm(context),
+          // Loading layar penuh saat memuat daftar wilayah, sama seperti login.
+          BlocBuilder<AddressRegionCubit, AddressRegionState>(
+            bloc: _regionCubit,
+            buildWhen: (a, b) => (a.loadingLevel == null) != (b.loadingLevel == null),
+            builder: (context, state) => state.loadingLevel != null ? const AppLoading() : const SizedBox.shrink(),
+          ),
+        ],
+      ),
     );
   }
 

@@ -191,21 +191,29 @@ class _BankVerificationContentState extends State<_BankVerificationContent> with
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<BankInquiryCubit, BankInquiryState>(
-      bloc: _inquiryCubit,
-      listener: _onInquiryState,
-      builder: (context, state) => Stack(
-        children: [
-          _buildForm(context),
-          // Loading layar penuh saat memuat daftar bank & cek rekening,
-          // sama seperti login.
-          BlocBuilder<BankListCubit, BankListState>(
-            bloc: _bankListCubit,
-            builder: (context, listState) => listState is BankListLoading || state is BankInquiryChecking
-                ? const AppLoading()
-                : const SizedBox.shrink(),
-          ),
-        ],
+    final keepOnBack = _isProfileEdit || KycEditMode.isActive(context);
+    return PopScope(
+      // Kembali ke Informasi Alamat → isian bank dihapus (kecuali "Ubah" dari
+      // Review / profil).
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop && !keepOnBack) _draft.bank = null;
+      },
+      child: BlocConsumer<BankInquiryCubit, BankInquiryState>(
+        bloc: _inquiryCubit,
+        listener: _onInquiryState,
+        builder: (context, state) => Stack(
+          children: [
+            _buildForm(context),
+            // Loading layar penuh saat memuat daftar bank & cek rekening,
+            // sama seperti login.
+            BlocBuilder<BankListCubit, BankListState>(
+              bloc: _bankListCubit,
+              builder: (context, listState) => listState is BankListLoading || state is BankInquiryChecking
+                  ? const AppLoading()
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
       ),
     );
   }
