@@ -31,7 +31,7 @@ Data Bank → Review Informasi Data**. Verifikasi wajah sudah dihapus.
 - Hasil OCR disimpan di `KycDraftStore` selama alur verifikasi, tapi **tidak**
   dipakai mengisi halaman Informasi Alamat: alamat domisili bisa berbeda dengan
   alamat KTP, jadi halaman itu kosong saat pertama dibuka (lihat
-  [Informasi Alamat](#informasi-alamat--regions)).
+  [Informasi Alamat](#informasi-alamat--wilayah)).
 
 ## `POST /auth/ocr-ktp`
 
@@ -185,7 +185,7 @@ tombol **Muat ulang**.
 - Spasi di akhir nilai dari backend di-trim.
 - Mock: 37 bank sesuai contoh (`kyc_mock_banks.dart`).
 
-## Informasi Alamat & `/regions/*`
+## Informasi Alamat & wilayah
 
 Halaman Informasi Alamat kosong saat pertama dibuka setelah Verifikasi KTP.
 Isian terakhir dipulihkan bila halaman dibuka lagi (kembali dari Data Bank /
@@ -195,17 +195,18 @@ Field (semua wajib, divalidasi saat Lanjut/Simpan): Alamat, RT & RW (tepat 3
 digit, mis. `001`), Provinsi → Kota → Kecamatan → Kelurahan (dropdown
 bertingkat).
 
-Induk wajib, jadi ditulis di **path** (satu tingkat nesting per request).
-Query dipakai untuk parameter opsional (mis. `?search=` bila nanti ada).
+**Backend asli, tanpa mock.** `response` langsung berupa array:
 
-| Endpoint | Item `response` |
-|---|---|
-| `GET /regions/provinces` | `{ "id": "31", "name": "DKI JAKARTA" }` |
-| `GET /regions/provinces/{province_id}/cities` | `{ "id": "3171", "name": "KOTA JAKARTA SELATAN" }` |
-| `GET /regions/cities/{city_id}/districts` | `{ "id": "317101", "name": "SETIABUDI" }` |
-| `GET /regions/districts/{district_id}/villages` | `{ "id": "3171011001", "name": "KARET" }` |
+| Endpoint | Isi | Contoh item |
+|---|---|---|
+| `GET /profile/provinces` | Provinsi | `{ "id": "31", "name": "Daerah Khusus Ibukota Jakarta" }` |
+| `GET /profile/cities?province_id=31` | Kota/kabupaten | `{ "id": "3173", "name": "Kota Administrasi Jakarta Barat" }` |
+| `GET /profile/districts?city_id=3173` | Kecamatan | `{ "id": "317301", "name": "Cengkareng" }` |
+| `GET /profile/subdistricts?district_id=317301` | Kelurahan | `{ "id": "3173011001", "name": "Cengkareng Barat" }` |
 
-ID induk tidak dikenal → **404**.
+Aplikasi hanya memakai `id` & `name`; field lain (`megazip_code`, `postal_code`,
+nama induk) diabaikan. `GET /profile/districts?province_id=` (semua kecamatan
+satu provinsi) juga ada di backend, tapi tidak dipakai.
 
 - Dropdown tingkat bawah aktif setelah tingkat atasnya dipilih; mengganti
   pilihan mengosongkan tingkat di bawahnya lalu memuat daftar berikutnya.
@@ -214,8 +215,6 @@ ID induk tidak dikenal → **404**.
 - Daftar disimpan di memori per induk selama aplikasi berjalan.
 - Mode Ubah Alamat mencocokkan nama wilayah dari profil (tanpa beda huruf
   besar/kecil) ke daftar.
-- Mock (`kyc_mock_regions.dart`): DKI Jakarta, Jawa Barat, Banten dengan
-  beberapa kota/kecamatan/kelurahan contoh. Induk tidak dikenal → 404.
 
 ## `POST /profile/verify-data` (dulu `POST /kyc/submit`)
 
@@ -252,11 +251,10 @@ penuh).
 |---|---|
 | `ktp_image_base64` | Foto KTP terakhir (base64, di-encode di isolate) |
 | `nik` … `citizenship` | Halaman Verifikasi KTP (`gender` `L` laki-laki / `P` perempuan, `birth_date` YYYY-MM-DD) |
-| `full_address` … `subdistrict_id` | Halaman Informasi Alamat (`*_id` dari `/regions/*`, nama wilayah tidak dikirim) |
+| `full_address` … `subdistrict_id` | Halaman Informasi Alamat (`*_id` dari endpoint wilayah, nama wilayah tidak dikirim) |
 | `bank_*` | Halaman Informasi Data Bank (`bank_account_holder_name` dari cek rekening, atau diisi manual bila cek rekening tidak diwajibkan) |
 
-> `*_id` wilayah dan `bank_id` berasal dari daftar wilayah/bank yang masih
-> mock (kode, bukan UUID). `bank_id` sementara diisi kode bank.
+> Daftar bank masih mock, jadi `bank_id` sementara diisi kode bank.
 
 Respons sukses:
 

@@ -10,15 +10,17 @@ abstract final class KycEndpoints {
   /// Daftar bank untuk pilihan di halaman Informasi Data Bank.
   static const String banks = '/kyc/banks';
 
-  /// Wilayah untuk alamat domisili (dropdown bertingkat). Induk wajib,
-  /// jadi ditulis di path (satu tingkat nesting per request).
-  static const String provinces = '/regions/provinces';
+  /// Wilayah untuk alamat domisili (dropdown bertingkat) — backend asli.
+  static const String provinces = '/profile/provinces';
 
-  static const String cities = '/regions/provinces/{province_id}/cities';
+  /// Query `province_id`.
+  static const String cities = '/profile/cities';
 
-  static const String districts = '/regions/cities/{city_id}/districts';
+  /// Kecamatan; query `city_id`.
+  static const String districts = '/profile/districts';
 
-  static const String villages = '/regions/districts/{district_id}/villages';
+  /// Kelurahan; query `district_id`.
+  static const String subdistricts = '/profile/subdistricts';
 
   /// Kirim semua data verifikasi akun (langkah Review) — backend asli.
   static const String submit = '/profile/verify-data';

@@ -122,7 +122,7 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/regions/provinces',
+            '/profile/provinces',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -144,14 +144,14 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
   @override
   Future<List<RegionModel>> getCities(String provinceId) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'province_id': provinceId};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<List<RegionModel>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/regions/provinces/${provinceId}/cities',
+            '/profile/cities',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -173,14 +173,14 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
   @override
   Future<List<RegionModel>> getDistricts(String cityId) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'city_id': cityId};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<List<RegionModel>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/regions/cities/${cityId}/districts',
+            '/profile/districts',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -202,14 +202,14 @@ class _KycRemoteDataSource implements KycRemoteDataSource {
   @override
   Future<List<RegionModel>> getVillages(String districtId) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'district_id': districtId};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<List<RegionModel>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/regions/districts/${districtId}/villages',
+            '/profile/subdistricts',
             queryParameters: queryParameters,
             data: _data,
           )

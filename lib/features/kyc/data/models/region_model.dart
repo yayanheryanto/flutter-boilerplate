@@ -1,9 +1,10 @@
 import 'package:emas/features/kyc/domain/entities/region.dart';
 
-/// Item `response` endpoint wilayah (`/regions/*`).
+/// Item `response` endpoint wilayah (`/profile/provinces`, `/cities`,
+/// `/districts`, `/subdistricts`). Field lain tidak dipakai.
 ///
 /// ```json
-/// { "id": "3171", "name": "KOTA JAKARTA SELATAN" }
+/// { "id": "3173", "megazip_code": "3173", "name": "Kota Administrasi Jakarta Barat", "province_id": "31" }
 /// ```
 class RegionModel {
   final String id;

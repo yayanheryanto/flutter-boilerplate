@@ -18,7 +18,7 @@ class KycSubmission extends Equatable {
   final String address;
   final String rt;
   final String rw;
-  /// `id` wilayah dari endpoint `/regions/*` (nama tidak dikirim).
+  /// `id` wilayah dari endpoint wilayah (`/profile/provinces` dst.) (nama tidak dikirim).
   final String? provinceId;
   final String? cityId;
   final String? districtId;
