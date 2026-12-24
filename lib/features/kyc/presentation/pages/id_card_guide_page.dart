@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:emas/core/constants/app_elevations.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_radius.dart';
 import 'package:emas/core/constants/app_spacings.dart';
+import 'package:emas/core/di/injection.dart';
 import 'package:emas/features/kyc/domain/entities/account_type.dart';
 import 'package:emas/core/constants/images.dart';
+import 'package:emas/features/kyc/presentation/state/kyc_draft_store.dart';
 import 'package:emas/features/kyc/presentation/widgets/verification_stepper.dart';
 import 'package:emas/shared/layouts/app_scaffold_wrapper.dart';
 import 'package:emas/shared/theme/app_colors.dart';
@@ -20,6 +24,17 @@ class IdCardGuidePage extends StatelessWidget {
     super.key,
     required this.accountType,
   });
+
+  /// Verifikasi selalu dimulai dari form kosong. Kembali ke halaman ini =
+  /// batal verifikasi → semua isian dihapus.
+  Future<void> _startVerification(BuildContext context) async {
+    final draft = getIt<KycDraftStore>()..clear();
+    await context.push<void>(
+      accountType == AccountType.personal ? AppRoutes.idCardVerification : AppRoutes.taxIdVerification,
+      extra: accountType,
+    );
+    draft.clear();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -146,12 +161,7 @@ class IdCardGuidePage extends StatelessWidget {
               ),
               child: AppButton(
                 label: 'Mulai Verifikasi KTP',
-                onPressed: () async {
-                  await context.push(
-                    accountType == AccountType.personal ? AppRoutes.idCardVerification : AppRoutes.taxIdVerification,
-                    extra: accountType,
-                  );
-                },
+                onPressed: () => unawaited(_startVerification(context)),
                 borderRadius: 25,
               ),
             ),

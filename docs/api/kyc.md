@@ -28,6 +28,8 @@ Data Bank → Review Informasi Data**. Verifikasi wajah sudah dihapus.
 
 - NIK (`nik`) wajib 16 digit angka. Bila tidak, aplikasi menganggap foto salah
   baca: popup Kesalahan dan user diminta foto ulang (`ScanKtpUseCase`).
+- Kembali dari Verifikasi KTP ke halaman panduan = batal: semua isian (KTP,
+  alamat, bank) dihapus. Kembali antar langkah tidak menghapus isian.
 - Hasil OCR disimpan di `KycDraftStore` selama alur verifikasi, tapi **tidak**
   dipakai mengisi halaman Informasi Alamat: alamat domisili bisa berbeda dengan
   alamat KTP, jadi halaman itu kosong saat pertama dibuka (lihat

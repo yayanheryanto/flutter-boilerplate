@@ -15,7 +15,8 @@ import 'package:emas/features/kyc/domain/entities/region.dart';
 /// 3. Informasi Data Bank → [bank]
 ///
 /// Disimpan di memori saja (hilang saat aplikasi ditutup); [clear] dipanggil
-/// setelah verifikasi dikirim.
+/// setelah verifikasi dikirim, dan saat user keluar dari alur (kembali ke
+/// halaman panduan).
 @lazySingleton
 class KycDraftStore {
   KtpData? ktp;
