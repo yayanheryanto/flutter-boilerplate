@@ -6,7 +6,8 @@ import 'package:emas/core/usecases/base_usecase.dart';
 import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 import 'package:emas/features/profile/domain/repositories/profile_repository.dart';
 
-/// Profil untuk halaman Pengaturan Profil.
+/// Data akun & status verifikasi (dashboard). Halaman Pengaturan Profil memakai
+/// `GetProfileSettingsUseCase` yang juga melengkapi nama wilayah & bank.
 @injectable
 class GetProfileUseCase extends UseCaseNoParams<UserProfile> {
   final ProfileRepository _repository;

@@ -4,54 +4,46 @@ import 'package:emas/features/profile/domain/entities/profile_settings.dart';
 
 /// Isi `response` dari `GET ProfileEndpoints.profile` (`/auth/me`).
 ///
-/// Field yang tidak dikirim backend dibaca toleran: `name` boleh juga
-/// `display_name`/`full_name`, `phone` boleh `phone_number`.
-///
-/// Nama & format field KTP/alamat sama dengan OCR KTP dan submit verifikasi
-/// (`dob` DD-MM-YYYY, `gender` LAKI-LAKI/PEREMPUAN, `neighborhood_unit` = RT,
-/// `community_unit` = RW). `ktp`, `address`, `bank` bernilai `null` bila data
-/// verifikasi belum ada.
-///
 /// `status` — satu-satunya sumber status akun & verifikasi:
 /// - `active`: sudah terverifikasi
 /// - `pending_verification`: belum verifikasi (nilai lain/kosong dianggap sama)
 /// - `suspended`: dibekukan
 ///
+/// Data verifikasi (`profile_id` ke bawah) kosong bila belum verifikasi. Nama
+/// & format field sama dengan submit verifikasi (`KycSubmitRequestModel`).
+/// Wilayah & bank hanya id; namanya dilengkapi `GetProfileSettingsUseCase`.
+///
 /// ```json
 /// {
-///   "user_id": "usr_verified",
-///   "name": "John Doe",
-///   "email": "test@gmail.com",
+///   "user_id": "usr_188a…",
+///   "name": "JOHN DOE",
 ///   "phone": "081222222222",
+///   "email": "test@gmail.com",
 ///   "status": "active",
-///   "registered_as": "personal",
-///   "ktp": {
-///     "photo_url": null,
-///     "id": "3174015503950001",
-///     "name": "John Doe",
-///     "gender": "LAKI-LAKI",
-///     "pob": "JAKARTA",
-///     "dob": "15-03-1995",
-///     "work": "KARYAWAN SWASTA",
-///     "nationality": "WNI"
-///   },
-///   "address": {
-///     "address": "JL. CONTOH NO. 1",
-///     "neighborhood_unit": "002",
-///     "community_unit": "007",
-///     "province": "DKI JAKARTA",
-///     "city": "KOTA JAKARTA SELATAN",
-///     "district": "SETIABUDI",
-///     "village": "KARET"
-///   },
-///   "bank": {
-///     "bank_code": "009",
-///     "bank_name": "BANK BNI",
-///     "bank_account": "8760673566",
-///     "bank_account_name": "John Doe"
-///   }
+///   "photo_url": null,
+///   "created_at": "2026-12-24T02:44:40.510",
+///   "profile_id": "01a2a5ef-…",
+///   "full_name": "JOHN DOE",
+///   "birth_place": "SURABAYA",
+///   "birth_date": "1990-01-01",
+///   "gender": "L",
+///   "occupation": "KARYAWAN SWASTA",
+///   "citizenship": "WNI",
+///   "full_address": "JL. CONTOH NO. 1",
+///   "rt": "001",
+///   "rw": "002",
+///   "province_id": "32",
+///   "city_id": "3273",
+///   "district_id": "327301",
+///   "subdistrict_id": "3273011002",
+///   "bank_id": "009",
+///   "bank_account_holder_name": "JOHN DOE",
+///   "ktp_image_path": "/2026/12/…/FOTO_KTP_….png",
+///   "is_complete": true,
+///   "next_step": "complete"
 /// }
 /// ```
+/// `nik` & `bank_account_number` belum dikirim backend; ditampilkan begitu ada.
 class ProfileModel {
   final Map<String, dynamic> json;
 
@@ -91,21 +83,24 @@ class ProfileModel {
     return '';
   }
 
-  static Map<String, dynamic>? _obj(Object? v) => v is Map<String, dynamic> ? v : null;
-
-  /// `DD-MM-YYYY` → "15 Maret 1995"; format lain dikembalikan apa adanya.
-  static String _formatDob(String value) {
-    final m = RegExp(r'^(\d{2})-(\d{2})-(\d{4})$').firstMatch(value);
-    if (m == null) return value;
-    final date = DateTime(int.parse(m.group(3)!), int.parse(m.group(2)!), int.parse(m.group(1)!));
-    return _displayDate.format(date);
+  /// `YYYY-MM-DD` → "15 Maret 1995"; format lain dikembalikan apa adanya.
+  static String _formatBirthDate(String value) {
+    if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) return value;
+    final date = DateTime.tryParse(value);
+    return date == null ? value : _displayDate.format(date);
   }
 
   static String _gender(String value) => switch (value.toUpperCase()) {
-        'LAKI-LAKI' => 'Laki-laki',
-        'PEREMPUAN' => 'Perempuan',
+        'L' => 'Laki-laki',
+        'P' => 'Perempuan',
         _ => value,
       };
+
+  /// Hanya URL lengkap yang bisa ditampilkan; path relatif → `null`
+  /// (placeholder).
+  // TODO(api): susun URL dari `ktp_image_path` begitu alamat file diketahui.
+  static String? _imageUrl(String value) =>
+      value.startsWith('http://') || value.startsWith('https://') ? value : null;
 
   static String _registeredAs(String value) => switch (value.toLowerCase()) {
         'personal' => 'Personal',
@@ -114,10 +109,10 @@ class ProfileModel {
       };
 
   UserProfile toEntity() {
-    final ktp = _obj(json['ktp']);
-    final address = _obj(json['address']);
-    final bank = _obj(json['bank']);
-    final photoUrl = _str(ktp, 'photo_url');
+    final hasKycData = _str(json, 'profile_id').isNotEmpty;
+    final provinceId = _str(json, 'province_id');
+    final fullAddress = _str(json, 'full_address');
+    final bankId = _str(json, 'bank_id');
 
     return UserProfile(
       account: AccountInfo(
@@ -133,37 +128,36 @@ class ProfileModel {
         _ => KycStatus.unverified,
       },
       accountStatus: _status == 'suspended' ? AccountStatus.suspended : AccountStatus.active,
-      profile: ktp == null
+      profile: !hasKycData
           ? null
           : ProfileInfo(
               registeredAs: _registeredAs(_str(json, 'registered_as')),
-              ktpPhotoUrl: photoUrl.isEmpty || photoUrl == 'null' ? null : photoUrl,
-              nik: _str(ktp, 'id'),
-              fullName: _str(ktp, 'name'),
-              gender: _gender(_str(ktp, 'gender')),
-              birthPlace: _str(ktp, 'pob'),
-              birthDate: _formatDob(_str(ktp, 'dob')),
-              occupation: _str(ktp, 'work'),
-              nationality: _str(ktp, 'nationality'),
+              ktpPhotoUrl: _imageUrl(_str(json, 'ktp_image_path')),
+              nik: _str(json, 'nik'),
+              fullName: _str(json, 'full_name'),
+              gender: _gender(_str(json, 'gender')),
+              birthPlace: _str(json, 'birth_place'),
+              birthDate: _formatBirthDate(_str(json, 'birth_date')),
+              occupation: _str(json, 'occupation'),
+              nationality: _str(json, 'citizenship'),
             ),
-      address: address == null
+      address: fullAddress.isEmpty && provinceId.isEmpty
           ? null
           : AddressInfo(
-              address: _str(address, 'address'),
-              rt: _str(address, 'neighborhood_unit'),
-              rw: _str(address, 'community_unit'),
-              province: _str(address, 'province'),
-              city: _str(address, 'city'),
-              district: _str(address, 'district'),
-              subDistrict: _str(address, 'village'),
+              address: fullAddress,
+              rt: _str(json, 'rt'),
+              rw: _str(json, 'rw'),
+              provinceId: provinceId,
+              cityId: _str(json, 'city_id'),
+              districtId: _str(json, 'district_id'),
+              subDistrictId: _str(json, 'subdistrict_id'),
             ),
-      bank: bank == null
+      bank: bankId.isEmpty
           ? null
           : BankInfo(
-              bankCode: _str(bank, 'bank_code'),
-              bankName: _str(bank, 'bank_name'),
-              accountNumber: _str(bank, 'bank_account'),
-              accountHolderName: _str(bank, 'bank_account_name'),
+              bankCode: bankId,
+              accountNumber: _str(json, 'bank_account_number'),
+              accountHolderName: _str(json, 'bank_account_holder_name'),
             ),
     );
   }

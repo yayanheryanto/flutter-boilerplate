@@ -15,50 +15,45 @@ saat:
 
 Hasil terakhir disimpan di perangkat (Hive `cache_box`, key `profile`) agar
 dashboard bisa menampilkan status seketika / saat offline; cache hanya dipakai
-bila `user_id`-nya sama dengan user yang login. Nama & format field KTP/alamat
-sama dengan OCR KTP dan submit verifikasi ([kyc.md](kyc.md)).
+bila `user_id`-nya sama dengan user yang login. Nama & format field
+sama dengan submit verifikasi ([kyc.md](kyc.md)).
 
 ```json
 {
   "reff_no": "…",
   "response": {
-    "user_id": "usr_verified",
-    "name": "John Doe",
-    "email": "test@gmail.com",
+    "user_id": "usr_188a…",
+    "name": "JOHN DOE",
     "phone": "081222222222",
+    "email": "test@gmail.com",
     "status": "active",
-    "registered_as": "personal",
-    "ktp": {
-      "photo_url": null,
-      "id": "3174015503950001",
-      "name": "JOHN DOE",
-      "gender": "LAKI-LAKI",
-      "pob": "JAKARTA",
-      "dob": "15-03-1995",
-      "work": "KARYAWAN SWASTA",
-      "nationality": "WNI"
-    },
-    "address": {
-      "address": "JL. MERDEKA NO. 10",
-      "neighborhood_unit": "002",
-      "community_unit": "007",
-      "province": "DKI JAKARTA",
-      "city": "KOTA JAKARTA SELATAN",
-      "district": "SETIABUDI",
-      "village": "KARET"
-    },
-    "bank": {
-      "bank_code": "009",
-      "bank_name": "BANK BNI",
-      "bank_account": "8760673566",
-      "bank_account_name": "JOHN DOE"
-    }
+    "photo_url": null,
+    "created_at": "2026-12-24T02:44:40.510",
+    "profile_id": "01a2a5ef-…",
+    "full_name": "JOHN DOE",
+    "birth_place": "SURABAYA",
+    "birth_date": "1990-01-01",
+    "gender": "L",
+    "occupation": "KARYAWAN SWASTA",
+    "citizenship": "WNI",
+    "full_address": "JL. CONTOH NO. 1",
+    "rt": "001",
+    "rw": "002",
+    "province_id": "32",
+    "city_id": "3273",
+    "district_id": "327301",
+    "subdistrict_id": "3273011002",
+    "bank_id": "009",
+    "bank_account_holder_name": "JOHN DOE",
+    "ktp_image_path": "/2026/12/…/FOTO_KTP_….png",
+    "is_complete": true,
+    "next_step": "complete"
   }
 }
 ```
 
-Respons 200 (belum verifikasi): `status` `pending_verification`, `registered_as`,
-`ktp`, `address`, `bank` bernilai `null`.
+Belum verifikasi: `status` `pending_verification`; `profile_id`, data KTP, alamat,
+dan bank bernilai `null`.
 
 ### `status`
 
@@ -91,11 +86,12 @@ Dicek berurutan berdasarkan status terakhir dari `GET /auth/me`:
 | Bagian di halaman | Sumber |
 |---|---|
 | Informasi Akun | `email`, `phone` |
-| Informasi Profil | `registered_as` (personal → "Personal", company → "Perusahaan"), `ktp.*` (`gender` → Laki-laki/Perempuan, `dob` → "15 Maret 1995"); foto dari `ktp.photo_url`, placeholder KTP bila `null` |
-| Informasi Alamat | `address.*` |
-| Informasi Data Bank | `bank.bank_name`, `bank.bank_account`, `bank.bank_account_name` |
+| Informasi Profil | `full_name`, `birth_place`, `birth_date` (→ "15 Maret 1995"), `gender` (L/P → Laki-laki/Perempuan), `occupation`, `citizenship`; `nik` & `registered_as` belum dikirim backend → "-" |
+| Foto KTP | `ktp_image_path` hanya bila URL lengkap; path relatif → placeholder (alamat file belum diketahui) |
+| Informasi Alamat | `full_address`, `rt`, `rw`; nama wilayah dicari dari `*_id` di daftar `/regions/*` |
+| Informasi Data Bank | nama bank dicari dari `bank_id` di daftar bank; `bank_account_holder_name`; `bank_account_number` belum dikirim backend → "-" |
 
-- Akun belum verifikasi: `ktp`, `address`, `bank` bernilai `null` → bagian
+- Akun belum verifikasi: data profil, alamat, dan bank kosong → bagian
   itu menampilkan "Belum ada data. Lengkapi verifikasi akun terlebih dahulu."
   dan tombol Ubah-nya nonaktif.
 - Error → tampilan error dengan tombol coba lagi.

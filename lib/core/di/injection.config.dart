@@ -172,6 +172,8 @@ import '../../features/profile/data/repositories/profile_repository_impl.dart'
 import '../../features/profile/di/profile_module.dart' as _i1052;
 import '../../features/profile/domain/repositories/profile_repository.dart'
     as _i894;
+import '../../features/profile/domain/usecases/get_profile_settings_usecase.dart'
+    as _i9002;
 import '../../features/profile/domain/usecases/get_profile_usecase.dart'
     as _i965;
 import '../../features/profile/presentation/bloc/logout/logout_cubit.dart'
@@ -407,8 +409,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i355.MarkNotificationReadUseCase>(),
       ),
     );
+    gh.factory<_i9002.GetProfileSettingsUseCase>(
+      () => _i9002.GetProfileSettingsUseCase(
+        gh<_i894.ProfileRepository>(),
+        gh<_i1017.KycRepository>(),
+      ),
+    );
     gh.factory<_i206.ProfileCubit>(
-      () => _i206.ProfileCubit(gh<_i965.GetProfileUseCase>()),
+      () => _i206.ProfileCubit(gh<_i9002.GetProfileSettingsUseCase>()),
     );
     gh.factory<_i827.InboxUnreadCubit>(
       () =>

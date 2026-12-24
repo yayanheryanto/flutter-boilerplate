@@ -40,6 +40,16 @@ class UserProfile {
   });
 
   bool get isAccountVerified => kycStatus == KycStatus.verified;
+
+  UserProfile copyWith({AddressInfo? address, BankInfo? bank}) => UserProfile(
+        userId: userId,
+        account: account,
+        kycStatus: kycStatus,
+        accountStatus: accountStatus,
+        profile: profile,
+        address: address ?? this.address,
+        bank: bank ?? this.bank,
+      );
 }
 
 class AccountInfo {
@@ -80,10 +90,16 @@ class ProfileInfo {
   });
 }
 
+/// Backend hanya mengirim id wilayah; nama diisi `GetProfileSettingsUseCase`
+/// (kosong bila belum/tidak ditemukan).
 class AddressInfo {
   final String address;
   final String rt;
   final String rw;
+  final String provinceId;
+  final String cityId;
+  final String districtId;
+  final String subDistrictId;
   final String province;
   final String city;
   final String district;
@@ -93,24 +109,57 @@ class AddressInfo {
     required this.address,
     required this.rt,
     required this.rw,
-    required this.province,
-    required this.city,
-    required this.district,
-    required this.subDistrict,
+    this.provinceId = '',
+    this.cityId = '',
+    this.districtId = '',
+    this.subDistrictId = '',
+    this.province = '',
+    this.city = '',
+    this.district = '',
+    this.subDistrict = '',
   });
+
+  AddressInfo withNames({
+    required String province,
+    required String city,
+    required String district,
+    required String subDistrict,
+  }) =>
+      AddressInfo(
+        address: address,
+        rt: rt,
+        rw: rw,
+        provinceId: provinceId,
+        cityId: cityId,
+        districtId: districtId,
+        subDistrictId: subDistrictId,
+        province: province,
+        city: city,
+        district: district,
+        subDistrict: subDistrict,
+      );
 }
 
 class BankInfo {
-  /// Kode bank 3 digit (`bank_code`); kosong bila backend tidak mengirim.
+  /// Id bank (`bank_id`), sama dengan `Bank.code` di daftar bank.
   final String bankCode;
+
+  /// Diisi `GetProfileSettingsUseCase` dari daftar bank.
   final String bankName;
   final String accountNumber;
   final String accountHolderName;
 
   const BankInfo({
     this.bankCode = '',
-    required this.bankName,
+    this.bankName = '',
     required this.accountNumber,
     required this.accountHolderName,
   });
+
+  BankInfo withName(String bankName) => BankInfo(
+        bankCode: bankCode,
+        bankName: bankName,
+        accountNumber: accountNumber,
+        accountHolderName: accountHolderName,
+      );
 }
