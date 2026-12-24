@@ -5,7 +5,7 @@ enum KtpGender { male, female }
 /// Hasil OCR e-KTP. [nik] selalu ada; field lain bisa kosong bila tidak
 /// terbaca dan diisi user secara manual.
 ///
-/// Field alamat ([address] s.d. [province]) belum dipakai halaman
+/// Field alamat ([address] s.d. [district]) belum dipakai halaman
 /// Verifikasi KTP; tersedia untuk mengisi halaman Informasi Alamat.
 class KtpData extends Equatable {
   final String nik;
@@ -23,9 +23,6 @@ class KtpData extends Equatable {
   /// Kecamatan.
   final String? district;
 
-  /// Kota / kabupaten.
-  final String? city;
-  final String? province;
   final String? religion;
   final String? maritalStatus;
   final String? occupation;
@@ -44,8 +41,6 @@ class KtpData extends Equatable {
     this.rw,
     this.village,
     this.district,
-    this.city,
-    this.province,
     this.religion,
     this.maritalStatus,
     this.occupation,
@@ -64,8 +59,6 @@ class KtpData extends Equatable {
         rw,
         village,
         district,
-        city,
-        province,
         religion,
         maritalStatus,
         occupation,

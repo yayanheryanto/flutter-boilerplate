@@ -27,7 +27,7 @@ Foto ulang memanggil OCR lagi dan menimpa isi form dengan hasil terbaru.
 Langkah verifikasi (stepper): **Verifikasi KTP → Informasi Alamat → Informasi
 Data Bank → Review Informasi Data**. Verifikasi wajah sudah dihapus.
 
-- NIK (`id`) wajib 16 digit angka. Bila tidak, aplikasi menganggap foto salah
+- NIK (`nik`) wajib 16 digit angka. Bila tidak, aplikasi menganggap foto salah
   baca: popup Kesalahan dan user diminta foto ulang (`ScanKtpUseCase`).
 - Hasil OCR disimpan di `KycDraftStore` selama alur verifikasi, tapi **tidak**
   dipakai mengisi halaman Informasi Alamat: alamat domisili bisa berbeda dengan
@@ -54,22 +54,22 @@ Respons `200`
 {
   "reff_no": "23112121151310651700576113269",
   "response": {
-    "name": "John Doe",
-    "id": "3174015503950001",
-    "pob": "Jakarta",
-    "dob": "15-03-1995",
-    "gender": "PEREMPUAN",
-    "address": "Jakarta",
-    "neighborhood_unit": "002",
-    "community_unit": "007",
-    "village": "UTARA",
-    "district": "YORAN BARU",
+    "nik": "3174015503950001",
+    "full_name": "JOHN DOE",
+    "birth_place": "JAKARTA",
+    "birth_date": "1995-03-15",
+    "gender": "L",
+    "blood_type": null,
+    "full_address": "JL. CONTOH NO 1",
+    "rt": "001",
+    "rw": "010",
+    "kelurahan": "KARET",
+    "kecamatan": "SETIABUDI",
     "religion": "ISLAM",
-    "marital_status": "BELUM KAWIN",
-    "work": "PELAJAR/MAHASISWA",
-    "city": "JAKARTA SELATAN",
-    "province": "DKI Jakarta",
-    "nationality": "WNI"
+    "marital_status": "KAWIN",
+    "occupation": "KARYAWAN SWASTA",
+    "citizenship": "WNI",
+    "valid_until": "SEUMUR HIDUP"
   }
 }
 ```
@@ -78,17 +78,18 @@ Respons `200`
 
 | Field | Tipe | Di aplikasi |
 |---|---|---|
-| `id` | string, wajib, 16 digit | **NIK** — ditampilkan terkunci (tidak bisa diedit) |
-| `name` | string \| null | Nama Lengkap Sesuai KTP |
-| `pob` | string \| null | Tempat Lahir |
-| `dob` | string `DD-MM-YYYY` \| null | Tanggal Lahir |
-| `gender` | `LAKI-LAKI` \| `PEREMPUAN` \| null | Jenis Kelamin |
-| `work` | string \| null | Pekerjaan |
-| `nationality` | `WNI` \| `WNA` \| null | Kewarganegaraan |
-| `address`, `neighborhood_unit` (RT), `community_unit` (RW), `province`, `city`, `district` (kecamatan), `village` (kelurahan) | string \| null | Disimpan di `KtpData`, tidak mengisi Informasi Alamat |
+| `nik` | string, wajib, 16 digit | **NIK** — ditampilkan terkunci (tidak bisa diedit) |
+| `full_name` | string \| null | Nama Lengkap Sesuai KTP |
+| `birth_place` | string \| null | Tempat Lahir |
+| `birth_date` | string `YYYY-MM-DD` \| null | Tanggal Lahir |
+| `gender` | `L` \| `P` \| null | Jenis Kelamin |
+| `occupation` | string \| null | Pekerjaan |
+| `citizenship` | `WNI` \| `WNA` \| null | Kewarganegaraan |
+| `full_address`, `rt`, `rw`, `kelurahan`, `kecamatan` | string \| null | Disimpan di `KtpData`, tidak mengisi Informasi Alamat |
 | `religion`, `marital_status` | string \| null | Disimpan di `KtpData`, belum ditampilkan |
+| `blood_type`, `valid_until` | string \| null | Tidak dipakai |
 
-Field selain `id` boleh `null` bila tidak terbaca; user mengisinya manual.
+Field selain `nik` boleh `null` bila tidak terbaca; user mengisinya manual.
 
 Error
 

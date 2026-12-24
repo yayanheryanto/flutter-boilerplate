@@ -25,138 +25,124 @@ class KtpOcrRequestModel {
 ///
 /// ```json
 /// {
-///   "name": "John Doe",
-///   "id": "1207816770006",
-///   "pob": "PT Mega Finance",
-///   "dob": "15-03-1995",
-///   "gender": "PEREMPUAN",
-///   "address": "PT Mega Finance",
-///   "neighborhood_unit": "002",
-///   "community_unit": "007",
-///   "village": "UTARA",
-///   "district": "YORAN BARU",
+///   "nik": "3174015503950001",
+///   "full_name": "JOHN DOE",
+///   "birth_place": "JAKARTA",
+///   "birth_date": "1995-03-15",
+///   "gender": "L",
+///   "blood_type": null,
+///   "full_address": "JL. CONTOH NO 1",
+///   "rt": "001",
+///   "rw": "010",
+///   "kelurahan": "KARET",
+///   "kecamatan": "SETIABUDI",
 ///   "religion": "ISLAM",
-///   "marital_status": "BELUM KAWIN",
-///   "work": "PELAJAR/MAHASISWA",
-///   "city": "JAKARTA SELATAN",
-///   "province": "DKI Jakarta",
-///   "nationality": "WNI"
+///   "marital_status": "KAWIN",
+///   "occupation": "KARYAWAN SWASTA",
+///   "citizenship": "WNI",
+///   "valid_until": "SEUMUR HIDUP"
 /// }
 /// ```
-/// `id` = NIK, `neighborhood_unit` = RT, `community_unit` = RW.
-/// `dob` berformat `DD-MM-YYYY`. Field selain `id` boleh `null`
-/// bila tidak terbaca; user mengisinya manual.
+/// `birth_date` berformat `YYYY-MM-DD`, `gender` `L` / `P`. Field yang tidak
+/// terbaca boleh `null`; user mengisinya manual, kecuali `nik` (kosong →
+/// diminta foto ulang). `blood_type` & `valid_until` tidak dipakai aplikasi.
 class KtpOcrModel {
-  final String id;
-  final String? name;
-  final String? pob;
-  final String? dob;
+  final String nik;
+  final String? fullName;
+  final String? birthPlace;
+  final String? birthDate;
   final String? gender;
-  final String? address;
-
-  /// `neighborhood_unit` — RT.
+  final String? fullAddress;
   final String? rt;
-
-  /// `community_unit` — RW.
   final String? rw;
-  final String? village;
-  final String? district;
+  final String? kelurahan;
+  final String? kecamatan;
   final String? religion;
   final String? maritalStatus;
-  final String? work;
-  final String? city;
-  final String? province;
-  final String? nationality;
+  final String? occupation;
+  final String? citizenship;
 
   const KtpOcrModel({
-    required this.id,
-    this.name,
-    this.pob,
-    this.dob,
+    required this.nik,
+    this.fullName,
+    this.birthPlace,
+    this.birthDate,
     this.gender,
-    this.address,
+    this.fullAddress,
     this.rt,
     this.rw,
-    this.village,
-    this.district,
+    this.kelurahan,
+    this.kecamatan,
     this.religion,
     this.maritalStatus,
-    this.work,
-    this.city,
-    this.province,
-    this.nationality,
+    this.occupation,
+    this.citizenship,
   });
 
   factory KtpOcrModel.fromJson(Map<String, dynamic> json) => KtpOcrModel(
-        id: json['id'] as String,
-        name: json['name'] as String?,
-        pob: json['pob'] as String?,
-        dob: json['dob'] as String?,
+        nik: (json['nik'] as String? ?? '').trim(),
+        fullName: json['full_name'] as String?,
+        birthPlace: json['birth_place'] as String?,
+        birthDate: json['birth_date'] as String?,
         gender: json['gender'] as String?,
-        address: json['address'] as String?,
-        rt: json['neighborhood_unit'] as String?,
-        rw: json['community_unit'] as String?,
-        village: json['village'] as String?,
-        district: json['district'] as String?,
+        fullAddress: json['full_address'] as String?,
+        rt: json['rt'] as String?,
+        rw: json['rw'] as String?,
+        kelurahan: json['kelurahan'] as String?,
+        kecamatan: json['kecamatan'] as String?,
         religion: json['religion'] as String?,
         maritalStatus: json['marital_status'] as String?,
-        work: json['work'] as String?,
-        city: json['city'] as String?,
-        province: json['province'] as String?,
-        nationality: json['nationality'] as String?,
+        occupation: json['occupation'] as String?,
+        citizenship: json['citizenship'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'id': id,
-        'pob': pob,
-        'dob': dob,
+        'nik': nik,
+        'full_name': fullName,
+        'birth_place': birthPlace,
+        'birth_date': birthDate,
         'gender': gender,
-        'address': address,
-        'neighborhood_unit': rt,
-        'community_unit': rw,
-        'village': village,
-        'district': district,
+        'full_address': fullAddress,
+        'rt': rt,
+        'rw': rw,
+        'kelurahan': kelurahan,
+        'kecamatan': kecamatan,
         'religion': religion,
         'marital_status': maritalStatus,
-        'work': work,
-        'city': city,
-        'province': province,
-        'nationality': nationality,
+        'occupation': occupation,
+        'citizenship': citizenship,
       };
 
-  /// `DD-MM-YYYY` → [DateTime]; format lain / tidak valid → `null`.
-  static DateTime? _parseDob(String? value) {
-    final match = RegExp(r'^(\d{2})-(\d{2})-(\d{4})$').firstMatch(value?.trim() ?? '');
+  /// `YYYY-MM-DD` → [DateTime]; format lain / tidak valid → `null`.
+  static DateTime? _parseBirthDate(String? value) {
+    final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(value?.trim() ?? '');
     if (match == null) return null;
-    final day = int.parse(match.group(1)!);
+    final year = int.parse(match.group(1)!);
     final month = int.parse(match.group(2)!);
-    final year = int.parse(match.group(3)!);
+    final day = int.parse(match.group(3)!);
     final date = DateTime(year, month, day);
-    // Tolak tanggal yang "meluber" (mis. 31-02-1995 → 3 Maret).
+    // Tolak tanggal yang "meluber" (mis. 1995-02-31 → 3 Maret).
     return date.day == day && date.month == month ? date : null;
   }
 
   KtpData toEntity() => KtpData(
-        nik: id,
-        name: name,
+        nik: nik,
+        name: fullName,
         gender: switch (gender?.trim().toUpperCase()) {
-          'LAKI-LAKI' || 'L' => KtpGender.male,
-          'PEREMPUAN' || 'P' => KtpGender.female,
+          'L' => KtpGender.male,
+          'P' => KtpGender.female,
           _ => null,
         },
-        birthPlace: pob,
-        birthDate: _parseDob(dob),
-        address: address,
+        birthPlace: birthPlace,
+        birthDate: _parseBirthDate(birthDate),
+        address: fullAddress,
         rt: rt,
         rw: rw,
-        village: village,
-        district: district,
-        city: city,
-        province: province,
+        village: kelurahan,
+        district: kecamatan,
         religion: religion,
         maritalStatus: maritalStatus,
-        occupation: work,
-        nationality: nationality,
+        occupation: occupation,
+        nationality: citizenship?.trim().toUpperCase(),
       );
 }
