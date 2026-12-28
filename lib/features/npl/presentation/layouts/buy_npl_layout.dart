@@ -32,7 +32,8 @@ enum NplTab {
   static NplTab fromQuery(String? value) => value == 'active' ? NplTab.active : NplTab.bills;
 }
 
-/// Tab NPL di dashboard: "Beli NPL di sini", lalu dua tab:
+/// Tab NPL — **sedang disembunyikan** dari bottom navigation dashboard.
+/// "Beli NPL di sini", lalu dua tab:
 /// - **Tagihan** — pesanan NPL `pending` (`GET /npl/orders?status=pending`);
 ///   tombol Bayar → Cara Pembayaran tagihan itu.
 /// - **NPL Aktif** — nomor NPL lunas yang jadwalnya belum lewat

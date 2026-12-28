@@ -6,7 +6,6 @@ import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/di/injection.dart';
 import 'package:emas/core/firebase/notification_service.dart';
 import 'package:emas/features/inbox/presentation/push/push_device_registrar.dart';
-import 'package:emas/features/npl/presentation/layouts/buy_npl_layout.dart';
 import 'package:emas/features/profile/presentation/layouts/profile_layout.dart';
 import 'package:emas/features/transaction/presentation/layouts/transaction_layout.dart';
 import 'package:emas/features/auction/presentation/pages/join_auction_page.dart';
@@ -23,22 +22,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:sizer/sizer.dart';
 
 class DashboardPage extends StatelessWidget {
-  /// Tab bawah yang terbuka pertama (0 = Beranda, 1 = NPL, …).
+  /// Tab bawah yang terbuka pertama: 0 = Beranda, 1 = Ikut Lelang,
+  /// 2 = Transaksi, 3 = Profil. Menu NPL sedang disembunyikan
+  /// (`BuyNPLLayout`).
   final int initialTab;
 
-  /// Sub-tab awal di tab NPL (Tagihan / NPL Aktif).
-  final NplTab nplTab;
+  const DashboardPage({super.key, this.initialTab = 0});
 
-  const DashboardPage({super.key, this.initialTab = 0, this.nplTab = NplTab.bills});
-
-  /// Query `tab` di `/dashboard` → index tab bawah: `npl`, `auction`, `transaction`.
+  /// Query `tab` di `/dashboard` → index tab bawah: `auction`, `transaction`.
   static int tabFromQuery(String? value) => switch (value) {
-        'npl' => 1,
-        'auction' => 2,
-        'transaction' => 3,
+        'auction' => 1,
+        'transaction' => 2,
         _ => 0,
       };
 
@@ -78,15 +74,13 @@ class DashboardPage extends StatelessWidget {
           },
         ),
       ],
-      child: _DashboardView(nplTab: nplTab),
+      child: const _DashboardView(),
     );
   }
 }
 
 class _DashboardView extends StatefulWidget {
-  final NplTab nplTab;
-
-  const _DashboardView({required this.nplTab});
+  const _DashboardView();
 
   @override
   State<_DashboardView> createState() => _DashboardViewState();
@@ -157,20 +151,9 @@ class _DashboardViewState extends State<_DashboardView> {
     return AppScaffoldWrapper(
       backgroundColor: Colors.white,
       body: _buildBody(context, state),
-      floatingActionButton: _CenterFAB(
-        selected: state.navigationIndex == 2,
-        onTap: () {
-          context.read<DashboardCubit>().changeTab(2);
-        },
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: _DashboardBottomNav(
         currentIndex: state.navigationIndex,
-        onTap: (index) {
-          if (index == 2) return;
-
-          context.read<DashboardCubit>().changeTab(index);
-        },
+        onTap: context.read<DashboardCubit>().changeTab,
       ),
     );
   }
@@ -183,10 +166,6 @@ class _DashboardViewState extends State<_DashboardView> {
       index: state.navigationIndex,
       children: [
         DashboardLayout(onRefresh: _refreshHome),
-        BuyNPLLayout(
-          initialTab: widget.nplTab,
-          onUseNpl: () => context.read<DashboardCubit>().changeTab(2),
-        ),
         const JoinAuctionPage(),
         const TransactionLayout(),
         const ProfileLayout(),
@@ -204,68 +183,48 @@ class _DashboardBottomNav extends StatelessWidget {
     required this.onTap,
   });
 
+  /// Urutan = index tab di `_buildBody`.
+  static final _items = [
+    (icon: Images.homeIcon, label: 'Beranda'),
+    (icon: Images.navGavelIcon, label: 'Ikut Lelang'),
+    (icon: Images.transactionIcon, label: 'Transaksi'),
+    (icon: Images.profileIcon, label: 'Profil'),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFEEEEEE))),
+    const radius = BorderRadius.vertical(top: Radius.circular(AppRadius.lg));
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.black.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, -2),
+          ),
+        ],
       ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 56,
-          child: Row(
-            children: [
-              _NavItem(
-                svgOutline: Images.homeIcon,
-                svgFilled: Images.homeIcon,
-                label: 'Beranda',
-                index: 0,
-                currentIndex: currentIndex,
-                onTap: onTap,
-              ),
-              _NavItem(
-                svgOutline: Images.nplIcon,
-                svgFilled: Images.nplIcon,
-                label: 'Beli NPL',
-                index: 1,
-                currentIndex: currentIndex,
-                onTap: onTap,
-              ),
-
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const AppSpacer(28),
-                    AppText(
-                      'Ikut Lelang',
-                      fontSize: 10,
-                      color: currentIndex == 2 ? AppColors.primary500 : Colors.grey.shade400,
-                      fontWeight: currentIndex == 2 ? FontWeight.w600 : FontWeight.w400,
-                    ),
-                  ],
-                ),
-              ),
-
-              _NavItem(
-                svgOutline: Images.transactionIcon,
-                svgFilled: Images.transactionIcon,
-                label: 'Transaksi',
-                index: 3,
-                currentIndex: currentIndex,
-                onTap: onTap,
-              ),
-              _NavItem(
-                svgOutline: Images.profileIcon,
-                svgFilled: Images.profileIcon,
-                label: 'Profil',
-                index: 4,
-                currentIndex: currentIndex,
-                onTap: onTap,
-              ),
-            ],
+      child: Material(
+        color: AppColors.white,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 60,
+            child: Row(
+              children: [
+                for (final (index, item) in _items.indexed)
+                  _NavItem(
+                    icon: item.icon,
+                    label: item.label,
+                    isSelected: currentIndex == index,
+                    onTap: () => onTap(index),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -273,91 +232,61 @@ class _DashboardBottomNav extends StatelessWidget {
   }
 }
 
+/// Terpilih: garis biru di tepi atas, ikon kuning, teks gelap.
 class _NavItem extends StatelessWidget {
-  final String svgOutline;
-  final String svgFilled;
+  static const _inactiveColor = Color(0xFFA1A1A1);
+
+  final String icon;
   final String label;
-  final int index;
-  final int currentIndex;
-  final ValueChanged<int> onTap;
+  final bool isSelected;
+  final VoidCallback onTap;
 
   const _NavItem({
-    required this.svgOutline,
-    required this.svgFilled,
+    required this.icon,
     required this.label,
-    required this.index,
-    required this.currentIndex,
+    required this.isSelected,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isSelected = currentIndex == index;
-    final color = isSelected ? AppColors.primary500 : Colors.grey.shade400;
-
     return Expanded(
-      child: InkWell(
-        onTap: () => onTap(index),
-        child: Column(
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              height: 4,
-              width: isSelected ? 15.w : 0,
-              decoration: BoxDecoration(
-                color: AppColors.blue100,
-                borderRadius: BorderRadius.circular(AppRadius.xxs),
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                height: 4,
+                width: isSelected ? 56 : 0,
+                decoration: const BoxDecoration(
+                  color: AppColors.secondary500,
+                  borderRadius: BorderRadius.vertical(bottom: Radius.circular(4)),
+                ),
               ),
-            ),
-            const Spacer(),
-            SvgPicture.asset(
-              isSelected ? svgFilled : svgOutline,
-              width: 24,
-              height: 24,
-              colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-            ),
-            const AppSpacer.xxs(),
-            AppText(
-              label,
-              fontSize: 10,
-              color: color,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            ),
-            const Spacer(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CenterFAB extends StatelessWidget {
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _CenterFAB({required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 56,
-        height: 56,
-        decoration: BoxDecoration(
-          color: AppColors.primary500,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary500.withValues(alpha: 0.4),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Center(
-          child: SvgPicture.asset(
-            Images.gavelIcon,
+              const Spacer(),
+              SvgPicture.asset(
+                icon,
+                width: 20,
+                height: 20,
+                colorFilter: ColorFilter.mode(
+                  isSelected ? AppColors.primary500 : _inactiveColor,
+                  BlendMode.srcIn,
+                ),
+              ),
+              const AppSpacer.xs(),
+              AppText(
+                label,
+                fontSize: 11,
+                maxLines: 1,
+                color: isSelected ? AppColors.textPrimary : _inactiveColor,
+                fontWeight: FontWeight.w500,
+              ),
+              const Spacer(),
+            ],
           ),
         ),
       ),

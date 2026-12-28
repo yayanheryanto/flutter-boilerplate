@@ -154,6 +154,10 @@ class $AssetsImagesSvgGen {
   /// File path: assets/images/svg/ic_home.svg
   SvgGenImage get icHome => const SvgGenImage('assets/images/svg/ic_home.svg');
 
+  /// File path: assets/images/svg/ic_nav_gavel.svg
+  SvgGenImage get icNavGavel =>
+      const SvgGenImage('assets/images/svg/ic_nav_gavel.svg');
+
   /// File path: assets/images/svg/ic_notif.svg
   SvgGenImage get icNotif =>
       const SvgGenImage('assets/images/svg/ic_notif.svg');
@@ -179,6 +183,7 @@ class $AssetsImagesSvgGen {
     gallery,
     icGavel,
     icHome,
+    icNavGavel,
     icNotif,
     icNpl,
     icTransaction,

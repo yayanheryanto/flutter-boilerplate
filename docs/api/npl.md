@@ -1,5 +1,8 @@
 # NPL — Beli NPL
 
+> **Menu NPL sedang disembunyikan** dari bottom navigation dashboard. Kode fitur
+> (`lib/features/npl`) tetap ada; `/dashboard?tab=npl` membuka Beranda.
+
 Nomor Peserta Lelang (NPL) dibeli per jenis produk (`MM4` mobil, `MM2` motor),
 lokasi lelang (cabang) dan tanggal lelang. Satu pembelian bisa berisi beberapa
 jenis, lokasi & tanggal sekaligus.

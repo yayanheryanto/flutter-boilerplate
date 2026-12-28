@@ -31,6 +31,9 @@ class Images{
   static String profileIcon = Assets.images.svg.icUser.path;
   static String transactionIcon = Assets.images.svg.icTransaction.path;
   static String gavelIcon = Assets.images.svg.icGavel.path;
+
+  /// Palu outline untuk menu Ikut Lelang di bottom navigation.
+  static String navGavelIcon = Assets.images.svg.icNavGavel.path;
   static String homeIcon = Assets.images.svg.icHome.path;
   static String notificationIcon = Assets.images.svg.icNotif.path;
 }
