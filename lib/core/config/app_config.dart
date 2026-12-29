@@ -73,6 +73,9 @@ class AppConfig {
     return base.replace(scheme: base.scheme == 'http' ? 'ws' : 'wss', path: '/ws').toString();
   }
 
+  /// SocketHub lokal untuk halaman uji coba Stream (dev saja).
+  static const String socketHubUrl = 'ws://192.168.16.227:9997/ws';
+
   /// Base URL bawaan environment (default Remote Config `base_url`).
   static String get defaultBaseUrl => _defaultBaseUrl;
   static String get appName => _appName;

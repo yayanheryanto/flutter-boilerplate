@@ -20,6 +20,7 @@ class Constants {
   static const String refreshTokenKey = 'refresh_token';
   static const String userKey = 'user';
   static const String deviceIdKey = 'device_id';
+  static const String socketHubTokenKey = 'socket_hub_token';
 
   // Shared Prefs keys
   static const String themeKey = 'theme_mode';

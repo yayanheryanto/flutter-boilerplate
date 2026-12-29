@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:emas/core/config/app_config.dart';
 import 'package:emas/core/constants/app_animations.dart';
 import 'package:emas/core/constants/app_routes.dart';
 import 'package:emas/core/constants/app_spacings.dart';
@@ -100,6 +103,15 @@ class _ServerUnavailablePageState extends State<ServerUnavailablePage> {
                   onPressed: _isChecking ? null : _retry,
                   isLoading: _isChecking,
                 ),
+                // Uji coba WebSocket; tidak tampil di stag/prod.
+                if (AppConfig.isDev) ...[
+                  const AppSpacer.sm(),
+                  AppButton(
+                    label: 'Stream',
+                    variant: AppButtonVariant.outlined,
+                    onPressed: () => unawaited(context.push(AppRoutes.streamTest)),
+                  ),
+                ],
               ],
             ),
           ),

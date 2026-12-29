@@ -25,6 +25,9 @@ class AppRoutes {
   /// Server tidak bisa dihubungi saat aplikasi dibuka (`GET /health` gagal).
   static const String serverUnavailable = '/server-unavailable';
 
+  /// Uji coba WebSocket SocketHub (dev saja).
+  static const String streamTest = '/stream-test';
+
   /// Param: :slug  (nilai `AuctionCategory.slug` dari fitur auction)
   static const categoryDetail = '/dashboard/category/:slug';
   static String category(String slug) => '/dashboard/category/$slug';
