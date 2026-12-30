@@ -25,7 +25,7 @@ abstract final class TrustedCertificates {
 
   /// Pasang root CA tambahan untuk semua `HttpClient` `dart:io` di aplikasi:
   /// Dio (termasuk Dio refresh token), `cached_network_image`, dan
-  /// `SvgPicture.network`. Panggil sekali di `main()` sebelum request pertama.
+  /// `SvgPicture.network`. Panggil sekali di `bootstrap()` sebelum request pertama.
   ///
   /// Root bawaan sistem tetap dipercaya (`withTrustedRoots: true`), jadi ini
   /// menambah, bukan membatasi (bukan certificate pinning).

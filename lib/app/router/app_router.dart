@@ -88,7 +88,7 @@ class AppRouter {
       errorBuilder: (context, state) => _ErrorPage(error: state.error),
 
       redirect: (context, state) async {
-        // Server mati saat aplikasi dibuka (cek `GET /health` di `main`) →
+        // Server mati saat aplikasi dibuka (cek `GET /health` di `bootstrap`) →
         // halaman gangguan sampai "Coba Lagi" berhasil.
         if (_health.isServerDown) {
           // Halaman Stream (dev) dibuka dari halaman gangguan.

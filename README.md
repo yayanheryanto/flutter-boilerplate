@@ -53,7 +53,8 @@ lib/
 │   ├── transaction/             # Tab transaksi
 │   └── profile/                 # Tab profil & pengaturan profil
 │
-├── main.dart                    # Entry Production  (init env, Firebase prod, DI, runApp)
+├── bootstrap.dart               # Semua langkah startup (env, Firebase, DI, Remote Config, runApp)
+├── main.dart                    # Entry Production  (Firebase prod)
 ├── main.dev.dart                # Entry Development (Firebase dev)
 └── main.stag.dart               # Entry Staging     (Firebase staging)
 ```
